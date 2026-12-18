@@ -1,0 +1,1020 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "py_advanced",
+  "courseId": "python",
+  "title": {
+    "en": "Advanced",
+    "ar": "متقدم"
+  },
+  "description": {
+    "en": "OOP",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "py_advanced-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "py_a1",
+          "title": {
+            "en": "OOP",
+            "ar": "كائنية"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 14,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "class",
+                  "ar": "```python\nclass Person:\n    def __init__(self, name):\n        self.name = name\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "class Dog:\n  def __init__(self, n): self.name = n"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "qpa1"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_advanced_l2",
+          "title": {
+            "en": "Classes",
+            "ar": "الأصناف"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 12,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الصنف قالب لإنشاء كائنات تجمع البيانات والسلوك. أنشئ كائناً باستدعاء اسم الصنف.",
+                  "ar": "الصنف قالب لإنشاء كائنات تجمع البيانات والسلوك. أنشئ كائناً باستدعاء اسم الصنف.\n\nمثال:\n```python\nclass User:\n    pass\n\nuser = User()\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "class User:\n    pass\n\nuser = User()"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "q_py_advanced_l2"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_advanced_l3",
+          "title": {
+            "en": "Constructors",
+            "ar": "المُنشئ"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 14,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تعمل __init__ عند إنشاء الكائن لتهيئة خصائصه، ويشير self إلى الكائن الحالي.",
+                  "ar": "تعمل __init__ عند إنشاء الكائن لتهيئة خصائصه، ويشير self إلى الكائن الحالي.\n\nمثال:\n```python\nclass User:\n    def __init__(self, name):\n        self.name = name\n\nuser = User(\"Lina\")\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "class User:\n    def __init__(self, name):\n        self.name = name\n\nuser = User(\"Lina\")"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "q_py_advanced_l3"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_advanced_l4",
+          "title": {
+            "en": "Inheritance",
+            "ar": "الوراثة"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تسمح الوراثة لصنف فرعي بإعادة استخدام خصائص وأساليب صنف أساسي مع إضافة سلوك متخصص.",
+                  "ar": "تسمح الوراثة لصنف فرعي بإعادة استخدام خصائص وأساليب صنف أساسي مع إضافة سلوك متخصص.\n\nمثال:\n```python\nclass Animal:\n    def speak(self): return \"...\"\nclass Dog(Animal):\n    pass\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "class Animal:\n    def speak(self): return \"...\"\nclass Dog(Animal):\n    pass"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "q_py_advanced_l4"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_advanced_l5",
+          "title": {
+            "en": "Polymorphism",
+            "ar": "تعدد الأشكال"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 18,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "يسمح تعدد الأشكال باستدعاء الواجهة نفسها على كائنات مختلفة، ويقدم كل كائن سلوكه الخاص.",
+                  "ar": "يسمح تعدد الأشكال باستدعاء الواجهة نفسها على كائنات مختلفة، ويقدم كل كائن سلوكه الخاص.\n\nمثال:\n```python\nclass Cat:\n    def speak(self): return \"مواء\"\nclass Dog:\n    def speak(self): return \"نباح\"\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "class Cat:\n    def speak(self): return \"مواء\"\nclass Dog:\n    def speak(self): return \"نباح\""
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "q_py_advanced_l5"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_advanced_l6",
+          "title": {
+            "en": "Encapsulation",
+            "ar": "التغليف"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 12,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "التغليف يجمع البيانات والسلوك داخل الصنف ويحدد واجهة التعامل معها، مع استخدام اصطلاحات الخصوصية المناسبة.",
+                  "ar": "التغليف يجمع البيانات والسلوك داخل الصنف ويحدد واجهة التعامل معها، مع استخدام اصطلاحات الخصوصية المناسبة.\n\nمثال:\n```python\nclass Account:\n    def __init__(self):\n        self._balance = 0\n    def deposit(self, amount):\n        self._balance += amount\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "class Account:\n    def __init__(self):\n        self._balance = 0\n    def deposit(self, amount):\n        self._balance += amount"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "q_py_advanced_l6"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_advanced_l7",
+          "title": {
+            "en": "Dataclasses",
+            "ar": "أصناف البيانات"
+          },
+          "order": 7000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 14,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تقلل dataclass الشيفرة المتكررة في أصناف تخزين البيانات وتولد تلقائياً أساليب شائعة مثل __init__.",
+                  "ar": "تقلل dataclass الشيفرة المتكررة في أصناف تخزين البيانات وتولد تلقائياً أساليب شائعة مثل __init__.\n\nمثال:\n```python\nfrom dataclasses import dataclass\n@dataclass\nclass Point:\n    x: int\n    y: int\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "from dataclasses import dataclass\n@dataclass\nclass Point:\n    x: int\n    y: int"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "q_py_advanced_l7"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_advanced_l8",
+          "title": {
+            "en": "Context Managers",
+            "ar": "مديرو السياق"
+          },
+          "order": 8000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تدير with الموارد وتضمن تنفيذ إجراءات التنظيف، ويمكن إنشاء مدير سياق مخصص عند الحاجة.",
+                  "ar": "تدير with الموارد وتضمن تنفيذ إجراءات التنظيف، ويمكن إنشاء مدير سياق مخصص عند الحاجة.\n\nمثال:\n```python\nfrom contextlib import contextmanager\n@contextmanager\ndef managed():\n    print(\"start\")\n    yield\n    print(\"end\")\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "from contextlib import contextmanager\n@contextmanager\ndef managed():\n    print(\"start\")\n    yield\n    print(\"end\")"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "q_py_advanced_l8"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_advanced_l9",
+          "title": {
+            "en": "Regular Expressions",
+            "ar": "التعابير النمطية"
+          },
+          "order": 9000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 18,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تستخدم re للبحث عن أنماط النصوص والتحقق منها واستخراجها. اجعل النمط واضحاً واختبر الحالات الحدية.",
+                  "ar": "تستخدم re للبحث عن أنماط النصوص والتحقق منها واستخراجها. اجعل النمط واضحاً واختبر الحالات الحدية.\n\nمثال:\n```python\nimport re\nmatch = re.fullmatch(r\"\\d{4}\", \"2026\")\nprint(bool(match))\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "import re\nmatch = re.fullmatch(r\"\\d{4}\", \"2026\")\nprint(bool(match))"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "q_py_advanced_l9"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_advanced_l10",
+          "title": {
+            "en": "Unit Testing",
+            "ar": "اختبارات الوحدات"
+          },
+          "order": 10000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 12,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تتحقق اختبارات الوحدات من سلوك أجزاء صغيرة بصورة مستقلة، وتساعد على منع عودة الأخطاء.",
+                  "ar": "تتحقق اختبارات الوحدات من سلوك أجزاء صغيرة بصورة مستقلة، وتساعد على منع عودة الأخطاء.\n\nمثال:\n```python\nimport unittest\nclass MathTests(unittest.TestCase):\n    def test_add(self):\n        self.assertEqual(2 + 3, 5)\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "import unittest\nclass MathTests(unittest.TestCase):\n    def test_add(self):\n        self.assertEqual(2 + 3, 5)"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "q_py_advanced_l10"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "qpa1",
+      "title": {
+        "en": "اختبار OOP",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Constructor?",
+            "ar": "المُنشئ؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "__init__",
+                "ar": "__init__"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "__new__",
+                "ar": "__new__"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "__init__",
+            "ar": "__init__"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_a1"
+    },
+    {
+      "id": "q_py_advanced_l2",
+      "title": {
+        "en": "اختبار الأصناف",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_py_advanced_l2_1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الذي يصفه class؟",
+            "ar": "ما الذي يصفه class؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "قالب لإنشاء كائنات",
+                "ar": "قالب لإنشاء كائنات"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "حلقة تكرار",
+                "ar": "حلقة تكرار"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "نوع ملف",
+                "ar": "نوع ملف"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "قالب لإنشاء كائنات",
+            "ar": "الإجابة الصحيحة: قالب لإنشاء كائنات"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_advanced_l2"
+    },
+    {
+      "id": "q_py_advanced_l3",
+      "title": {
+        "en": "اختبار المُنشئ",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_py_advanced_l3_1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما دور __init__؟",
+            "ar": "ما دور __init__؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تهيئة الكائن",
+                "ar": "تهيئة الكائن"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "حذف الصنف",
+                "ar": "حذف الصنف"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "استيراد مكتبة",
+                "ar": "استيراد مكتبة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تهيئة الكائن",
+            "ar": "الإجابة الصحيحة: تهيئة الكائن"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_advanced_l3"
+    },
+    {
+      "id": "q_py_advanced_l4",
+      "title": {
+        "en": "اختبار الوراثة",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_py_advanced_l4_1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "من أي صنف يرث Dog؟",
+            "ar": "من أي صنف يرث Dog؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Animal",
+                "ar": "Animal"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "object فقط مباشرة في هذا المثال",
+                "ar": "object فقط مباشرة في هذا المثال"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "لا يرث",
+                "ar": "لا يرث"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Animal",
+            "ar": "الإجابة الصحيحة: Animal"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_advanced_l4"
+    },
+    {
+      "id": "q_py_advanced_l5",
+      "title": {
+        "en": "اختبار تعدد الأشكال",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_py_advanced_l5_1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الفكرة في أن لكل كائن speak مختلفة؟",
+            "ar": "ما الفكرة في أن لكل كائن speak مختلفة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تعدد الأشكال",
+                "ar": "تعدد الأشكال"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تحويل الأنواع",
+                "ar": "تحويل الأنواع"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "التكرار",
+                "ar": "التكرار"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تعدد الأشكال",
+            "ar": "الإجابة الصحيحة: تعدد الأشكال"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_advanced_l5"
+    },
+    {
+      "id": "q_py_advanced_l6",
+      "title": {
+        "en": "اختبار التغليف",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_py_advanced_l6_1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ماذا يحقق التغليف؟",
+            "ar": "ماذا يحقق التغليف؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تنظيم الوصول إلى حالة الكائن",
+                "ar": "تنظيم الوصول إلى حالة الكائن"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تشغيل الخادم",
+                "ar": "تشغيل الخادم"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تحويل النص إلى رقم",
+                "ar": "تحويل النص إلى رقم"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تنظيم الوصول إلى حالة الكائن",
+            "ar": "الإجابة الصحيحة: تنظيم الوصول إلى حالة الكائن"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_advanced_l6"
+    },
+    {
+      "id": "q_py_advanced_l7",
+      "title": {
+        "en": "اختبار أصناف البيانات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_py_advanced_l7_1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما المكتبة التي توفر dataclass؟",
+            "ar": "ما المكتبة التي توفر dataclass؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "dataclasses",
+                "ar": "dataclasses"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "asyncio",
+                "ar": "asyncio"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "re",
+                "ar": "re"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "dataclasses",
+            "ar": "الإجابة الصحيحة: dataclasses"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_advanced_l7"
+    },
+    {
+      "id": "q_py_advanced_l8",
+      "title": {
+        "en": "اختبار مديرو السياق",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_py_advanced_l8_1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الكلمة المستخدمة لتسليم التحكم داخل مدير السياق؟",
+            "ar": "ما الكلمة المستخدمة لتسليم التحكم داخل مدير السياق؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "yield",
+                "ar": "yield"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "break",
+                "ar": "break"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "global",
+                "ar": "global"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "yield",
+            "ar": "الإجابة الصحيحة: yield"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_advanced_l8"
+    },
+    {
+      "id": "q_py_advanced_l9",
+      "title": {
+        "en": "اختبار التعابير النمطية",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_py_advanced_l9_1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الذي يطابقه النمط \\d{4}؟",
+            "ar": "ما الذي يطابقه النمط \\d{4}؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "أربعة أرقام",
+                "ar": "أربعة أرقام"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "أربعة أحرف",
+                "ar": "أربعة أحرف"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "أي طول من النص",
+                "ar": "أي طول من النص"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "أربعة أرقام",
+            "ar": "الإجابة الصحيحة: أربعة أرقام"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_advanced_l9"
+    },
+    {
+      "id": "q_py_advanced_l10",
+      "title": {
+        "en": "اختبار اختبارات الوحدات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_py_advanced_l10_1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما وظيفة assertEqual؟",
+            "ar": "ما وظيفة assertEqual؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "التحقق من تساوي القيمتين",
+                "ar": "التحقق من تساوي القيمتين"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "إنشاء ملف",
+                "ar": "إنشاء ملف"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "قياس سرعة التنفيذ",
+                "ar": "قياس سرعة التنفيذ"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "التحقق من تساوي القيمتين",
+            "ar": "الإجابة الصحيحة: التحقق من تساوي القيمتين"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_advanced_l10"
+    },
+    {
+      "id": "py_q3",
+      "title": {
+        "en": "Q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 65,
+      "questions": [
+        {
+          "id": "e1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Constructor?",
+            "ar": "منشئ؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "__init__",
+                "ar": "__init__"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "__start__",
+                "ar": "__start__"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "__init__",
+            "ar": "__init__"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "py_advanced"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/python.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

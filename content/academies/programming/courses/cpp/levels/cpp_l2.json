@@ -1,0 +1,637 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "cpp_l2",
+  "courseId": "cpp",
+  "title": {
+    "en": "متوسط",
+    "ar": "متوسط"
+  },
+  "description": {
+    "en": "متوسط",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "cpp_l2-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "cpp_ls2a",
+          "title": {
+            "en": "القوالب",
+            "ar": "القوالب"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 18,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "القوالب",
+                  "ar": "تسمح Templates بكتابة دوال وأصناف عامة تعمل مع أنواع متعددة وقت الترجمة. يحدد المترجم النوع الفعلي عند الاستخدام، مما يوفر إعادة استخدام مع الحفاظ على فحص الأنواع. يمكن استخدام concepts في C++20 لتقييد الأنواع المقبولة وجعل رسائل الخطأ أوضح.\n\nلا تجعل القالب معقداً دون حاجة؛ أحياناً overload بسيط أو interface أوضح. انتبه إلى أن تعريفات templates غالباً يجب أن تكون متاحة للمترجم في موضع الاستخدام، لذلك توضع عادةً في headers."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "template <typename T>\nT maximum(T a, T b) { return a > b ? a : b; }"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cpp_ls2a"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_ls2b",
+          "title": {
+            "en": "تمرين متوسط",
+            "ar": "تمرين متوسط"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 18,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تمرين متوسط",
+                  "ar": "اكتب دالة قالب تجمع عناصر نطاق أو تقارن قيمتين من نوع واحد. اختبرها مع int وdouble وstring عندما تكون العمليات المطلوبة مدعومة، ثم جرّب نوعاً لا يدعم العملية لترى رسالة المترجم.\n\nاستخدم أسماء معاملات وأنواع واضحة، ولا تضف قيوداً مخفية داخل جسم القالب. في المشاريع الحديثة يمكن استخدام concepts لتوضيح المتطلبات مثل قابلية المقارنة، وبذلك يحصل المستهلك على رسالة خطأ أقرب إلى سبب المشكلة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "template <typename T>\nT maxOf(T a, T b) { return a < b ? b : a; }"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cpp_ls2b"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l2_move",
+          "title": {
+            "en": "Move Semantics",
+            "ar": "Move Semantics"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Move Semantics",
+                  "ar": "تسمح Move Semantics بنقل الموارد من كائن إلى آخر بدلاً من نسخها عندما يكون ذلك آمناً. تستخدم std::move لتحويل التعبير إلى rvalue reference، لكنها لا تنقل وحدها؛ يستقبلها move constructor أو move assignment المناسب.\n\nبعد النقل يبقى الكائن صالحاً لحالة محددة لكن لا تفترض محتواه السابق. استخدم النقل لتحسين أداء الأنواع التي تدير موارد كبيرة، ولا تضف move operations يدوياً إذا كانت القواعد الافتراضية كافية."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "std::string source = \"hello\";\nstd::string target = std::move(source);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cpp_l2_move"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l2_iterators",
+          "title": {
+            "en": "المكررات Iterators",
+            "ar": "المكررات Iterators"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "المكررات Iterators",
+                  "ar": "توفر Iterators واجهة موحدة للتنقل داخل الحاويات، وتستخدمها خوارزميات STL لقراءة العناصر أو تعديلها. يحدد نوع الحاوية العمليات المتاحة على المكرر؛ فليس كل iterator يدعم القفز العشوائي أو الرجوع للخلف.\n\nانتبه إلى إبطال المكررات عند تعديل الحاوية. استخدم erase بطريقة تعيد المكرر التالي، أو خوارزميات الإزالة المناسبة. لا تستخدم مكرراً بعد حذف العنصر الذي يشير إليه."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "for (auto it = values.begin(); it != values.end(); ++it) {\n  std::cout << *it;\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cpp_l2_iterators"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l2_lambdas",
+          "title": {
+            "en": "التعبيرات Lambda",
+            "ar": "التعبيرات Lambda"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "التعبيرات Lambda",
+                  "ar": "تسمح Lambda بكتابة دالة مجهولة محلية وتمريرها إلى خوارزمية مثل sort أو find_if. تحدد capture list المتغيرات التي تلتقطها من النطاق الخارجي بالقيمة أو المرجع. استخدم التقاطاً صريحاً حتى يكون اعتماد التعبير واضحاً.\n\nلا تلتقط متغيراً بالمرجع إذا كان عمر lambda سيتجاوز عمر ذلك المتغير. اجعل جسم lambda قصيراً؛ انقل المنطق المعقد إلى دالة مسماة قابلة للاختبار."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "auto isEven = [](int n) { return n % 2 == 0; };"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cpp_l2_lambdas"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l2_exceptions",
+          "title": {
+            "en": "الاستثناءات",
+            "ar": "الاستثناءات"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الاستثناءات",
+                  "ar": "تستخدم throw لإطلاق استثناء، وtry/catch للتعامل معه. مرر الاستثناءات القياسية أو أنواعاً مشتقة من std::exception، والتقطها غالباً عبر const reference لتجنب النسخ غير الضروري. لا تستخدم الاستثناءات للتحكم في الحالات الطبيعية المتكررة.\n\nلا تلتقط كل شيء ثم تتجاهله؛ عالج الخطأ أو أعد رميه. اجعل destructors آمنة من رمي الاستثناءات، واعتمد على RAII حتى تتحرر الموارد عند حدوث فشل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "try {\n  throw std::runtime_error(\"failure\");\n} catch (const std::exception& error) {\n  std::cerr << error.what();\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cpp_l2_exceptions"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_cpp_ls2a",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "قالب؟",
+            "ar": "قالب؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "template",
+                "ar": "template"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "css",
+                "ar": "css"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "template",
+            "ar": "template"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cpp_ls2a"
+    },
+    {
+      "id": "quiz_cpp_ls2b",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "t",
+          "type": "single_choice",
+          "prompt": {
+            "en": "هدف؟",
+            "ar": "هدف؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تطبيق عملي",
+                "ar": "تطبيق عملي"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل",
+                "ar": "تجاهل"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تطبيق عملي",
+            "ar": "تطبيق عملي"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cpp_ls2b"
+    },
+    {
+      "id": "quiz_cpp_l2_move",
+      "title": {
+        "en": "اختبار: Move Semantics",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cpp_l2_move",
+          "type": "single_choice",
+          "prompt": {
+            "en": "هل تنفذ std::move النقل بنفسها؟",
+            "ar": "هل تنفذ std::move النقل بنفسها؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "لا، تتيح اختيار عملية النقل المناسبة",
+                "ar": "لا، تتيح اختيار عملية النقل المناسبة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "نعم، تنسخ الذاكرة دائماً",
+                "ar": "نعم، تنسخ الذاكرة دائماً"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تحذف الكائن",
+                "ar": "تحذف الكائن"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لا، تتيح اختيار عملية النقل المناسبة",
+            "ar": "الإجابة الصحيحة: لا، تتيح اختيار عملية النقل المناسبة"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cpp_l2_move"
+    },
+    {
+      "id": "quiz_cpp_l2_iterators",
+      "title": {
+        "en": "اختبار: المكررات Iterators",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cpp_l2_iterators",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الذي يشير إليه iterator؟",
+            "ar": "ما الذي يشير إليه iterator؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "موضع عنصر داخل نطاق",
+                "ar": "موضع عنصر داخل نطاق"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "ملف تنفيذي",
+                "ar": "ملف تنفيذي"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "نوع مترجم",
+                "ar": "نوع مترجم"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "موضع عنصر داخل نطاق",
+            "ar": "الإجابة الصحيحة: موضع عنصر داخل نطاق"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cpp_l2_iterators"
+    },
+    {
+      "id": "quiz_cpp_l2_lambdas",
+      "title": {
+        "en": "اختبار: التعبيرات Lambda",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cpp_l2_lambdas",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أين تحدد Lambda المتغيرات التي تلتقطها؟",
+            "ar": "أين تحدد Lambda المتغيرات التي تلتقطها؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Capture list",
+                "ar": "Capture list"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "نوع الإرجاع فقط",
+                "ar": "نوع الإرجاع فقط"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "اسم الملف",
+                "ar": "اسم الملف"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Capture list",
+            "ar": "الإجابة الصحيحة: Capture list"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cpp_l2_lambdas"
+    },
+    {
+      "id": "quiz_cpp_l2_exceptions",
+      "title": {
+        "en": "اختبار: الاستثناءات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cpp_l2_exceptions",
+          "type": "single_choice",
+          "prompt": {
+            "en": "كيف يفضل التقاط std::exception؟",
+            "ar": "كيف يفضل التقاط std::exception؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "const reference",
+                "ar": "const reference"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "نسخة عبر pointer خام",
+                "ar": "نسخة عبر pointer خام"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "قيمة غير محددة",
+                "ar": "قيمة غير محددة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "const reference",
+            "ar": "الإجابة الصحيحة: const reference"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cpp_l2_exceptions"
+    },
+    {
+      "id": "cpp_q2",
+      "title": {
+        "en": "q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 60,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "template؟",
+            "ar": "template؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "قالب",
+                "ar": "قالب"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "لون",
+                "ar": "لون"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "قالب",
+            "ar": "قالب"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "cpp_l2"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/cpp.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

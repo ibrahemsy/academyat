@@ -1,0 +1,663 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "js_l2",
+  "courseId": "javascript",
+  "title": {
+    "en": "متوسط",
+    "ar": "متوسط"
+  },
+  "description": {
+    "en": "متوسط",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "js_l2-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "j2a",
+          "title": {
+            "en": "DOM",
+            "ar": "DOM"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "DOM",
+                  "ar": "يمثل DOM شجرة عناصر الصفحة التي ينشئها المتصفح من HTML. تستطيع JavaScript اختيار العناصر باستخدام querySelector أو querySelectorAll، ثم تعديل النصوص والخصائص وإضافة مستمعات الأحداث. افصل تعديل DOM عن منطق البيانات قدر الإمكان حتى يسهل اختبار التطبيق.\n\nعند عرض نص المستخدم، استخدم textContent بدلاً من إدخاله عبر innerHTML دون تنقية لتقليل خطر XSS. لا تبحث عن العناصر مراراً دون حاجة؛ احتفظ بالمرجع عندما يكون ذلك مناسباً، وتأكد من أن العنصر موجود قبل تعديل خصائصه."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "const heading = document.querySelector('h1');\nif (heading) heading.textContent = 'مرحباً';"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_j2a"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "j2b",
+          "title": {
+            "en": "غير المتزامن",
+            "ar": "غير المتزامن"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "غير المتزامن",
+                  "ar": "تتعامل JavaScript مع عمليات مثل الشبكة والمؤقتات بصورة غير متزامنة حتى لا تضطر الشيفرة إلى الانتظار بشكل متزامن. يمثل Promise نتيجة قد تنجح أو تفشل لاحقاً، وتوفر async وawait صياغة مقروءة للتعامل معها. عالج الأخطاء باستخدام try/catch ولا تفترض أن الطلب سينجح دائماً.\n\nعند تنفيذ عدة طلبات مستقلة، يمكن استخدام Promise.all لتشغيلها بالتوازي، بينما Promise.allSettled يعرض نتيجة كل طلب حتى عند فشل بعضها. أضف حالات تحميل وفشل وإعادة محاولة إلى واجهة المستخدم."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "async function loadCourses() {\n  try {\n    const response = await fetch('/api/courses');\n    if (!response.ok) throw new Error('HTTP error');\n    return await response.json();\n  } catch (error) {\n    console.error(error);\n    return [];\n  }\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_j2b"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "j2c",
+          "title": {
+            "en": "وحدات ES",
+            "ar": "وحدات ES"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "وحدات ES",
+                  "ar": "تقسم وحدات ES التطبيق إلى ملفات يمكن استيرادها وتصديرها. استخدم export لتوفير الدوال أو القيم التي تحتاجها الملفات الأخرى، وimport لاستهلاكها. تساعد الوحدات على تحديد واجهة كل ملف وتقليل المتغيرات العامة، وتجعل الاختبارات وإعادة الاستخدام أسهل.\n\nفضّل named exports عند مشاركة عدة عناصر من ملف واحد، واستخدم default export عندما يمثل الملف مكوناً رئيسياً واحداً. تجنب الدورات بين الوحدات لأنها قد تجعل ترتيب التهيئة معقداً. في المتصفح استخدم type=module أو أداة بناء تدير الاعتماديات."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "export const APP_VERSION = '1.0.0';\nexport function greet(name) { return `مرحباً ${name}`; }"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_j2c"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "js_l2_event_loop",
+          "title": {
+            "en": "حلقة الأحداث",
+            "ar": "حلقة الأحداث"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "حلقة الأحداث",
+                  "ar": "تعتمد JavaScript في بيئة المتصفح وNode.js على حلقة أحداث لإدارة العمل غير المتزامن. ينفذ الكود المتزامن أولاً، ثم تُعالج مهام microtask مثل استكمال Promise قبل بعض مهام الطابور الأخرى. فهم الترتيب يساعدك على تفسير اختلاف ترتيب console.log.\n\nلا يعني ذلك أن كل عمل ثقيل يصبح غير حاجب تلقائياً؛ الحسابات المكثفة قد تجمد واجهة المتصفح. استخدم Web Workers أو Workers في Node.js عندما تحتاج معالجة منفصلة، وصمم الواجهة لتستجيب أثناء انتظار عمليات الإدخال والإخراج."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "console.log('A');\nPromise.resolve().then(() => console.log('B'));\nconsole.log('C');"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_js_l2_event_loop"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "js_l2_fetch_api",
+          "title": {
+            "en": "استخدام Fetch API",
+            "ar": "استخدام Fetch API"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "استخدام Fetch API",
+                  "ar": "تستخدم fetch لإرسال طلبات HTTP وإرجاع Promise للاستجابة. لا تعتبر وصول Response نجاحاً تلقائياً؛ افحص response.ok أو status لأن حالات مثل 404 لا ترفض Promise وحدها. بعد ذلك حلل JSON مع معالجة احتمال فشل التحويل أو غياب الحقول.\n\nضع عنوان الخدمة في إعداد مناسب للبيئة، ولا تخزن أسراراً في شيفرة المتصفح. أضف معالجة لانقطاع الشبكة ومهلة الطلب، واعرض حالة تحميل ورسالة قابلة للفهم بدلاً من ترك المستخدم ينتظر دون تفسير."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "const response = await fetch('/api/courses');\nif (!response.ok) throw new Error('Request failed');\nconst courses = await response.json();"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_js_l2_fetch_api"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "js_l2_storage",
+          "title": {
+            "en": "التخزين في المتصفح",
+            "ar": "التخزين في المتصفح"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "التخزين في المتصفح",
+                  "ar": "يوفر localStorage تخزيناً نصياً يبقى بعد إغلاق المتصفح، بينما sessionStorage مرتبط بجلسة التصفح. كلاهما متزامن ومناسب لقيم صغيرة غير حساسة، وليس لملفات كبيرة أو أسرار. استخدم JSON.stringify وJSON.parse عند تخزين بنى بيانات بسيطة.\n\nقد يمنع المتصفح التخزين أو يمسحه المستخدم، لذلك تعامل مع فشل القراءة والكتابة. لا تحفظ رموز وصول طويلة العمر أو بيانات شخصية حساسة دون دراسة مخاطر XSS وسياسة حماية مناسبة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "localStorage.setItem('theme', 'dark');\nconst theme = localStorage.getItem('theme');"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_js_l2_storage"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_j2a",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "اختيار عنصر؟",
+            "ar": "اختيار عنصر؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "querySelector",
+                "ar": "querySelector"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "SQL",
+                "ar": "SQL"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "querySelector",
+            "ar": "querySelector"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "j2a"
+    },
+    {
+      "id": "quiz_j2b",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "جلب API؟",
+            "ar": "جلب API؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "fetch",
+                "ar": "fetch"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "mkdir",
+                "ar": "mkdir"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "fetch",
+            "ar": "fetch"
+          },
+          "points": 1.0
+        },
+        {
+          "id": "2",
+          "type": "single_choice",
+          "prompt": {
+            "en": "انتظار؟",
+            "ar": "انتظار؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "await",
+                "ar": "await"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "wait()",
+                "ar": "wait()"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "await",
+            "ar": "await"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "j2b"
+    },
+    {
+      "id": "quiz_j2c",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "تصدير؟",
+            "ar": "تصدير؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "export",
+                "ar": "export"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "require فقط",
+                "ar": "require فقط"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "export",
+            "ar": "export"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "j2c"
+    },
+    {
+      "id": "quiz_js_l2_event_loop",
+      "title": {
+        "en": "اختبار: حلقة الأحداث",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_js_l2_event_loop",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي ترتيب يظهر عادةً في المثال؟",
+            "ar": "أي ترتيب يظهر عادةً في المثال؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "A ثم C ثم B",
+                "ar": "A ثم C ثم B"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "A ثم B ثم C",
+                "ar": "A ثم B ثم C"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "B ثم A ثم C",
+                "ar": "B ثم A ثم C"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "A ثم C ثم B",
+            "ar": "الإجابة الصحيحة: A ثم C ثم B"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "js_l2_event_loop"
+    },
+    {
+      "id": "quiz_js_l2_fetch_api",
+      "title": {
+        "en": "اختبار: استخدام Fetch API",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_js_l2_fetch_api",
+          "type": "single_choice",
+          "prompt": {
+            "en": "هل ترفض fetch تلقائياً عند استجابة HTTP 404؟",
+            "ar": "هل ترفض fetch تلقائياً عند استجابة HTTP 404؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "لا، يجب فحص response.ok",
+                "ar": "لا، يجب فحص response.ok"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "نعم دائماً",
+                "ar": "نعم دائماً"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "فقط إذا كان JSON فارغاً",
+                "ar": "فقط إذا كان JSON فارغاً"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لا، يجب فحص response.ok",
+            "ar": "الإجابة الصحيحة: لا، يجب فحص response.ok"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "js_l2_fetch_api"
+    },
+    {
+      "id": "quiz_js_l2_storage",
+      "title": {
+        "en": "اختبار: التخزين في المتصفح",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_js_l2_storage",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما نوع القيم الذي يخزنه localStorage مباشرة؟",
+            "ar": "ما نوع القيم الذي يخزنه localStorage مباشرة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "نصوص",
+                "ar": "نصوص"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "كائنات JavaScript مباشرة",
+                "ar": "كائنات JavaScript مباشرة"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "دوال",
+                "ar": "دوال"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "نصوص",
+            "ar": "الإجابة الصحيحة: نصوص"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "js_l2_storage"
+    },
+    {
+      "id": "js_q2",
+      "title": {
+        "en": "q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 60,
+      "questions": [
+        {
+          "id": "1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "fetch؟",
+            "ar": "fetch؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "جلب API",
+                "ar": "جلب API"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "حذف ملفات",
+                "ar": "حذف ملفات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "جلب API",
+            "ar": "جلب API"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "js_l2"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/javascript.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

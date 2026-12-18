@@ -1,0 +1,1526 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "swift_level_3",
+  "courseId": "swift",
+  "title": {
+    "en": "Intermediate",
+    "ar": "متوسط"
+  },
+  "description": {
+    "en": "التطبيق",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "swift_level_3-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "swift_l3_d1",
+          "title": {
+            "en": "البرمجة الكائنية والوظيفية",
+            "ar": "البرمجة الكائنية والوظيفية"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "البرمجة الكائنية والوظيفية",
+                  "ar": "يتناول هذا الدرس **البرمجة الكائنية والوظيفية** ضمن لغة Swift. يوضح دور المكوّن أو المكتبة في التطبيق، وكيفية استخدامها بطريقة منظمة وقابلة للاختبار.\n\n**أهداف التعلم**\n- فهم المصطلحات والوظائف الأساسية.\n- تطبيق مثال عملي صغير.\n- التحقق من النتائج ومعالجة الأخطاء.\n\n**خطوات التنفيذ**\n1. أنشئ مشروعاً تجريبياً بإصدارات متوافقة.\n2. افصل إعدادات البيئة عن منطق التطبيق.\n3. نفّذ المثال ثم اختبر حالات مختلفة.\n4. راجع السجلات والتحذيرات وأداء التطبيق.\n5. أضف اختباراً للحالة الأساسية وحالة الخطأ.\n\n**مثال تطبيقي**\n```\nimport Foundation\n\nstruct Example {\n    let topic = \"البرمجة الكائنية والوظيفية\"\n}\nprint(Example().topic)\n```\n\n**ممارسات سليمة**\nاستخدم أقل صلاحية لازمة، وتحقق من البيانات قبل عرضها أو تخزينها، ولا تضع الأسرار في المستودع. افصل المكونات لتسهيل الاختبار والصيانة.\n\n**تمرين**\nطبّق البرمجة الكائنية والوظيفية ضمن مشروع صغير، ثم أضف اختباراً يثبت السلوك المتوقع.\n\n**معيار الإتقان**\nتستطيع شرح دور المكون، وتشغيل المثال، واختبار حالة ناجحة وأخرى غير ناجحة، وتوثيق طريقة التشغيل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "import Foundation\n\nstruct Example {\n    let topic = \"البرمجة الكائنية والوظيفية\"\n}\nprint(Example().topic)"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "swift_l3_d1_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "swift_l3_d2",
+          "title": {
+            "en": "Classes وInheritance",
+            "ar": "Classes وInheritance"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Classes وInheritance",
+                  "ar": "يتناول هذا الدرس **Classes وInheritance** ضمن لغة Swift. يوضح دور المكوّن أو المكتبة في التطبيق، وكيفية استخدامها بطريقة منظمة وقابلة للاختبار.\n\n**أهداف التعلم**\n- فهم المصطلحات والوظائف الأساسية.\n- تطبيق مثال عملي صغير.\n- التحقق من النتائج ومعالجة الأخطاء.\n\n**خطوات التنفيذ**\n1. أنشئ مشروعاً تجريبياً بإصدارات متوافقة.\n2. افصل إعدادات البيئة عن منطق التطبيق.\n3. نفّذ المثال ثم اختبر حالات مختلفة.\n4. راجع السجلات والتحذيرات وأداء التطبيق.\n5. أضف اختباراً للحالة الأساسية وحالة الخطأ.\n\n**مثال تطبيقي**\n```\nimport Foundation\n\nstruct Example {\n    let topic = \"Classes وInheritance\"\n}\nprint(Example().topic)\n```\n\n**ممارسات سليمة**\nاستخدم أقل صلاحية لازمة، وتحقق من البيانات قبل عرضها أو تخزينها، ولا تضع الأسرار في المستودع. افصل المكونات لتسهيل الاختبار والصيانة.\n\n**تمرين**\nطبّق Classes وInheritance ضمن مشروع صغير، ثم أضف اختباراً يثبت السلوك المتوقع.\n\n**معيار الإتقان**\nتستطيع شرح دور المكون، وتشغيل المثال، واختبار حالة ناجحة وأخرى غير ناجحة، وتوثيق طريقة التشغيل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "import Foundation\n\nstruct Example {\n    let topic = \"Classes وInheritance\"\n}\nprint(Example().topic)"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "swift_l3_d2_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "swift_l3_d3",
+          "title": {
+            "en": "Protocols",
+            "ar": "Protocols"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Protocols",
+                  "ar": "يتناول هذا الدرس **Protocols** ضمن لغة Swift. يوضح دور المكوّن أو المكتبة في التطبيق، وكيفية استخدامها بطريقة منظمة وقابلة للاختبار.\n\n**أهداف التعلم**\n- فهم المصطلحات والوظائف الأساسية.\n- تطبيق مثال عملي صغير.\n- التحقق من النتائج ومعالجة الأخطاء.\n\n**خطوات التنفيذ**\n1. أنشئ مشروعاً تجريبياً بإصدارات متوافقة.\n2. افصل إعدادات البيئة عن منطق التطبيق.\n3. نفّذ المثال ثم اختبر حالات مختلفة.\n4. راجع السجلات والتحذيرات وأداء التطبيق.\n5. أضف اختباراً للحالة الأساسية وحالة الخطأ.\n\n**مثال تطبيقي**\n```\nimport Foundation\n\nstruct Example {\n    let topic = \"Protocols\"\n}\nprint(Example().topic)\n```\n\n**ممارسات سليمة**\nاستخدم أقل صلاحية لازمة، وتحقق من البيانات قبل عرضها أو تخزينها، ولا تضع الأسرار في المستودع. افصل المكونات لتسهيل الاختبار والصيانة.\n\n**تمرين**\nطبّق Protocols ضمن مشروع صغير، ثم أضف اختباراً يثبت السلوك المتوقع.\n\n**معيار الإتقان**\nتستطيع شرح دور المكون، وتشغيل المثال، واختبار حالة ناجحة وأخرى غير ناجحة، وتوثيق طريقة التشغيل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "import Foundation\n\nstruct Example {\n    let topic = \"Protocols\"\n}\nprint(Example().topic)"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "swift_l3_d3_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "swift_l3_d4",
+          "title": {
+            "en": "Extensions",
+            "ar": "Extensions"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Extensions",
+                  "ar": "يتناول هذا الدرس **Extensions** ضمن لغة Swift. يوضح دور المكوّن أو المكتبة في التطبيق، وكيفية استخدامها بطريقة منظمة وقابلة للاختبار.\n\n**أهداف التعلم**\n- فهم المصطلحات والوظائف الأساسية.\n- تطبيق مثال عملي صغير.\n- التحقق من النتائج ومعالجة الأخطاء.\n\n**خطوات التنفيذ**\n1. أنشئ مشروعاً تجريبياً بإصدارات متوافقة.\n2. افصل إعدادات البيئة عن منطق التطبيق.\n3. نفّذ المثال ثم اختبر حالات مختلفة.\n4. راجع السجلات والتحذيرات وأداء التطبيق.\n5. أضف اختباراً للحالة الأساسية وحالة الخطأ.\n\n**مثال تطبيقي**\n```\nimport Foundation\n\nstruct Example {\n    let topic = \"Extensions\"\n}\nprint(Example().topic)\n```\n\n**ممارسات سليمة**\nاستخدم أقل صلاحية لازمة، وتحقق من البيانات قبل عرضها أو تخزينها، ولا تضع الأسرار في المستودع. افصل المكونات لتسهيل الاختبار والصيانة.\n\n**تمرين**\nطبّق Extensions ضمن مشروع صغير، ثم أضف اختباراً يثبت السلوك المتوقع.\n\n**معيار الإتقان**\nتستطيع شرح دور المكون، وتشغيل المثال، واختبار حالة ناجحة وأخرى غير ناجحة، وتوثيق طريقة التشغيل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "import Foundation\n\nstruct Example {\n    let topic = \"Extensions\"\n}\nprint(Example().topic)"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "swift_l3_d4_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "swift_l3_d5",
+          "title": {
+            "en": "Closures",
+            "ar": "Closures"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Closures",
+                  "ar": "يتناول هذا الدرس **Closures** ضمن لغة Swift. يوضح دور المكوّن أو المكتبة في التطبيق، وكيفية استخدامها بطريقة منظمة وقابلة للاختبار.\n\n**أهداف التعلم**\n- فهم المصطلحات والوظائف الأساسية.\n- تطبيق مثال عملي صغير.\n- التحقق من النتائج ومعالجة الأخطاء.\n\n**خطوات التنفيذ**\n1. أنشئ مشروعاً تجريبياً بإصدارات متوافقة.\n2. افصل إعدادات البيئة عن منطق التطبيق.\n3. نفّذ المثال ثم اختبر حالات مختلفة.\n4. راجع السجلات والتحذيرات وأداء التطبيق.\n5. أضف اختباراً للحالة الأساسية وحالة الخطأ.\n\n**مثال تطبيقي**\n```\nimport Foundation\n\nstruct Example {\n    let topic = \"Closures\"\n}\nprint(Example().topic)\n```\n\n**ممارسات سليمة**\nاستخدم أقل صلاحية لازمة، وتحقق من البيانات قبل عرضها أو تخزينها، ولا تضع الأسرار في المستودع. افصل المكونات لتسهيل الاختبار والصيانة.\n\n**تمرين**\nطبّق Closures ضمن مشروع صغير، ثم أضف اختباراً يثبت السلوك المتوقع.\n\n**معيار الإتقان**\nتستطيع شرح دور المكون، وتشغيل المثال، واختبار حالة ناجحة وأخرى غير ناجحة، وتوثيق طريقة التشغيل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "import Foundation\n\nstruct Example {\n    let topic = \"Closures\"\n}\nprint(Example().topic)"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "swift_l3_d5_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "swift_l3_d6",
+          "title": {
+            "en": "Generics",
+            "ar": "Generics"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Generics",
+                  "ar": "يتناول هذا الدرس **Generics** ضمن لغة Swift. يوضح دور المكوّن أو المكتبة في التطبيق، وكيفية استخدامها بطريقة منظمة وقابلة للاختبار.\n\n**أهداف التعلم**\n- فهم المصطلحات والوظائف الأساسية.\n- تطبيق مثال عملي صغير.\n- التحقق من النتائج ومعالجة الأخطاء.\n\n**خطوات التنفيذ**\n1. أنشئ مشروعاً تجريبياً بإصدارات متوافقة.\n2. افصل إعدادات البيئة عن منطق التطبيق.\n3. نفّذ المثال ثم اختبر حالات مختلفة.\n4. راجع السجلات والتحذيرات وأداء التطبيق.\n5. أضف اختباراً للحالة الأساسية وحالة الخطأ.\n\n**مثال تطبيقي**\n```\nimport Foundation\n\nstruct Example {\n    let topic = \"Generics\"\n}\nprint(Example().topic)\n```\n\n**ممارسات سليمة**\nاستخدم أقل صلاحية لازمة، وتحقق من البيانات قبل عرضها أو تخزينها، ولا تضع الأسرار في المستودع. افصل المكونات لتسهيل الاختبار والصيانة.\n\n**تمرين**\nطبّق Generics ضمن مشروع صغير، ثم أضف اختباراً يثبت السلوك المتوقع.\n\n**معيار الإتقان**\nتستطيع شرح دور المكون، وتشغيل المثال، واختبار حالة ناجحة وأخرى غير ناجحة، وتوثيق طريقة التشغيل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "import Foundation\n\nstruct Example {\n    let topic = \"Generics\"\n}\nprint(Example().topic)"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "swift_l3_d6_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "swift_l3_d7",
+          "title": {
+            "en": "Error Handling",
+            "ar": "Error Handling"
+          },
+          "order": 7000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Error Handling",
+                  "ar": "يتناول هذا الدرس **Error Handling** ضمن لغة Swift. يوضح دور المكوّن أو المكتبة في التطبيق، وكيفية استخدامها بطريقة منظمة وقابلة للاختبار.\n\n**أهداف التعلم**\n- فهم المصطلحات والوظائف الأساسية.\n- تطبيق مثال عملي صغير.\n- التحقق من النتائج ومعالجة الأخطاء.\n\n**خطوات التنفيذ**\n1. أنشئ مشروعاً تجريبياً بإصدارات متوافقة.\n2. افصل إعدادات البيئة عن منطق التطبيق.\n3. نفّذ المثال ثم اختبر حالات مختلفة.\n4. راجع السجلات والتحذيرات وأداء التطبيق.\n5. أضف اختباراً للحالة الأساسية وحالة الخطأ.\n\n**مثال تطبيقي**\n```\nimport Foundation\n\nstruct Example {\n    let topic = \"Error Handling\"\n}\nprint(Example().topic)\n```\n\n**ممارسات سليمة**\nاستخدم أقل صلاحية لازمة، وتحقق من البيانات قبل عرضها أو تخزينها، ولا تضع الأسرار في المستودع. افصل المكونات لتسهيل الاختبار والصيانة.\n\n**تمرين**\nطبّق Error Handling ضمن مشروع صغير، ثم أضف اختباراً يثبت السلوك المتوقع.\n\n**معيار الإتقان**\nتستطيع شرح دور المكون، وتشغيل المثال، واختبار حالة ناجحة وأخرى غير ناجحة، وتوثيق طريقة التشغيل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "import Foundation\n\nstruct Example {\n    let topic = \"Error Handling\"\n}\nprint(Example().topic)"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "swift_l3_d7_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "swift_l3_d1_quiz",
+      "title": {
+        "en": "اختبار البرمجة الكائنية والوظيفية",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "swift_l3_d1_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تنفيذ البرمجة الكائنية والوظيفية؟",
+            "ar": "ما الممارسة الصحيحة عند تنفيذ البرمجة الكائنية والوظيفية؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "swift_l3_d1"
+    },
+    {
+      "id": "swift_l3_d2_quiz",
+      "title": {
+        "en": "اختبار Classes وInheritance",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "swift_l3_d2_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تنفيذ Classes وInheritance؟",
+            "ar": "ما الممارسة الصحيحة عند تنفيذ Classes وInheritance؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "swift_l3_d2"
+    },
+    {
+      "id": "swift_l3_d3_quiz",
+      "title": {
+        "en": "اختبار Protocols",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "swift_l3_d3_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تنفيذ Protocols؟",
+            "ar": "ما الممارسة الصحيحة عند تنفيذ Protocols؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "swift_l3_d3"
+    },
+    {
+      "id": "swift_l3_d4_quiz",
+      "title": {
+        "en": "اختبار Extensions",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "swift_l3_d4_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تنفيذ Extensions؟",
+            "ar": "ما الممارسة الصحيحة عند تنفيذ Extensions؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "swift_l3_d4"
+    },
+    {
+      "id": "swift_l3_d5_quiz",
+      "title": {
+        "en": "اختبار Closures",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "swift_l3_d5_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تنفيذ Closures؟",
+            "ar": "ما الممارسة الصحيحة عند تنفيذ Closures؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "swift_l3_d5"
+    },
+    {
+      "id": "swift_l3_d6_quiz",
+      "title": {
+        "en": "اختبار Generics",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "swift_l3_d6_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تنفيذ Generics؟",
+            "ar": "ما الممارسة الصحيحة عند تنفيذ Generics؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "swift_l3_d6"
+    },
+    {
+      "id": "swift_l3_d7_quiz",
+      "title": {
+        "en": "اختبار Error Handling",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "swift_l3_d7_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تنفيذ Error Handling؟",
+            "ar": "ما الممارسة الصحيحة عند تنفيذ Error Handling؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "swift_l3_d7"
+    },
+    {
+      "id": "swift_exam_3",
+      "title": {
+        "en": "Advanced",
+        "ar": "اختبار متقدم"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "swift_exam_3_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Tuples: ما الممارسة الصحيحة عند تنفيذ Tuples؟",
+            "ar": "Tuples: ما الممارسة الصحيحة عند تنفيذ Tuples؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        },
+        {
+          "id": "swift_exam_3_q2",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Optionals: ما الممارسة الصحيحة عند تنفيذ Optionals؟",
+            "ar": "Optionals: ما الممارسة الصحيحة عند تنفيذ Optionals؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        },
+        {
+          "id": "swift_exam_3_q3",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Enums: ما الممارسة الصحيحة عند تنفيذ Enums؟",
+            "ar": "Enums: ما الممارسة الصحيحة عند تنفيذ Enums؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        },
+        {
+          "id": "swift_exam_3_q4",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Structs: ما الممارسة الصحيحة عند تنفيذ Structs؟",
+            "ar": "Structs: ما الممارسة الصحيحة عند تنفيذ Structs؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        },
+        {
+          "id": "swift_exam_3_q5",
+          "type": "single_choice",
+          "prompt": {
+            "en": "البرمجة الكائنية والوظيفية: ما الممارسة الصحيحة عند تنفيذ البرمجة الكائنية والوظيفية؟",
+            "ar": "البرمجة الكائنية والوظيفية: ما الممارسة الصحيحة عند تنفيذ البرمجة الكائنية والوظيفية؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        },
+        {
+          "id": "swift_exam_3_q6",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Classes وInheritance: ما الممارسة الصحيحة عند تنفيذ Classes وInheritance؟",
+            "ar": "Classes وInheritance: ما الممارسة الصحيحة عند تنفيذ Classes وInheritance؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        },
+        {
+          "id": "swift_exam_3_q7",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Protocols: ما الممارسة الصحيحة عند تنفيذ Protocols؟",
+            "ar": "Protocols: ما الممارسة الصحيحة عند تنفيذ Protocols؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        },
+        {
+          "id": "swift_exam_3_q8",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Extensions: ما الممارسة الصحيحة عند تنفيذ Extensions؟",
+            "ar": "Extensions: ما الممارسة الصحيحة عند تنفيذ Extensions؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        },
+        {
+          "id": "swift_exam_3_q9",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Closures: ما الممارسة الصحيحة عند تنفيذ Closures؟",
+            "ar": "Closures: ما الممارسة الصحيحة عند تنفيذ Closures؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        },
+        {
+          "id": "swift_exam_3_q10",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Generics: ما الممارسة الصحيحة عند تنفيذ Generics؟",
+            "ar": "Generics: ما الممارسة الصحيحة عند تنفيذ Generics؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "swift_level_3"
+    },
+    {
+      "id": "swift_exam_4",
+      "title": {
+        "en": "Final",
+        "ar": "الاختبار النهائي"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "swift_exam_4_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Classes وInheritance: ما الممارسة الصحيحة عند تنفيذ Classes وInheritance؟",
+            "ar": "Classes وInheritance: ما الممارسة الصحيحة عند تنفيذ Classes وInheritance؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        },
+        {
+          "id": "swift_exam_4_q2",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Protocols: ما الممارسة الصحيحة عند تنفيذ Protocols؟",
+            "ar": "Protocols: ما الممارسة الصحيحة عند تنفيذ Protocols؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        },
+        {
+          "id": "swift_exam_4_q3",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Extensions: ما الممارسة الصحيحة عند تنفيذ Extensions؟",
+            "ar": "Extensions: ما الممارسة الصحيحة عند تنفيذ Extensions؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        },
+        {
+          "id": "swift_exam_4_q4",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Closures: ما الممارسة الصحيحة عند تنفيذ Closures؟",
+            "ar": "Closures: ما الممارسة الصحيحة عند تنفيذ Closures؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        },
+        {
+          "id": "swift_exam_4_q5",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Generics: ما الممارسة الصحيحة عند تنفيذ Generics؟",
+            "ar": "Generics: ما الممارسة الصحيحة عند تنفيذ Generics؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        },
+        {
+          "id": "swift_exam_4_q6",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Error Handling: ما الممارسة الصحيحة عند تنفيذ Error Handling؟",
+            "ar": "Error Handling: ما الممارسة الصحيحة عند تنفيذ Error Handling؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        },
+        {
+          "id": "swift_exam_4_q7",
+          "type": "single_choice",
+          "prompt": {
+            "en": "الميزات المتقدمة: ما الممارسة الصحيحة عند تنفيذ الميزات المتقدمة؟",
+            "ar": "الميزات المتقدمة: ما الممارسة الصحيحة عند تنفيذ الميزات المتقدمة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        },
+        {
+          "id": "swift_exam_4_q8",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Property Wrappers: ما الممارسة الصحيحة عند تنفيذ Property Wrappers؟",
+            "ar": "Property Wrappers: ما الممارسة الصحيحة عند تنفيذ Property Wrappers؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        },
+        {
+          "id": "swift_exam_4_q9",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Result وDo-Catch: ما الممارسة الصحيحة عند تنفيذ Result وDo-Catch؟",
+            "ar": "Result وDo-Catch: ما الممارسة الصحيحة عند تنفيذ Result وDo-Catch؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        },
+        {
+          "id": "swift_exam_4_q10",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Concurrency وasync/await: ما الممارسة الصحيحة عند تنفيذ Concurrency وasync/await؟",
+            "ar": "Concurrency وasync/await: ما الممارسة الصحيحة عند تنفيذ Concurrency وasync/await؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "swift_level_3"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/swift.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

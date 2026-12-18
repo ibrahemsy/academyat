@@ -1,0 +1,630 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "js_l4",
+  "courseId": "javascript",
+  "title": {
+    "en": "احترافي",
+    "ar": "احترافي"
+  },
+  "description": {
+    "en": "احترافي",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "js_l4-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "j4a",
+          "title": {
+            "en": "الإغلاقات Closures",
+            "ar": "الإغلاقات Closures"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الإغلاقات Closures",
+                  "ar": "يحدث Closure عندما تحتفظ دالة بإمكانية الوصول إلى متغيرات النطاق الذي أنشئت فيه حتى بعد انتهاء تنفيذ الدالة الخارجية. تستخدم الإغلاقات لبناء عدادات خاصة، وإنشاء دوال مهيأة، وحفظ حالة داخلية دون كشفها كمتغير عام.\n\nانتبه إلى أن الإغلاق يحتفظ بالمراجع التي يحتاجها؛ لذلك قد يؤدي الاحتفاظ بدالة لفترة طويلة إلى إبقاء بيانات كبيرة في الذاكرة. استخدمه عندما يحسن العزل والوضوح، ولا تحوله إلى بديل معقد عن كائن بسيط أو وحدة واضحة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "function makeCounter() {\n  let count = 0;\n  return () => ++count;\n}\nconst next = makeCounter();"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_j4a"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "j4b",
+          "title": {
+            "en": "Node.js",
+            "ar": "Node.js"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Node.js",
+                  "ar": "Node.js بيئة تشغيل JavaScript خارج المتصفح، وتستخدم لبناء خدمات HTTP وأدوات سطر الأوامر والمهام الخلفية. توفر وحدات مثل fs وpath وhttp، كما يتيح npm استخدام مكتبات النظام البيئي. افهم نموذج الإدخال والإخراج غير المتزامن، ولا تنفذ حسابات ثقيلة على حلقة الأحداث الرئيسية.\n\nابدأ بخادم صغير، ثم أضف معالجة للطلبات والتحقق من المدخلات وتسجيل الأخطاء. لا تعرض أسرار البيئة أو stack traces للعميل. استخدم إصدارات مدعومة من Node.js، وثبّت الاعتماديات بإصدار مقفل في بيئة الإنتاج."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "import { createServer } from 'node:http';\ncreateServer((req, res) => {\n  res.end('Hello from Node.js');\n}).listen(3000);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_j4b"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "j4c",
+          "title": {
+            "en": "الأمان في الواجهة",
+            "ar": "الأمان في الواجهة"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الأمان في الواجهة",
+                  "ar": "يجب اعتبار كل مدخل من المستخدم أو الخادم غير موثوق حتى يتم التحقق منه. تجنب eval وinnerHTML مع النصوص غير المنقحة، ولا تخزن مفاتيح API السرية في ملفات JavaScript التي تصل إلى المتصفح. تحقق من الصلاحيات على الخادم؛ إخفاء زر في الواجهة لا يمنع استدعاء endpoint مباشرة.\n\nافهم مخاطر XSS وCSRF وتسريب الجلسات، واستخدم HTTPS وخصائص Cookie المناسبة مثل HttpOnly وSecure وSameSite بحسب تصميم المصادقة. حدّث الاعتماديات وراجع تقارير الثغرات، واختبر مدخلات غير متوقعة وحالات الفشل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "element.textContent = untrustedText;"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_j4c"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "js_l4_security",
+          "title": {
+            "en": "أمن تطبيقات JavaScript",
+            "ar": "أمن تطبيقات JavaScript"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "أمن تطبيقات JavaScript",
+                  "ar": "تبدأ حماية التطبيق بالتحقق من المدخلات على الخادم وعدم الثقة ببيانات المتصفح. تجنب إدخال نص المستخدم عبر innerHTML دون تنقية، واستخدم textContent عند عرض نص عادي. افهم مخاطر XSS وCSRF وإدارة الجلسات، وطبّق سياسات CSP وخصائص الكوكيز المناسبة بحسب بنية التطبيق.\n\nلا تضع مفاتيح API السرية في ملفات JavaScript العامة، فكل ما يصل إلى المتصفح يمكن للمستخدم قراءته. خزّن الأسرار في الخادم، وقلل صلاحيات الرموز، وحدّث الاعتماديات باستمرار."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "element.textContent = userInput;"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_js_l4_security"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "js_l4_typescript",
+          "title": {
+            "en": "الانتقال إلى TypeScript",
+            "ar": "الانتقال إلى TypeScript"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الانتقال إلى TypeScript",
+                  "ar": "تضيف TypeScript نظام أنواع ساكناً يساعد على اكتشاف أخطاء كثيرة قبل التشغيل، ثم تُحوّل الشيفرة إلى JavaScript. ابدأ بتحديد أنواع البيانات والواجهات، واستفد من strict mode لتقليل القيم غير المحددة. الأنواع لا تتحقق تلقائياً من بيانات API وقت التشغيل؛ تحتاج تحققاً فعلياً عند حدود النظام.\n\nتجنب استخدام any كحل سريع دائم، واستخدم unknown عندما تكون البيانات غير موثوقة ثم تحقق منها قبل الاستعمال. اجعل أنواع الدوال والنماذج واضحة، ولا تخلط بين type checking والتحقق من صحة البيانات الفعلية."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "type Course = { id: string; title: string };\nconst course: Course = { id: 'js', title: 'JavaScript' };"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_js_l4_typescript"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "js_l4_build_deploy",
+          "title": {
+            "en": "البناء والنشر",
+            "ar": "البناء والنشر"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "البناء والنشر",
+                  "ar": "تستخدم أدوات البناء مثل Vite أو Webpack لتحويل الشيفرة وإدارة الأصول وتحسين الحزم. افصل إعدادات التطوير والإنتاج، وقلل حجم الملفات عبر إزالة الشيفرة غير المستخدمة وتقسيم الحزم عند الحاجة. لا تعتبر نجاح البناء دليلاً على صحة كل مسار استخدام؛ شغّل الاختبارات واختبر النسخة الناتجة.\n\nاضبط متغيرات البيئة وفق منصة النشر، ولا تضع أسراراً في متغيرات عامة تصل إلى العميل. راجع خرائط المصدر وسجلات الأخطاء وسياسة التخزين المؤقت، واختبر التحديثات والرجوع إلى إصدار سابق عند حدوث مشكلة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "npm run build\nnpm run preview"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_js_l4_build_deploy"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_j4a",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Closure؟",
+            "ar": "Closure؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "نطاق محفوظ",
+                "ar": "نطاق محفوظ"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "خطأ نحوي",
+                "ar": "خطأ نحوي"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "نطاق محفوظ",
+            "ar": "نطاق محفوظ"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "j4a"
+    },
+    {
+      "id": "quiz_j4b",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "JS على الخادم؟",
+            "ar": "JS على الخادم؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Node.js",
+                "ar": "Node.js"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "only browser",
+                "ar": "only browser"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Node.js",
+            "ar": "Node.js"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "j4b"
+    },
+    {
+      "id": "quiz_j4c",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أسرار في الفرونت؟",
+            "ar": "أسرار في الفرونت؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "لا",
+                "ar": "لا"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "نعم دائماً",
+                "ar": "نعم دائماً"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لا",
+            "ar": "لا"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "j4c"
+    },
+    {
+      "id": "quiz_js_l4_security",
+      "title": {
+        "en": "اختبار: أمن تطبيقات JavaScript",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_js_l4_security",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الطريقة الأكثر أماناً لعرض نص مستخدم عادي؟",
+            "ar": "ما الطريقة الأكثر أماناً لعرض نص مستخدم عادي؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "textContent",
+                "ar": "textContent"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "innerHTML مباشرة",
+                "ar": "innerHTML مباشرة"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "eval",
+                "ar": "eval"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "textContent",
+            "ar": "الإجابة الصحيحة: textContent"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "js_l4_security"
+    },
+    {
+      "id": "quiz_js_l4_typescript",
+      "title": {
+        "en": "اختبار: الانتقال إلى TypeScript",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_js_l4_typescript",
+          "type": "single_choice",
+          "prompt": {
+            "en": "هل تتحقق TypeScript من بيانات API وقت التشغيل تلقائياً؟",
+            "ar": "هل تتحقق TypeScript من بيانات API وقت التشغيل تلقائياً؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "لا، يلزم تحقق وقت التشغيل",
+                "ar": "لا، يلزم تحقق وقت التشغيل"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "نعم دائماً",
+                "ar": "نعم دائماً"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "فقط في وضع التطوير",
+                "ar": "فقط في وضع التطوير"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لا، يلزم تحقق وقت التشغيل",
+            "ar": "الإجابة الصحيحة: لا، يلزم تحقق وقت التشغيل"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "js_l4_typescript"
+    },
+    {
+      "id": "quiz_js_l4_build_deploy",
+      "title": {
+        "en": "اختبار: البناء والنشر",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_js_l4_build_deploy",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الهدف الأساسي من build؟",
+            "ar": "ما الهدف الأساسي من build؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "إنتاج ملفات جاهزة للنشر",
+                "ar": "إنتاج ملفات جاهزة للنشر"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "حذف ملفات المصدر عشوائياً",
+                "ar": "حذف ملفات المصدر عشوائياً"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تثبيت نظام التشغيل",
+                "ar": "تثبيت نظام التشغيل"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "إنتاج ملفات جاهزة للنشر",
+            "ar": "الإجابة الصحيحة: إنتاج ملفات جاهزة للنشر"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "js_l4_build_deploy"
+    },
+    {
+      "id": "js_final",
+      "title": {
+        "en": "final",
+        "ar": "الاختبار النهائي"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Closure؟",
+            "ar": "Closure؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "نطاق محفوظ",
+                "ar": "نطاق محفوظ"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "خطأ",
+                "ar": "خطأ"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "نطاق محفوظ",
+            "ar": "نطاق محفوظ"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "js_l4"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/javascript.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

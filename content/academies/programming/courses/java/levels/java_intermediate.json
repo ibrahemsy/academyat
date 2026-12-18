@@ -1,0 +1,644 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "java_intermediate",
+  "courseId": "java",
+  "title": {
+    "en": "Intermediate",
+    "ar": "متوسط"
+  },
+  "description": {
+    "en": "وراثة",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "java_intermediate-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "java_i1",
+          "title": {
+            "en": "الوراثة",
+            "ar": "الوراثة"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الوراثة",
+                  "ar": "تسمح الوراثة لصنف فرعي بإعادة استخدام سلوك صنف أساسي أو تخصيصه. تستخدم extends لوراثة صنف، وsuper للوصول إلى constructor أو سلوك الصنف الأب. لا تستخدم الوراثة لمجرد مشاركة بضعة أسطر؛ قد يكون التركيب Composition أبسط وأكثر مرونة.\n\nاحترم مبدأ الاستبدال: يجب أن يستطيع الصنف الفرعي أن يحل محل الأب دون كسر توقعات البرنامج. استخدم override بوضوح عند إعادة تعريف method، واختبر السلوك الفعلي للصنف الفرعي."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "class Dog extends Animal {\n  @Override\n  void speak() { System.out.println(\"Woof\"); }\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "qjv_i1"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_intermediate_polymorphism",
+          "title": {
+            "en": "تعدد الأشكال",
+            "ar": "تعدد الأشكال"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تعدد الأشكال",
+                  "ar": "يسمح تعدد الأشكال بالتعامل مع كائنات مختلفة عبر نوع أساسي أو واجهة مشتركة، مع تنفيذ كل كائن لسلوكه الخاص. يختار وقت التشغيل override المناسب للكائن الفعلي. هذه الخاصية تسهل إضافة أنواع جديدة دون تغيير كل المستهلكين.\n\nاستخدم polymorphism لتقليل شروط if المتكررة التي تفحص نوع الكائن. حافظ على عقد واضح للسلوك، واختبر كل تنفيذ منفرداً وكذلك تفاعله مع الكود الذي يعتمد على الواجهة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "List<Animal> animals = List.of(new Dog(), new Cat());\nfor (Animal animal : animals) animal.speak();"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_java_intermediate_polymorphism"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_intermediate_enums",
+          "title": {
+            "en": "التعدادات Enums",
+            "ar": "التعدادات Enums"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "التعدادات Enums",
+                  "ar": "تمثل enum مجموعة محدودة وثابتة من القيم المسماة، مثل حالات الطلب أو مستويات الصلاحية. هي أكثر أماناً من استخدام نصوص حرة لأن المترجم يستطيع التحقق من القيم. يمكن أن تحتوي enum حقولاً ومنشئات ودوالاً عند الحاجة.\n\nلا تستخدم ordinal لتخزين قيمة enum بشكل دائم؛ قد يتغير ترتيب القيم. استخدم اسماً أو رمزاً ثابتاً واضحاً إذا كانت القيمة ستخزن في قاعدة بيانات أو ترسل عبر API."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "enum OrderStatus { NEW, PAID, SHIPPED, CANCELLED }"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_java_intermediate_enums"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_intermediate_optional",
+          "title": {
+            "en": "التعامل مع القيم الغائبة",
+            "ar": "التعامل مع القيم الغائبة"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "التعامل مع القيم الغائبة",
+                  "ar": "يساعد Optional على التعبير عن احتمال غياب نتيجة، خصوصاً في واجهات ترجع قيمة قد لا توجد. استخدم ofNullable عندما قد تكون القيمة null، وorElse أو orElseGet لتوفير بديل. لا تستخدم Optional كنوع لكل حقل أو معامل دون سبب؛ الغرض منه توضيح نتيجة قد تكون غائبة.\n\nتجنب استدعاء get دون فحص وجود القيمة. استخدم map وflatMap لتحويل النتائج بطريقة متسلسلة، واجعل واجهة المستهلك تتعامل مع حالة الغياب صراحةً."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "Optional<User> user = repository.findById(id);\nString name = user.map(User::getName).orElse(\"غير معروف\");"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_java_intermediate_optional"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_intermediate_files",
+          "title": {
+            "en": "الملفات وNIO",
+            "ar": "الملفات وNIO"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الملفات وNIO",
+                  "ar": "توفر java.nio.file أدوات Path وFiles للتعامل مع الملفات والمجلدات. استخدم Path لتمثيل المسار وFiles لقراءة المحتوى أو كتابته أو فحص وجوده. فضّل try-with-resources عند استخدام streams أو readers حتى تُغلق الموارد حتى عند حدوث استثناء.\n\nتعامل مع ترميز النصوص صراحةً مثل UTF-8، ولا تفترض أن المسار موجود أو أن التطبيق يملك صلاحية الوصول إليه. تحقق من حجم الملف ومصدره قبل تحميل محتوى غير موثوق إلى الذاكرة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "Path path = Path.of(\"notes.txt\");\nFiles.writeString(path, \"Hello\", StandardCharsets.UTF_8);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_java_intermediate_files"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_intermediate_jdbc",
+          "title": {
+            "en": "الاتصال بقواعد البيانات JDBC",
+            "ar": "الاتصال بقواعد البيانات JDBC"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الاتصال بقواعد البيانات JDBC",
+                  "ar": "توفر JDBC واجهة قياسية للاتصال بقواعد البيانات وتنفيذ الاستعلامات من Java. أنشئ Connection من إعداد آمن، واستخدم PreparedStatement لتمرير القيم بدلاً من دمج النصوص. أغلق الموارد عبر try-with-resources، وتعامل مع SQLException برسالة وسجل مناسبين.\n\nفي التطبيقات الكبيرة استخدم connection pool بدلاً من إنشاء اتصال جديد لكل طلب. لا تضع بيانات الاتصال وكلمات المرور في المستودع، وامنح حساب قاعدة البيانات أقل الصلاحيات التي يحتاجها التطبيق."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "try (PreparedStatement ps = connection.prepareStatement(\n    \"SELECT name FROM students WHERE id = ?\")) {\n  ps.setLong(1, studentId);\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_java_intermediate_jdbc"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "qjv_i1",
+      "title": {
+        "en": "اختبار: الوراثة",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "عدة واجهات؟",
+            "ar": "عدة واجهات؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "نعم",
+                "ar": "نعم"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "لا",
+                "ar": "لا"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "نعم",
+            "ar": "نعم"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "java_i1"
+    },
+    {
+      "id": "quiz_java_intermediate_polymorphism",
+      "title": {
+        "en": "اختبار: تعدد الأشكال",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_java_intermediate_polymorphism",
+          "type": "single_choice",
+          "prompt": {
+            "en": "متى يحدد Java أي override ينفذ؟",
+            "ar": "متى يحدد Java أي override ينفذ؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "وقت التشغيل وفق نوع الكائن الفعلي",
+                "ar": "وقت التشغيل وفق نوع الكائن الفعلي"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "وقت كتابة الملف فقط",
+                "ar": "وقت كتابة الملف فقط"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "عند تثبيت JDK",
+                "ar": "عند تثبيت JDK"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "وقت التشغيل وفق نوع الكائن الفعلي",
+            "ar": "الإجابة الصحيحة: وقت التشغيل وفق نوع الكائن الفعلي"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "java_intermediate_polymorphism"
+    },
+    {
+      "id": "quiz_java_intermediate_enums",
+      "title": {
+        "en": "اختبار: التعدادات Enums",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_java_intermediate_enums",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما فائدة enum مقارنة بنص حر؟",
+            "ar": "ما فائدة enum مقارنة بنص حر؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "حصر القيم ضمن مجموعة معروفة",
+                "ar": "حصر القيم ضمن مجموعة معروفة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تخزين ملفات الصور",
+                "ar": "تخزين ملفات الصور"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تشغيل Threads",
+                "ar": "تشغيل Threads"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "حصر القيم ضمن مجموعة معروفة",
+            "ar": "الإجابة الصحيحة: حصر القيم ضمن مجموعة معروفة"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "java_intermediate_enums"
+    },
+    {
+      "id": "quiz_java_intermediate_optional",
+      "title": {
+        "en": "اختبار: التعامل مع القيم الغائبة",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_java_intermediate_optional",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي دالة توفر قيمة بديلة عند غياب القيمة؟",
+            "ar": "أي دالة توفر قيمة بديلة عند غياب القيمة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "orElse",
+                "ar": "orElse"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "getNow",
+                "ar": "getNow"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "forceValue",
+                "ar": "forceValue"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "orElse",
+            "ar": "الإجابة الصحيحة: orElse"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "java_intermediate_optional"
+    },
+    {
+      "id": "quiz_java_intermediate_files",
+      "title": {
+        "en": "اختبار: الملفات وNIO",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_java_intermediate_files",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي نوع يمثل مسار ملف في NIO؟",
+            "ar": "أي نوع يمثل مسار ملف في NIO؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Path",
+                "ar": "Path"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "FileReader فقط",
+                "ar": "FileReader فقط"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "Thread",
+                "ar": "Thread"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Path",
+            "ar": "الإجابة الصحيحة: Path"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "java_intermediate_files"
+    },
+    {
+      "id": "quiz_java_intermediate_jdbc",
+      "title": {
+        "en": "اختبار: الاتصال بقواعد البيانات JDBC",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_java_intermediate_jdbc",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الذي يستخدم لتمرير قيم آمنة إلى SQL؟",
+            "ar": "ما الذي يستخدم لتمرير قيم آمنة إلى SQL؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "PreparedStatement",
+                "ar": "PreparedStatement"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "String concatenation",
+                "ar": "String concatenation"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "System.out",
+                "ar": "System.out"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "PreparedStatement",
+            "ar": "الإجابة الصحيحة: PreparedStatement"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "java_intermediate_jdbc"
+    },
+    {
+      "id": "java_q2",
+      "title": {
+        "en": "Q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 60,
+      "questions": [
+        {
+          "id": "e1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "extends؟",
+            "ar": "extends؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "وراثة",
+                "ar": "وراثة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "استيراد",
+                "ar": "استيراد"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "وراثة",
+            "ar": "وراثة"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "java_intermediate"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/java.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

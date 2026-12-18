@@ -1,0 +1,637 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "gh_l3",
+  "courseId": "github",
+  "title": {
+    "en": "متقدم",
+    "ar": "متقدم"
+  },
+  "description": {
+    "en": "متقدم",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "gh_l3-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "gh_31",
+          "title": {
+            "en": "Pull Request",
+            "ar": "Pull Request"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Pull Request",
+                  "ar": "يقدم Pull Request مقارنة بين فرع مصدر وفرع هدف ويتيح مناقشة التغيير ومراجعة الكود وتشغيل الفحوصات قبل الدمج. اكتب وصفاً يوضح المشكلة والحل وطريقة الاختبار والمخاطر المحتملة. اربط الطلب بـ Issue إن كان مرتبطاً بعمل متتبع.\n\nقسّم التغيير الكبير إلى طلبات صغيرة عندما يمكن ذلك، وأرفق لقطات شاشة للتعديلات المرئية. لا تدمج PR لمجرد أن الفحوصات نجحت؛ راجع المنطق والتوافق والاختبارات وطلبات المراجعين أولاً."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# افتح Pull Request من فرع feature إلى main"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_gh_31"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "gh_32",
+          "title": {
+            "en": "gitignore",
+            "ar": "gitignore"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "gitignore",
+                  "ar": "يحدد .gitignore الملفات والمجلدات التي لا ينبغي تتبعها، مثل ملفات البناء والملفات المحلية والأسرار. أضف القواعد مبكراً، لكن تذكر أن gitignore لا يوقف تتبع ملف سبق إضافته إلى Git؛ تحتاج إلى إزالته من الفهرس مع إبقائه محلياً.\n\nلا تستخدم .gitignore كوسيلة لإخفاء سر تم رفعه بالفعل. إذا تسرب مفتاح، أبطله ودوّره فوراً ثم عالج تاريخ المستودع وفق سياسة الفريق. افصل الإعدادات العامة عن ملفات الأسرار المحلية."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "build/\n.env\n*.jks"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_gh_32"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "gh_l3_reviews",
+          "title": {
+            "en": "مراجعة الكود",
+            "ar": "مراجعة الكود"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "مراجعة الكود",
+                  "ar": "تراجع مراجعة الكود صحة التغيير ووضوحه وقابليته للصيانة والاختبار، ولا تقتصر على تنسيق الأسطر. اكتب تعليقاً محدداً يشرح المشكلة والأثر والاقتراح، وميّز بين خطأ يمنع الدمج واقتراح تحسين اختياري.\n\nعلى صاحب التغيير الرد على الملاحظات وتحديث الفرع ثم إعادة تشغيل الفحوصات. راجع السياق الكامل ولا تكتفِ بمقتطف diff عندما يتطلب الحكم فهم تدفق البيانات أو سلوك النظام."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# اطلب مراجعة من تبويب Reviewers في Pull Request"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_gh_l3_reviews"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "gh_l3_checks",
+          "title": {
+            "en": "الفحوصات المطلوبة",
+            "ar": "الفحوصات المطلوبة"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الفحوصات المطلوبة",
+                  "ar": "يمكن حماية الفرع بجعل فحوصات CI ومراجعة واحدة أو أكثر شروطاً للدمج. شغّل الاختبارات والتحليل والبناء تلقائياً عند فتح Pull Request، واجعل أسماء الفحوصات مستقرة حتى يمكن اختيارها في قواعد الحماية.\n\nلا تتجاهل فشل CI لمجرد أن التغيير يبدو بسيطاً. افحص سجل الخطأ وأعد إنتاجه محلياً عند الحاجة، ثم أصلح السبب. الفحوصات الآلية لا تغني عن مراجعة منطقية أو اختبار يدوي للواجهات والأجهزة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "flutter test\nflutter analyze"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_gh_l3_checks"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "gh_l3_release",
+          "title": {
+            "en": "إصدار نسخة",
+            "ar": "إصدار نسخة"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "إصدار نسخة",
+                  "ar": "يتطلب إصدار نسخة موثوقة اختيار رقم إصدار واضح، وإنشاء tag، وكتابة ملاحظات توضح الميزات والإصلاحات والتغييرات غير المتوافقة. اربط الإصدار بملفات البناء المناسبة، واحتفظ بمصدر قابل لإعادة البناء من commit معروف.\n\nلا تنشر Artifact تجريبياً على أنه إصدار إنتاجي. تحقق من التوقيع ومصدر الملف والاختبارات، واحتفظ بخطة للرجوع أو إصدار تصحيح عند اكتشاف مشكلة بعد النشر."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "git tag -a v1.0.0 -m \"Release 1.0.0\"\ngit push origin v1.0.0"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_gh_l3_release"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "gh_l3_issue_templates",
+          "title": {
+            "en": "إدارة Issues",
+            "ar": "إدارة Issues"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "إدارة Issues",
+                  "ar": "تساعد Issues على توثيق العيوب والميزات والمهام. اكتب خطوات إعادة إنتاج واضحة، والسلوك المتوقع والفعلي، وبيئة التشغيل، ولقطات أو سجلات منزوعة الأسرار عند الحاجة. استخدم Labels وMilestones لتنظيم الأولويات وربط العمل بطلبات السحب.\n\nلا تضع كلمات مرور أو بيانات مستخدمين أو رموز وصول داخل Issue عام. اختر مستودعاً خاصاً أو قناة آمنة عند مشاركة تفاصيل حساسة، وقلل المعلومات الشخصية في التقارير."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# Bug report: steps, expected result, actual result"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_gh_l3_issue_templates"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_gh_31",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "مراجعة على GitHub؟",
+            "ar": "مراجعة على GitHub؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Pull Request",
+                "ar": "Pull Request"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "Force push دائماً",
+                "ar": "Force push دائماً"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Pull Request",
+            "ar": "Pull Request"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "gh_31"
+    },
+    {
+      "id": "quiz_gh_32",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "تجاهل ملفات؟",
+            "ar": "تجاهل ملفات؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": ".gitignore",
+                "ar": ".gitignore"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": ".deleteall",
+                "ar": ".deleteall"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": ".gitignore",
+            "ar": ".gitignore"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "gh_32"
+    },
+    {
+      "id": "quiz_gh_l3_reviews",
+      "title": {
+        "en": "اختبار: مراجعة الكود",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_gh_l3_reviews",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الهدف الأساسي من مراجعة Pull Request؟",
+            "ar": "ما الهدف الأساسي من مراجعة Pull Request؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تقليل الأخطاء وتحسين جودة التغيير",
+                "ar": "تقليل الأخطاء وتحسين جودة التغيير"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "زيادة عدد commits",
+                "ar": "زيادة عدد commits"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "استبدال الاختبارات دائماً",
+                "ar": "استبدال الاختبارات دائماً"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تقليل الأخطاء وتحسين جودة التغيير",
+            "ar": "الإجابة الصحيحة: تقليل الأخطاء وتحسين جودة التغيير"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "gh_l3_reviews"
+    },
+    {
+      "id": "quiz_gh_l3_checks",
+      "title": {
+        "en": "اختبار: الفحوصات المطلوبة",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_gh_l3_checks",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما فائدة Required status checks؟",
+            "ar": "ما فائدة Required status checks؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "منع الدمج قبل نجاح فحوصات محددة",
+                "ar": "منع الدمج قبل نجاح فحوصات محددة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "حذف التعليقات",
+                "ar": "حذف التعليقات"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تغيير اسم الفرع",
+                "ar": "تغيير اسم الفرع"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "منع الدمج قبل نجاح فحوصات محددة",
+            "ar": "الإجابة الصحيحة: منع الدمج قبل نجاح فحوصات محددة"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "gh_l3_checks"
+    },
+    {
+      "id": "quiz_gh_l3_release",
+      "title": {
+        "en": "اختبار: إصدار نسخة",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_gh_l3_release",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الذي يحدد نقطة مصدر الإصدار في Git؟",
+            "ar": "ما الذي يحدد نقطة مصدر الإصدار في Git؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Tag على commit محدد",
+                "ar": "Tag على commit محدد"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "اسم مجلد محلي",
+                "ar": "اسم مجلد محلي"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "رسالة بريد إلكتروني",
+                "ar": "رسالة بريد إلكتروني"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Tag على commit محدد",
+            "ar": "الإجابة الصحيحة: Tag على commit محدد"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "gh_l3_release"
+    },
+    {
+      "id": "quiz_gh_l3_issue_templates",
+      "title": {
+        "en": "اختبار: إدارة Issues",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_gh_l3_issue_templates",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما أهم عنصر يجعل تقرير العطل قابلاً لإعادة الإنتاج؟",
+            "ar": "ما أهم عنصر يجعل تقرير العطل قابلاً لإعادة الإنتاج؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "خطوات واضحة وبيئة التشغيل",
+                "ar": "خطوات واضحة وبيئة التشغيل"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "اسم صاحب التقرير فقط",
+                "ar": "اسم صاحب التقرير فقط"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "لون شعار المشروع",
+                "ar": "لون شعار المشروع"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "خطوات واضحة وبيئة التشغيل",
+            "ar": "الإجابة الصحيحة: خطوات واضحة وبيئة التشغيل"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "gh_l3_issue_templates"
+    },
+    {
+      "id": "gh_q3",
+      "title": {
+        "en": "q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 65,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "مراجعة؟",
+            "ar": "مراجعة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Pull Request",
+                "ar": "Pull Request"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "Force push",
+                "ar": "Force push"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Pull Request",
+            "ar": "Pull Request"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "gh_l3"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/github.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

@@ -1,0 +1,663 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "office_powerpoint_level_5",
+  "courseId": "office_powerpoint",
+  "title": {
+    "en": "Professional",
+    "ar": "احترافي"
+  },
+  "description": {
+    "en": "إنجاز مشروع متكامل",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "office_powerpoint_level_5-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "office_powerpoint_l5_d1",
+          "title": {
+            "en": "الإخراج الاحترافي",
+            "ar": "الإخراج الاحترافي"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الإخراج الاحترافي",
+                  "ar": "الإخراج الاحترافي هو مراجعة المحتوى والتصميم والتقنية قبل التسليم. يجب أن تكون الشرائح متسقة، والرسالة دقيقة، والوسائط تعمل، والملف قابلاً للفتح على جهاز آخر.\n\n**مراجعة المحتوى:** تدقيق اللغة والأرقام والمصادر، وحذف المعلومات غير الضرورية.\n**مراجعة التصميم:** محاذاة، تباين، هوامش، أحجام خطوط، وعدم اقتطاع العناصر.\n**مراجعة التقنية:** روابط، فيديو، خطوط، ملفات مرفقة، وتوافق العرض.\n\n**تمرين:** نفذ قائمة تحقق من 10 نقاط على عرض سابق، وسجل التعديلات التي أجريتها."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "office_powerpoint_l5_d1_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "office_powerpoint_l5_d2",
+          "title": {
+            "en": "إنشاء قالب موحد",
+            "ar": "إنشاء قالب موحد"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "إنشاء قالب موحد",
+                  "ar": "القالب الموحد يحدد هوية العرض من خلال الألوان والخطوط والتخطيطات والتذييلات والشعار. يجب أن يسمح بتنوع المحتوى دون أن يجبر كل شريحة على شكل واحد.\n\n**مكونات القالب:** شريحة عنوان، فهرس، قسم، محتوى، مقارنة، صورة، مخطط، اقتباس، وخاتمة.\n\n**ضبط الاستخدام:** ضع إرشادات قصيرة للمستخدم حول متى يستخدم كل تخطيط، واحفظ القالب بصيغة POTX عند الحاجة.\n\n**تمرين:** أنشئ قالباً يحتوي خمسة تخطيطات أساسية، وجرّبه على موضوعين مختلفين للتأكد من مرونته."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "office_powerpoint_l5_d2_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "office_powerpoint_l5_d3",
+          "title": {
+            "en": "مراجعة الاتساق البصري",
+            "ar": "مراجعة الاتساق البصري"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "مراجعة الاتساق البصري",
+                  "ar": "مراجعة الاتساق البصري تفحص الخطوط والألوان والهوامش والعناوين والأيقونات وطريقة عرض الأرقام عبر جميع الشرائح.\n\n**قائمة مراجعة:** هل العنوان في الموضع نفسه؟ هل الألوان لها معنى ثابت؟ هل الأرقام تستخدم الوحدة والفواصل نفسها؟ هل الصور متناسبة؟ هل هناك شريحة مزدحمة؟\n\n**الفحص السريع:** استخدم Slide Sorter لرؤية العرض ككل واكتشاف الشرائح التي تختلف بصرياً أو تقطع التسلسل.\n\n**تمرين:** افتح عرضاً من 10 شرائح، واكتب ثلاثة اختلافات غير مقصودة ثم أصلحها."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "office_powerpoint_l5_d3_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "office_powerpoint_l5_d4",
+          "title": {
+            "en": "ضغط الوسائط وتحسين الأداء",
+            "ar": "ضغط الوسائط وتحسين الأداء"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "ضغط الوسائط وتحسين الأداء",
+                  "ar": "الوسائط الكبيرة قد تجعل العرض بطيئاً أو صعب الإرسال. استخدم Compress Media عند الحاجة، واضبط دقة الفيديو بما يناسب شاشة العرض، واحذف المقاطع غير المستخدمة.\n\n**الصور:** قص الأجزاء غير اللازمة، واستخدم أبعاداً مناسبة بدلاً من إدراج صور ضخمة جداً.\n\n**الروابط:** تأكد من تضمين الوسائط أو إرفاقها وفق صيغة الملف؛ بعض الروابط تعتمد على مسار محلي لا يعمل على جهاز آخر.\n\n**اختبار الأداء:** افتح الملف على الجهاز المستهدف، وانتقل بين الشرائح التي تحتوي فيديو أو صوراً كبيرة.\n\n**تمرين:** قارن حجم الملف قبل ضغط الوسائط وبعده، وافحص أن الجودة ما زالت مناسبة."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "office_powerpoint_l5_d4_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "office_powerpoint_l5_d5",
+          "title": {
+            "en": "تصدير PDF والفيديو",
+            "ar": "تصدير PDF والفيديو"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تصدير PDF والفيديو",
+                  "ar": "تصدير PDF يحافظ على شكل الشرائح للطباعة أو المشاركة، أما تصدير الفيديو فينشئ ملفاً مرئياً قد يتضمن التوقيت والتعليق الصوتي.\n\n**PDF:** راجع اتجاه الصفحة وحجمها والروابط والهوامش، واختر نطاق الشرائح الصحيح.\n**فيديو:** اضبط التوقيت والتسجيل وجودة الإخراج، وانتظر اكتمال المعالجة قبل مشاركة الملف.\n\n**التحقق:** افتح الملف الناتج على جهاز آخر، وتأكد من عدم فقد الخطوط أو ظهور عناصر خارج الصفحة.\n\n**تمرين:** صدر العرض PDF وفيديو، وقارن ملاءمة كل صيغة لاستخدامين مختلفين."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "office_powerpoint_l5_d5_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "office_powerpoint_l5_d6",
+          "title": {
+            "en": "تجهيز نسخة للطباعة",
+            "ar": "تجهيز نسخة للطباعة"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تجهيز نسخة للطباعة",
+                  "ar": "إعداد العرض للطباعة يختلف عن عرضه على شاشة. قد تحتاج إلى صفحات ملاحظات أو نشرات متعددة الشرائح أو شرائح منفردة. راجع حجم الورق والاتجاه والهوامش قبل الطباعة.\n\n**تجهيز:** أزل الخلفيات التي تستهلك حبراً بلا فائدة، وتأكد من وضوح النص عند تصغير عدة شرائح في الصفحة.\n\n**المحتوى:** لا تطبع الملاحظات الخاصة أو التعليقات أو الشرائح المخفية دون مراجعة.\n\n**تمرين:** اطبع نشرات من 3 شرائح في الصفحة، ثم اطبع صفحة ملاحظات، وحدد أيهما أنسب لجمهور التدريب."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "office_powerpoint_l5_d6_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "office_powerpoint_l5_d7",
+          "title": {
+            "en": "مشروع عرض احترافي",
+            "ar": "مشروع عرض احترافي"
+          },
+          "order": 7000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "مشروع عرض احترافي",
+                  "ar": "المشروع الختامي: أنشئ عرضاً احترافياً من 10–12 شريحة لإقناع إدارة افتراضية بتنفيذ مبادرة تحسين.\n\n**المطلوب:** عنوان وهدف، سياق المشكلة، بيانات داعمة، تحليل السبب، بدائل، مقارنة، توصية، خطة تنفيذ، مخاطر، مؤشرات نجاح، وخاتمة.\n\n**التصميم:** استخدم قالباً موحداً، مخططاً واحداً على الأقل، صورة مرخصة ذات صلة، تسلسلاً بصرياً واضحاً، وملاحظات للمتحدث.\n\n**التسليم:** PPTX قابل للتعديل وPDF للمشاركة، مع قائمة بالمصادر والافتراضات.\n\n**معيار التقييم:** وضوح الرسالة، دقة البيانات، منطق السرد، جودة التصميم، الإتاحة، الالتزام بالوقت، وسلامة التصدير."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "office_powerpoint_l5_d7_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "office_powerpoint_l5_d1_quiz",
+      "title": {
+        "en": "اختبار الإخراج الاحترافي",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "office_powerpoint_l5_d1_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الخطوة الأهم لضمان جودة الإخراج الاحترافي؟",
+            "ar": "ما الخطوة الأهم لضمان جودة الإخراج الاحترافي؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "اتباع إجراء واضح ثم مراجعة الدقة والنتيجة",
+                "ar": "اتباع إجراء واضح ثم مراجعة الدقة والنتيجة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاوز التحقق لتوفير الوقت",
+                "ar": "تجاوز التحقق لتوفير الوقت"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "حذف النسخة الأصلية قبل المراجعة",
+                "ar": "حذف النسخة الأصلية قبل المراجعة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "المراجعة والتحقق وحماية النسخة الأصلية تقلل الأخطاء.",
+            "ar": "المراجعة والتحقق وحماية النسخة الأصلية تقلل الأخطاء."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "office_powerpoint_l5_d1"
+    },
+    {
+      "id": "office_powerpoint_l5_d2_quiz",
+      "title": {
+        "en": "اختبار إنشاء قالب موحد",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "office_powerpoint_l5_d2_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الخطوة الأهم لضمان جودة إنشاء قالب موحد؟",
+            "ar": "ما الخطوة الأهم لضمان جودة إنشاء قالب موحد؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "اتباع إجراء واضح ثم مراجعة الدقة والنتيجة",
+                "ar": "اتباع إجراء واضح ثم مراجعة الدقة والنتيجة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاوز التحقق لتوفير الوقت",
+                "ar": "تجاوز التحقق لتوفير الوقت"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "حذف النسخة الأصلية قبل المراجعة",
+                "ar": "حذف النسخة الأصلية قبل المراجعة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "المراجعة والتحقق وحماية النسخة الأصلية تقلل الأخطاء.",
+            "ar": "المراجعة والتحقق وحماية النسخة الأصلية تقلل الأخطاء."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "office_powerpoint_l5_d2"
+    },
+    {
+      "id": "office_powerpoint_l5_d3_quiz",
+      "title": {
+        "en": "اختبار مراجعة الاتساق البصري",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "office_powerpoint_l5_d3_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الخطوة الأهم لضمان جودة مراجعة الاتساق البصري؟",
+            "ar": "ما الخطوة الأهم لضمان جودة مراجعة الاتساق البصري؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "اتباع إجراء واضح ثم مراجعة الدقة والنتيجة",
+                "ar": "اتباع إجراء واضح ثم مراجعة الدقة والنتيجة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاوز التحقق لتوفير الوقت",
+                "ar": "تجاوز التحقق لتوفير الوقت"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "حذف النسخة الأصلية قبل المراجعة",
+                "ar": "حذف النسخة الأصلية قبل المراجعة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "المراجعة والتحقق وحماية النسخة الأصلية تقلل الأخطاء.",
+            "ar": "المراجعة والتحقق وحماية النسخة الأصلية تقلل الأخطاء."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "office_powerpoint_l5_d3"
+    },
+    {
+      "id": "office_powerpoint_l5_d4_quiz",
+      "title": {
+        "en": "اختبار ضغط الوسائط وتحسين الأداء",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "office_powerpoint_l5_d4_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الخطوة الأهم لضمان جودة ضغط الوسائط وتحسين الأداء؟",
+            "ar": "ما الخطوة الأهم لضمان جودة ضغط الوسائط وتحسين الأداء؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "اتباع إجراء واضح ثم مراجعة الدقة والنتيجة",
+                "ar": "اتباع إجراء واضح ثم مراجعة الدقة والنتيجة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاوز التحقق لتوفير الوقت",
+                "ar": "تجاوز التحقق لتوفير الوقت"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "حذف النسخة الأصلية قبل المراجعة",
+                "ar": "حذف النسخة الأصلية قبل المراجعة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "المراجعة والتحقق وحماية النسخة الأصلية تقلل الأخطاء.",
+            "ar": "المراجعة والتحقق وحماية النسخة الأصلية تقلل الأخطاء."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "office_powerpoint_l5_d4"
+    },
+    {
+      "id": "office_powerpoint_l5_d5_quiz",
+      "title": {
+        "en": "اختبار تصدير PDF والفيديو",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "office_powerpoint_l5_d5_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الخطوة الأهم لضمان جودة تصدير PDF والفيديو؟",
+            "ar": "ما الخطوة الأهم لضمان جودة تصدير PDF والفيديو؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "اتباع إجراء واضح ثم مراجعة الدقة والنتيجة",
+                "ar": "اتباع إجراء واضح ثم مراجعة الدقة والنتيجة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاوز التحقق لتوفير الوقت",
+                "ar": "تجاوز التحقق لتوفير الوقت"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "حذف النسخة الأصلية قبل المراجعة",
+                "ar": "حذف النسخة الأصلية قبل المراجعة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "المراجعة والتحقق وحماية النسخة الأصلية تقلل الأخطاء.",
+            "ar": "المراجعة والتحقق وحماية النسخة الأصلية تقلل الأخطاء."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "office_powerpoint_l5_d5"
+    },
+    {
+      "id": "office_powerpoint_l5_d6_quiz",
+      "title": {
+        "en": "اختبار تجهيز نسخة للطباعة",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "office_powerpoint_l5_d6_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الخطوة الأهم لضمان جودة تجهيز نسخة للطباعة؟",
+            "ar": "ما الخطوة الأهم لضمان جودة تجهيز نسخة للطباعة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "اتباع إجراء واضح ثم مراجعة الدقة والنتيجة",
+                "ar": "اتباع إجراء واضح ثم مراجعة الدقة والنتيجة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاوز التحقق لتوفير الوقت",
+                "ar": "تجاوز التحقق لتوفير الوقت"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "حذف النسخة الأصلية قبل المراجعة",
+                "ar": "حذف النسخة الأصلية قبل المراجعة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "المراجعة والتحقق وحماية النسخة الأصلية تقلل الأخطاء.",
+            "ar": "المراجعة والتحقق وحماية النسخة الأصلية تقلل الأخطاء."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "office_powerpoint_l5_d6"
+    },
+    {
+      "id": "office_powerpoint_l5_d7_quiz",
+      "title": {
+        "en": "اختبار مشروع عرض احترافي",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "office_powerpoint_l5_d7_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الخطوة الأهم لضمان جودة مشروع عرض احترافي؟",
+            "ar": "ما الخطوة الأهم لضمان جودة مشروع عرض احترافي؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "اتباع إجراء واضح ثم مراجعة الدقة والنتيجة",
+                "ar": "اتباع إجراء واضح ثم مراجعة الدقة والنتيجة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاوز التحقق لتوفير الوقت",
+                "ar": "تجاوز التحقق لتوفير الوقت"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "حذف النسخة الأصلية قبل المراجعة",
+                "ar": "حذف النسخة الأصلية قبل المراجعة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "المراجعة والتحقق وحماية النسخة الأصلية تقلل الأخطاء.",
+            "ar": "المراجعة والتحقق وحماية النسخة الأصلية تقلل الأخطاء."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "office_powerpoint_l5_d7"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/office_powerpoint.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

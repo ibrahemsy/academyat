@@ -1,0 +1,663 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "js_l0",
+  "courseId": "javascript",
+  "title": {
+    "en": "أساسيات",
+    "ar": "أساسيات"
+  },
+  "description": {
+    "en": "أساسيات",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "js_l0-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "j0a",
+          "title": {
+            "en": "مقدمة JavaScript",
+            "ar": "مقدمة JavaScript"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "مقدمة JavaScript",
+                  "ar": "JavaScript لغة برمجة أساسية للويب، تعمل داخل المتصفح للتعامل مع الصفحة والأحداث، ويمكن تشغيلها على الخادم باستخدام Node.js. تُستخدم لبناء واجهات تفاعلية وتطبيقات ويب وخدمات خلفية. يفسر المتصفح الشيفرة وينفذها ضمن بيئة لها صلاحيات وحدود أمنية محددة.\n\nابدأ بكتابة تعليمات بسيطة باستخدام console.log، ثم جرّب تشغيلها في أدوات المطور. افصل بين JavaScript وHTML وCSS: الأولى للسلوك والمنطق، والثانية لبنية الصفحة، والثالثة للمظهر. لا تتعامل مع الشيفرة التي تصل إلى المتصفح على أنها سرية؛ يستطيع المستخدم فحصها."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "console.log('Hello, JavaScript');"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_j0a"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "j0b",
+          "title": {
+            "en": "المتغيرات",
+            "ar": "المتغيرات"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "المتغيرات",
+                  "ar": "تخزن المتغيرات قيماً يمكن استخدامها لاحقاً. استخدم const عندما لا تحتاج إلى إعادة إسناد المتغير، وlet عندما تتغير القيمة، وتجنب var في الشيفرة الحديثة بسبب نطاقه المختلف. تذكر أن const يمنع إعادة إسناد المرجع لكنه لا يجعل محتوى الكائن أو المصفوفة غير قابل للتعديل.\n\nاختر أسماء تصف المعنى مثل totalPrice بدلاً من x. عرّف المتغير قريباً من موضع استخدامه، ولا تعتمد على متغيرات عامة مشتركة بين أجزاء كثيرة من التطبيق. هذا يجعل تتبع التغيير والاختبار أسهل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "const academyName = 'SPA Programming';\nlet completedLessons = 0;\ncompletedLessons += 1;"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_j0b"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "j0c",
+          "title": {
+            "en": "الأنواع",
+            "ar": "الأنواع"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الأنواع",
+                  "ar": "تتضمن الأنواع الأساسية في JavaScript string وnumber وboolean وundefined وnull، كما توجد object وsymbol وbigint. تستخدم typeof لفحص النوع في حالات كثيرة، لكن انتبه إلى أن typeof null يعيد object لأسباب تاريخية. استخدم Number.isNaN للتحقق من NaN بدلاً من المقارنة المباشرة.\n\nلا تفترض أن كل قيمة رقمية صالحة للحساب؛ تحقق من المدخلات التي تأتي من النماذج أو واجهات API. التحويل الصريح مثل Number وString أوضح من الاعتماد على التحويل الضمني، خاصة عند مقارنة قيم من مصادر مختلفة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "const title = 'درس';\nconst score = 95;\nconst passed = true;\nconsole.log(typeof score);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_j0c"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "js_l0_operators",
+          "title": {
+            "en": "العوامل والتعبيرات",
+            "ar": "العوامل والتعبيرات"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "العوامل والتعبيرات",
+                  "ar": "تستخدم JavaScript عوامل حسابية ومقارنة ومنطقية. ينتج عن المقارنة قيمة Boolean، ويمكن دمج الشروط باستخدام && و|| وعكسها باستخدام !. افهم الفرق بين == و===؛ المقارنة الصارمة تتجنب التحويل الضمني للنوع وتكون الخيار الأكثر وضوحاً في معظم الشيفرات.\n\nاستخدم الأقواس لتوضيح أولوية العمليات، ولا تخلط بين = للإسناد و=== للمقارنة. جرّب الحالات الحدية مثل 0 و'' وnull وundefined لتتعرف إلى القيم falsy وسلوك التحويل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "const isAdult = age >= 18;\nconst canEnter = isAdult && hasTicket;"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_js_l0_operators"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "js_l0_conditionals",
+          "title": {
+            "en": "الشروط وتفرعات التنفيذ",
+            "ar": "الشروط وتفرعات التنفيذ"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الشروط وتفرعات التنفيذ",
+                  "ar": "تسمح if وelse if وelse باختيار مسار تنفيذ بناءً على شرط. استخدم switch عندما تقارن قيمة واحدة بعدة حالات واضحة، واستخدم العامل الثلاثي للتعبير القصير فقط. اجعل الشروط قابلة للقراءة بتسمية القيم المنطقية بدلاً من كتابة تعبيرات طويلة متداخلة.\n\nتذكر أن كتلة if تنفذ عند تحقق الشرط truthy، وليس فقط عندما تكون القيمة true حرفياً. تحقق من المدخلات قبل استخدامها في قرارات حساسة، ولا تعتمد على إخفاء عنصر في الواجهة باعتباره تحققاً أمنياً."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "if (score >= 90) {\n  grade = 'A';\n} else if (score >= 70) {\n  grade = 'B';\n} else {\n  grade = 'C';\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_js_l0_conditionals"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "js_l0_loops",
+          "title": {
+            "en": "الحلقات والتكرار",
+            "ar": "الحلقات والتكرار"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الحلقات والتكرار",
+                  "ar": "تكرر for وwhile وfor...of التعليمات وفق الحاجة. استخدم for...of للتعامل مع قيم المصفوفة مباشرة، وfor...in لمفاتيح الكائنات مع الانتباه إلى الخصائص الموروثة. لا تغير طول المصفوفة أثناء الدوران عليها بطريقة غير واضحة.\n\nاختر حلقة تنتهي بشرط واضح، وتجنب الحلقات اللانهائية. عند الحاجة إلى إنشاء مصفوفة جديدة من قيم قديمة، تكون map أو filter أو reduce غالباً أوضح من حلقة تغير متغيرات كثيرة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "for (const item of items) {\n  console.log(item);\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_js_l0_loops"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_j0a",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أين تعمل JS؟",
+            "ar": "أين تعمل JS؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "المتصفح والخادم",
+                "ar": "المتصفح والخادم"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "الطابعة فقط",
+                "ar": "الطابعة فقط"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "المتصفح والخادم",
+            "ar": "المتصفح والخادم"
+          },
+          "points": 1.0
+        },
+        {
+          "id": "2",
+          "type": "single_choice",
+          "prompt": {
+            "en": "طباعة في المتصفح؟",
+            "ar": "طباعة في المتصفح؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "console.log",
+                "ar": "console.log"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "print",
+                "ar": "print"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "console.log",
+            "ar": "console.log"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "j0a"
+    },
+    {
+      "id": "quiz_j0b",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ثابت؟",
+            "ar": "ثابت؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "const",
+                "ar": "const"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "let",
+                "ar": "let"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "const",
+            "ar": "const"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "j0b"
+    },
+    {
+      "id": "quiz_j0c",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "فحص النوع؟",
+            "ar": "فحص النوع؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "typeof",
+                "ar": "typeof"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "type only",
+                "ar": "type only"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "typeof",
+            "ar": "typeof"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "j0c"
+    },
+    {
+      "id": "quiz_js_l0_operators",
+      "title": {
+        "en": "اختبار: العوامل والتعبيرات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_js_l0_operators",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما المقارنة التي تتحقق من القيمة والنوع دون تحويل ضمني؟",
+            "ar": "ما المقارنة التي تتحقق من القيمة والنوع دون تحويل ضمني؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "===",
+                "ar": "==="
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "==",
+                "ar": "=="
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "=",
+                "ar": "="
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "===",
+            "ar": "الإجابة الصحيحة: ==="
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "js_l0_operators"
+    },
+    {
+      "id": "quiz_js_l0_conditionals",
+      "title": {
+        "en": "اختبار: الشروط وتفرعات التنفيذ",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_js_l0_conditionals",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي كلمة تنفذ عند عدم تحقق أي شرط سابق؟",
+            "ar": "أي كلمة تنفذ عند عدم تحقق أي شرط سابق؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "else",
+                "ar": "else"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "case",
+                "ar": "case"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "break",
+                "ar": "break"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "else",
+            "ar": "الإجابة الصحيحة: else"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "js_l0_conditionals"
+    },
+    {
+      "id": "quiz_js_l0_loops",
+      "title": {
+        "en": "اختبار: الحلقات والتكرار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_js_l0_loops",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي حلقة تمر على قيم عناصر المصفوفة مباشرة؟",
+            "ar": "أي حلقة تمر على قيم عناصر المصفوفة مباشرة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "for...of",
+                "ar": "for...of"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "for...in",
+                "ar": "for...in"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "while(true)",
+                "ar": "while(true)"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "for...of",
+            "ar": "الإجابة الصحيحة: for...of"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "js_l0_loops"
+    },
+    {
+      "id": "js_q1",
+      "title": {
+        "en": "q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 60,
+      "questions": [
+        {
+          "id": "1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أين تعمل JS؟",
+            "ar": "أين تعمل JS؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "المتصفح والخادم",
+                "ar": "المتصفح والخادم"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "الطابعة",
+                "ar": "الطابعة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "المتصفح والخادم",
+            "ar": "المتصفح والخادم"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "js_l0"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/javascript.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

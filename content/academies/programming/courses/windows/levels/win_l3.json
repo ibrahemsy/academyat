@@ -1,0 +1,609 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "win_l3",
+  "courseId": "windows",
+  "title": {
+    "en": "متقدم",
+    "ar": "متقدم"
+  },
+  "description": {
+    "en": "متقدم",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "win_l3-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "wn_31",
+          "title": {
+            "en": "نقاط الاستعادة",
+            "ar": "نقاط الاستعادة"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "نقاط الاستعادة — WINDOWS",
+                  "ar": "في هذا الدرس نتناول نقاط الاستعادة ضمن مسار Windows. ابدأ بجمع معلومات النظام ورسالة الخطأ، ثم غيّر إعداداً واحداً في كل مرة. احتفظ بنسخة احتياطية ونقطة استعادة قبل التعديلات الحساسة، ولا تعطّل وسائل الحماية لمجرد تجاوز رسالة تنبيه. حدّد الهدف أولاً، ثم نفّذ المثال العملي التالي وافحص الناتج. غيّر مدخلاً واحداً ولاحظ كيف يتغير السلوك، ثم وثّق النتيجة. تمرين تطبيقي: أنشئ حالة استخدام صغيرة مرتبطة بموضوع الدرس، واختبر الحالة الطبيعية وحالة الخطأ، ثم اشرح كيف تتحقق من صحة الحل قبل استخدامه في مشروع حقيقي."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "SystemPropertiesProtection"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_wn_31"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "wn_32",
+          "title": {
+            "en": "استكشاف الأخطاء",
+            "ar": "استكشاف الأخطاء"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "استكشاف الأخطاء — WINDOWS",
+                  "ar": "في هذا الدرس نتناول استكشاف الأخطاء ضمن مسار Windows. ابدأ بجمع معلومات النظام ورسالة الخطأ، ثم غيّر إعداداً واحداً في كل مرة. احتفظ بنسخة احتياطية ونقطة استعادة قبل التعديلات الحساسة، ولا تعطّل وسائل الحماية لمجرد تجاوز رسالة تنبيه. حدّد الهدف أولاً، ثم نفّذ المثال العملي التالي وافحص الناتج. غيّر مدخلاً واحداً ولاحظ كيف يتغير السلوك، ثم وثّق النتيجة. تمرين تطبيقي: أنشئ حالة استخدام صغيرة مرتبطة بموضوع الدرس، واختبر الحالة الطبيعية وحالة الخطأ، ثم اشرح كيف تتحقق من صحة الحل قبل استخدامه في مشروع حقيقي."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "Event Viewer > Windows Logs"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_wn_32"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "windows_3_3",
+          "title": {
+            "en": "Event Viewer",
+            "ar": "Event Viewer"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Event Viewer — WINDOWS",
+                  "ar": "في هذا الدرس نتناول Event Viewer ضمن مسار Windows. ابدأ بجمع معلومات النظام ورسالة الخطأ، ثم غيّر إعداداً واحداً في كل مرة. احتفظ بنسخة احتياطية ونقطة استعادة قبل التعديلات الحساسة، ولا تعطّل وسائل الحماية لمجرد تجاوز رسالة تنبيه. حدّد الهدف أولاً، ثم نفّذ المثال العملي التالي وافحص الناتج. غيّر مدخلاً واحداً ولاحظ كيف يتغير السلوك، ثم وثّق النتيجة. تمرين تطبيقي: أنشئ حالة استخدام صغيرة مرتبطة بموضوع الدرس، واختبر الحالة الطبيعية وحالة الخطأ، ثم اشرح كيف تتحقق من صحة الحل قبل استخدامه في مشروع حقيقي."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "Get-Service"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_windows_3_3"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "windows_3_4",
+          "title": {
+            "en": "إدارة الخدمات",
+            "ar": "إدارة الخدمات"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "إدارة الخدمات — WINDOWS",
+                  "ar": "في هذا الدرس نتناول إدارة الخدمات ضمن مسار Windows. ابدأ بجمع معلومات النظام ورسالة الخطأ، ثم غيّر إعداداً واحداً في كل مرة. احتفظ بنسخة احتياطية ونقطة استعادة قبل التعديلات الحساسة، ولا تعطّل وسائل الحماية لمجرد تجاوز رسالة تنبيه. حدّد الهدف أولاً، ثم نفّذ المثال العملي التالي وافحص الناتج. غيّر مدخلاً واحداً ولاحظ كيف يتغير السلوك، ثم وثّق النتيجة. تمرين تطبيقي: أنشئ حالة استخدام صغيرة مرتبطة بموضوع الدرس، واختبر الحالة الطبيعية وحالة الخطأ، ثم اشرح كيف تتحقق من صحة الحل قبل استخدامه في مشروع حقيقي."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "gpedit.msc  // editions that support it"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_windows_3_4"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "windows_3_5",
+          "title": {
+            "en": "سياسات النظام",
+            "ar": "سياسات النظام"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "سياسات النظام — WINDOWS",
+                  "ar": "في هذا الدرس نتناول سياسات النظام ضمن مسار Windows. ابدأ بجمع معلومات النظام ورسالة الخطأ، ثم غيّر إعداداً واحداً في كل مرة. احتفظ بنسخة احتياطية ونقطة استعادة قبل التعديلات الحساسة، ولا تعطّل وسائل الحماية لمجرد تجاوز رسالة تنبيه. حدّد الهدف أولاً، ثم نفّذ المثال العملي التالي وافحص الناتج. غيّر مدخلاً واحداً ولاحظ كيف يتغير السلوك، ثم وثّق النتيجة. تمرين تطبيقي: أنشئ حالة استخدام صغيرة مرتبطة بموضوع الدرس، واختبر الحالة الطبيعية وحالة الخطأ، ثم اشرح كيف تتحقق من صحة الحل قبل استخدامه في مشروع حقيقي."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "Get-WinEvent -LogName System -MaxEvents 20"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_windows_3_5"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "windows_3_6",
+          "title": {
+            "en": "أتمتة PowerShell",
+            "ar": "أتمتة PowerShell"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "أتمتة PowerShell — WINDOWS",
+                  "ar": "في هذا الدرس نتناول أتمتة PowerShell ضمن مسار Windows. ابدأ بجمع معلومات النظام ورسالة الخطأ، ثم غيّر إعداداً واحداً في كل مرة. احتفظ بنسخة احتياطية ونقطة استعادة قبل التعديلات الحساسة، ولا تعطّل وسائل الحماية لمجرد تجاوز رسالة تنبيه. حدّد الهدف أولاً، ثم نفّذ المثال العملي التالي وافحص الناتج. غيّر مدخلاً واحداً ولاحظ كيف يتغير السلوك، ثم وثّق النتيجة. تمرين تطبيقي: أنشئ حالة استخدام صغيرة مرتبطة بموضوع الدرس، واختبر الحالة الطبيعية وحالة الخطأ، ثم اشرح كيف تتحقق من صحة الحل قبل استخدامه في مشروع حقيقي."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "Get-Service | Where-Object Status -eq 'Running'"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_windows_3_6"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_wn_31",
+      "title": {
+        "en": "اختبار: نقاط الاستعادة",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تطبيق نقاط الاستعادة؟",
+            "ar": "ما الممارسة الصحيحة عند تطبيق نقاط الاستعادة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "جمع المعلومات وفحص السجلات وإجراء تغيير آمن قابل للتراجع",
+                "ar": "جمع المعلومات وفحص السجلات وإجراء تغيير آمن قابل للتراجع"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل التحقق وتطبيق التغيير مباشرة",
+                "ar": "تجاهل التحقق وتطبيق التغيير مباشرة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "جمع المعلومات وفحص السجلات وإجراء تغيير آمن قابل للتراجع",
+            "ar": "جمع المعلومات وفحص السجلات وإجراء تغيير آمن قابل للتراجع"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "wn_31"
+    },
+    {
+      "id": "quiz_wn_32",
+      "title": {
+        "en": "اختبار: استكشاف الأخطاء",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تطبيق استكشاف الأخطاء؟",
+            "ar": "ما الممارسة الصحيحة عند تطبيق استكشاف الأخطاء؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "جمع المعلومات وفحص السجلات وإجراء تغيير آمن قابل للتراجع",
+                "ar": "جمع المعلومات وفحص السجلات وإجراء تغيير آمن قابل للتراجع"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل التحقق وتطبيق التغيير مباشرة",
+                "ar": "تجاهل التحقق وتطبيق التغيير مباشرة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "جمع المعلومات وفحص السجلات وإجراء تغيير آمن قابل للتراجع",
+            "ar": "جمع المعلومات وفحص السجلات وإجراء تغيير آمن قابل للتراجع"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "wn_32"
+    },
+    {
+      "id": "quiz_windows_3_3",
+      "title": {
+        "en": "اختبار: Event Viewer",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_windows_3_3",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تطبيق Event Viewer؟",
+            "ar": "ما الممارسة الصحيحة عند تطبيق Event Viewer؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "جمع المعلومات وفحص السجلات وإجراء تغيير آمن قابل للتراجع",
+                "ar": "جمع المعلومات وفحص السجلات وإجراء تغيير آمن قابل للتراجع"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل التحقق وتطبيق التغيير مباشرة",
+                "ar": "تجاهل التحقق وتطبيق التغيير مباشرة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "جمع المعلومات وفحص السجلات وإجراء تغيير آمن قابل للتراجع",
+            "ar": "جمع المعلومات وفحص السجلات وإجراء تغيير آمن قابل للتراجع"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "windows_3_3"
+    },
+    {
+      "id": "quiz_windows_3_4",
+      "title": {
+        "en": "اختبار: إدارة الخدمات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_windows_3_4",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تطبيق إدارة الخدمات؟",
+            "ar": "ما الممارسة الصحيحة عند تطبيق إدارة الخدمات؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "جمع المعلومات وفحص السجلات وإجراء تغيير آمن قابل للتراجع",
+                "ar": "جمع المعلومات وفحص السجلات وإجراء تغيير آمن قابل للتراجع"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل التحقق وتطبيق التغيير مباشرة",
+                "ar": "تجاهل التحقق وتطبيق التغيير مباشرة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "جمع المعلومات وفحص السجلات وإجراء تغيير آمن قابل للتراجع",
+            "ar": "جمع المعلومات وفحص السجلات وإجراء تغيير آمن قابل للتراجع"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "windows_3_4"
+    },
+    {
+      "id": "quiz_windows_3_5",
+      "title": {
+        "en": "اختبار: سياسات النظام",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_windows_3_5",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تطبيق سياسات النظام؟",
+            "ar": "ما الممارسة الصحيحة عند تطبيق سياسات النظام؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "جمع المعلومات وفحص السجلات وإجراء تغيير آمن قابل للتراجع",
+                "ar": "جمع المعلومات وفحص السجلات وإجراء تغيير آمن قابل للتراجع"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل التحقق وتطبيق التغيير مباشرة",
+                "ar": "تجاهل التحقق وتطبيق التغيير مباشرة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "جمع المعلومات وفحص السجلات وإجراء تغيير آمن قابل للتراجع",
+            "ar": "جمع المعلومات وفحص السجلات وإجراء تغيير آمن قابل للتراجع"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "windows_3_5"
+    },
+    {
+      "id": "quiz_windows_3_6",
+      "title": {
+        "en": "اختبار: أتمتة PowerShell",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_windows_3_6",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تطبيق أتمتة PowerShell؟",
+            "ar": "ما الممارسة الصحيحة عند تطبيق أتمتة PowerShell؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "جمع المعلومات وفحص السجلات وإجراء تغيير آمن قابل للتراجع",
+                "ar": "جمع المعلومات وفحص السجلات وإجراء تغيير آمن قابل للتراجع"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل التحقق وتطبيق التغيير مباشرة",
+                "ar": "تجاهل التحقق وتطبيق التغيير مباشرة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "جمع المعلومات وفحص السجلات وإجراء تغيير آمن قابل للتراجع",
+            "ar": "جمع المعلومات وفحص السجلات وإجراء تغيير آمن قابل للتراجع"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "windows_3_6"
+    },
+    {
+      "id": "win_q3",
+      "title": {
+        "en": "q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 65,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "الخدمات؟",
+            "ar": "الخدمات؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "services.msc",
+                "ar": "services.msc"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "notepad",
+                "ar": "notepad"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "services.msc",
+            "ar": "services.msc"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "win_l3"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/windows.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

@@ -1,0 +1,609 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "kotlin_l4",
+  "courseId": "kotlin",
+  "title": {
+    "en": "احترافي",
+    "ar": "احترافي"
+  },
+  "description": {
+    "en": "احترافي",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "kotlin_l4-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "kotlin_ls4a",
+          "title": {
+            "en": "تنظيم الحزم",
+            "ar": "تنظيم الحزم"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تنظيم الحزم — KOTLIN",
+                  "ar": "في هذا الدرس نتناول تنظيم الحزم ضمن مسار Kotlin. اكتب مثالاً صغيراً ثم افحص الأنواع والقيم المحتملة، خصوصاً null والأخطاء. فضّل الدوال الواضحة والنماذج غير القابلة للتغيير عندما يكون ذلك مناسباً، واختبر السلوك قبل توسيع المشروع. حدّد الهدف أولاً، ثم نفّذ المثال العملي التالي وافحص الناتج. غيّر مدخلاً واحداً ولاحظ كيف يتغير السلوك، ثم وثّق النتيجة. تمرين تطبيقي: أنشئ حالة استخدام صغيرة مرتبطة بموضوع الدرس، واختبر الحالة الطبيعية وحالة الخطأ، ثم اشرح كيف تتحقق من صحة الحل قبل استخدامه في مشروع حقيقي."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "api.getUsers()"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_kotlin_ls4a"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "kotlin_ls4b",
+          "title": {
+            "en": "تصميم طبقات التطبيق",
+            "ar": "تصميم طبقات التطبيق"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تصميم طبقات التطبيق — KOTLIN",
+                  "ar": "في هذا الدرس نتناول تصميم طبقات التطبيق ضمن مسار Kotlin. اكتب مثالاً صغيراً ثم افحص الأنواع والقيم المحتملة، خصوصاً null والأخطاء. فضّل الدوال الواضحة والنماذج غير القابلة للتغيير عندما يكون ذلك مناسباً، واختبر السلوك قبل توسيع المشروع. حدّد الهدف أولاً، ثم نفّذ المثال العملي التالي وافحص الناتج. غيّر مدخلاً واحداً ولاحظ كيف يتغير السلوك، ثم وثّق النتيجة. تمرين تطبيقي: أنشئ حالة استخدام صغيرة مرتبطة بموضوع الدرس، واختبر الحالة الطبيعية وحالة الخطأ، ثم اشرح كيف تتحقق من صحة الحل قبل استخدامه في مشروع حقيقي."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "val uiState = MutableStateFlow(emptyList<User>())"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_kotlin_ls4b"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "kotlin_4_3",
+          "title": {
+            "en": "الاتصال بواجهات API",
+            "ar": "الاتصال بواجهات API"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الاتصال بواجهات API — KOTLIN",
+                  "ar": "في هذا الدرس نتناول الاتصال بواجهات API ضمن مسار Kotlin. اكتب مثالاً صغيراً ثم افحص الأنواع والقيم المحتملة، خصوصاً null والأخطاء. فضّل الدوال الواضحة والنماذج غير القابلة للتغيير عندما يكون ذلك مناسباً، واختبر السلوك قبل توسيع المشروع. حدّد الهدف أولاً، ثم نفّذ المثال العملي التالي وافحص الناتج. غيّر مدخلاً واحداً ولاحظ كيف يتغير السلوك، ثم وثّق النتيجة. تمرين تطبيقي: أنشئ حالة استخدام صغيرة مرتبطة بموضوع الدرس، واختبر الحالة الطبيعية وحالة الخطأ، ثم اشرح كيف تتحقق من صحة الحل قبل استخدامه في مشروع حقيقي."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "runTest { repository.load() }"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_kotlin_4_3"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "kotlin_4_4",
+          "title": {
+            "en": "إدارة الحالة",
+            "ar": "إدارة الحالة"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "إدارة الحالة — KOTLIN",
+                  "ar": "في هذا الدرس نتناول إدارة الحالة ضمن مسار Kotlin. اكتب مثالاً صغيراً ثم افحص الأنواع والقيم المحتملة، خصوصاً null والأخطاء. فضّل الدوال الواضحة والنماذج غير القابلة للتغيير عندما يكون ذلك مناسباً، واختبر السلوك قبل توسيع المشروع. حدّد الهدف أولاً، ثم نفّذ المثال العملي التالي وافحص الناتج. غيّر مدخلاً واحداً ولاحظ كيف يتغير السلوك، ثم وثّق النتيجة. تمرين تطبيقي: أنشئ حالة استخدام صغيرة مرتبطة بموضوع الدرس، واختبر الحالة الطبيعية وحالة الخطأ، ثم اشرح كيف تتحقق من صحة الحل قبل استخدامه في مشروع حقيقي."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "coroutineScope { launch { sync() } }"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_kotlin_4_4"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "kotlin_4_5",
+          "title": {
+            "en": "اختبارات التكامل",
+            "ar": "اختبارات التكامل"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "اختبارات التكامل — KOTLIN",
+                  "ar": "في هذا الدرس نتناول اختبارات التكامل ضمن مسار Kotlin. اكتب مثالاً صغيراً ثم افحص الأنواع والقيم المحتملة، خصوصاً null والأخطاء. فضّل الدوال الواضحة والنماذج غير القابلة للتغيير عندما يكون ذلك مناسباً، واختبر السلوك قبل توسيع المشروع. حدّد الهدف أولاً، ثم نفّذ المثال العملي التالي وافحص الناتج. غيّر مدخلاً واحداً ولاحظ كيف يتغير السلوك، ثم وثّق النتيجة. تمرين تطبيقي: أنشئ حالة استخدام صغيرة مرتبطة بموضوع الدرس، واختبر الحالة الطبيعية وحالة الخطأ، ثم اشرح كيف تتحقق من صحة الحل قبل استخدامه في مشروع حقيقي."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "Result.success(data)"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_kotlin_4_5"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "kotlin_4_6",
+          "title": {
+            "en": "مشروع Kotlin نهائي",
+            "ar": "مشروع Kotlin نهائي"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "مشروع Kotlin نهائي — KOTLIN",
+                  "ar": "في هذا الدرس نتناول مشروع Kotlin نهائي ضمن مسار Kotlin. اكتب مثالاً صغيراً ثم افحص الأنواع والقيم المحتملة، خصوصاً null والأخطاء. فضّل الدوال الواضحة والنماذج غير القابلة للتغيير عندما يكون ذلك مناسباً، واختبر السلوك قبل توسيع المشروع. حدّد الهدف أولاً، ثم نفّذ المثال العملي التالي وافحص الناتج. غيّر مدخلاً واحداً ولاحظ كيف يتغير السلوك، ثم وثّق النتيجة. تمرين تطبيقي: أنشئ حالة استخدام صغيرة مرتبطة بموضوع الدرس، واختبر الحالة الطبيعية وحالة الخطأ، ثم اشرح كيف تتحقق من صحة الحل قبل استخدامه في مشروع حقيقي."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "./gradlew test"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_kotlin_4_6"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_kotlin_ls4a",
+      "title": {
+        "en": "اختبار: تنظيم الحزم",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تطبيق تنظيم الحزم؟",
+            "ar": "ما الممارسة الصحيحة عند تطبيق تنظيم الحزم؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك",
+                "ar": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل التحقق وتطبيق التغيير مباشرة",
+                "ar": "تجاهل التحقق وتطبيق التغيير مباشرة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك",
+            "ar": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "kotlin_ls4a"
+    },
+    {
+      "id": "quiz_kotlin_ls4b",
+      "title": {
+        "en": "اختبار: تصميم طبقات التطبيق",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "t",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تطبيق تصميم طبقات التطبيق؟",
+            "ar": "ما الممارسة الصحيحة عند تطبيق تصميم طبقات التطبيق؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك",
+                "ar": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل التحقق وتطبيق التغيير مباشرة",
+                "ar": "تجاهل التحقق وتطبيق التغيير مباشرة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك",
+            "ar": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "kotlin_ls4b"
+    },
+    {
+      "id": "quiz_kotlin_4_3",
+      "title": {
+        "en": "اختبار: الاتصال بواجهات API",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_kotlin_4_3",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تطبيق الاتصال بواجهات API؟",
+            "ar": "ما الممارسة الصحيحة عند تطبيق الاتصال بواجهات API؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك",
+                "ar": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل التحقق وتطبيق التغيير مباشرة",
+                "ar": "تجاهل التحقق وتطبيق التغيير مباشرة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك",
+            "ar": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "kotlin_4_3"
+    },
+    {
+      "id": "quiz_kotlin_4_4",
+      "title": {
+        "en": "اختبار: إدارة الحالة",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_kotlin_4_4",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تطبيق إدارة الحالة؟",
+            "ar": "ما الممارسة الصحيحة عند تطبيق إدارة الحالة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك",
+                "ar": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل التحقق وتطبيق التغيير مباشرة",
+                "ar": "تجاهل التحقق وتطبيق التغيير مباشرة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك",
+            "ar": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "kotlin_4_4"
+    },
+    {
+      "id": "quiz_kotlin_4_5",
+      "title": {
+        "en": "اختبار: اختبارات التكامل",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_kotlin_4_5",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تطبيق اختبارات التكامل؟",
+            "ar": "ما الممارسة الصحيحة عند تطبيق اختبارات التكامل؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك",
+                "ar": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل التحقق وتطبيق التغيير مباشرة",
+                "ar": "تجاهل التحقق وتطبيق التغيير مباشرة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك",
+            "ar": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "kotlin_4_5"
+    },
+    {
+      "id": "quiz_kotlin_4_6",
+      "title": {
+        "en": "اختبار: مشروع Kotlin نهائي",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_kotlin_4_6",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تطبيق مشروع Kotlin نهائي؟",
+            "ar": "ما الممارسة الصحيحة عند تطبيق مشروع Kotlin نهائي؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك",
+                "ar": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل التحقق وتطبيق التغيير مباشرة",
+                "ar": "تجاهل التحقق وتطبيق التغيير مباشرة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك",
+            "ar": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "kotlin_4_6"
+    },
+    {
+      "id": "kotlin_final",
+      "title": {
+        "en": "final",
+        "ar": "الاختبار النهائي"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "coroutines؟",
+            "ar": "coroutines؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تزامن",
+                "ar": "تزامن"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "رسم",
+                "ar": "رسم"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تزامن",
+            "ar": "تزامن"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "kotlin_l4"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/kotlin.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

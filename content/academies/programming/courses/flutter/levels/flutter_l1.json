@@ -1,0 +1,644 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "flutter_l1",
+  "courseId": "flutter",
+  "title": {
+    "en": "مبتدئ",
+    "ar": "مبتدئ"
+  },
+  "description": {
+    "en": "مبتدئ",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "flutter_l1-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "flutter_ls1",
+          "title": {
+            "en": "Widgets",
+            "ar": "Widgets"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 18,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Widgets",
+                  "ar": "كل عنصر مرئي أو جزء من تخطيط Flutter هو Widget؛ من النص والأيقونة إلى الصفحات الكاملة. Widgets غالباً غير قابلة للتغيير، وعند تغير البيانات يعيد Flutter بناء الجزء المطلوب من شجرة الواجهة. يساعد تقسيم الشاشة إلى Widgets صغيرة ذات مسؤوليات واضحة على إعادة الاستخدام والاختبار والصيانة.\n\nاستخدم StatelessWidget عندما تعتمد الواجهة على بيانات ثابتة تأتي من constructor، واستخدم StatefulWidget عندما تحتاج إلى حالة محلية تتغير أثناء الاستخدام. لا تجعل كل المشروع Widget واحدة كبيرة؛ افصل العناصر المتكررة مثل بطاقة الدرس وزر الإجراء ومؤشر التقدم."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "class Greeting extends StatelessWidget {\n  const Greeting({super.key});\n\n  @override\n  Widget build(BuildContext context) {\n    return const Text('مرحباً بك');\n  }\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_flutter_ls1"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l1_layout",
+          "title": {
+            "en": "التخطيط باستخدام Row وColumn",
+            "ar": "التخطيط باستخدام Row وColumn"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "التخطيط باستخدام Row وColumn",
+                  "ar": "تضع Column العناصر رأسياً وتضع Row العناصر أفقياً. تحكم في توزيع المساحة باستخدام mainAxisAlignment وcrossAxisAlignment، وتذكر أن المحور الرئيسي يختلف حسب اتجاه التخطيط. استخدم Expanded عندما تريد لعنصر أن يشغل المساحة المتبقية، وFlexible عندما تسمح له بالتمدد دون فرض ملء المساحة كلها.\n\nتظهر أخطاء overflow عندما تتجاوز العناصر المساحة المتاحة. عالج السبب بتصميم مرن أو قابل للتمرير بدلاً من تصغير الخط عشوائياً. اختبر التخطيط على شاشة ضيقة ومع تكبير حجم النص في إعدادات النظام."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "Row(\n  children: const [Icon(Icons.star), SizedBox(width: 8), Text('مميز')],\n)"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_flutter_l1_layout"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l1_container",
+          "title": {
+            "en": "المسافات والديكورات",
+            "ar": "المسافات والديكورات"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "المسافات والديكورات",
+                  "ar": "يستخدم Padding لإضافة مساحة داخلية حول عنصر، وSizedBox لمسافة أو حجم محدد، وContainer عندما تحتاج إلى الجمع بين القيود والحشو والهوامش والديكور. لا تكثر من Containers المتداخلة إذا كان Padding أو DecoratedBox أبسط وأكثر وضوحاً.\n\nتُعرّف BoxDecoration اللون والحدود والزوايا والظل والصورة الخلفية. اجعل نصف قطر الزوايا والظلال متناسقاً عبر التطبيق، وابتعد عن الظلال القوية المتكررة لأنها تقلل وضوح المحتوى وتزيد التشويش البصري."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "Container(\n  padding: const EdgeInsets.all(16),\n  decoration: BoxDecoration(\n    color: Colors.white,\n    borderRadius: BorderRadius.circular(12),\n  ),\n  child: const Text('بطاقة'),\n)"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_flutter_l1_container"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l1_images",
+          "title": {
+            "en": "إضافة الصور والأيقونات",
+            "ar": "إضافة الصور والأيقونات"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "إضافة الصور والأيقونات",
+                  "ar": "يعرض Image.asset الصور المضمنة في التطبيق بعد تعريف مساراتها في pubspec.yaml، بينما Image.network يحمل صورة من عنوان شبكي. حدّد width وheight وfit لتجنب تغير التخطيط أثناء التحميل، ووفر معالجة لحالة الخطأ أو الصورة البديلة عند فشل الشبكة.\n\nاستخدم Icon للأيقونات القياسية ولا تحول كل رمز إلى صورة. راعِ حقوق استخدام الصور ومصدرها قبل تضمينها في تطبيق منشور، وقلّل أحجام الصور لتقليل حجم الحزمة واستهلاك الذاكرة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "Image.asset(\n  'assets/images/lesson.png',\n  width: 160,\n  height: 100,\n  fit: BoxFit.cover,\n)"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_flutter_l1_images"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l1_buttons",
+          "title": {
+            "en": "الأزرار والتفاعل",
+            "ar": "الأزرار والتفاعل"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الأزرار والتفاعل",
+                  "ar": "توفر ElevatedButton وTextButton وOutlinedButton أنماطاً مختلفة من الأزرار. اربط الضغط بدالة onPressed، واستخدم null لتعطيل الزر عندما لا يكون الإجراء متاحاً. يجب أن يصف نص الزر النتيجة المتوقعة مثل حفظ أو متابعة، لا أن يكتفي بعبارة عامة.\n\nلا تنفذ عملاً طويلاً مباشرة داخل callback متزامن؛ ابدأ عملية async واعرض حالة تحميل ورسالة نجاح أو خطأ. امنع الضغط المتكرر إذا كان الإجراء يرسل طلباً أو يحفظ بيانات حتى لا تتكرر العملية دون قصد."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "ElevatedButton(\n  onPressed: () => saveLesson(),\n  child: const Text('حفظ الدرس'),\n)"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_flutter_l1_buttons"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l1_input",
+          "title": {
+            "en": "حقول الإدخال والتحقق",
+            "ar": "حقول الإدخال والتحقق"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "حقول الإدخال والتحقق",
+                  "ar": "يستخدم TextField أو TextFormField لاستقبال النص. احتفظ بـ TextEditingController عندما تحتاج قراءة القيمة أو تعديلها برمجياً، وتخلص منه في dispose. أما Form مع GlobalKey فيجمع التحقق من عدة حقول ويتيح عرض رسائل خطأ مرتبطة بكل حقل.\n\nتحقق من المدخلات عند الحفظ، ولا تعتمد على لون الحقل وحده لإظهار الخطأ. وضّح للمستخدم ما المطلوب، مثل بريد بصيغة صحيحة أو كلمة مرور بطول محدد. لا تطبع كلمات المرور أو البيانات الخاصة في السجلات أثناء التطوير أو الإنتاج."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "TextFormField(\n  decoration: const InputDecoration(labelText: 'البريد الإلكتروني'),\n  validator: (value) => value == null || !value.contains('@')\n      ? 'أدخل بريداً صحيحاً' : null,\n)"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_flutter_l1_input"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_flutter_ls1",
+      "title": {
+        "en": "اختبار: Widgets",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أساس الواجهة؟",
+            "ar": "أساس الواجهة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Widget",
+                "ar": "Widget"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "Activity",
+                "ar": "Activity"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Widget",
+            "ar": "Widget"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "flutter_ls1"
+    },
+    {
+      "id": "quiz_flutter_l1_layout",
+      "title": {
+        "en": "اختبار: التخطيط باستخدام Row وColumn",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_flutter_l1_layout",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي Widget يرتب أبناءه عمودياً؟",
+            "ar": "أي Widget يرتب أبناءه عمودياً؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Column",
+                "ar": "Column"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "Row",
+                "ar": "Row"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "Stack",
+                "ar": "Stack"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Column",
+            "ar": "الإجابة الصحيحة: Column"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "flutter_l1_layout"
+    },
+    {
+      "id": "quiz_flutter_l1_container",
+      "title": {
+        "en": "اختبار: المسافات والديكورات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_flutter_l1_container",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي Widget مناسب لإضافة حشو داخلي مباشرة؟",
+            "ar": "أي Widget مناسب لإضافة حشو داخلي مباشرة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Padding",
+                "ar": "Padding"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "Navigator",
+                "ar": "Navigator"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "FutureBuilder",
+                "ar": "FutureBuilder"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Padding",
+            "ar": "الإجابة الصحيحة: Padding"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "flutter_l1_container"
+    },
+    {
+      "id": "quiz_flutter_l1_images",
+      "title": {
+        "en": "اختبار: إضافة الصور والأيقونات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_flutter_l1_images",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي Widget يعرض صورة من أصول التطبيق؟",
+            "ar": "أي Widget يعرض صورة من أصول التطبيق؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Image.asset",
+                "ar": "Image.asset"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "Text.asset",
+                "ar": "Text.asset"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "Icon.asset",
+                "ar": "Icon.asset"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Image.asset",
+            "ar": "الإجابة الصحيحة: Image.asset"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "flutter_l1_images"
+    },
+    {
+      "id": "quiz_flutter_l1_buttons",
+      "title": {
+        "en": "اختبار: الأزرار والتفاعل",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_flutter_l1_buttons",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الخاصية التي تستقبل إجراء الضغط؟",
+            "ar": "ما الخاصية التي تستقبل إجراء الضغط؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "onPressed",
+                "ar": "onPressed"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "onBuild",
+                "ar": "onBuild"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "onColor",
+                "ar": "onColor"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "onPressed",
+            "ar": "الإجابة الصحيحة: onPressed"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "flutter_l1_buttons"
+    },
+    {
+      "id": "quiz_flutter_l1_input",
+      "title": {
+        "en": "اختبار: حقول الإدخال والتحقق",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_flutter_l1_input",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الذي يجمع حقولاً متعددة للتحقق منها؟",
+            "ar": "ما الذي يجمع حقولاً متعددة للتحقق منها؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Form",
+                "ar": "Form"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "Scaffold",
+                "ar": "Scaffold"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "Stack",
+                "ar": "Stack"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Form",
+            "ar": "الإجابة الصحيحة: Form"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "flutter_l1_input"
+    },
+    {
+      "id": "flutter_q2",
+      "title": {
+        "en": "q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 60,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "تحديث الواجهة؟",
+            "ar": "تحديث الواجهة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "setState",
+                "ar": "setState"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "reload",
+                "ar": "reload"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "setState",
+            "ar": "setState"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "flutter_l1"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/flutter.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

@@ -1,0 +1,609 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "sql_foundation",
+  "courseId": "sql",
+  "title": {
+    "en": "Foundation",
+    "ar": "أساسيات"
+  },
+  "description": {
+    "en": "مقدمة SQL",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "sql_foundation-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "sql_f1",
+          "title": {
+            "en": "مبادئ SQL",
+            "ar": "مبادئ SQL"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "مبادئ SQL — SQL",
+                  "ar": "في هذا الدرس ندرس مبادئ SQL ضمن مستوى أساسيات. نفّذ الاستعلام أولاً على بيانات تجريبية، وحدد الأعمدة المطلوبة، واستخدم شروطاً واضحة. راجع عدد الصفوف المتأثرة قبل التعديل أو الحذف، واستخدم المعاملات عند الحاجة. ابدأ بتحديد الهدف والبيئة التي تعمل عليها، ثم نفّذ المثال خطوة بخطوة وسجّل ما تتوقع حدوثه وما حدث فعلياً. بعد ذلك غيّر قيمة أو شرطاً واحداً ولاحظ أثره، ثم اشرح النتيجة بكلماتك. تجنب تنفيذ UPDATE أو DELETE دون WHERE واضح ونسخة قابلة للاستعادة. تمرين الدرس: أنشئ مثالاً صغيراً يوضح مبادئ SQL، ثم اكتب ثلاث ملاحظات عن النتيجة وخطأ محتمل وكيفية معالجته."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "SELECT name, email FROM users;"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "qsql_f1"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "sql_0_2",
+          "title": {
+            "en": "الجداول والسجلات",
+            "ar": "الجداول والسجلات"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الجداول والسجلات — SQL",
+                  "ar": "في هذا الدرس ندرس الجداول والسجلات ضمن مستوى أساسيات. نفّذ الاستعلام أولاً على بيانات تجريبية، وحدد الأعمدة المطلوبة، واستخدم شروطاً واضحة. راجع عدد الصفوف المتأثرة قبل التعديل أو الحذف، واستخدم المعاملات عند الحاجة. ابدأ بتحديد الهدف والبيئة التي تعمل عليها، ثم نفّذ المثال خطوة بخطوة وسجّل ما تتوقع حدوثه وما حدث فعلياً. بعد ذلك غيّر قيمة أو شرطاً واحداً ولاحظ أثره، ثم اشرح النتيجة بكلماتك. تجنب تنفيذ UPDATE أو DELETE دون WHERE واضح ونسخة قابلة للاستعادة. تمرين الدرس: أنشئ مثالاً صغيراً يوضح الجداول والسجلات، ثم اكتب ثلاث ملاحظات عن النتيجة وخطأ محتمل وكيفية معالجته."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "SELECT * FROM orders WHERE total > 100;"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_sql_0_2"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "sql_0_3",
+          "title": {
+            "en": "SELECT",
+            "ar": "SELECT"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "SELECT — SQL",
+                  "ar": "في هذا الدرس ندرس SELECT ضمن مستوى أساسيات. نفّذ الاستعلام أولاً على بيانات تجريبية، وحدد الأعمدة المطلوبة، واستخدم شروطاً واضحة. راجع عدد الصفوف المتأثرة قبل التعديل أو الحذف، واستخدم المعاملات عند الحاجة. ابدأ بتحديد الهدف والبيئة التي تعمل عليها، ثم نفّذ المثال خطوة بخطوة وسجّل ما تتوقع حدوثه وما حدث فعلياً. بعد ذلك غيّر قيمة أو شرطاً واحداً ولاحظ أثره، ثم اشرح النتيجة بكلماتك. تجنب تنفيذ UPDATE أو DELETE دون WHERE واضح ونسخة قابلة للاستعادة. تمرين الدرس: أنشئ مثالاً صغيراً يوضح SELECT، ثم اكتب ثلاث ملاحظات عن النتيجة وخطأ محتمل وكيفية معالجته."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "INSERT INTO users (name) VALUES ('Ali');"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_sql_0_3"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "sql_0_4",
+          "title": {
+            "en": "اختيار الأعمدة",
+            "ar": "اختيار الأعمدة"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "اختيار الأعمدة — SQL",
+                  "ar": "في هذا الدرس ندرس اختيار الأعمدة ضمن مستوى أساسيات. نفّذ الاستعلام أولاً على بيانات تجريبية، وحدد الأعمدة المطلوبة، واستخدم شروطاً واضحة. راجع عدد الصفوف المتأثرة قبل التعديل أو الحذف، واستخدم المعاملات عند الحاجة. ابدأ بتحديد الهدف والبيئة التي تعمل عليها، ثم نفّذ المثال خطوة بخطوة وسجّل ما تتوقع حدوثه وما حدث فعلياً. بعد ذلك غيّر قيمة أو شرطاً واحداً ولاحظ أثره، ثم اشرح النتيجة بكلماتك. تجنب تنفيذ UPDATE أو DELETE دون WHERE واضح ونسخة قابلة للاستعادة. تمرين الدرس: أنشئ مثالاً صغيراً يوضح اختيار الأعمدة، ثم اكتب ثلاث ملاحظات عن النتيجة وخطأ محتمل وكيفية معالجته."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "SELECT c.name, o.total FROM customers c JOIN orders o ON o.customer_id=c.id;"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_sql_0_4"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "sql_0_5",
+          "title": {
+            "en": "الترتيب ORDER BY",
+            "ar": "الترتيب ORDER BY"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الترتيب ORDER BY — SQL",
+                  "ar": "في هذا الدرس ندرس الترتيب ORDER BY ضمن مستوى أساسيات. نفّذ الاستعلام أولاً على بيانات تجريبية، وحدد الأعمدة المطلوبة، واستخدم شروطاً واضحة. راجع عدد الصفوف المتأثرة قبل التعديل أو الحذف، واستخدم المعاملات عند الحاجة. ابدأ بتحديد الهدف والبيئة التي تعمل عليها، ثم نفّذ المثال خطوة بخطوة وسجّل ما تتوقع حدوثه وما حدث فعلياً. بعد ذلك غيّر قيمة أو شرطاً واحداً ولاحظ أثره، ثم اشرح النتيجة بكلماتك. تجنب تنفيذ UPDATE أو DELETE دون WHERE واضح ونسخة قابلة للاستعادة. تمرين الدرس: أنشئ مثالاً صغيراً يوضح الترتيب ORDER BY، ثم اكتب ثلاث ملاحظات عن النتيجة وخطأ محتمل وكيفية معالجته."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "BEGIN; UPDATE accounts SET balance=balance-10 WHERE id=1; COMMIT;"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_sql_0_5"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "sql_0_6",
+          "title": {
+            "en": "القيم الفارغة NULL",
+            "ar": "القيم الفارغة NULL"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "القيم الفارغة NULL — SQL",
+                  "ar": "في هذا الدرس ندرس القيم الفارغة NULL ضمن مستوى أساسيات. نفّذ الاستعلام أولاً على بيانات تجريبية، وحدد الأعمدة المطلوبة، واستخدم شروطاً واضحة. راجع عدد الصفوف المتأثرة قبل التعديل أو الحذف، واستخدم المعاملات عند الحاجة. ابدأ بتحديد الهدف والبيئة التي تعمل عليها، ثم نفّذ المثال خطوة بخطوة وسجّل ما تتوقع حدوثه وما حدث فعلياً. بعد ذلك غيّر قيمة أو شرطاً واحداً ولاحظ أثره، ثم اشرح النتيجة بكلماتك. تجنب تنفيذ UPDATE أو DELETE دون WHERE واضح ونسخة قابلة للاستعادة. تمرين الدرس: أنشئ مثالاً صغيراً يوضح القيم الفارغة NULL، ثم اكتب ثلاث ملاحظات عن النتيجة وخطأ محتمل وكيفية معالجته."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "SELECT name, email FROM users;"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_sql_0_6"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "qsql_f1",
+      "title": {
+        "en": "اختبار: مبادئ SQL",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي ممارسة تساعد على تطبيق مبادئ SQL بصورة صحيحة؟",
+            "ar": "أي ممارسة تساعد على تطبيق مبادئ SQL بصورة صحيحة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تجربة الاستعلام والتحقق من الصفوف المتأثرة",
+                "ar": "تجربة الاستعلام والتحقق من الصفوف المتأثرة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاوز الفحص والتنفيذ دون فهم أو تحقق",
+                "ar": "تجاوز الفحص والتنفيذ دون فهم أو تحقق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لأن تجربة الاستعلام والتحقق من الصفوف المتأثرة يربط المفهوم بالتطبيق الآمن والتحقق من النتيجة.",
+            "ar": "لأن تجربة الاستعلام والتحقق من الصفوف المتأثرة يربط المفهوم بالتطبيق الآمن والتحقق من النتيجة."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "sql_f1"
+    },
+    {
+      "id": "quiz_sql_0_2",
+      "title": {
+        "en": "اختبار: الجداول والسجلات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_sql_0_2",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي ممارسة تساعد على تطبيق الجداول والسجلات بصورة صحيحة؟",
+            "ar": "أي ممارسة تساعد على تطبيق الجداول والسجلات بصورة صحيحة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تجربة الاستعلام والتحقق من الصفوف المتأثرة",
+                "ar": "تجربة الاستعلام والتحقق من الصفوف المتأثرة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاوز الفحص والتنفيذ دون فهم أو تحقق",
+                "ar": "تجاوز الفحص والتنفيذ دون فهم أو تحقق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لأن تجربة الاستعلام والتحقق من الصفوف المتأثرة يربط المفهوم بالتطبيق الآمن والتحقق من النتيجة.",
+            "ar": "لأن تجربة الاستعلام والتحقق من الصفوف المتأثرة يربط المفهوم بالتطبيق الآمن والتحقق من النتيجة."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "sql_0_2"
+    },
+    {
+      "id": "quiz_sql_0_3",
+      "title": {
+        "en": "اختبار: SELECT",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_sql_0_3",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي ممارسة تساعد على تطبيق SELECT بصورة صحيحة؟",
+            "ar": "أي ممارسة تساعد على تطبيق SELECT بصورة صحيحة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تجربة الاستعلام والتحقق من الصفوف المتأثرة",
+                "ar": "تجربة الاستعلام والتحقق من الصفوف المتأثرة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاوز الفحص والتنفيذ دون فهم أو تحقق",
+                "ar": "تجاوز الفحص والتنفيذ دون فهم أو تحقق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لأن تجربة الاستعلام والتحقق من الصفوف المتأثرة يربط المفهوم بالتطبيق الآمن والتحقق من النتيجة.",
+            "ar": "لأن تجربة الاستعلام والتحقق من الصفوف المتأثرة يربط المفهوم بالتطبيق الآمن والتحقق من النتيجة."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "sql_0_3"
+    },
+    {
+      "id": "quiz_sql_0_4",
+      "title": {
+        "en": "اختبار: اختيار الأعمدة",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_sql_0_4",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي ممارسة تساعد على تطبيق اختيار الأعمدة بصورة صحيحة؟",
+            "ar": "أي ممارسة تساعد على تطبيق اختيار الأعمدة بصورة صحيحة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تجربة الاستعلام والتحقق من الصفوف المتأثرة",
+                "ar": "تجربة الاستعلام والتحقق من الصفوف المتأثرة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاوز الفحص والتنفيذ دون فهم أو تحقق",
+                "ar": "تجاوز الفحص والتنفيذ دون فهم أو تحقق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لأن تجربة الاستعلام والتحقق من الصفوف المتأثرة يربط المفهوم بالتطبيق الآمن والتحقق من النتيجة.",
+            "ar": "لأن تجربة الاستعلام والتحقق من الصفوف المتأثرة يربط المفهوم بالتطبيق الآمن والتحقق من النتيجة."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "sql_0_4"
+    },
+    {
+      "id": "quiz_sql_0_5",
+      "title": {
+        "en": "اختبار: الترتيب ORDER BY",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_sql_0_5",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي ممارسة تساعد على تطبيق الترتيب ORDER BY بصورة صحيحة؟",
+            "ar": "أي ممارسة تساعد على تطبيق الترتيب ORDER BY بصورة صحيحة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تجربة الاستعلام والتحقق من الصفوف المتأثرة",
+                "ar": "تجربة الاستعلام والتحقق من الصفوف المتأثرة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاوز الفحص والتنفيذ دون فهم أو تحقق",
+                "ar": "تجاوز الفحص والتنفيذ دون فهم أو تحقق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لأن تجربة الاستعلام والتحقق من الصفوف المتأثرة يربط المفهوم بالتطبيق الآمن والتحقق من النتيجة.",
+            "ar": "لأن تجربة الاستعلام والتحقق من الصفوف المتأثرة يربط المفهوم بالتطبيق الآمن والتحقق من النتيجة."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "sql_0_5"
+    },
+    {
+      "id": "quiz_sql_0_6",
+      "title": {
+        "en": "اختبار: القيم الفارغة NULL",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_sql_0_6",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي ممارسة تساعد على تطبيق القيم الفارغة NULL بصورة صحيحة؟",
+            "ar": "أي ممارسة تساعد على تطبيق القيم الفارغة NULL بصورة صحيحة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تجربة الاستعلام والتحقق من الصفوف المتأثرة",
+                "ar": "تجربة الاستعلام والتحقق من الصفوف المتأثرة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاوز الفحص والتنفيذ دون فهم أو تحقق",
+                "ar": "تجاوز الفحص والتنفيذ دون فهم أو تحقق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لأن تجربة الاستعلام والتحقق من الصفوف المتأثرة يربط المفهوم بالتطبيق الآمن والتحقق من النتيجة.",
+            "ar": "لأن تجربة الاستعلام والتحقق من الصفوف المتأثرة يربط المفهوم بالتطبيق الآمن والتحقق من النتيجة."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "sql_0_6"
+    },
+    {
+      "id": "sql_q1",
+      "title": {
+        "en": "Q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 60,
+      "questions": [
+        {
+          "id": "e1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "SELECT؟",
+            "ar": "SELECT؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "جلب",
+                "ar": "جلب"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "حذف",
+                "ar": "حذف"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "جلب",
+            "ar": "جلب"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "sql_foundation"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/sql.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

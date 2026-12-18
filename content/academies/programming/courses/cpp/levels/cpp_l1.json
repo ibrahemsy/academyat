@@ -1,0 +1,637 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "cpp_l1",
+  "courseId": "cpp",
+  "title": {
+    "en": "مبتدئ",
+    "ar": "مبتدئ"
+  },
+  "description": {
+    "en": "مبتدئ",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "cpp_l1-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "cpp_ls1a",
+          "title": {
+            "en": "المؤشرات والذاكرة",
+            "ar": "المؤشرات والذاكرة"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 18,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "المؤشرات والذاكرة",
+                  "ar": "المؤشر متغير يخزن عنوان كائن أو قيمة في الذاكرة. استخدم & للحصول على العنوان و* للوصول إلى القيمة المشار إليها. يجب التأكد من أن المؤشر صالح قبل فك الإشارة، وتجنب المؤشرات المعلقة التي تشير إلى كائن انتهى عمره.\n\nفي C++ الحديثة فضّل المراجع وsmart pointers مثل unique_ptr وshared_ptr على إدارة الذاكرة اليدوية كلما أمكن. افهم stack وheap ونطاق عمر الكائن قبل استخدام new وdelete، ولا تحذف الذاكرة مرتين أو تستخدمها بعد تحريرها."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "int value = 10;\nint* pointer = &value;\nstd::cout << *pointer;"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cpp_ls1a"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_ls1b",
+          "title": {
+            "en": "تمرين مبتدئ",
+            "ar": "تمرين مبتدئ"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 18,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تمرين مبتدئ",
+                  "ar": "أنشئ برنامجاً يمرر قيمة إلى دالة عبر reference ويعدلها، ثم قارن ذلك بتمرير نسخة بالقيمة. يوضح التمرين متى يكون التعديل على المتغير الأصلي مقصوداً ومتى يكون من الأفضل عدم تغيير بيانات المستدعي.\n\nاستخدم const reference عند قراءة كائن كبير دون نسخه ودون السماح بتعديله. اختر التوقيع الذي يعبر عن العقد بوضوح، واختبر أن الدالة لا تغير القيمة عندما تكون مهمتها القراءة فقط."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "void increment(int& value) { ++value; }"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cpp_ls1b"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l1_references",
+          "title": {
+            "en": "المراجع وتمرير المعاملات",
+            "ar": "المراجع وتمرير المعاملات"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "المراجع وتمرير المعاملات",
+                  "ar": "المرجع alias لعنصر موجود ولا يمكن عادةً إعادة ربطه بكائن آخر بعد التهيئة. استخدم reference عندما يجب أن توجد القيمة، وpointer عندما يكون غياب الكائن احتمالاً أو تحتاج إلى إعادة توجيه العنوان. استخدم const reference للقراءة دون نسخ أو تعديل.\n\nلا تعد مرجعاً إلى متغير محلي، ولا تحتفظ بمرجع بعد انتهاء عمر الكائن. اختر التوقيع الذي يعبر عن الملكية والعمر بوضوح، وفكر في value semantics عندما يكون النسخ آمناً وغير مكلف."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "void print(const std::string& text) {\n  std::cout << text;\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cpp_l1_references"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l1_smart_ptr",
+          "title": {
+            "en": "المؤشرات الذكية",
+            "ar": "المؤشرات الذكية"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "المؤشرات الذكية",
+                  "ar": "تدير unique_ptr ملكية حصرية لكائن، بينما تسمح shared_ptr بمشاركة الملكية عبر عداد مراجع. استخدم make_unique وmake_shared لإنشاء المؤشرات الذكية، وتجنب new/delete اليدوي في الشيفرة الحديثة ما لم يكن هناك سبب محدد.\n\nقد تؤدي دورات shared_ptr إلى تسرب ذاكرة؛ استخدم weak_ptr لكسر الدورة عندما لا ينبغي أن تمتلك العلاقة الطرف الآخر. افهم من يملك المورد ومتى ينتهي عمره قبل اختيار نوع المؤشر."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "auto item = std::make_unique<Item>();"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cpp_l1_smart_ptr"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l1_raii",
+          "title": {
+            "en": "إدارة الموارد عبر RAII",
+            "ar": "إدارة الموارد عبر RAII"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "إدارة الموارد عبر RAII",
+                  "ar": "يربط RAII عمر المورد بعمر الكائن؛ عند إنشاء الكائن يحجز المورد، وعند تدميره يحرره تلقائياً. ينطبق ذلك على الملفات والأقفال والذاكرة والاتصالات. تجعل هذه الفكرة الاستثناءات أكثر أماناً لأن destructors تنفذ عند الخروج من النطاق.\n\nاستخدم أنواع المكتبة القياسية مثل vector وunique_ptr وlock_guard بدلاً من إدارة الموارد يدوياً. اجعل المنشئ يكتمل بنجاح قبل اعتبار الكائن صالحاً، وتأكد من أن destructor لا يرمي استثناءات."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "{\n  std::lock_guard<std::mutex> lock(mutex);\n  updateState();\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cpp_l1_raii"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l1_arrays_vectors",
+          "title": {
+            "en": "المصفوفات وvector",
+            "ar": "المصفوفات وvector"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "المصفوفات وvector",
+                  "ar": "المصفوفة التقليدية ذات حجم ثابت، بينما std::vector حاوية ديناميكية تدير الذاكرة تلقائياً. استخدم size لمعرفة عدد العناصر، وat عند الحاجة إلى فحص حدود الفهرس، وpush_back لإضافة عنصر. يمكن استخدام reserve لتقليل إعادة التخصيص عندما تتوقع حجماً تقريبياً.\n\nتذكر أن إعادة تخصيص vector قد تبطل المؤشرات والمراجع والمكررات إلى عناصره. لا تحتفظ بمراجع طويلة الأمد ثم تضف عناصر دون معرفة أثر ذلك."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "std::vector<int> values;\nvalues.push_back(10);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cpp_l1_arrays_vectors"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_cpp_ls1a",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "عنوان المتغير؟",
+            "ar": "عنوان المتغير؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "&x",
+                "ar": "&x"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "#x",
+                "ar": "#x"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "&x",
+            "ar": "&x"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cpp_ls1a"
+    },
+    {
+      "id": "quiz_cpp_ls1b",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "t",
+          "type": "single_choice",
+          "prompt": {
+            "en": "هدف؟",
+            "ar": "هدف؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تطبيق عملي",
+                "ar": "تطبيق عملي"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل",
+                "ar": "تجاهل"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تطبيق عملي",
+            "ar": "تطبيق عملي"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cpp_ls1b"
+    },
+    {
+      "id": "quiz_cpp_l1_references",
+      "title": {
+        "en": "اختبار: المراجع وتمرير المعاملات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cpp_l1_references",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما فائدة const reference؟",
+            "ar": "ما فائدة const reference؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "قراءة كائن دون نسخه أو تعديله",
+                "ar": "قراءة كائن دون نسخه أو تعديله"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "حذف الكائن بعد الاستخدام",
+                "ar": "حذف الكائن بعد الاستخدام"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إعادة ربط المرجع",
+                "ar": "إعادة ربط المرجع"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "قراءة كائن دون نسخه أو تعديله",
+            "ar": "الإجابة الصحيحة: قراءة كائن دون نسخه أو تعديله"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cpp_l1_references"
+    },
+    {
+      "id": "quiz_cpp_l1_smart_ptr",
+      "title": {
+        "en": "اختبار: المؤشرات الذكية",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cpp_l1_smart_ptr",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي مؤشر ذكي يمثل ملكية حصرية؟",
+            "ar": "أي مؤشر ذكي يمثل ملكية حصرية؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "unique_ptr",
+                "ar": "unique_ptr"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "shared_ptr",
+                "ar": "shared_ptr"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "weak_ptr",
+                "ar": "weak_ptr"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "unique_ptr",
+            "ar": "الإجابة الصحيحة: unique_ptr"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cpp_l1_smart_ptr"
+    },
+    {
+      "id": "quiz_cpp_l1_raii",
+      "title": {
+        "en": "اختبار: إدارة الموارد عبر RAII",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cpp_l1_raii",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الفكرة الأساسية في RAII؟",
+            "ar": "ما الفكرة الأساسية في RAII؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "ربط عمر المورد بعمر الكائن",
+                "ar": "ربط عمر المورد بعمر الكائن"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تحرير الموارد يدوياً في كل return",
+                "ar": "تحرير الموارد يدوياً في كل return"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تأجيل كل عمليات التنظيف",
+                "ar": "تأجيل كل عمليات التنظيف"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "ربط عمر المورد بعمر الكائن",
+            "ar": "الإجابة الصحيحة: ربط عمر المورد بعمر الكائن"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cpp_l1_raii"
+    },
+    {
+      "id": "quiz_cpp_l1_arrays_vectors",
+      "title": {
+        "en": "اختبار: المصفوفات وvector",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cpp_l1_arrays_vectors",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي حاوية تتوسع تلقائياً عند إضافة عناصر؟",
+            "ar": "أي حاوية تتوسع تلقائياً عند إضافة عناصر؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "std::vector",
+                "ar": "std::vector"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "مصفوفة ثابتة",
+                "ar": "مصفوفة ثابتة"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "std::array بحجم متغير",
+                "ar": "std::array بحجم متغير"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "std::vector",
+            "ar": "الإجابة الصحيحة: std::vector"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cpp_l1_arrays_vectors"
+    },
+    {
+      "id": "cpp_q2",
+      "title": {
+        "en": "q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 60,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "template؟",
+            "ar": "template؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "قالب",
+                "ar": "قالب"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "لون",
+                "ar": "لون"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "قالب",
+            "ar": "قالب"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "cpp_l1"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/cpp.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

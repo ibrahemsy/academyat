@@ -1,0 +1,644 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "dart_intermediate",
+  "courseId": "dart",
+  "title": {
+    "en": "Intermediate",
+    "ar": "متوسط"
+  },
+  "description": {
+    "en": "OOP",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "dart_intermediate-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "dart_i1",
+          "title": {
+            "en": "الكلاسات",
+            "ar": "الكلاسات"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الكلاسات",
+                  "ar": "يمثل class مخططاً لإنشاء كائنات تجمع البيانات والسلوك. يحتوي الصنف على حقول ومنشئات ودوال، ويمكن استخدام named constructors لتوضيح طرق إنشاء الكائن. في Dart تكون الخصوصية على مستوى المكتبة باستخدام الشرطة السفلية في بداية الاسم.\n\nاجعل كل صنف مسؤولاً عن مفهوم واضح، واستخدم composition عندما تحتاج إلى تركيب سلوكيات بدلاً من وراثة عميقة. اكتب اختبارات للمنشئات والدوال التي تحافظ على صحة حالة الكائن."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "class Person {\n  Person(this.name);\n  final String name;\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "qdi1"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dart_intermediate_mixins",
+          "title": {
+            "en": "Mixins وإعادة استخدام السلوك",
+            "ar": "Mixins وإعادة استخدام السلوك"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Mixins وإعادة استخدام السلوك",
+                  "ar": "تسمح Mixins بإعادة استخدام مجموعة دوال وحقول في عدة أصناف دون إنشاء علاقة وراثة تقليدية. تعرف mixin باستخدام mixin، ثم تضيفه عبر with. يمكن تقييد استخدامه باستخدام on عندما يحتاج إلى صنف أساسي محدد.\n\nلا تكدس mixins كثيرة في صنف واحد؛ اجعل كل mixin يقدم سلوكاً مترابطاً. افحص التعارضات في أسماء الدوال والحقول، ووثق ترتيب المزج عندما يعتمد التنفيذ على سلوك mixin آخر."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "mixin Logger {\n  void log(String message) => print(message);\n}\nclass Service with Logger {}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dart_intermediate_mixins"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dart_intermediate_extensions",
+          "title": {
+            "en": "Extension Methods",
+            "ar": "Extension Methods"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Extension Methods",
+                  "ar": "تضيف Extension Methods دوالاً أو getters إلى نوع موجود دون تعديل تعريفه الأصلي أو إنشاء subclass. تساعد على تجميع عمليات مساعدة مرتبطة بنوع معين، مثل تحويل النص أو تنسيق التاريخ.\n\nتجنب إنشاء extensions عامة بأسماء شائعة قد تتعارض مع حزم أخرى. اجعل الاسم والنطاق واضحين، ولا تستخدم extension لإخفاء منطق معقد أو الوصول إلى تفاصيل داخلية غير مناسبة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "extension FirstLetter on String {\n  String get first => isEmpty ? '' : this[0];\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dart_intermediate_extensions"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dart_intermediate_enums",
+          "title": {
+            "en": "التعدادات",
+            "ar": "التعدادات"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "التعدادات",
+                  "ar": "تستخدم enum لتمثيل مجموعة محدودة من القيم مثل حالة الطلب أو نوع المستخدم. يمكن أن تكون enhanced enums ذات حقول ومنشئات ودوال، مما يجعلها مناسبة لربط القيمة بسلوك أو وصف ثابت.\n\nلا تخزن index الخاص بالتعداد في قاعدة بيانات على أنه معرف دائم، لأن ترتيب القيم قد يتغير. استخدم اسم ثابت أو قيمة صريحة عند التخزين والنقل، وتعامل مع قيم API غير المعروفة بطريقة آمنة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "enum Status { pending, approved, rejected }"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dart_intermediate_enums"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dart_intermediate_exceptions",
+          "title": {
+            "en": "الاستثناءات",
+            "ar": "الاستثناءات"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الاستثناءات",
+                  "ar": "تستخدم try وon وcatch وfinally للتعامل مع الأخطاء. استخدم on عندما تعرف نوع الاستثناء، وcatch عندما تحتاج إلى فحصه أو تسجيله. توفر throw لإطلاق خطأ، وrethrow لإعادة إطلاق الاستثناء الحالي مع الحفاظ على أثره.\n\nلا تلتقط كل الأخطاء ثم تتجاهلها. عالج الخطأ في الطبقة التي تستطيع تقديم استجابة مناسبة، وسجل التفاصيل التقنية دون كشف بيانات خاصة للمستخدم. اختبر مسارات الفشل إلى جانب المسارات الناجحة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "try {\n  await repository.save();\n} on FormatException catch (error) {\n  showValidationError(error);\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dart_intermediate_exceptions"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dart_intermediate_records",
+          "title": {
+            "en": "Records وPattern Matching",
+            "ar": "Records وPattern Matching"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Records وPattern Matching",
+                  "ar": "تدعم Dart Records تجميع عدة قيم في بنية خفيفة دون إنشاء class مخصص. يمكن تسمية الحقول والوصول إليها بالاسم أو الموضع، بينما تسمح Patterns بتفكيك البيانات واختبار شكلها داخل switch أو if-case.\n\nاستخدم Records للنتائج الصغيرة متعددة القيم، واستخدم class عندما تحتاج إلى هوية وسلوك وقواعد أكثر تعقيداً. اجعل الأنماط واضحة ولا تبالغ في اختصار الكود على حساب سهولة القراءة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "(String, int) getUser() => ('Sara', 24);\nfinal (name, age) = getUser();"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dart_intermediate_records"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "qdi1",
+      "title": {
+        "en": "اختبار: الكلاسات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Inheritance?",
+            "ar": "الوراثة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "extends",
+                "ar": "extends"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "implements",
+                "ar": "implements"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "extends",
+            "ar": "extends"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dart_i1"
+    },
+    {
+      "id": "quiz_dart_intermediate_mixins",
+      "title": {
+        "en": "اختبار: Mixins وإعادة استخدام السلوك",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dart_intermediate_mixins",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الكلمة التي تضيف mixin إلى صنف؟",
+            "ar": "ما الكلمة التي تضيف mixin إلى صنف؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "with",
+                "ar": "with"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "implements",
+                "ar": "implements"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "part",
+                "ar": "part"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "with",
+            "ar": "الإجابة الصحيحة: with"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dart_intermediate_mixins"
+    },
+    {
+      "id": "quiz_dart_intermediate_extensions",
+      "title": {
+        "en": "اختبار: Extension Methods",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dart_intermediate_extensions",
+          "type": "single_choice",
+          "prompt": {
+            "en": "هل تعدل Extension تعريف النوع الأصلي؟",
+            "ar": "هل تعدل Extension تعريف النوع الأصلي؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "لا",
+                "ar": "لا"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "نعم دائماً",
+                "ar": "نعم دائماً"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تحوله إلى subclass",
+                "ar": "تحوله إلى subclass"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لا",
+            "ar": "الإجابة الصحيحة: لا"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dart_intermediate_extensions"
+    },
+    {
+      "id": "quiz_dart_intermediate_enums",
+      "title": {
+        "en": "اختبار: التعدادات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dart_intermediate_enums",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الاستخدام الأنسب لـ enum؟",
+            "ar": "ما الاستخدام الأنسب لـ enum؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "حالات محددة ومعروفة",
+                "ar": "حالات محددة ومعروفة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "نصوص حرة غير محدودة",
+                "ar": "نصوص حرة غير محدودة"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تخزين ملفات كبيرة",
+                "ar": "تخزين ملفات كبيرة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "حالات محددة ومعروفة",
+            "ar": "الإجابة الصحيحة: حالات محددة ومعروفة"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dart_intermediate_enums"
+    },
+    {
+      "id": "quiz_dart_intermediate_exceptions",
+      "title": {
+        "en": "اختبار: الاستثناءات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dart_intermediate_exceptions",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما وظيفة finally؟",
+            "ar": "ما وظيفة finally؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تنفيذ تنظيف بعد النجاح أو الفشل",
+                "ar": "تنفيذ تنظيف بعد النجاح أو الفشل"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "التقاط FormatException فقط",
+                "ar": "التقاط FormatException فقط"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إعادة تشغيل التطبيق",
+                "ar": "إعادة تشغيل التطبيق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تنفيذ تنظيف بعد النجاح أو الفشل",
+            "ar": "الإجابة الصحيحة: تنفيذ تنظيف بعد النجاح أو الفشل"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dart_intermediate_exceptions"
+    },
+    {
+      "id": "quiz_dart_intermediate_records",
+      "title": {
+        "en": "اختبار: Records وPattern Matching",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dart_intermediate_records",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما فائدة Record في Dart؟",
+            "ar": "ما فائدة Record في Dart؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تجميع عدة قيم في نتيجة خفيفة",
+                "ar": "تجميع عدة قيم في نتيجة خفيفة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "إنشاء قاعدة بيانات",
+                "ar": "إنشاء قاعدة بيانات"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تشغيل خيط مستقل",
+                "ar": "تشغيل خيط مستقل"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تجميع عدة قيم في نتيجة خفيفة",
+            "ar": "الإجابة الصحيحة: تجميع عدة قيم في نتيجة خفيفة"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dart_intermediate_records"
+    },
+    {
+      "id": "dart_q2",
+      "title": {
+        "en": "Quarter 2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 60,
+      "questions": [
+        {
+          "id": "e1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "const is?",
+            "ar": "const؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Compile-time constant",
+                "ar": "ثابت ترجمة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "Variable",
+                "ar": "متغير"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "const",
+            "ar": "ثابت ترجمة"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "dart_intermediate"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/dart.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

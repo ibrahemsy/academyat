@@ -1,0 +1,637 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "dn_l1",
+  "courseId": "dotnet",
+  "title": {
+    "en": "مبتدئ",
+    "ar": "مبتدئ"
+  },
+  "description": {
+    "en": "مبتدئ",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "dn_l1-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "dn_11",
+          "title": {
+            "en": "أنواع C#",
+            "ar": "أنواع C#"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 17,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "أنواع C#",
+                  "ar": "توفر C# أنواعاً مثل int وdecimal وdouble وbool وstring، وتدعم استدلال النوع عبر var عندما يكون التعبير واضحاً. استخدم decimal للحسابات المالية التي تتطلب دقة عشرية مناسبة، وstring للنصوص، وnullable reference types لتوضيح احتمال غياب القيمة.\n\nاختر النوع وفق المجال ولا تعتمد على التحويلات الضمنية دون فهم. استخدم TryParse عند قراءة بيانات خارجية قد تكون غير صالحة، وعالج null صراحةً بدلاً من استخدام ! لإسكات التحذير."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "int age = 25;\ndecimal price = 19.95m;\nstring? nickname = null;"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dn_11"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_12",
+          "title": {
+            "en": "الدوال والأصناف",
+            "ar": "الدوال والأصناف"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 17,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الدوال والأصناف",
+                  "ar": "تجمع class البيانات والسلوك، وتحدد methods العمليات التي يستطيع الكائن تنفيذها. تستخدم properties للوصول المنظم إلى الحالة، ويمكن للمنشئات فرض شروط صحة عند إنشاء الكائن. استخدم access modifiers مثل private وpublic لتحديد حدود الواجهة.\n\nاجعل الصنف مسؤولاً عن مفهوم واحد، وفضّل حقولاً خاصة وخصائص ذات تحقق عندما تحتاج إلى حماية invariants. لا تضع منطق العرض والتخزين والشبكة في صنف واحد ضخم؛ افصل المسؤوليات لتسهيل الاختبار والصيانة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "public class Student {\n  public string Name { get; }\n  public Student(string name) => Name = name;\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dn_12"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l1_collections",
+          "title": {
+            "en": "المجموعات",
+            "ar": "المجموعات"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "المجموعات",
+                  "ar": "توفر .NET مجموعات مثل List<T> وDictionary<TKey,TValue> وHashSet<T> وQueue<T>. اختر List عندما تحتاج ترتيباً وفهرسة، وDictionary للبحث بمفتاح، وHashSet لمنع التكرار. استخدم interfaces مثل IReadOnlyList عندما تريد تقييد التعديل من المستهلك.\n\nافهم الفرق بين البحث الخطي والبحث بالمفتاح، ولا تستخدم مجموعة لمجرد أنها مألوفة. تعامل مع null والقيم المكررة وفق قواعد المجال، وحدد comparer مناسباً عند المقارنة النصية أو المخصصة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "var uniqueIds = new HashSet<int> { 1, 2, 3 };"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dn_l1_collections"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l1_linq",
+          "title": {
+            "en": "LINQ",
+            "ar": "LINQ"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "LINQ",
+                  "ar": "تسمح LINQ بالاستعلام عن مجموعات البيانات باستخدام where وselect وorderBy وgroupBy وAny وFirstOrDefault. يمكن أن تعمل الاستعلامات على IEnumerable داخل الذاكرة أو IQueryable الذي قد يترجم التعبير إلى SQL عبر EF Core.\n\nلا تنفذ ToList مبكراً قبل اكتمال التصفية عندما تريد أن ينفذ مصدر البيانات الاستعلام. افهم الفرق بين التنفيذ المؤجل والتنفيذ الفوري، وتعامل مع First عندما لا توجد نتيجة لتجنب استثناء غير متوقع."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "var active = users.Where(u => u.IsActive).ToList();"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dn_l1_linq"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l1_async",
+          "title": {
+            "en": "البرمجة غير المتزامنة",
+            "ar": "البرمجة غير المتزامنة"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "البرمجة غير المتزامنة",
+                  "ar": "تستخدم async وawait للتعامل مع عمليات الإدخال والإخراج دون حجز خيط العمل أثناء الانتظار. أعد Task أو Task<T> من الدوال غير المتزامنة، وتجنب async void إلا في event handlers. لا تستخدم .Result أو .Wait() في كود الويب لأنها قد تسبب حجباً أو تعقيداً.\n\nمرر CancellationToken في العمليات الطويلة حتى يمكن إلغاؤها عند انتهاء الطلب. لا تشغل Task.Run لعمليات I/O غير المتزامنة دون سبب؛ استخدم API غير متزامن أصلياً."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "public async Task<User?> FindAsync(int id) {\n  return await db.Users.FindAsync(id);\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dn_l1_async"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l1_nullable",
+          "title": {
+            "en": "Nullable Reference Types",
+            "ar": "Nullable Reference Types"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Nullable Reference Types",
+                  "ar": "تساعد Nullable Reference Types على توضيح احتمال أن تكون قيمة مرجعية null. فعّل Nullable في المشروع، واستخدم ? للأنواع التي تسمح بالغياب، وتعامل مع التحذيرات بدلاً من إسكاتها بعامل ! دون تحقق.\n\nتحقق من بيانات API وقاعدة البيانات حتى لو كانت الأنواع ساكنة؛ فقد تأتي البيانات من مصدر خارجي غير مطابق. استخدم ArgumentNullException.ThrowIfNull في حدود الدوال عندما يكون null غير مسموح."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "string? nickname = null;"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dn_l1_nullable"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_dn_11",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "قائمة؟",
+            "ar": "قائمة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "List<T>",
+                "ar": "List<T>"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "HTML",
+                "ar": "HTML"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "List<T>",
+            "ar": "List<T>"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dn_11"
+    },
+    {
+      "id": "quiz_dn_12",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "خاصية؟",
+            "ar": "خاصية؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "get; set;",
+                "ar": "get; set;"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "css only",
+                "ar": "css only"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "get; set;",
+            "ar": "get; set;"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dn_12"
+    },
+    {
+      "id": "quiz_dn_l1_collections",
+      "title": {
+        "en": "اختبار: المجموعات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dn_l1_collections",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي مجموعة تمنع تكرار العناصر؟",
+            "ar": "أي مجموعة تمنع تكرار العناصر؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "HashSet<T>",
+                "ar": "HashSet<T>"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "List<T>",
+                "ar": "List<T>"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "Queue<T>",
+                "ar": "Queue<T>"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "HashSet<T>",
+            "ar": "الإجابة الصحيحة: HashSet<T>"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dn_l1_collections"
+    },
+    {
+      "id": "quiz_dn_l1_linq",
+      "title": {
+        "en": "اختبار: LINQ",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dn_l1_linq",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي LINQ operator يختار العناصر التي تحقق شرطاً؟",
+            "ar": "أي LINQ operator يختار العناصر التي تحقق شرطاً؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Where",
+                "ar": "Where"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "Select",
+                "ar": "Select"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "OrderBy",
+                "ar": "OrderBy"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Where",
+            "ar": "الإجابة الصحيحة: Where"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dn_l1_linq"
+    },
+    {
+      "id": "quiz_dn_l1_async",
+      "title": {
+        "en": "اختبار: البرمجة غير المتزامنة",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dn_l1_async",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما النوع المعتاد لإرجاع عملية async بلا قيمة؟",
+            "ar": "ما النوع المعتاد لإرجاع عملية async بلا قيمة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Task",
+                "ar": "Task"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "void دائماً",
+                "ar": "void دائماً"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "string",
+                "ar": "string"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Task",
+            "ar": "الإجابة الصحيحة: Task"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dn_l1_async"
+    },
+    {
+      "id": "quiz_dn_l1_nullable",
+      "title": {
+        "en": "اختبار: Nullable Reference Types",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dn_l1_nullable",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ماذا تعني string? في C#؟",
+            "ar": "ماذا تعني string? في C#؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "قد تكون null",
+                "ar": "قد تكون null"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "لا يمكن أن تكون null",
+                "ar": "لا يمكن أن تكون null"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تمثل عدداً",
+                "ar": "تمثل عدداً"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "قد تكون null",
+            "ar": "الإجابة الصحيحة: قد تكون null"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dn_l1_nullable"
+    },
+    {
+      "id": "dn_q2",
+      "title": {
+        "en": "q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 60,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ASP.NET؟",
+            "ar": "ASP.NET؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "إطار ويب",
+                "ar": "إطار ويب"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "لعبة",
+                "ar": "لعبة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "إطار ويب",
+            "ar": "إطار ويب"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "dn_l1"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/dotnet.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

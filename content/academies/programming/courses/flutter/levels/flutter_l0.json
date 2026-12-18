@@ -1,0 +1,644 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "flutter_l0",
+  "courseId": "flutter",
+  "title": {
+    "en": "أساسيات",
+    "ar": "أساسيات"
+  },
+  "description": {
+    "en": "أساسيات",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "flutter_l0-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "flutter_ls0",
+          "title": {
+            "en": "ما هو Flutter؟",
+            "ar": "ما هو Flutter؟"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 18,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "ما هو Flutter؟",
+                  "ar": "Flutter إطار واجهات مفتوح المصدر من Google لبناء تطبيقات Android وiOS والويب وسطح المكتب من قاعدة شيفرة مشتركة. يرسم Flutter واجهاته بنفسه عبر محرك العرض، لذلك يمكن الحفاظ على تصميم متقارب بين المنصات مع الاستفادة من خصائص كل منصة عند الحاجة. لا يعني ذلك أن كل ميزة تعمل تلقائياً على كل نظام؛ يجب التحقق من دعم الحزم والأذونات وسلوك الجهاز المستهدف.\n\nابدأ بفهم دورة التطوير: اكتب Widgets بلغة Dart، شغّل التطبيق على محاكي أو جهاز حقيقي، ثم استخدم Hot Reload لمعاينة تغييرات الواجهة بسرعة. قبل اختيار Flutter لمشروع فعلي، حدّد المنصات المطلوبة، تكاملات الجهاز، ومتطلبات الأداء وإمكانية الوصول."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "flutter doctor\nflutter create hello_app\ncd hello_app\nflutter run"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_flutter_ls0"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l0_setup",
+          "title": {
+            "en": "تهيئة بيئة Flutter",
+            "ar": "تهيئة بيئة Flutter"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تهيئة بيئة Flutter",
+                  "ar": "تبدأ الرحلة بتثبيت Flutter SDK ثم التحقق من البيئة عبر flutter doctor. يوضح الأمر الأدوات الناقصة مثل Android SDK أو المحاكي أو إعدادات Xcode على macOS. لا تنتقل إلى كتابة التطبيق قبل معالجة التحذيرات المهمة، وثبّت إصداراً مستقراً وسجّل الإصدار المستخدم كي تكون نتائج الفريق متقاربة.\n\nأنشئ مشروعاً جديداً بالأمر flutter create hello_app، ثم ادخل إلى المجلد وشغّل flutter run. جرّب أيضاً flutter devices لمعرفة الأجهزة المتاحة. افصل بين SDK وأدوات المحرر: VS Code أو Android Studio محرر، أما Flutter SDK فيوفر أوامر البناء وأدوات Dart."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "flutter doctor\nflutter create hello_app\ncd hello_app\nflutter run"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_flutter_l0_setup"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l0_dart_entry",
+          "title": {
+            "en": "بنية تطبيق Dart",
+            "ar": "بنية تطبيق Dart"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "بنية تطبيق Dart",
+                  "ar": "يبدأ تنفيذ برنامج Dart من الدالة main. في تطبيق Flutter تستدعي main عادةً runApp لعرض جذر شجرة الواجهة. استخدم const عندما تكون القيم ثابتة وقت الترجمة لتقليل إعادة إنشاء الكائنات، وأضف نقطة توقف أو اطبع قيمة صغيرة لفهم مسار التنفيذ.\n\nافهم الفرق بين الأقواس المعقوفة والأنواع والتعليقات قبل الانتقال إلى بناء الواجهة. Dart لغة ذات أنواع ثابتة مع استدلال للنوع؛ لذلك يمكن كتابة final name = 'Sara' دون تكرار String إذا كان النوع واضحاً للمترجم."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "void main() {\n  runApp(const MyApp());\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_flutter_l0_dart_entry"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l0_material",
+          "title": {
+            "en": "تطبيق MaterialApp",
+            "ar": "تطبيق MaterialApp"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تطبيق MaterialApp",
+                  "ar": "يعمل MaterialApp كنقطة إعداد للتطبيق الذي يستخدم تصميم Material. يمكن من خلاله تحديد العنوان والسمة والصفحة الرئيسية ومسارات التنقل واللغة. ضع إعدادات عامة مشتركة هنا بدلاً من تكرارها في كل شاشة، واجعل كل شاشة مسؤولة عن محتواها وسلوكها المحلي.\n\nيساعد ThemeData على توحيد الألوان والخطوط وأشكال الأزرار والبطاقات. عندما تتغير هوية التطبيق، يكفي تعديل السمة المركزية بدلاً من البحث عن لون ثابت داخل عشرات الملفات. استخدم ColorScheme.fromSeed لإنشاء مجموعة ألوان متناسقة كبداية."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "MaterialApp(\n  title: 'My Academy',\n  theme: ThemeData(useMaterial3: true),\n  home: const HomePage(),\n)"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_flutter_l0_material"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l0_scaffold",
+          "title": {
+            "en": "هيكل الشاشة باستخدام Scaffold",
+            "ar": "هيكل الشاشة باستخدام Scaffold"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "هيكل الشاشة باستخدام Scaffold",
+                  "ar": "يوفر Scaffold الهيكل الشائع للشاشة مثل AppBar وbody وFloatingActionButton وDrawer وBottomNavigationBar. لا تضع كل عناصر التطبيق في Scaffold واحد ضخم؛ أنشئ شاشة مستقلة لكل مسار واضح، ثم مرّر البيانات المطلوبة إليها عبر constructor.\n\nاستخدم SafeArea عندما تحتاج إلى إبعاد المحتوى عن النتوءات ومناطق النظام. اختر AppBar بعنوان واضح وإجراءات محدودة، واجعل body مسؤولاً عن المحتوى القابل للتمرير. هذا التقسيم يجعل الشاشة أسهل في الاختبار والصيانة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "Scaffold(\n  appBar: AppBar(title: const Text('الرئيسية')),\n  body: const Center(child: Text('مرحباً')),\n)"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_flutter_l0_scaffold"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l0_text_style",
+          "title": {
+            "en": "عرض النصوص وتنسيقها",
+            "ar": "عرض النصوص وتنسيقها"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "عرض النصوص وتنسيقها",
+                  "ar": "يستخدم Text لعرض النص، وتتحكم TextStyle بحجم الخط ووزنه ولونه وارتفاع السطر. لا تعتمد على تكبير الخط وحده لصنع تسلسل بصري؛ استخدم عناوين ونصوصاً وصفية متدرجة، وحافظ على تباين مناسب بين النص والخلفية.\n\nيمكن تحديد maxLines وoverflow للنصوص الطويلة، لكن لا تقطع معلومات مهمة دون توفير طريقة لعرضها كاملة. في الواجهات العربية، اختبر اتجاه النصوص المختلطة التي تحتوي كلمات عربية وأكواداً أو أرقاماً لاتينية حتى لا تختل القراءة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "Text(\n  'تعلم Flutter خطوة بخطوة',\n  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),\n)"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_flutter_l0_text_style"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_flutter_ls0",
+      "title": {
+        "en": "اختبار: ما هو Flutter؟",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما هو Flutter؟",
+            "ar": "ما هو Flutter؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "إطار UI",
+                "ar": "إطار UI"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "نظام تشغيل",
+                "ar": "نظام تشغيل"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "إطار UI",
+            "ar": "إطار UI"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "flutter_ls0"
+    },
+    {
+      "id": "quiz_flutter_l0_setup",
+      "title": {
+        "en": "اختبار: تهيئة بيئة Flutter",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_flutter_l0_setup",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الأمر الذي يفحص جاهزية بيئة Flutter؟",
+            "ar": "ما الأمر الذي يفحص جاهزية بيئة Flutter؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "flutter doctor",
+                "ar": "flutter doctor"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "flutter clean",
+                "ar": "flutter clean"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "dart format",
+                "ar": "dart format"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "flutter doctor",
+            "ar": "الإجابة الصحيحة: flutter doctor"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "flutter_l0_setup"
+    },
+    {
+      "id": "quiz_flutter_l0_dart_entry",
+      "title": {
+        "en": "اختبار: بنية تطبيق Dart",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_flutter_l0_dart_entry",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الدالة التي يبدأ منها تنفيذ Dart؟",
+            "ar": "ما الدالة التي يبدأ منها تنفيذ Dart؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "main",
+                "ar": "main"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "build",
+                "ar": "build"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "initState",
+                "ar": "initState"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "main",
+            "ar": "الإجابة الصحيحة: main"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "flutter_l0_dart_entry"
+    },
+    {
+      "id": "quiz_flutter_l0_material",
+      "title": {
+        "en": "اختبار: تطبيق MaterialApp",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_flutter_l0_material",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الدور الأساسي لـ MaterialApp؟",
+            "ar": "ما الدور الأساسي لـ MaterialApp؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "إعداد التطبيق والسمة والتنقل",
+                "ar": "إعداد التطبيق والسمة والتنقل"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تخزين قاعدة البيانات",
+                "ar": "تخزين قاعدة البيانات"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تشغيل الخادم",
+                "ar": "تشغيل الخادم"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "إعداد التطبيق والسمة والتنقل",
+            "ar": "الإجابة الصحيحة: إعداد التطبيق والسمة والتنقل"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "flutter_l0_material"
+    },
+    {
+      "id": "quiz_flutter_l0_scaffold",
+      "title": {
+        "en": "اختبار: هيكل الشاشة باستخدام Scaffold",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_flutter_l0_scaffold",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي Widget يوفر هيكل الشاشة المعتاد؟",
+            "ar": "أي Widget يوفر هيكل الشاشة المعتاد؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Scaffold",
+                "ar": "Scaffold"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "Container",
+                "ar": "Container"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "Icon",
+                "ar": "Icon"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Scaffold",
+            "ar": "الإجابة الصحيحة: Scaffold"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "flutter_l0_scaffold"
+    },
+    {
+      "id": "quiz_flutter_l0_text_style",
+      "title": {
+        "en": "اختبار: عرض النصوص وتنسيقها",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_flutter_l0_text_style",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي خاصية تضبط نمط الخط في Text؟",
+            "ar": "أي خاصية تضبط نمط الخط في Text؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "style",
+                "ar": "style"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "padding",
+                "ar": "padding"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "alignment",
+                "ar": "alignment"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "style",
+            "ar": "الإجابة الصحيحة: style"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "flutter_l0_text_style"
+    },
+    {
+      "id": "flutter_q1",
+      "title": {
+        "en": "q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 60,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما هو Flutter؟",
+            "ar": "ما هو Flutter؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "إطار UI",
+                "ar": "إطار UI"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "نظام تشغيل",
+                "ar": "نظام تشغيل"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "إطار UI",
+            "ar": "إطار UI"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "flutter_l0"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/flutter.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

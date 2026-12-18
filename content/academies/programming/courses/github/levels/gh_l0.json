@@ -1,0 +1,670 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "gh_l0",
+  "courseId": "github",
+  "title": {
+    "en": "أساسيات",
+    "ar": "أساسيات"
+  },
+  "description": {
+    "en": "أساسيات",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "gh_l0-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "gh_01",
+          "title": {
+            "en": "ما هو Git؟",
+            "ar": "ما هو Git؟"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "ما هو Git؟",
+                  "ar": "Git نظام موزع للتحكم بالإصدارات يسجل تاريخ التغييرات في ملفات المشروع. يتيح لك العودة إلى نسخة سابقة ومقارنة التعديلات والعمل على فروع مستقلة دون نسخ المشروع يدوياً. كل مستودع محلي يحتفظ بتاريخ commits، ويمكن مزامنة العمل مع مستودع بعيد عند التعاون.\n\nافهم الفرق بين working tree وstaging area وrepository: تعدّل الملفات أولاً، ثم تختار ما تريد إدخاله في commit، وبعدها تحفظ لقطة موثقة. لا يعني commit أنه رفع التغييرات إلى GitHub؛ الرفع يتم لاحقاً عبر push."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "git init\n\ngit status"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_gh_01"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "gh_02",
+          "title": {
+            "en": "ما هو GitHub؟",
+            "ar": "ما هو GitHub؟"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "ما هو GitHub؟",
+                  "ar": "GitHub منصة لاستضافة مستودعات Git والتعاون حول الشيفرة. توفر Pull Requests لمراجعة التغييرات وIssues لتتبع العمل وActions لأتمتة الاختبارات والبناء. يبقى Git أداة التحكم بالإصدارات الأساسية، بينما GitHub يوفر خدمات التعاون والاستضافة وإدارة المشروع.\n\nأنشئ مستودعاً خاصاً أو عاماً وفق طبيعة المشروع، واكتب README يشرح طريقة التشغيل. لا ترفع كلمات مرور أو مفاتيح API أو ملفات بناء كبيرة دون حاجة. اضبط صلاحيات الوصول بأقل مستوى مطلوب، وراجع من يستطيع قراءة المستودع أو الكتابة إليه."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "git remote add origin https://github.com/USER/PROJECT.git"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_gh_02"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "gh_l0_config",
+          "title": {
+            "en": "إعداد هوية Git",
+            "ar": "إعداد هوية Git"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "إعداد هوية Git",
+                  "ar": "يستخدم Git الاسم والبريد المسجلين في إعدادات المستخدم لإسناد commits. اضبطهما قبل بدء العمل حتى يظهر سجل التغييرات بهوية صحيحة. يمكن ضبط الإعداد على مستوى الجهاز أو لمستودع واحد فقط، وهذا مفيد عند الفصل بين حساب شخصي وبيئة عمل.\n\nلا تضع بيانات اعتماد GitHub في إعدادات الاسم أو البريد. المصادقة تتم عبر HTTPS token أو SSH key أو مدير اعتماد آمن. افحص الإعدادات قبل مشاركة المستودع حتى لا تنسب commits إلى بريد غير مقصود."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "git config --global user.name \"Your Name\"\ngit config --global user.email \"you@example.com\""
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_gh_l0_config"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "gh_l0_status",
+          "title": {
+            "en": "فهم حالة الملفات",
+            "ar": "فهم حالة الملفات"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "فهم حالة الملفات",
+                  "ar": "يعرض git status الفرع الحالي والملفات المعدلة وغير المتتبعة وما إذا كانت هناك commits لم ترفع. استخدمه قبل وبعد كل عملية مهمة؛ فهو أسرع طريقة لمعرفة ما إذا كان لديك عمل غير محفوظ أو تعارض يحتاج إلى معالجة.\n\nتختلف الملفات المعدلة عن الملفات المجهزة في staging area. استخدم git diff لمراجعة التغييرات غير المجهزة، وgit diff --staged لمراجعة ما سيذهب إلى commit. لا تعتمد على الذاكرة لمعرفة الملفات التي تغيرت."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "git status\ngit diff --staged"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_gh_l0_status"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "gh_l0_history",
+          "title": {
+            "en": "قراءة سجل commits",
+            "ar": "قراءة سجل commits"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "قراءة سجل commits",
+                  "ar": "يعرض git log تاريخ commits مع المؤلف والوقت والرسالة. استخدم --oneline لعرض مختصر، و--graph لرؤية تفرع المسارات ودمجها. تساعد قراءة التاريخ على فهم سبب تغيير ملف ومتى دخل التعديل إلى الفرع.\n\nلا تعدّل التاريخ المشترك باستخدام reset أو rebase دون فهم أثر ذلك على زملائك. عند التحقيق في خطأ، ابحث عن commit الذي أدخل السلوك ثم افحص الفرق قبل تغييره."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "git log --oneline --graph --decorate -20"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_gh_l0_history"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "gh_l0_clone",
+          "title": {
+            "en": "استنساخ مستودع",
+            "ar": "استنساخ مستودع"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "استنساخ مستودع",
+                  "ar": "ينشئ git clone نسخة محلية من مستودع بعيد، ويضبط عادةً remote باسم origin. بعد الاستنساخ افحص الفروع والملفات وشغّل تعليمات README قبل تعديل المشروع. لا تحتاج إلى git init داخل مجلد تم استنساخه لأنه أصبح مستودعاً بالفعل.\n\nإذا كان المستودع خاصاً، تأكد من أن حسابك يملك صلاحية القراءة وأن طريقة المصادقة مضبوطة. استخدم SSH أو HTTPS مع مدير اعتماد آمن ولا تضع رمز الوصول داخل رابط محفوظ في سجل الأوامر."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "git clone https://github.com/owner/project.git"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_gh_l0_clone"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_gh_01",
+      "title": {
+        "en": "اختبار: ما هو Git؟",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Git؟",
+            "ar": "Git؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تحكم بالإصدارات",
+                "ar": "تحكم بالإصدارات"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "متصفح",
+                "ar": "متصفح"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تحكم بالإصدارات",
+            "ar": "تحكم بالإصدارات"
+          },
+          "points": 1.0
+        },
+        {
+          "id": "b",
+          "type": "single_choice",
+          "prompt": {
+            "en": "بدء مستودع؟",
+            "ar": "بدء مستودع؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "git init",
+                "ar": "git init"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "git end",
+                "ar": "git end"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "git init",
+            "ar": "git init"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "gh_01"
+    },
+    {
+      "id": "quiz_gh_02",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "GitHub؟",
+            "ar": "GitHub؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "استضافة Git",
+                "ar": "استضافة Git"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "نظام تشغيل",
+                "ar": "نظام تشغيل"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "استضافة Git",
+            "ar": "استضافة Git"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "gh_02"
+    },
+    {
+      "id": "quiz_gh_l0_config",
+      "title": {
+        "en": "اختبار: إعداد هوية Git",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_gh_l0_config",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي أمر يضبط اسم المستخدم لجميع المستودعات؟",
+            "ar": "أي أمر يضبط اسم المستخدم لجميع المستودعات؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "git config --global user.name",
+                "ar": "git config --global user.name"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "git status --name",
+                "ar": "git status --name"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "git init --user",
+                "ar": "git init --user"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "git config --global user.name",
+            "ar": "الإجابة الصحيحة: git config --global user.name"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "gh_l0_config"
+    },
+    {
+      "id": "quiz_gh_l0_status",
+      "title": {
+        "en": "اختبار: فهم حالة الملفات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_gh_l0_status",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي أمر يعرض التغييرات المجهزة للـ commit؟",
+            "ar": "أي أمر يعرض التغييرات المجهزة للـ commit؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "git diff --staged",
+                "ar": "git diff --staged"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "git log --oneline",
+                "ar": "git log --oneline"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "git remote -v",
+                "ar": "git remote -v"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "git diff --staged",
+            "ar": "الإجابة الصحيحة: git diff --staged"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "gh_l0_status"
+    },
+    {
+      "id": "quiz_gh_l0_history",
+      "title": {
+        "en": "اختبار: قراءة سجل commits",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_gh_l0_history",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي خيار يعرض كل commit في سطر مختصر؟",
+            "ar": "أي خيار يعرض كل commit في سطر مختصر؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "--oneline",
+                "ar": "--oneline"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "--staged",
+                "ar": "--staged"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "--remote",
+                "ar": "--remote"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "--oneline",
+            "ar": "الإجابة الصحيحة: --oneline"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "gh_l0_history"
+    },
+    {
+      "id": "quiz_gh_l0_clone",
+      "title": {
+        "en": "اختبار: استنساخ مستودع",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_gh_l0_clone",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الأمر الذي ينشئ نسخة محلية من مستودع بعيد؟",
+            "ar": "ما الأمر الذي ينشئ نسخة محلية من مستودع بعيد؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "git clone",
+                "ar": "git clone"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "git fork-local",
+                "ar": "git fork-local"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "git download",
+                "ar": "git download"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "git clone",
+            "ar": "الإجابة الصحيحة: git clone"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "gh_l0_clone"
+    },
+    {
+      "id": "gh_q1",
+      "title": {
+        "en": "q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 60,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Git؟",
+            "ar": "Git؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تحكم بالإصدارات",
+                "ar": "تحكم بالإصدارات"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "متصفح",
+                "ar": "متصفح"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تحكم بالإصدارات",
+            "ar": "تحكم بالإصدارات"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "gh_l0"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/github.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

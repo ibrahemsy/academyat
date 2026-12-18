@@ -1,0 +1,670 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "dn_l0",
+  "courseId": "dotnet",
+  "title": {
+    "en": "أساسيات",
+    "ar": "أساسيات"
+  },
+  "description": {
+    "en": "أساسيات",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "dn_l0-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "dn_01",
+          "title": {
+            "en": "ما هو .NET؟",
+            "ar": "ما هو .NET؟"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 17,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "ما هو .NET؟",
+                  "ar": "منصة .NET بيئة تطوير وتشغيل لبناء تطبيقات الويب والخدمات وسطح المكتب والموبايل. تستخدم C# غالباً، وتوفر مكتبات أساسية ووقت تشغيل وإدارة حزم عبر NuGet. يمكن بناء تطبيقات ASP.NET Core وخدمات خلفية وتطبيقات متعددة المنصات بحسب نوع المشروع.\n\nحدد نوع التطبيق والمنصة المستهدفة قبل اختيار القالب. استخدم إصدار SDK مدعوماً، وتعرف إلى dotnet new لإنشاء مشروع وdotnet run لتشغيله وdotnet test لتشغيل الاختبارات. افصل أدوات SDK عن بيئة تشغيل التطبيق المنشور."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "dotnet --info\ndotnet new console -n HelloApp"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dn_01"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_02",
+          "title": {
+            "en": "أول برنامج",
+            "ar": "أول برنامج"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 17,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "أول برنامج",
+                  "ar": "يبدأ تطبيق Console في C# من نقطة دخول البرنامج، ويمكن استخدام top-level statements في القوالب الحديثة. استخدم Console.WriteLine للعرض وConsole.ReadLine للقراءة، ثم تحقق من المدخلات قبل تحويلها إلى أرقام أو تواريخ.\n\nأنشئ مشروعاً صغيراً، شغّله عبر dotnet run، ثم افحص بنية المشروع وملف csproj. تعلّم معنى target framework والاعتماديات حتى تفهم كيف يحدد المشروع بيئة البناء والتشغيل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "Console.WriteLine(\"مرحباً بـ .NET\");"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dn_02"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l0_sdk_cli",
+          "title": {
+            "en": "أدوات dotnet CLI",
+            "ar": "أدوات dotnet CLI"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "أدوات dotnet CLI",
+                  "ar": "توفر أداة dotnet أوامر لإنشاء المشاريع وإضافة الحزم وبناء التطبيق وتشغيله واختباره. استخدم dotnet new لاختيار قالب، وdotnet restore لحل الاعتماديات، وdotnet build للبناء، وdotnet run للتشغيل. تساعد CLI على توحيد خطوات التطوير بين المحررات والأنظمة.\n\nاقرأ مخرجات الأمر عند الفشل وحدد المشروع أو الحل المقصود باستخدام المسار أو اسم الملف. استخدم global.json عند الحاجة لتثبيت SDK متوافق مع الفريق."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "dotnet new webapi -n AcademyApi\ndotnet build"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dn_l0_sdk_cli"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l0_project_files",
+          "title": {
+            "en": "ملفات المشروع والحزم",
+            "ar": "ملفات المشروع والحزم"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "ملفات المشروع والحزم",
+                  "ar": "يحدد ملف csproj إطار العمل والاعتماديات والخصائص التي يحتاجها البناء. يمكن إضافة حزمة NuGet عبر dotnet add package، وتظهر مراجع الحزم في ملف المشروع مع ملفات lock عند تفعيلها. افهم الفرق بين مشروع csproj وحل sln الذي يجمع عدة مشاريع.\n\nلا تضف حزمة خارجية قبل مراجعة مصدرها وتوافقها وترخيصها. ثبّت إصدارات الاعتماديات حيث يلزم، وشغّل البناء والاختبارات بعد التحديث."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "dotnet add package Microsoft.Extensions.Logging"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dn_l0_project_files"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l0_control",
+          "title": {
+            "en": "الشروط والحلقات",
+            "ar": "الشروط والحلقات"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الشروط والحلقات",
+                  "ar": "تستخدم C# if وswitch وfor وforeach وwhile للتحكم في التنفيذ. توفر switch expressions صياغة تعبيرية عندما تحتاج إلى تحويل قيمة إلى نتيجة. استخدم foreach للمرور على مجموعة دون إدارة الفهرس يدوياً، وfor عندما تحتاج إلى فهرس أو خطوة محددة.\n\nاجعل الشروط واضحة وتجنب التداخل العميق. تحقق من المدخلات وحدود المصفوفات، واستخدم pattern matching عندما يحسن التعبير عن الحالات الممكنة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "foreach (var course in courses) {\n  Console.WriteLine(course.Name);\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dn_l0_control"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l0_exceptions",
+          "title": {
+            "en": "الاستثناءات",
+            "ar": "الاستثناءات"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الاستثناءات",
+                  "ar": "تستخدم try/catch/finally للتعامل مع الأخطاء، ويمكن استخدام using أو await using للتخلص من الموارد تلقائياً. التقط الاستثناء الذي تستطيع معالجته، وأعد رميه باستخدام throw; للحفاظ على stack trace عندما لا تستطيع المعالجة.\n\nلا تبتلع الاستثناءات بصمت ولا تعرض تفاصيل داخلية للمستخدم. استخدم رسائل تحقق واضحة للمدخلات، وسجّل سياقاً مناسباً دون بيانات حساسة، وافصل أخطاء الأعمال عن أخطاء البنية التحتية."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "try {\n  await service.SaveAsync();\n} catch (ValidationException ex) {\n  logger.LogWarning(ex, \"Invalid input\");\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dn_l0_exceptions"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_dn_01",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "من طور .NET؟",
+            "ar": "من طور .NET؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "مايكروسوفت",
+                "ar": "مايكروسوفت"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "جوجل",
+                "ar": "جوجل"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "مايكروسوفت",
+            "ar": "مايكروسوفت"
+          },
+          "points": 1.0
+        },
+        {
+          "id": "b",
+          "type": "single_choice",
+          "prompt": {
+            "en": "لغة أساسية؟",
+            "ar": "لغة أساسية؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "C#",
+                "ar": "C#"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "PHP فقط",
+                "ar": "PHP فقط"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "C#",
+            "ar": "C#"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dn_01"
+    },
+    {
+      "id": "quiz_dn_02",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "طباعة؟",
+            "ar": "طباعة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Console.WriteLine",
+                "ar": "Console.WriteLine"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "print",
+                "ar": "print"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Console.WriteLine",
+            "ar": "Console.WriteLine"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dn_02"
+    },
+    {
+      "id": "quiz_dn_l0_sdk_cli",
+      "title": {
+        "en": "اختبار: أدوات dotnet CLI",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dn_l0_sdk_cli",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي أمر ينشئ مشروعاً جديداً؟",
+            "ar": "أي أمر ينشئ مشروعاً جديداً؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "dotnet new",
+                "ar": "dotnet new"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "dotnet publish فقط",
+                "ar": "dotnet publish فقط"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "dotnet clean",
+                "ar": "dotnet clean"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "dotnet new",
+            "ar": "الإجابة الصحيحة: dotnet new"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dn_l0_sdk_cli"
+    },
+    {
+      "id": "quiz_dn_l0_project_files",
+      "title": {
+        "en": "اختبار: ملفات المشروع والحزم",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dn_l0_project_files",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أين يحدد مشروع C# اعتماديات NuGet؟",
+            "ar": "أين يحدد مشروع C# اعتماديات NuGet؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "ملف csproj",
+                "ar": "ملف csproj"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "ملف HTML",
+                "ar": "ملف HTML"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "ملف PNG",
+                "ar": "ملف PNG"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "ملف csproj",
+            "ar": "الإجابة الصحيحة: ملف csproj"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dn_l0_project_files"
+    },
+    {
+      "id": "quiz_dn_l0_control",
+      "title": {
+        "en": "اختبار: الشروط والحلقات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dn_l0_control",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي حلقة مناسبة للمرور على عناصر مجموعة؟",
+            "ar": "أي حلقة مناسبة للمرور على عناصر مجموعة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "foreach",
+                "ar": "foreach"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "goto",
+                "ar": "goto"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "lock",
+                "ar": "lock"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "foreach",
+            "ar": "الإجابة الصحيحة: foreach"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dn_l0_control"
+    },
+    {
+      "id": "quiz_dn_l0_exceptions",
+      "title": {
+        "en": "اختبار: الاستثناءات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dn_l0_exceptions",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الصيغة التي تعيد رمي الاستثناء مع الحفاظ على stack trace؟",
+            "ar": "ما الصيغة التي تعيد رمي الاستثناء مع الحفاظ على stack trace؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "throw;",
+                "ar": "throw;"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "throw ex; دائماً",
+                "ar": "throw ex; دائماً"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "return null",
+                "ar": "return null"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "throw;",
+            "ar": "الإجابة الصحيحة: throw;"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dn_l0_exceptions"
+    },
+    {
+      "id": "dn_q1",
+      "title": {
+        "en": "q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 60,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "من طور .NET؟",
+            "ar": "من طور .NET؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "مايكروسوفت",
+                "ar": "مايكروسوفت"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "جوجل",
+                "ar": "جوجل"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "مايكروسوفت",
+            "ar": "مايكروسوفت"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "dn_l0"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/dotnet.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

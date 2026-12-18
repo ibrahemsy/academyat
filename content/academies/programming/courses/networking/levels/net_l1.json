@@ -1,0 +1,609 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "net_l1",
+  "courseId": "networking",
+  "title": {
+    "en": "مبتدئ",
+    "ar": "مبتدئ"
+  },
+  "description": {
+    "en": "مبتدئ",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "net_l1-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "nt_11",
+          "title": {
+            "en": "الشبكات المحلية",
+            "ar": "الشبكات المحلية"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الشبكات المحلية — Networking",
+                  "ar": "في هذا الدرس ندرس الشبكات المحلية ضمن مستوى مبتدئ. ارسم مسار الاتصال وحدد العناوين والبوابة والخدمة المعنية. اختبر من الطبقة الأقرب إلى الجهاز ثم انتقل تدريجياً إلى DNS والتوجيه والجدار الناري. ابدأ بتحديد الهدف والبيئة التي تعمل عليها، ثم نفّذ المثال خطوة بخطوة وسجّل ما تتوقع حدوثه وما حدث فعلياً. بعد ذلك غيّر قيمة أو شرطاً واحداً ولاحظ أثره، ثم اشرح النتيجة بكلماتك. احفظ نسخة من عملك وراجع النتيجة قبل اعتمادها. تمرين الدرس: أنشئ مثالاً صغيراً يوضح الشبكات المحلية، ثم اكتب ثلاث ملاحظات عن النتيجة وخطأ محتمل وكيفية معالجته."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "Switch learns source MAC addresses per port."
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_nt_11"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "nt_12",
+          "title": {
+            "en": "Ethernet",
+            "ar": "Ethernet"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Ethernet — Networking",
+                  "ar": "في هذا الدرس ندرس Ethernet ضمن مستوى مبتدئ. ارسم مسار الاتصال وحدد العناوين والبوابة والخدمة المعنية. اختبر من الطبقة الأقرب إلى الجهاز ثم انتقل تدريجياً إلى DNS والتوجيه والجدار الناري. ابدأ بتحديد الهدف والبيئة التي تعمل عليها، ثم نفّذ المثال خطوة بخطوة وسجّل ما تتوقع حدوثه وما حدث فعلياً. بعد ذلك غيّر قيمة أو شرطاً واحداً ولاحظ أثره، ثم اشرح النتيجة بكلماتك. احفظ نسخة من عملك وراجع النتيجة قبل اعتمادها. تمرين الدرس: أنشئ مثالاً صغيراً يوضح Ethernet، ثم اكتب ثلاث ملاحظات عن النتيجة وخطأ محتمل وكيفية معالجته."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "ipconfig /all  # inspect Windows network configuration"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_nt_12"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "networking_1_3",
+          "title": {
+            "en": "MAC Address",
+            "ar": "MAC Address"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "MAC Address — Networking",
+                  "ar": "في هذا الدرس ندرس MAC Address ضمن مستوى مبتدئ. ارسم مسار الاتصال وحدد العناوين والبوابة والخدمة المعنية. اختبر من الطبقة الأقرب إلى الجهاز ثم انتقل تدريجياً إلى DNS والتوجيه والجدار الناري. ابدأ بتحديد الهدف والبيئة التي تعمل عليها، ثم نفّذ المثال خطوة بخطوة وسجّل ما تتوقع حدوثه وما حدث فعلياً. بعد ذلك غيّر قيمة أو شرطاً واحداً ولاحظ أثره، ثم اشرح النتيجة بكلماتك. احفظ نسخة من عملك وراجع النتيجة قبل اعتمادها. تمرين الدرس: أنشئ مثالاً صغيراً يوضح MAC Address، ثم اكتب ثلاث ملاحظات عن النتيجة وخطأ محتمل وكيفية معالجته."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "nslookup example.com  # test DNS resolution"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_networking_1_3"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "networking_1_4",
+          "title": {
+            "en": "Switching",
+            "ar": "Switching"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Switching — Networking",
+                  "ar": "في هذا الدرس ندرس Switching ضمن مستوى مبتدئ. ارسم مسار الاتصال وحدد العناوين والبوابة والخدمة المعنية. اختبر من الطبقة الأقرب إلى الجهاز ثم انتقل تدريجياً إلى DNS والتوجيه والجدار الناري. ابدأ بتحديد الهدف والبيئة التي تعمل عليها، ثم نفّذ المثال خطوة بخطوة وسجّل ما تتوقع حدوثه وما حدث فعلياً. بعد ذلك غيّر قيمة أو شرطاً واحداً ولاحظ أثره، ثم اشرح النتيجة بكلماتك. احفظ نسخة من عملك وراجع النتيجة قبل اعتمادها. تمرين الدرس: أنشئ مثالاً صغيراً يوضح Switching، ثم اكتب ثلاث ملاحظات عن النتيجة وخطأ محتمل وكيفية معالجته."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "ping 192.168.1.1  # test reachability"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_networking_1_4"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "networking_1_5",
+          "title": {
+            "en": "VLAN",
+            "ar": "VLAN"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "VLAN — Networking",
+                  "ar": "في هذا الدرس ندرس VLAN ضمن مستوى مبتدئ. ارسم مسار الاتصال وحدد العناوين والبوابة والخدمة المعنية. اختبر من الطبقة الأقرب إلى الجهاز ثم انتقل تدريجياً إلى DNS والتوجيه والجدار الناري. ابدأ بتحديد الهدف والبيئة التي تعمل عليها، ثم نفّذ المثال خطوة بخطوة وسجّل ما تتوقع حدوثه وما حدث فعلياً. بعد ذلك غيّر قيمة أو شرطاً واحداً ولاحظ أثره، ثم اشرح النتيجة بكلماتك. احفظ نسخة من عملك وراجع النتيجة قبل اعتمادها. تمرين الدرس: أنشئ مثالاً صغيراً يوضح VLAN، ثم اكتب ثلاث ملاحظات عن النتيجة وخطأ محتمل وكيفية معالجته."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "IPv4 address: 192.168.10.20/24"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_networking_1_5"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "networking_1_6",
+          "title": {
+            "en": "DHCP",
+            "ar": "DHCP"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "DHCP — Networking",
+                  "ar": "في هذا الدرس ندرس DHCP ضمن مستوى مبتدئ. ارسم مسار الاتصال وحدد العناوين والبوابة والخدمة المعنية. اختبر من الطبقة الأقرب إلى الجهاز ثم انتقل تدريجياً إلى DNS والتوجيه والجدار الناري. ابدأ بتحديد الهدف والبيئة التي تعمل عليها، ثم نفّذ المثال خطوة بخطوة وسجّل ما تتوقع حدوثه وما حدث فعلياً. بعد ذلك غيّر قيمة أو شرطاً واحداً ولاحظ أثره، ثم اشرح النتيجة بكلماتك. احفظ نسخة من عملك وراجع النتيجة قبل اعتمادها. تمرين الدرس: أنشئ مثالاً صغيراً يوضح DHCP، ثم اكتب ثلاث ملاحظات عن النتيجة وخطأ محتمل وكيفية معالجته."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "Switch learns source MAC addresses per port."
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_networking_1_6"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_nt_11",
+      "title": {
+        "en": "اختبار: الشبكات المحلية",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي ممارسة تساعد على تطبيق الشبكات المحلية بصورة صحيحة؟",
+            "ar": "أي ممارسة تساعد على تطبيق الشبكات المحلية بصورة صحيحة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "اختبار الاتصال تدريجياً وتوثيق النتائج",
+                "ar": "اختبار الاتصال تدريجياً وتوثيق النتائج"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاوز الفحص والتنفيذ دون فهم أو تحقق",
+                "ar": "تجاوز الفحص والتنفيذ دون فهم أو تحقق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لأن اختبار الاتصال تدريجياً وتوثيق النتائج يربط المفهوم بالتطبيق الآمن والتحقق من النتيجة.",
+            "ar": "لأن اختبار الاتصال تدريجياً وتوثيق النتائج يربط المفهوم بالتطبيق الآمن والتحقق من النتيجة."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "nt_11"
+    },
+    {
+      "id": "quiz_nt_12",
+      "title": {
+        "en": "اختبار: Ethernet",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي ممارسة تساعد على تطبيق Ethernet بصورة صحيحة؟",
+            "ar": "أي ممارسة تساعد على تطبيق Ethernet بصورة صحيحة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "اختبار الاتصال تدريجياً وتوثيق النتائج",
+                "ar": "اختبار الاتصال تدريجياً وتوثيق النتائج"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاوز الفحص والتنفيذ دون فهم أو تحقق",
+                "ar": "تجاوز الفحص والتنفيذ دون فهم أو تحقق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لأن اختبار الاتصال تدريجياً وتوثيق النتائج يربط المفهوم بالتطبيق الآمن والتحقق من النتيجة.",
+            "ar": "لأن اختبار الاتصال تدريجياً وتوثيق النتائج يربط المفهوم بالتطبيق الآمن والتحقق من النتيجة."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "nt_12"
+    },
+    {
+      "id": "quiz_networking_1_3",
+      "title": {
+        "en": "اختبار: MAC Address",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_networking_1_3",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي ممارسة تساعد على تطبيق MAC Address بصورة صحيحة؟",
+            "ar": "أي ممارسة تساعد على تطبيق MAC Address بصورة صحيحة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "اختبار الاتصال تدريجياً وتوثيق النتائج",
+                "ar": "اختبار الاتصال تدريجياً وتوثيق النتائج"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاوز الفحص والتنفيذ دون فهم أو تحقق",
+                "ar": "تجاوز الفحص والتنفيذ دون فهم أو تحقق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لأن اختبار الاتصال تدريجياً وتوثيق النتائج يربط المفهوم بالتطبيق الآمن والتحقق من النتيجة.",
+            "ar": "لأن اختبار الاتصال تدريجياً وتوثيق النتائج يربط المفهوم بالتطبيق الآمن والتحقق من النتيجة."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "networking_1_3"
+    },
+    {
+      "id": "quiz_networking_1_4",
+      "title": {
+        "en": "اختبار: Switching",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_networking_1_4",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي ممارسة تساعد على تطبيق Switching بصورة صحيحة؟",
+            "ar": "أي ممارسة تساعد على تطبيق Switching بصورة صحيحة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "اختبار الاتصال تدريجياً وتوثيق النتائج",
+                "ar": "اختبار الاتصال تدريجياً وتوثيق النتائج"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاوز الفحص والتنفيذ دون فهم أو تحقق",
+                "ar": "تجاوز الفحص والتنفيذ دون فهم أو تحقق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لأن اختبار الاتصال تدريجياً وتوثيق النتائج يربط المفهوم بالتطبيق الآمن والتحقق من النتيجة.",
+            "ar": "لأن اختبار الاتصال تدريجياً وتوثيق النتائج يربط المفهوم بالتطبيق الآمن والتحقق من النتيجة."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "networking_1_4"
+    },
+    {
+      "id": "quiz_networking_1_5",
+      "title": {
+        "en": "اختبار: VLAN",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_networking_1_5",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي ممارسة تساعد على تطبيق VLAN بصورة صحيحة؟",
+            "ar": "أي ممارسة تساعد على تطبيق VLAN بصورة صحيحة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "اختبار الاتصال تدريجياً وتوثيق النتائج",
+                "ar": "اختبار الاتصال تدريجياً وتوثيق النتائج"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاوز الفحص والتنفيذ دون فهم أو تحقق",
+                "ar": "تجاوز الفحص والتنفيذ دون فهم أو تحقق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لأن اختبار الاتصال تدريجياً وتوثيق النتائج يربط المفهوم بالتطبيق الآمن والتحقق من النتيجة.",
+            "ar": "لأن اختبار الاتصال تدريجياً وتوثيق النتائج يربط المفهوم بالتطبيق الآمن والتحقق من النتيجة."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "networking_1_5"
+    },
+    {
+      "id": "quiz_networking_1_6",
+      "title": {
+        "en": "اختبار: DHCP",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_networking_1_6",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي ممارسة تساعد على تطبيق DHCP بصورة صحيحة؟",
+            "ar": "أي ممارسة تساعد على تطبيق DHCP بصورة صحيحة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "اختبار الاتصال تدريجياً وتوثيق النتائج",
+                "ar": "اختبار الاتصال تدريجياً وتوثيق النتائج"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاوز الفحص والتنفيذ دون فهم أو تحقق",
+                "ar": "تجاوز الفحص والتنفيذ دون فهم أو تحقق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لأن اختبار الاتصال تدريجياً وتوثيق النتائج يربط المفهوم بالتطبيق الآمن والتحقق من النتيجة.",
+            "ar": "لأن اختبار الاتصال تدريجياً وتوثيق النتائج يربط المفهوم بالتطبيق الآمن والتحقق من النتيجة."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "networking_1_6"
+    },
+    {
+      "id": "net_q2",
+      "title": {
+        "en": "q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 60,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "HTTPS؟",
+            "ar": "HTTPS؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "443",
+                "ar": "443"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "21",
+                "ar": "21"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "443",
+            "ar": "443"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "net_l1"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/networking.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

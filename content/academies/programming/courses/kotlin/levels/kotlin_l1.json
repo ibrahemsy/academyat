@@ -1,0 +1,609 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "kotlin_l1",
+  "courseId": "kotlin",
+  "title": {
+    "en": "مبتدئ",
+    "ar": "مبتدئ"
+  },
+  "description": {
+    "en": "مبتدئ",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "kotlin_l1-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "kotlin_ls1a",
+          "title": {
+            "en": "الدوال",
+            "ar": "الدوال"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الدوال — KOTLIN",
+                  "ar": "في هذا الدرس نتناول الدوال ضمن مسار Kotlin. اكتب مثالاً صغيراً ثم افحص الأنواع والقيم المحتملة، خصوصاً null والأخطاء. فضّل الدوال الواضحة والنماذج غير القابلة للتغيير عندما يكون ذلك مناسباً، واختبر السلوك قبل توسيع المشروع. حدّد الهدف أولاً، ثم نفّذ المثال العملي التالي وافحص الناتج. غيّر مدخلاً واحداً ولاحظ كيف يتغير السلوك، ثم وثّق النتيجة. تمرين تطبيقي: أنشئ حالة استخدام صغيرة مرتبطة بموضوع الدرس، واختبر الحالة الطبيعية وحالة الخطأ، ثم اشرح كيف تتحقق من صحة الحل قبل استخدامه في مشروع حقيقي."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "fun greet(name: String = \"Guest\") = \"Hello $name\""
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_kotlin_ls1a"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "kotlin_ls1b",
+          "title": {
+            "en": "المعاملات الافتراضية",
+            "ar": "المعاملات الافتراضية"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "المعاملات الافتراضية — KOTLIN",
+                  "ar": "في هذا الدرس نتناول المعاملات الافتراضية ضمن مسار Kotlin. اكتب مثالاً صغيراً ثم افحص الأنواع والقيم المحتملة، خصوصاً null والأخطاء. فضّل الدوال الواضحة والنماذج غير القابلة للتغيير عندما يكون ذلك مناسباً، واختبر السلوك قبل توسيع المشروع. حدّد الهدف أولاً، ثم نفّذ المثال العملي التالي وافحص الناتج. غيّر مدخلاً واحداً ولاحظ كيف يتغير السلوك، ثم وثّق النتيجة. تمرين تطبيقي: أنشئ حالة استخدام صغيرة مرتبطة بموضوع الدرس، واختبر الحالة الطبيعية وحالة الخطأ، ثم اشرح كيف تتحقق من صحة الحل قبل استخدامه في مشروع حقيقي."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "fun lengthOf(value: String?): Int = value?.length ?: 0"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_kotlin_ls1b"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "kotlin_1_3",
+          "title": {
+            "en": "القيم القابلة للعدم",
+            "ar": "القيم القابلة للعدم"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "القيم القابلة للعدم — KOTLIN",
+                  "ar": "في هذا الدرس نتناول القيم القابلة للعدم ضمن مسار Kotlin. اكتب مثالاً صغيراً ثم افحص الأنواع والقيم المحتملة، خصوصاً null والأخطاء. فضّل الدوال الواضحة والنماذج غير القابلة للتغيير عندما يكون ذلك مناسباً، واختبر السلوك قبل توسيع المشروع. حدّد الهدف أولاً، ثم نفّذ المثال العملي التالي وافحص الناتج. غيّر مدخلاً واحداً ولاحظ كيف يتغير السلوك، ثم وثّق النتيجة. تمرين تطبيقي: أنشئ حالة استخدام صغيرة مرتبطة بموضوع الدرس، واختبر الحالة الطبيعية وحالة الخطأ، ثم اشرح كيف تتحقق من صحة الحل قبل استخدامه في مشروع حقيقي."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "val names = listOf(\"Ali\", \"Mona\")"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_kotlin_1_3"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "kotlin_1_4",
+          "title": {
+            "en": "المجموعات",
+            "ar": "المجموعات"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "المجموعات — KOTLIN",
+                  "ar": "في هذا الدرس نتناول المجموعات ضمن مسار Kotlin. اكتب مثالاً صغيراً ثم افحص الأنواع والقيم المحتملة، خصوصاً null والأخطاء. فضّل الدوال الواضحة والنماذج غير القابلة للتغيير عندما يكون ذلك مناسباً، واختبر السلوك قبل توسيع المشروع. حدّد الهدف أولاً، ثم نفّذ المثال العملي التالي وافحص الناتج. غيّر مدخلاً واحداً ولاحظ كيف يتغير السلوك، ثم وثّق النتيجة. تمرين تطبيقي: أنشئ حالة استخدام صغيرة مرتبطة بموضوع الدرس، واختبر الحالة الطبيعية وحالة الخطأ، ثم اشرح كيف تتحقق من صحة الحل قبل استخدامه في مشروع حقيقي."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "val doubled = listOf(1, 2, 3).map { it * 2 }"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_kotlin_1_4"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "kotlin_1_5",
+          "title": {
+            "en": "Lambda",
+            "ar": "Lambda"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Lambda — KOTLIN",
+                  "ar": "في هذا الدرس نتناول Lambda ضمن مسار Kotlin. اكتب مثالاً صغيراً ثم افحص الأنواع والقيم المحتملة، خصوصاً null والأخطاء. فضّل الدوال الواضحة والنماذج غير القابلة للتغيير عندما يكون ذلك مناسباً، واختبر السلوك قبل توسيع المشروع. حدّد الهدف أولاً، ثم نفّذ المثال العملي التالي وافحص الناتج. غيّر مدخلاً واحداً ولاحظ كيف يتغير السلوك، ثم وثّق النتيجة. تمرين تطبيقي: أنشئ حالة استخدام صغيرة مرتبطة بموضوع الدرس، واختبر الحالة الطبيعية وحالة الخطأ، ثم اشرح كيف تتحقق من صحة الحل قبل استخدامه في مشروع حقيقي."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "fun String.initial() = firstOrNull()"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_kotlin_1_5"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "kotlin_1_6",
+          "title": {
+            "en": "دوال الامتداد",
+            "ar": "دوال الامتداد"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "دوال الامتداد — KOTLIN",
+                  "ar": "في هذا الدرس نتناول دوال الامتداد ضمن مسار Kotlin. اكتب مثالاً صغيراً ثم افحص الأنواع والقيم المحتملة، خصوصاً null والأخطاء. فضّل الدوال الواضحة والنماذج غير القابلة للتغيير عندما يكون ذلك مناسباً، واختبر السلوك قبل توسيع المشروع. حدّد الهدف أولاً، ثم نفّذ المثال العملي التالي وافحص الناتج. غيّر مدخلاً واحداً ولاحظ كيف يتغير السلوك، ثم وثّق النتيجة. تمرين تطبيقي: أنشئ حالة استخدام صغيرة مرتبطة بموضوع الدرس، واختبر الحالة الطبيعية وحالة الخطأ، ثم اشرح كيف تتحقق من صحة الحل قبل استخدامه في مشروع حقيقي."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "class User(val name: String)"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_kotlin_1_6"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_kotlin_ls1a",
+      "title": {
+        "en": "اختبار: الدوال",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تطبيق الدوال؟",
+            "ar": "ما الممارسة الصحيحة عند تطبيق الدوال؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك",
+                "ar": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل التحقق وتطبيق التغيير مباشرة",
+                "ar": "تجاهل التحقق وتطبيق التغيير مباشرة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك",
+            "ar": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "kotlin_ls1a"
+    },
+    {
+      "id": "quiz_kotlin_ls1b",
+      "title": {
+        "en": "اختبار: المعاملات الافتراضية",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "t",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تطبيق المعاملات الافتراضية؟",
+            "ar": "ما الممارسة الصحيحة عند تطبيق المعاملات الافتراضية؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك",
+                "ar": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل التحقق وتطبيق التغيير مباشرة",
+                "ar": "تجاهل التحقق وتطبيق التغيير مباشرة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك",
+            "ar": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "kotlin_ls1b"
+    },
+    {
+      "id": "quiz_kotlin_1_3",
+      "title": {
+        "en": "اختبار: القيم القابلة للعدم",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_kotlin_1_3",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تطبيق القيم القابلة للعدم؟",
+            "ar": "ما الممارسة الصحيحة عند تطبيق القيم القابلة للعدم؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك",
+                "ar": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل التحقق وتطبيق التغيير مباشرة",
+                "ar": "تجاهل التحقق وتطبيق التغيير مباشرة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك",
+            "ar": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "kotlin_1_3"
+    },
+    {
+      "id": "quiz_kotlin_1_4",
+      "title": {
+        "en": "اختبار: المجموعات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_kotlin_1_4",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تطبيق المجموعات؟",
+            "ar": "ما الممارسة الصحيحة عند تطبيق المجموعات؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك",
+                "ar": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل التحقق وتطبيق التغيير مباشرة",
+                "ar": "تجاهل التحقق وتطبيق التغيير مباشرة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك",
+            "ar": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "kotlin_1_4"
+    },
+    {
+      "id": "quiz_kotlin_1_5",
+      "title": {
+        "en": "اختبار: Lambda",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_kotlin_1_5",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تطبيق Lambda؟",
+            "ar": "ما الممارسة الصحيحة عند تطبيق Lambda؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك",
+                "ar": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل التحقق وتطبيق التغيير مباشرة",
+                "ar": "تجاهل التحقق وتطبيق التغيير مباشرة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك",
+            "ar": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "kotlin_1_5"
+    },
+    {
+      "id": "quiz_kotlin_1_6",
+      "title": {
+        "en": "اختبار: دوال الامتداد",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_kotlin_1_6",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تطبيق دوال الامتداد؟",
+            "ar": "ما الممارسة الصحيحة عند تطبيق دوال الامتداد؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك",
+                "ar": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل التحقق وتطبيق التغيير مباشرة",
+                "ar": "تجاهل التحقق وتطبيق التغيير مباشرة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك",
+            "ar": "استخدام الأنواع الواضحة ومعالجة القيم المحتملة واختبار السلوك"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "kotlin_1_6"
+    },
+    {
+      "id": "kotlin_q2",
+      "title": {
+        "en": "q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 60,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Null Safety؟",
+            "ar": "Null Safety؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "String?",
+                "ar": "String?"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "خطر دائم",
+                "ar": "خطر دائم"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "String?",
+            "ar": "String?"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "kotlin_l1"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/kotlin.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

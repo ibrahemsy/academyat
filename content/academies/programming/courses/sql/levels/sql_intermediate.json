@@ -1,0 +1,609 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "sql_intermediate",
+  "courseId": "sql",
+  "title": {
+    "en": "Intermediate",
+    "ar": "متوسط"
+  },
+  "description": {
+    "en": "JOIN",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "sql_intermediate-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "sql_i1",
+          "title": {
+            "en": "الربط والتجميع",
+            "ar": "الربط والتجميع"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الربط والتجميع — SQL",
+                  "ar": "في هذا الدرس ندرس الربط والتجميع ضمن مستوى متوسط. نفّذ الاستعلام أولاً على بيانات تجريبية، وحدد الأعمدة المطلوبة، واستخدم شروطاً واضحة. راجع عدد الصفوف المتأثرة قبل التعديل أو الحذف، واستخدم المعاملات عند الحاجة. ابدأ بتحديد الهدف والبيئة التي تعمل عليها، ثم نفّذ المثال خطوة بخطوة وسجّل ما تتوقع حدوثه وما حدث فعلياً. بعد ذلك غيّر قيمة أو شرطاً واحداً ولاحظ أثره، ثم اشرح النتيجة بكلماتك. تجنب تنفيذ UPDATE أو DELETE دون WHERE واضح ونسخة قابلة للاستعادة. تمرين الدرس: أنشئ مثالاً صغيراً يوضح الربط والتجميع، ثم اكتب ثلاث ملاحظات عن النتيجة وخطأ محتمل وكيفية معالجته."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "INSERT INTO users (name) VALUES ('Ali');"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "qsql_i1"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "sql_2_2",
+          "title": {
+            "en": "INNER JOIN",
+            "ar": "INNER JOIN"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "INNER JOIN — SQL",
+                  "ar": "في هذا الدرس ندرس INNER JOIN ضمن مستوى متوسط. نفّذ الاستعلام أولاً على بيانات تجريبية، وحدد الأعمدة المطلوبة، واستخدم شروطاً واضحة. راجع عدد الصفوف المتأثرة قبل التعديل أو الحذف، واستخدم المعاملات عند الحاجة. ابدأ بتحديد الهدف والبيئة التي تعمل عليها، ثم نفّذ المثال خطوة بخطوة وسجّل ما تتوقع حدوثه وما حدث فعلياً. بعد ذلك غيّر قيمة أو شرطاً واحداً ولاحظ أثره، ثم اشرح النتيجة بكلماتك. تجنب تنفيذ UPDATE أو DELETE دون WHERE واضح ونسخة قابلة للاستعادة. تمرين الدرس: أنشئ مثالاً صغيراً يوضح INNER JOIN، ثم اكتب ثلاث ملاحظات عن النتيجة وخطأ محتمل وكيفية معالجته."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "SELECT c.name, o.total FROM customers c JOIN orders o ON o.customer_id=c.id;"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_sql_2_2"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "sql_2_3",
+          "title": {
+            "en": "LEFT JOIN",
+            "ar": "LEFT JOIN"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "LEFT JOIN — SQL",
+                  "ar": "في هذا الدرس ندرس LEFT JOIN ضمن مستوى متوسط. نفّذ الاستعلام أولاً على بيانات تجريبية، وحدد الأعمدة المطلوبة، واستخدم شروطاً واضحة. راجع عدد الصفوف المتأثرة قبل التعديل أو الحذف، واستخدم المعاملات عند الحاجة. ابدأ بتحديد الهدف والبيئة التي تعمل عليها، ثم نفّذ المثال خطوة بخطوة وسجّل ما تتوقع حدوثه وما حدث فعلياً. بعد ذلك غيّر قيمة أو شرطاً واحداً ولاحظ أثره، ثم اشرح النتيجة بكلماتك. تجنب تنفيذ UPDATE أو DELETE دون WHERE واضح ونسخة قابلة للاستعادة. تمرين الدرس: أنشئ مثالاً صغيراً يوضح LEFT JOIN، ثم اكتب ثلاث ملاحظات عن النتيجة وخطأ محتمل وكيفية معالجته."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "BEGIN; UPDATE accounts SET balance=balance-10 WHERE id=1; COMMIT;"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_sql_2_3"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "sql_2_4",
+          "title": {
+            "en": "GROUP BY",
+            "ar": "GROUP BY"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "GROUP BY — SQL",
+                  "ar": "في هذا الدرس ندرس GROUP BY ضمن مستوى متوسط. نفّذ الاستعلام أولاً على بيانات تجريبية، وحدد الأعمدة المطلوبة، واستخدم شروطاً واضحة. راجع عدد الصفوف المتأثرة قبل التعديل أو الحذف، واستخدم المعاملات عند الحاجة. ابدأ بتحديد الهدف والبيئة التي تعمل عليها، ثم نفّذ المثال خطوة بخطوة وسجّل ما تتوقع حدوثه وما حدث فعلياً. بعد ذلك غيّر قيمة أو شرطاً واحداً ولاحظ أثره، ثم اشرح النتيجة بكلماتك. تجنب تنفيذ UPDATE أو DELETE دون WHERE واضح ونسخة قابلة للاستعادة. تمرين الدرس: أنشئ مثالاً صغيراً يوضح GROUP BY، ثم اكتب ثلاث ملاحظات عن النتيجة وخطأ محتمل وكيفية معالجته."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "SELECT name, email FROM users;"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_sql_2_4"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "sql_2_5",
+          "title": {
+            "en": "الدوال التجميعية",
+            "ar": "الدوال التجميعية"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الدوال التجميعية — SQL",
+                  "ar": "في هذا الدرس ندرس الدوال التجميعية ضمن مستوى متوسط. نفّذ الاستعلام أولاً على بيانات تجريبية، وحدد الأعمدة المطلوبة، واستخدم شروطاً واضحة. راجع عدد الصفوف المتأثرة قبل التعديل أو الحذف، واستخدم المعاملات عند الحاجة. ابدأ بتحديد الهدف والبيئة التي تعمل عليها، ثم نفّذ المثال خطوة بخطوة وسجّل ما تتوقع حدوثه وما حدث فعلياً. بعد ذلك غيّر قيمة أو شرطاً واحداً ولاحظ أثره، ثم اشرح النتيجة بكلماتك. تجنب تنفيذ UPDATE أو DELETE دون WHERE واضح ونسخة قابلة للاستعادة. تمرين الدرس: أنشئ مثالاً صغيراً يوضح الدوال التجميعية، ثم اكتب ثلاث ملاحظات عن النتيجة وخطأ محتمل وكيفية معالجته."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "SELECT * FROM orders WHERE total > 100;"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_sql_2_5"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "sql_2_6",
+          "title": {
+            "en": "HAVING",
+            "ar": "HAVING"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "HAVING — SQL",
+                  "ar": "في هذا الدرس ندرس HAVING ضمن مستوى متوسط. نفّذ الاستعلام أولاً على بيانات تجريبية، وحدد الأعمدة المطلوبة، واستخدم شروطاً واضحة. راجع عدد الصفوف المتأثرة قبل التعديل أو الحذف، واستخدم المعاملات عند الحاجة. ابدأ بتحديد الهدف والبيئة التي تعمل عليها، ثم نفّذ المثال خطوة بخطوة وسجّل ما تتوقع حدوثه وما حدث فعلياً. بعد ذلك غيّر قيمة أو شرطاً واحداً ولاحظ أثره، ثم اشرح النتيجة بكلماتك. تجنب تنفيذ UPDATE أو DELETE دون WHERE واضح ونسخة قابلة للاستعادة. تمرين الدرس: أنشئ مثالاً صغيراً يوضح HAVING، ثم اكتب ثلاث ملاحظات عن النتيجة وخطأ محتمل وكيفية معالجته."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "INSERT INTO users (name) VALUES ('Ali');"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_sql_2_6"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "qsql_i1",
+      "title": {
+        "en": "اختبار: الربط والتجميع",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي ممارسة تساعد على تطبيق الربط والتجميع بصورة صحيحة؟",
+            "ar": "أي ممارسة تساعد على تطبيق الربط والتجميع بصورة صحيحة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تجربة الاستعلام والتحقق من الصفوف المتأثرة",
+                "ar": "تجربة الاستعلام والتحقق من الصفوف المتأثرة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاوز الفحص والتنفيذ دون فهم أو تحقق",
+                "ar": "تجاوز الفحص والتنفيذ دون فهم أو تحقق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لأن تجربة الاستعلام والتحقق من الصفوف المتأثرة يربط المفهوم بالتطبيق الآمن والتحقق من النتيجة.",
+            "ar": "لأن تجربة الاستعلام والتحقق من الصفوف المتأثرة يربط المفهوم بالتطبيق الآمن والتحقق من النتيجة."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "sql_i1"
+    },
+    {
+      "id": "quiz_sql_2_2",
+      "title": {
+        "en": "اختبار: INNER JOIN",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_sql_2_2",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي ممارسة تساعد على تطبيق INNER JOIN بصورة صحيحة؟",
+            "ar": "أي ممارسة تساعد على تطبيق INNER JOIN بصورة صحيحة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تجربة الاستعلام والتحقق من الصفوف المتأثرة",
+                "ar": "تجربة الاستعلام والتحقق من الصفوف المتأثرة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاوز الفحص والتنفيذ دون فهم أو تحقق",
+                "ar": "تجاوز الفحص والتنفيذ دون فهم أو تحقق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لأن تجربة الاستعلام والتحقق من الصفوف المتأثرة يربط المفهوم بالتطبيق الآمن والتحقق من النتيجة.",
+            "ar": "لأن تجربة الاستعلام والتحقق من الصفوف المتأثرة يربط المفهوم بالتطبيق الآمن والتحقق من النتيجة."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "sql_2_2"
+    },
+    {
+      "id": "quiz_sql_2_3",
+      "title": {
+        "en": "اختبار: LEFT JOIN",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_sql_2_3",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي ممارسة تساعد على تطبيق LEFT JOIN بصورة صحيحة؟",
+            "ar": "أي ممارسة تساعد على تطبيق LEFT JOIN بصورة صحيحة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تجربة الاستعلام والتحقق من الصفوف المتأثرة",
+                "ar": "تجربة الاستعلام والتحقق من الصفوف المتأثرة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاوز الفحص والتنفيذ دون فهم أو تحقق",
+                "ar": "تجاوز الفحص والتنفيذ دون فهم أو تحقق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لأن تجربة الاستعلام والتحقق من الصفوف المتأثرة يربط المفهوم بالتطبيق الآمن والتحقق من النتيجة.",
+            "ar": "لأن تجربة الاستعلام والتحقق من الصفوف المتأثرة يربط المفهوم بالتطبيق الآمن والتحقق من النتيجة."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "sql_2_3"
+    },
+    {
+      "id": "quiz_sql_2_4",
+      "title": {
+        "en": "اختبار: GROUP BY",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_sql_2_4",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي ممارسة تساعد على تطبيق GROUP BY بصورة صحيحة؟",
+            "ar": "أي ممارسة تساعد على تطبيق GROUP BY بصورة صحيحة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تجربة الاستعلام والتحقق من الصفوف المتأثرة",
+                "ar": "تجربة الاستعلام والتحقق من الصفوف المتأثرة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاوز الفحص والتنفيذ دون فهم أو تحقق",
+                "ar": "تجاوز الفحص والتنفيذ دون فهم أو تحقق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لأن تجربة الاستعلام والتحقق من الصفوف المتأثرة يربط المفهوم بالتطبيق الآمن والتحقق من النتيجة.",
+            "ar": "لأن تجربة الاستعلام والتحقق من الصفوف المتأثرة يربط المفهوم بالتطبيق الآمن والتحقق من النتيجة."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "sql_2_4"
+    },
+    {
+      "id": "quiz_sql_2_5",
+      "title": {
+        "en": "اختبار: الدوال التجميعية",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_sql_2_5",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي ممارسة تساعد على تطبيق الدوال التجميعية بصورة صحيحة؟",
+            "ar": "أي ممارسة تساعد على تطبيق الدوال التجميعية بصورة صحيحة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تجربة الاستعلام والتحقق من الصفوف المتأثرة",
+                "ar": "تجربة الاستعلام والتحقق من الصفوف المتأثرة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاوز الفحص والتنفيذ دون فهم أو تحقق",
+                "ar": "تجاوز الفحص والتنفيذ دون فهم أو تحقق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لأن تجربة الاستعلام والتحقق من الصفوف المتأثرة يربط المفهوم بالتطبيق الآمن والتحقق من النتيجة.",
+            "ar": "لأن تجربة الاستعلام والتحقق من الصفوف المتأثرة يربط المفهوم بالتطبيق الآمن والتحقق من النتيجة."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "sql_2_5"
+    },
+    {
+      "id": "quiz_sql_2_6",
+      "title": {
+        "en": "اختبار: HAVING",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_sql_2_6",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي ممارسة تساعد على تطبيق HAVING بصورة صحيحة؟",
+            "ar": "أي ممارسة تساعد على تطبيق HAVING بصورة صحيحة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تجربة الاستعلام والتحقق من الصفوف المتأثرة",
+                "ar": "تجربة الاستعلام والتحقق من الصفوف المتأثرة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاوز الفحص والتنفيذ دون فهم أو تحقق",
+                "ar": "تجاوز الفحص والتنفيذ دون فهم أو تحقق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لأن تجربة الاستعلام والتحقق من الصفوف المتأثرة يربط المفهوم بالتطبيق الآمن والتحقق من النتيجة.",
+            "ar": "لأن تجربة الاستعلام والتحقق من الصفوف المتأثرة يربط المفهوم بالتطبيق الآمن والتحقق من النتيجة."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "sql_2_6"
+    },
+    {
+      "id": "sql_q2",
+      "title": {
+        "en": "Q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 60,
+      "questions": [
+        {
+          "id": "e1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "JOIN؟",
+            "ar": "JOIN؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "ربط",
+                "ar": "ربط"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "فرز",
+                "ar": "فرز"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "ربط",
+            "ar": "ربط"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "sql_intermediate"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/sql.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

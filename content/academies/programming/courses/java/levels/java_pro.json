@@ -1,0 +1,644 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "java_pro",
+  "courseId": "java",
+  "title": {
+    "en": "Professional",
+    "ar": "احترافي"
+  },
+  "description": {
+    "en": "Streams",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "java_pro-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "java_p1",
+          "title": {
+            "en": "Streams",
+            "ar": "Streams"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Streams",
+                  "ar": "تتيح Stream API معالجة مجموعات البيانات كسلسلة عمليات مثل filter وmap وsorted وcollect. العمليات الوسيطة غالباً كسولة ولا تنفذ حتى تُستدعى عملية نهائية مثل collect أو count. استخدم stream عندما تجعل المعالجة أوضح، ولا تحول كل حلقة بسيطة إلى سلسلة معقدة.\n\nتجنب الآثار الجانبية داخل عمليات stream، خاصة عند استخدام parallel streams. قس الأداء قبل التحويل إلى تنفيذ متوازٍ، وتأكد من أن ترتيب النتائج وسلامة البيانات يطابقان متطلبات التطبيق."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "List<Integer> result = numbers.stream()\n  .filter(n -> n > 5)\n  .map(n -> n * 2)\n  .toList();"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "qjv_p1"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_pro_architecture",
+          "title": {
+            "en": "تصميم الطبقات",
+            "ar": "تصميم الطبقات"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تصميم الطبقات",
+                  "ar": "يفصل التصميم الطبقي مسؤوليات العرض والخدمات والوصول إلى البيانات. ينبغي ألا تعتمد طبقة domain على تفاصيل إطار الويب أو قاعدة البيانات، ويمكن تعريف interfaces ثم توفير implementations في طبقة data. هذا يسهل الاختبار واستبدال قاعدة البيانات أو وسيلة النقل دون تغيير قواعد العمل.\n\nلا تبالغ في الطبقات والأنماط إذا كان المشروع صغيراً. اختر حدوداً واضحة تتوافق مع حالات الاستخدام، واجعل الاعتماديات تتجه نحو منطق العمل بدلاً من أن تتسرب تفاصيل البنية التحتية إلى كل مكان."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "interface StudentRepository {\n  Optional<Student> findById(long id);\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_java_pro_architecture"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_pro_jvm_memory",
+          "title": {
+            "en": "الذاكرة وGarbage Collection",
+            "ar": "الذاكرة وGarbage Collection"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الذاكرة وGarbage Collection",
+                  "ar": "تدير JVM الذاكرة وتجمع الكائنات التي لم تعد قابلة للوصول وفق جامع النفايات المستخدم. لا يعني ذلك أن تسرب الذاكرة مستحيل؛ فقد تحتفظ المراجع غير اللازمة بكائنات كبيرة زمناً طويلاً. راقب heap وGC logs وأدوات profiling عند تشخيص استهلاك مرتفع.\n\nلا تعالج كل مشكلة ذاكرة بزيادة heap size؛ افهم سبب الاحتفاظ بالكائنات أولاً. حرر الموارد الخارجية مثل الملفات والاتصالات صراحةً، لأن Garbage Collector لا يغني عن إغلاقها في الوقت المناسب."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "java -Xms256m -Xmx1g -jar app.jar"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_java_pro_jvm_memory"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_pro_security",
+          "title": {
+            "en": "أمن تطبيقات Java",
+            "ar": "أمن تطبيقات Java"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "أمن تطبيقات Java",
+                  "ar": "تحقق من المدخلات القادمة من المستخدم، واستخدم PreparedStatement عند تنفيذ SQL لمنع حقن الاستعلامات. لا تخزن كلمات المرور كنص صريح، واستخدم خوارزميات مخصصة لتجزئة كلمات المرور مع salt مثل Argon2 أو bcrypt عبر مكتبة موثوقة. احمِ الأسرار في إعدادات خارج المستودع.\n\nحدّث JDK والاعتماديات، وراجع صلاحيات الملفات والاتصالات، ولا تعرض stack traces أو تفاصيل داخلية للمستخدم. تحقق من صلاحيات كل طلب على الخادم؛ إخفاء زر في الواجهة ليس بديلاً عن التفويض."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "PreparedStatement ps = connection.prepareStatement(\n  \"SELECT * FROM users WHERE email = ?\");\nps.setString(1, email);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_java_pro_security"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_pro_build",
+          "title": {
+            "en": "Maven وGradle",
+            "ar": "Maven وGradle"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Maven وGradle",
+                  "ar": "تدير Maven وGradle بناء مشروع Java واعتمادياته واختباراته وإنتاج ملف JAR. يصف pom.xml إعدادات Maven، بينما يستخدم Gradle ملفات build.gradle أو build.gradle.kts. ثبّت إصدارات الاعتماديات، وراجع مصدرها، واستخدم أوامر CI قابلة لإعادة البناء.\n\nافصل إعدادات التطوير عن الإنتاج، ولا تضع بيانات اعتماد المستودعات الخاصة داخل ملفات build المرفوعة. اجعل مهمة الاختبار جزءاً من pipeline قبل إنتاج artifact، وسجّل نسخة JDK المستخدمة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "./mvnw test\n./mvnw package"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_java_pro_build"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_pro_observability",
+          "title": {
+            "en": "السجلات والمراقبة",
+            "ar": "السجلات والمراقبة"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "السجلات والمراقبة",
+                  "ar": "تساعد السجلات المنظمة على فهم ما حدث في التطبيق، بينما تكشف المقاييس والـ traces أين يستهلك النظام الوقت أو الموارد. استخدم مستويات مثل DEBUG وINFO وWARN وERROR، وأضف معرف طلب لربط الرسائل ذات الصلة.\n\nلا تسجل كلمات مرور أو رموز وصول أو بيانات شخصية كاملة. ضع حدوداً لحجم السجلات ومدة الاحتفاظ، وراقب مؤشرات مثل زمن الاستجابة ومعدل الأخطاء واستهلاك الذاكرة لتحديد المشاكل قبل أن يلاحظها المستخدمون."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "logger.info(\"Order {} created\", orderId);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_java_pro_observability"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "qjv_p1",
+      "title": {
+        "en": "اختبار: Streams",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Stream؟",
+            "ar": "Stream؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "معالجة بيانات",
+                "ar": "معالجة بيانات"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "شبكة",
+                "ar": "شبكة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "معالجة بيانات",
+            "ar": "معالجة بيانات"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "java_p1"
+    },
+    {
+      "id": "quiz_java_pro_architecture",
+      "title": {
+        "en": "اختبار: تصميم الطبقات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_java_pro_architecture",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما فائدة عزل Repository خلف واجهة؟",
+            "ar": "ما فائدة عزل Repository خلف واجهة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل منطق العمل عن تفاصيل التخزين",
+                "ar": "فصل منطق العمل عن تفاصيل التخزين"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "إلغاء الحاجة للاختبارات",
+                "ar": "إلغاء الحاجة للاختبارات"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تسريع JVM تلقائياً",
+                "ar": "تسريع JVM تلقائياً"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "فصل منطق العمل عن تفاصيل التخزين",
+            "ar": "الإجابة الصحيحة: فصل منطق العمل عن تفاصيل التخزين"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "java_pro_architecture"
+    },
+    {
+      "id": "quiz_java_pro_jvm_memory",
+      "title": {
+        "en": "اختبار: الذاكرة وGarbage Collection",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_java_pro_jvm_memory",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الذي يحرره Garbage Collector؟",
+            "ar": "ما الذي يحرره Garbage Collector؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "الكائنات غير القابلة للوصول",
+                "ar": "الكائنات غير القابلة للوصول"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "كل المتغيرات فوراً",
+                "ar": "كل المتغيرات فوراً"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "ملفات المصدر",
+                "ar": "ملفات المصدر"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الكائنات غير القابلة للوصول",
+            "ar": "الإجابة الصحيحة: الكائنات غير القابلة للوصول"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "java_pro_jvm_memory"
+    },
+    {
+      "id": "quiz_java_pro_security",
+      "title": {
+        "en": "اختبار: أمن تطبيقات Java",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_java_pro_security",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الذي يقلل خطر SQL Injection؟",
+            "ar": "ما الذي يقلل خطر SQL Injection؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "PreparedStatement مع معاملات",
+                "ar": "PreparedStatement مع معاملات"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "دمج النصوص مباشرة",
+                "ar": "دمج النصوص مباشرة"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تعطيل التحقق",
+                "ar": "تعطيل التحقق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "PreparedStatement مع معاملات",
+            "ar": "الإجابة الصحيحة: PreparedStatement مع معاملات"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "java_pro_security"
+    },
+    {
+      "id": "quiz_java_pro_build",
+      "title": {
+        "en": "اختبار: Maven وGradle",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_java_pro_build",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي ملف هو إعداد Maven الأساسي؟",
+            "ar": "أي ملف هو إعداد Maven الأساسي؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "pom.xml",
+                "ar": "pom.xml"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "package.json",
+                "ar": "package.json"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "pubspec.yaml",
+                "ar": "pubspec.yaml"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "pom.xml",
+            "ar": "الإجابة الصحيحة: pom.xml"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "java_pro_build"
+    },
+    {
+      "id": "quiz_java_pro_observability",
+      "title": {
+        "en": "اختبار: السجلات والمراقبة",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_java_pro_observability",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي مستوى يناسب حدثاً اعتيادياً ناجحاً؟",
+            "ar": "أي مستوى يناسب حدثاً اعتيادياً ناجحاً؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "INFO",
+                "ar": "INFO"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "ERROR",
+                "ar": "ERROR"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "FATAL دائماً",
+                "ar": "FATAL دائماً"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "INFO",
+            "ar": "الإجابة الصحيحة: INFO"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "java_pro_observability"
+    },
+    {
+      "id": "java_final",
+      "title": {
+        "en": "FINAL",
+        "ar": "الاختبار النهائي"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "e1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Stream؟",
+            "ar": "Stream؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "معالجة",
+                "ar": "معالجة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "شبكة",
+                "ar": "شبكة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "معالجة",
+            "ar": "معالجة"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "java_pro"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/java.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

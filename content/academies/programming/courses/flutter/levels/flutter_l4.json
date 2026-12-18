@@ -1,0 +1,644 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "flutter_l4",
+  "courseId": "flutter",
+  "title": {
+    "en": "احترافي",
+    "ar": "احترافي"
+  },
+  "description": {
+    "en": "احترافي",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "flutter_l4-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "flutter_ls4",
+          "title": {
+            "en": "State Management",
+            "ar": "State Management"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 22,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "State Management",
+                  "ar": "إدارة الحالة تنظّم مصدر البيانات وكيفية تحديث الواجهة عند تغيرها. ابدأ بالحالة المحلية عبر setState عندما تكون القيمة محصورة في Widget أو شاشة واحدة. عند مشاركة البيانات بين عدة شاشات، استخدم مستودعاً أو controller ونمطاً مثل Provider أو Riverpod أو Bloc بحسب حجم التطبيق والفريق.\n\nقارن الحلول وفق سهولة الاختبار ووضوح تدفق البيانات وحقن الاعتماديات، لا وفق الشهرة وحدها. تجنب تخزين كل شيء في حالة عالمية واحدة؛ احتفظ بالحالة في أقرب نطاق يحتاجها، وافصل بيانات الخادم عن حالة الواجهة مثل اختيار التبويب أو فتح مربع حوار."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "class CounterController extends ChangeNotifier {\n  int value = 0;\n  void increment() {\n    value++;\n    notifyListeners();\n  }\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_flutter_ls4"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l4_architecture",
+          "title": {
+            "en": "تنظيم بنية التطبيق",
+            "ar": "تنظيم بنية التطبيق"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تنظيم بنية التطبيق",
+                  "ar": "تقلل البنية الواضحة اقتران الواجهة بالتخزين والشبكة. قسّم التطبيق إلى presentation للشاشات، وdomain لقواعد العمل عند الحاجة، وdata للمستودعات ومصادر البيانات. لا تنشئ طبقات كثيرة لمجرد اتباع نمط شائع؛ اختر مستوى التجريد الذي يحل مشكلة فعلية.\n\nاجعل Widgets تعرض الحالة وترسل أوامر، واترك الخدمات والمستودعات تنفذ العمليات. استخدم نماذج مستقلة عن JSON قدر الإمكان، وحقن الاعتماديات لتسهيل استبدال التنفيذ أثناء الاختبار."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "class CourseRepository {\n  Future<List<Course>> loadCourses();\n}\n\nclass HomeController {\n  HomeController(this.repository);\n  final CourseRepository repository;\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_flutter_l4_architecture"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l4_state_patterns",
+          "title": {
+            "en": "اختيار نمط إدارة الحالة",
+            "ar": "اختيار نمط إدارة الحالة"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "اختيار نمط إدارة الحالة",
+                  "ar": "تبدأ التطبيقات الصغيرة غالباً بـ setState أو ValueNotifier، وقد تستفيد التطبيقات الأكبر من Provider أو Riverpod أو Bloc بحسب حجم الحالة وطريقة تدفق الأحداث. لا يوجد نمط واحد مناسب لكل مشروع؛ قارن سهولة الاختبار ووضوح الاعتماديات وحجم الشيفرة المطلوبة.\n\nاحفظ الحالة المشتركة في نطاق مناسب، ولا تجعل كل تغيير صغير يعيد بناء شجرة كاملة. افصل حالة التحميل عن البيانات والخطأ، وعرّف انتقالات الحالة بوضوح حتى لا تظهر حالات متناقضة مثل عرض نجاح مع وجود خطأ قديم."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "ChangeNotifierProvider(\n  create: (_) => CourseController(repository),\n  child: const CoursePage(),\n)"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_flutter_l4_state_patterns"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l4_performance",
+          "title": {
+            "en": "تحسين الأداء والذاكرة",
+            "ar": "تحسين الأداء والذاكرة"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تحسين الأداء والذاكرة",
+                  "ar": "ابدأ بقياس الأداء عبر Flutter DevTools قبل إجراء التحسينات. راقب إطارات jank واستهلاك الذاكرة وإعادة بناء Widgets. استخدم const للقيم الثابتة، وقوائم builder للبيانات الكبيرة، وصوراً محسنة، وتجنب الأعمال الثقيلة على خيط الواجهة.\n\nلا تستخدم compute أو isolate لكل عملية صغيرة؛ تكلفة نقل البيانات وإنشاء العزل قد تتجاوز الفائدة. حرر Controllers والاشتراكات في dispose، وتأكد من عدم الاحتفاظ بمراجع غير لازمة تمنع جمع الذاكرة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "const SizedBox(height: 12)\n\nListView.builder(\n  itemCount: records.length,\n  itemBuilder: (_, i) => RecordTile(record: records[i]),\n)"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_flutter_l4_performance"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l4_accessibility",
+          "title": {
+            "en": "إتاحة الاستخدام للجميع",
+            "ar": "إتاحة الاستخدام للجميع"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "إتاحة الاستخدام للجميع",
+                  "ar": "تجعل الإتاحة التطبيق قابلاً للاستخدام مع قارئات الشاشة وتكبير النص والتباين العالي والتنقل بوسائل مختلفة. أضف labels للأيقونات التي لا تحمل نصاً، ولا تعتمد على اللون وحده لتوضيح الحالة، واجعل مناطق اللمس مناسبة وسهلة الوصول.\n\nاختبر التطبيق مع تكبير حجم الخط ومع اتجاه RTL ومع شاشات صغيرة. استخدم Semantics عندما لا يكون معنى العنصر واضحاً تلقائياً، وتأكد أن ترتيب القراءة يتبع التسلسل المنطقي للمحتوى."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "IconButton(\n  tooltip: 'إضافة إلى المفضلة',\n  onPressed: toggleFavorite,\n  icon: const Icon(Icons.favorite_border),\n)"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_flutter_l4_accessibility"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l4_release",
+          "title": {
+            "en": "تجهيز التطبيق للإصدار",
+            "ar": "تجهيز التطبيق للإصدار"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تجهيز التطبيق للإصدار",
+                  "ar": "قبل الإصدار حدّث رقم النسخة، وراجع الأذونات والروابط وسياسة الخصوصية، واختبر التطبيق في وضع Release على أجهزة حقيقية. أنشئ Android App Bundle للنشر عبر Google Play، وتأكد من إعداد توقيع إنتاجي مستقل عن مفاتيح التطوير.\n\nلا تضع keystore أو كلمات مروره في Git. احفظ نسخة احتياطية آمنة، واختبر التوقيع قبل رفع الحزمة. راجع سجلات الأعطال بعد الإصدار وخطط لإصلاحات متوافقة مع بيانات المستخدمين والإصدارات السابقة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "flutter build appbundle --release\n\n# تحقق من التوقيع بأدوات Android SDK"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_flutter_l4_release"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_flutter_ls4",
+      "title": {
+        "en": "اختبار: State Management",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "إدارة الحالة الشائعة؟",
+            "ar": "إدارة الحالة الشائعة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Provider",
+                "ar": "Provider"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "HTML",
+                "ar": "HTML"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Provider",
+            "ar": "Provider"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "flutter_ls4"
+    },
+    {
+      "id": "quiz_flutter_l4_architecture",
+      "title": {
+        "en": "اختبار: تنظيم بنية التطبيق",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_flutter_l4_architecture",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما فائدة فصل Repository عن الشاشة؟",
+            "ar": "ما فائدة فصل Repository عن الشاشة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "عزل مصدر البيانات وتسهيل الاختبار",
+                "ar": "عزل مصدر البيانات وتسهيل الاختبار"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "زيادة عدد الألوان",
+                "ar": "زيادة عدد الألوان"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إلغاء النماذج",
+                "ar": "إلغاء النماذج"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "عزل مصدر البيانات وتسهيل الاختبار",
+            "ar": "الإجابة الصحيحة: عزل مصدر البيانات وتسهيل الاختبار"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "flutter_l4_architecture"
+    },
+    {
+      "id": "quiz_flutter_l4_state_patterns",
+      "title": {
+        "en": "اختبار: اختيار نمط إدارة الحالة",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_flutter_l4_state_patterns",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما المعيار الأفضل لاختيار State Management؟",
+            "ar": "ما المعيار الأفضل لاختيار State Management؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "حجم وتعقيد الحالة وقابلية الاختبار",
+                "ar": "حجم وتعقيد الحالة وقابلية الاختبار"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "اسم المكتبة الأكثر شهرة فقط",
+                "ar": "اسم المكتبة الأكثر شهرة فقط"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "عدد ملفات المشروع",
+                "ar": "عدد ملفات المشروع"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "حجم وتعقيد الحالة وقابلية الاختبار",
+            "ar": "الإجابة الصحيحة: حجم وتعقيد الحالة وقابلية الاختبار"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "flutter_l4_state_patterns"
+    },
+    {
+      "id": "quiz_flutter_l4_performance",
+      "title": {
+        "en": "اختبار: تحسين الأداء والذاكرة",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_flutter_l4_performance",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الأداة المناسبة لتحليل أداء Flutter؟",
+            "ar": "ما الأداة المناسبة لتحليل أداء Flutter؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Flutter DevTools",
+                "ar": "Flutter DevTools"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "pub.dev فقط",
+                "ar": "pub.dev فقط"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "Android Contacts",
+                "ar": "Android Contacts"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Flutter DevTools",
+            "ar": "الإجابة الصحيحة: Flutter DevTools"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "flutter_l4_performance"
+    },
+    {
+      "id": "quiz_flutter_l4_accessibility",
+      "title": {
+        "en": "اختبار: إتاحة الاستخدام للجميع",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_flutter_l4_accessibility",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الذي يضيف وصفاً لقارئ الشاشة إلى زر الأيقونة؟",
+            "ar": "ما الذي يضيف وصفاً لقارئ الشاشة إلى زر الأيقونة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "tooltip أو Semantics",
+                "ar": "tooltip أو Semantics"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "BoxShadow",
+                "ar": "BoxShadow"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "mainAxisSize",
+                "ar": "mainAxisSize"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "tooltip أو Semantics",
+            "ar": "الإجابة الصحيحة: tooltip أو Semantics"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "flutter_l4_accessibility"
+    },
+    {
+      "id": "quiz_flutter_l4_release",
+      "title": {
+        "en": "اختبار: تجهيز التطبيق للإصدار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_flutter_l4_release",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي حزمة تُستخدم عادةً لرفع تطبيق Android إلى Google Play؟",
+            "ar": "أي حزمة تُستخدم عادةً لرفع تطبيق Android إلى Google Play؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "AAB",
+                "ar": "AAB"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "ملف Dart منفرد",
+                "ar": "ملف Dart منفرد"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "ملف YAML فقط",
+                "ar": "ملف YAML فقط"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "AAB",
+            "ar": "الإجابة الصحيحة: AAB"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "flutter_l4_release"
+    },
+    {
+      "id": "flutter_final",
+      "title": {
+        "en": "final",
+        "ar": "الاختبار النهائي"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "إدارة الحالة الشائعة؟",
+            "ar": "إدارة الحالة الشائعة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Provider",
+                "ar": "Provider"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "HTML",
+                "ar": "HTML"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Provider",
+            "ar": "Provider"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "flutter_l4"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/flutter.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

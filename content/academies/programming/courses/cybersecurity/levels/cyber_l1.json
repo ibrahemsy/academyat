@@ -1,0 +1,644 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "cyber_l1",
+  "courseId": "cybersecurity",
+  "title": {
+    "en": "مبتدئ",
+    "ar": "مبتدئ"
+  },
+  "description": {
+    "en": "مبتدئ",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "cyber_l1-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "cyber_ls1",
+          "title": {
+            "en": "كلمات المرور والمصادقة",
+            "ar": "كلمات المرور والمصادقة"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 18,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "كلمات المرور والمصادقة",
+                  "ar": "استخدم كلمات مرور طويلة وفريدة لكل خدمة، ويفضل مدير كلمات مرور موثوق لإنشاءها وتخزينها. فعّل المصادقة متعددة العوامل، وفضّل مفاتيح المرور أو عوامل مقاومة للتصيد عندما تكون متاحة. لا تشارك رموز التحقق مع أي شخص حتى لو ادعى أنه من الدعم الفني.\n\nعلى المؤسسات استخدام سياسات تمنع كلمات المرور الشائعة والمكشوفة، وتوفر استعادة آمنة للحساب. راقب محاولات الدخول غير المعتادة، وراجع الجلسات والأجهزة المرتبطة بالحساب."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# use unique passwords and MFA"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cyber_ls1"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cyber_l1_mfa",
+          "title": {
+            "en": "المصادقة متعددة العوامل",
+            "ar": "المصادقة متعددة العوامل"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "المصادقة متعددة العوامل",
+                  "ar": "تضيف MFA عاملاً آخر إلى كلمة المرور مثل تطبيق مصادقة أو مفتاح أمان أو عامل حيوي. تقلل من أثر سرقة كلمة المرور وحدها، لكن قوة الحماية تختلف باختلاف العامل؛ مفاتيح الأمان ومفاتيح المرور المقاومة للتصيد أقوى من رموز يمكن خداع المستخدم لإدخالها.\n\nوفر رموز استرداد بطريقة آمنة، وراقب تغييرات عوامل المصادقة. لا توافق على إشعار تسجيل دخول لم تبدأه، وعلّم المستخدمين أن الدعم لا يطلب منهم قراءة رموز التحقق."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# enable phishing-resistant MFA where possible"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cyber_l1_mfa"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cyber_l1_least_privilege",
+          "title": {
+            "en": "مبدأ أقل صلاحية",
+            "ar": "مبدأ أقل صلاحية"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "مبدأ أقل صلاحية",
+                  "ar": "يمنح مبدأ أقل صلاحية كل حساب أو خدمة الأذونات الضرورية لأداء مهمته فقط. استخدم حساباً عادياً للعمل اليومي وحساباً إدارياً للمهام التي تتطلب ذلك، وراجع صلاحيات المجموعات والخدمات دورياً.\n\nأزل الوصول عند تغيير الدور أو مغادرة الموظف، واستخدم صلاحيات مؤقتة للمهام الحساسة. لا تشارك حسابات الإدارة بين عدة أشخاص؛ يجب أن تكون العمليات قابلة للإسناد والمراجعة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# grant only the permissions required for the task"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cyber_l1_least_privilege"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cyber_l1_sessions",
+          "title": {
+            "en": "إدارة الجلسات",
+            "ar": "إدارة الجلسات"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "إدارة الجلسات",
+                  "ar": "تحدد الجلسة حالة تسجيل الدخول بعد المصادقة. استخدم معرفات جلسات عشوائية وغير قابلة للتخمين، ودوّرها بعد تسجيل الدخول أو تغيير الصلاحيات، وانتهِ من الجلسة عند تسجيل الخروج أو انتهاء المهلة. احمِ cookies بخصائص Secure وHttpOnly وSameSite بحسب التطبيق.\n\nلا تخزن رموز الجلسة في سجلات أو روابط عامة. وفر وسيلة لمراجعة الجلسات النشطة وإبطالها عند الاشتباه بفقدان الجهاز أو سرقة الحساب."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# rotate session ID after authentication"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cyber_l1_sessions"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cyber_l1_social_engineering",
+          "title": {
+            "en": "الهندسة الاجتماعية",
+            "ar": "الهندسة الاجتماعية"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الهندسة الاجتماعية",
+                  "ar": "تستغل الهندسة الاجتماعية الثقة والضغط والاستعجال للحصول على معلومات أو صلاحيات. قد ينتحل المهاجم صفة موظف دعم أو مدير أو مورد. تحقق من الطلبات الحساسة عبر قناة مستقلة، واتبع إجراء الموافقة حتى لو بدا الطلب عاجلاً.\n\nلا تشارك رموز الدخول أو معلومات الموظفين عبر الهاتف أو الرسائل دون تحقق. وفر طريقة سهلة للإبلاغ، ودرّب الفرق على سيناريوهات واقعية دون جمع كلمات مرور أو إحراج المشاركين."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# verify unusual requests through a second channel"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cyber_l1_social_engineering"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cyber_l1_device_security",
+          "title": {
+            "en": "حماية الأجهزة",
+            "ar": "حماية الأجهزة"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "حماية الأجهزة",
+                  "ar": "تقلل حماية الأجهزة من فرص الوصول غير المصرح به عبر التشفير والتحديث وقفل الشاشة ومكافحة البرمجيات الضارة وإدارة الأجهزة. فعّل قفل الشاشة التلقائي، وشفّر وحدات التخزين، وحدد التطبيقات المسموح بها وفق سياسة المؤسسة.\n\nعند فقدان جهاز، أبلغ الجهة المسؤولة فوراً لإبطال الجلسات أو تنفيذ إجراءات المسح عن بعد إن كانت مهيأة. لا توصل وسائط مجهولة بأجهزة العمل، ولا تتجاوز ضوابط المؤسسة لتثبيت برامج غير معتمدة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# enable disk encryption and automatic screen lock"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cyber_l1_device_security"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_cyber_ls1",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "مصادقة ثنائية؟",
+            "ar": "مصادقة ثنائية؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "2FA",
+                "ar": "2FA"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "CAPTCHA فقط",
+                "ar": "CAPTCHA فقط"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "2FA",
+            "ar": "2FA"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cyber_ls1"
+    },
+    {
+      "id": "quiz_cyber_l1_mfa",
+      "title": {
+        "en": "اختبار: المصادقة متعددة العوامل",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cyber_l1_mfa",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الفائدة الأساسية من MFA؟",
+            "ar": "ما الفائدة الأساسية من MFA؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "إضافة عامل تحقق مستقل",
+                "ar": "إضافة عامل تحقق مستقل"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "إلغاء الحاجة إلى تحديث النظام",
+                "ar": "إلغاء الحاجة إلى تحديث النظام"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تشفير كل الملفات تلقائياً",
+                "ar": "تشفير كل الملفات تلقائياً"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "إضافة عامل تحقق مستقل",
+            "ar": "الإجابة الصحيحة: إضافة عامل تحقق مستقل"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cyber_l1_mfa"
+    },
+    {
+      "id": "quiz_cyber_l1_least_privilege",
+      "title": {
+        "en": "اختبار: مبدأ أقل صلاحية",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cyber_l1_least_privilege",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما المقصود بأقل صلاحية؟",
+            "ar": "ما المقصود بأقل صلاحية؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "منح الحد الأدنى اللازم من الأذونات",
+                "ar": "منح الحد الأدنى اللازم من الأذونات"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "منح الجميع صلاحيات مدير",
+                "ar": "منح الجميع صلاحيات مدير"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "منع كل المستخدمين من العمل",
+                "ar": "منع كل المستخدمين من العمل"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "منح الحد الأدنى اللازم من الأذونات",
+            "ar": "الإجابة الصحيحة: منح الحد الأدنى اللازم من الأذونات"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cyber_l1_least_privilege"
+    },
+    {
+      "id": "quiz_cyber_l1_sessions",
+      "title": {
+        "en": "اختبار: إدارة الجلسات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cyber_l1_sessions",
+          "type": "single_choice",
+          "prompt": {
+            "en": "متى ينبغي تدوير معرف الجلسة؟",
+            "ar": "متى ينبغي تدوير معرف الجلسة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "بعد تسجيل الدخول أو تغيير مستوى الصلاحية",
+                "ar": "بعد تسجيل الدخول أو تغيير مستوى الصلاحية"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "مرة واحدة عند تثبيت التطبيق فقط",
+                "ar": "مرة واحدة عند تثبيت التطبيق فقط"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "لا حاجة لتدويره",
+                "ar": "لا حاجة لتدويره"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "بعد تسجيل الدخول أو تغيير مستوى الصلاحية",
+            "ar": "الإجابة الصحيحة: بعد تسجيل الدخول أو تغيير مستوى الصلاحية"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cyber_l1_sessions"
+    },
+    {
+      "id": "quiz_cyber_l1_social_engineering",
+      "title": {
+        "en": "اختبار: الهندسة الاجتماعية",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cyber_l1_social_engineering",
+          "type": "single_choice",
+          "prompt": {
+            "en": "كيف تتحقق من طلب مالي عاجل غير معتاد؟",
+            "ar": "كيف تتحقق من طلب مالي عاجل غير معتاد؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "عبر قناة اتصال مستقلة ومعتمدة",
+                "ar": "عبر قناة اتصال مستقلة ومعتمدة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "بالثقة في اسم المرسل فقط",
+                "ar": "بالثقة في اسم المرسل فقط"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "بإرسال رمز التحقق",
+                "ar": "بإرسال رمز التحقق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "عبر قناة اتصال مستقلة ومعتمدة",
+            "ar": "الإجابة الصحيحة: عبر قناة اتصال مستقلة ومعتمدة"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cyber_l1_social_engineering"
+    },
+    {
+      "id": "quiz_cyber_l1_device_security",
+      "title": {
+        "en": "اختبار: حماية الأجهزة",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cyber_l1_device_security",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما فائدة تشفير قرص الجهاز؟",
+            "ar": "ما فائدة تشفير قرص الجهاز؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تقليل إمكانية قراءة البيانات عند فقدان الجهاز",
+                "ar": "تقليل إمكانية قراءة البيانات عند فقدان الجهاز"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "زيادة سرعة الإنترنت",
+                "ar": "زيادة سرعة الإنترنت"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "منع كل أنواع التصيد",
+                "ar": "منع كل أنواع التصيد"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تقليل إمكانية قراءة البيانات عند فقدان الجهاز",
+            "ar": "الإجابة الصحيحة: تقليل إمكانية قراءة البيانات عند فقدان الجهاز"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cyber_l1_device_security"
+    },
+    {
+      "id": "cyber_q2",
+      "title": {
+        "en": "q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 60,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "تشفير شائع؟",
+            "ar": "تشفير شائع؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "AES",
+                "ar": "AES"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "HTML",
+                "ar": "HTML"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "AES",
+            "ar": "AES"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "cyber_l1"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/cybersecurity.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

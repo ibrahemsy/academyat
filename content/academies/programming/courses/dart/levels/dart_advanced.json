@@ -1,0 +1,644 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "dart_advanced",
+  "courseId": "dart",
+  "title": {
+    "en": "Advanced",
+    "ar": "متقدم"
+  },
+  "description": {
+    "en": "Async",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "dart_advanced-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "dart_a1",
+          "title": {
+            "en": "غير متزامن",
+            "ar": "غير متزامن"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "غير متزامن",
+                  "ar": "تستخدم Future لتمثيل نتيجة عملية ستكتمل لاحقاً، وتستخدم async وawait لكتابة تدفق غير متزامن مقروء. لا تحجب واجهة Flutter بانتظار عمليات شبكة أو ملفات؛ اعرض حالة تحميل وتعامل مع الأخطاء عبر try/catch.\n\nتذكر أن await لا ينشئ خيطاً جديداً تلقائياً، بل ينتظر نتيجة Future ضمن نموذج الأحداث. عند تحديث واجهة بعد await، تحقق من mounted إذا كان State قد يزال أثناء الانتظار."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "Future<void> load() async {\n  await Future.delayed(const Duration(seconds: 1));\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "qda1"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dart_advanced_streams",
+          "title": {
+            "en": "Streams",
+            "ar": "Streams"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Streams",
+                  "ar": "تمثل Stream سلسلة من القيم أو الأحداث التي تصل مع الزمن، مثل بيانات شبكة أو ضغطات أو تحديثات. استخدم listen للاشتراك، أو await for داخل دالة async للتعامل مع الأحداث بالتتابع. تذكر إلغاء StreamSubscription عندما تنتهي الحاجة إليه حتى لا تستمر callbacks بعد إزالة الشاشة.\n\nتعامل مع onError وonDone، وحدد ما إذا كان المصدر single-subscription أو broadcast. لا تنشئ اشتراكات متعددة دون فهم نوع stream، واختبر ترتيب الأحداث والإلغاء وحالات الخطأ."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "final subscription = stream.listen(onData,\n  onError: onError,\n);\nawait subscription.cancel();"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dart_advanced_streams"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dart_advanced_json",
+          "title": {
+            "en": "تحليل JSON والنماذج",
+            "ar": "تحليل JSON والنماذج"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تحليل JSON والنماذج",
+                  "ar": "تستخدم dart:convert لتحويل JSON إلى Map أو List عبر jsonDecode، ثم تبني نماذج Dart باستخدام fromJson. افصل التحويل عن واجهة المستخدم، وتحقق من الأنواع والقيم الاختيارية لأن بيانات الشبكة قد تكون ناقصة أو غير متوافقة مع توقعات التطبيق.\n\nاستخدم toJson عند إرسال البيانات، واختبر التحويل في الاتجاهين. للمشاريع الكبيرة يمكن استخدام توليد الشيفرة مثل json_serializable لتقليل الأخطاء المتكررة، مع مراجعة الملفات المولدة وعدم تعديلها يدوياً."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "final map = jsonDecode(responseBody) as Map<String, dynamic>;\nfinal user = User.fromJson(map);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dart_advanced_json"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dart_advanced_packages",
+          "title": {
+            "en": "الحزم وإدارة الاعتماديات",
+            "ar": "الحزم وإدارة الاعتماديات"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الحزم وإدارة الاعتماديات",
+                  "ar": "يصف pubspec.yaml اسم المشروع وإصدار Dart والاعتماديات والأصول. استخدم flutter pub get أو dart pub get لحل الاعتماديات، واحتفظ بملف lock في التطبيقات لضمان تثبيت إصدارات متوافقة. راجع الحزمة ومصدرها وتوافقها قبل إضافتها إلى مشروعك.\n\nلا ترفع أسراراً داخل pubspec أو ملفات إعداد عامة. حدّث الاعتماديات على دفعات صغيرة وشغّل الاختبارات بعد كل تحديث، لأن تغيير إصدار رئيسي قد يتطلب تعديلات في API أو سلوك الحزمة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "flutter pub add http\nflutter pub get"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dart_advanced_packages"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dart_advanced_testing",
+          "title": {
+            "en": "اختبار Dart",
+            "ar": "اختبار Dart"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "اختبار Dart",
+                  "ar": "تستخدم package:test لاختبارات Dart وflutter_test لاختبارات Flutter. اكتب اختبارات وحدات للدوال والخدمات، واستخدم testWidgets لفحص تفاعل الواجهة. عزل الخدمات الخارجية يجعل الاختبارات مستقرة وسريعة، ويسمح بفحص حالات الفشل دون الاعتماد على الشبكة الحقيقية.\n\nسمّ الاختبارات وفق السلوك المتوقع، واختبر الحدود والقيم غير الصالحة. أضف اختبار regression لكل خطأ تم إصلاحه، وشغّل dart test أو flutter test في CI قبل قبول التغيير."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "test('adds values', () {\n  expect(2 + 3, 5);\n});"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dart_advanced_testing"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dart_advanced_generics",
+          "title": {
+            "en": "Generics",
+            "ar": "Generics"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Generics",
+                  "ar": "تسمح Generics بكتابة أصناف ودوال تعمل مع أنواع مختلفة مع الحفاظ على فحص الأنواع. استخدم List<String> لتحديد نوع العناصر، واكتب دوالاً عامة عندما يكون السلوك نفسه صالحاً لأنواع متعددة. يمكن استخدام bounds لتقييد النوع المقبول عند الحاجة.\n\nتجنب dynamic عندما تستطيع التعبير عن النوع بدقة. تساعد الأنواع العامة على اكتشاف أخطاء التحويل مبكراً وتوثيق العقد الذي تتوقعه الدالة من المستدعي."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "T first<T>(List<T> values) => values.first;"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dart_advanced_generics"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "qda1",
+      "title": {
+        "en": "اختبار: Async",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Wait keyword?",
+            "ar": "كلمة الانتظار؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "await",
+                "ar": "await"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "wait",
+                "ar": "wait"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "await",
+            "ar": "await"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dart_a1"
+    },
+    {
+      "id": "quiz_dart_advanced_streams",
+      "title": {
+        "en": "اختبار: Streams",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dart_advanced_streams",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الذي يجب فعله مع StreamSubscription عند انتهاء الحاجة؟",
+            "ar": "ما الذي يجب فعله مع StreamSubscription عند انتهاء الحاجة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "إلغاؤها",
+                "ar": "إلغاؤها"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تركها دائماً",
+                "ar": "تركها دائماً"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تحويلها إلى String",
+                "ar": "تحويلها إلى String"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "إلغاؤها",
+            "ar": "الإجابة الصحيحة: إلغاؤها"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dart_advanced_streams"
+    },
+    {
+      "id": "quiz_dart_advanced_json",
+      "title": {
+        "en": "اختبار: تحليل JSON والنماذج",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dart_advanced_json",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الدالة التي تحول نص JSON إلى كائن Dart؟",
+            "ar": "ما الدالة التي تحول نص JSON إلى كائن Dart؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "jsonDecode",
+                "ar": "jsonDecode"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "jsonEncode",
+                "ar": "jsonEncode"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "toString",
+                "ar": "toString"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "jsonDecode",
+            "ar": "الإجابة الصحيحة: jsonDecode"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dart_advanced_json"
+    },
+    {
+      "id": "quiz_dart_advanced_packages",
+      "title": {
+        "en": "اختبار: الحزم وإدارة الاعتماديات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dart_advanced_packages",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أين تُعرّف اعتماديات مشروع Flutter؟",
+            "ar": "أين تُعرّف اعتماديات مشروع Flutter؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "pubspec.yaml",
+                "ar": "pubspec.yaml"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "analysis_options.yaml فقط",
+                "ar": "analysis_options.yaml فقط"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "README.md",
+                "ar": "README.md"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "pubspec.yaml",
+            "ar": "الإجابة الصحيحة: pubspec.yaml"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dart_advanced_packages"
+    },
+    {
+      "id": "quiz_dart_advanced_testing",
+      "title": {
+        "en": "اختبار: اختبار Dart",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dart_advanced_testing",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي أمر يشغل اختبارات Flutter؟",
+            "ar": "أي أمر يشغل اختبارات Flutter؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "flutter test",
+                "ar": "flutter test"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "flutter clean",
+                "ar": "flutter clean"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "flutter devices",
+                "ar": "flutter devices"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "flutter test",
+            "ar": "الإجابة الصحيحة: flutter test"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dart_advanced_testing"
+    },
+    {
+      "id": "quiz_dart_advanced_generics",
+      "title": {
+        "en": "اختبار: Generics",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dart_advanced_generics",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما فائدة List<String>؟",
+            "ar": "ما فائدة List<String>؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تحديد نوع عناصر القائمة",
+                "ar": "تحديد نوع عناصر القائمة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "جعل القائمة مشفرة",
+                "ar": "جعل القائمة مشفرة"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "منع إضافة أكثر من عنصر",
+                "ar": "منع إضافة أكثر من عنصر"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تحديد نوع عناصر القائمة",
+            "ar": "الإجابة الصحيحة: تحديد نوع عناصر القائمة"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dart_advanced_generics"
+    },
+    {
+      "id": "dart_q3",
+      "title": {
+        "en": "Quarter 3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 65,
+      "questions": [
+        {
+          "id": "e1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "await waits?",
+            "ar": "await؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Future",
+                "ar": "Future"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "int",
+                "ar": "int"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Future",
+            "ar": "Future"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "dart_advanced"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/dart.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

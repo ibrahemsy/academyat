@@ -1,0 +1,637 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "dn_l4",
+  "courseId": "dotnet",
+  "title": {
+    "en": "احترافي",
+    "ar": "احترافي"
+  },
+  "description": {
+    "en": "احترافي",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "dn_l4-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "dn_41",
+          "title": {
+            "en": "Microservices",
+            "ar": "Microservices"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 17,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Microservices",
+                  "ar": "تقسم Microservices النظام إلى خدمات مستقلة نسبياً تتواصل عبر واجهات واضحة. قد تساعد على استقلال النشر والتوسع، لكنها تزيد تعقيد المراقبة والشبكات والاتساق وإدارة البيانات. لا تحول تطبيقاً بسيطاً إلى خدمات كثيرة دون حاجة تشغيلية واضحة.\n\nابدأ بحدود مجال واضحة، وحدد ملكية البيانات لكل خدمة، وصمم التعامل مع الفشل والمهل وإعادة المحاولة. استخدم حاويات Docker لتوحيد بيئة التشغيل عند الحاجة، وسجل معرفات الطلب لتتبع الرحلة بين الخدمات."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# define service boundaries before splitting"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dn_41"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_42",
+          "title": {
+            "en": "الاختبارات",
+            "ar": "الاختبارات"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 17,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الاختبارات",
+                  "ar": "تستخدم xUnit أو NUnit أو MSTest لاختبار منطق C#. اختبر الوحدات بمعزل عن قواعد البيانات والشبكة، واستخدم mocks أو in-memory providers عندما تكون مناسبة، مع اختبار تكامل حقيقي للمسارات التي تعتمد على البنية التحتية.\n\nاكتب أسماء اختبارات تصف السلوك، واختبر الحالات الحدية والأخطاء. لا تجعل الاختبارات تعتمد على ترتيب التنفيذ أو بيانات مشتركة غير معزولة، وشغّل dotnet test في CI قبل الدمج."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "[Fact]\npublic void AddsTwoNumbers() => Assert.Equal(5, Add(2, 3));"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dn_42"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l4_containers",
+          "title": {
+            "en": "الحاويات والنشر",
+            "ar": "الحاويات والنشر"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الحاويات والنشر",
+                  "ar": "تساعد Docker containers على تشغيل التطبيق ضمن بيئة موحدة تشمل وقت التشغيل والملفات اللازمة. استخدم صوراً أساسية موثوقة وصغيرة، ولا تعمل بصلاحية root دون حاجة، ومرر الإعدادات والأسرار من بيئة التشغيل بدلاً من تضمينها في الصورة.\n\nافحص الصور والاعتماديات، وثبت نسخاً واضحة، وراقب سجلات التطبيق وصحته بعد النشر. الحاويات لا تلغي الحاجة إلى تحديث نظام المضيف أو ضبط الشبكة والتخزين والصلاحيات."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "docker build -t academy-api ."
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dn_l4_containers"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l4_performance",
+          "title": {
+            "en": "أداء .NET",
+            "ar": "أداء .NET"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "أداء .NET",
+                  "ar": "ابدأ بقياس زمن الاستجابة واستهلاك CPU والذاكرة قبل تحسين التطبيق. استخدم async للـ I/O، واستفد من caching عندما تكون صلاحية البيانات واضحة، وتجنب تحميل مجموعات كبيرة دون حاجة. راقب استعلامات EF Core وتأكد من وجود فهارس مناسبة على قاعدة البيانات.\n\nلا تضف caching دون خطة لإبطال البيانات وتحديثها. قس أثر التغيير تحت حمل ممثل، واختبر سلوك الخدمة عند ضغط مرتفع أو فشل اعتماد خارجي."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# profile before optimizing"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dn_l4_performance"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l4_deployment",
+          "title": {
+            "en": "خط أنابيب CI/CD",
+            "ar": "خط أنابيب CI/CD"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "خط أنابيب CI/CD",
+                  "ar": "يبني CI التطبيق ويشغل التحليل والاختبارات تلقائياً، بينما ينشر CD النسخة المعتمدة إلى بيئة محددة. اجعل النشر قابلاً للتكرار، واحتفظ بمخرجات البناء المرتبطة بـ commit معروف، واستخدم موافقات للبيئات الحساسة.\n\nلا تمرر أسرار الإنتاج إلى خطوات غير موثوقة. اختبر خطة الرجوع إلى إصدار سابق، وراقب صحة الخدمة بعد النشر، واجعل التغييرات في قاعدة البيانات متوافقة مع الإصدار القديم والجديد أثناء الانتقال."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "dotnet test\ndotnet publish -c Release"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dn_l4_deployment"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l4_health",
+          "title": {
+            "en": "الفحوصات الصحية والمرونة",
+            "ar": "الفحوصات الصحية والمرونة"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الفحوصات الصحية والمرونة",
+                  "ar": "تساعد Health Checks على معرفة ما إذا كانت الخدمة قادرة على استقبال الطلبات، ويمكن فحص اعتماديات مثل قاعدة البيانات أو التخزين عند الحاجة. افصل readiness التي تحدد إمكانية استقبال حركة جديدة عن liveness التي تكشف أن العملية نفسها متوقفة أو عالقة.\n\nلا تجعل فحص الصحة ينفذ استعلامات ثقيلة أو يكشف معلومات داخلية للعامة. استخدم مهلات وحدوداً لإعادة المحاولة، وصمم الخدمات لتتعامل مع فشل الاعتماديات المؤقت دون تكرار غير منضبط للطلبات."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "builder.Services.AddHealthChecks();\napp.MapHealthChecks(\"/health\");"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dn_l4_health"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_dn_41",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "خدمات مصغّرة؟",
+            "ar": "خدمات مصغّرة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Microservices",
+                "ar": "Microservices"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "ملف واحد فقط",
+                "ar": "ملف واحد فقط"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Microservices",
+            "ar": "Microservices"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dn_41"
+    },
+    {
+      "id": "quiz_dn_42",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "اختبار .NET؟",
+            "ar": "اختبار .NET؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "xUnit",
+                "ar": "xUnit"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "Paint",
+                "ar": "Paint"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "xUnit",
+            "ar": "xUnit"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dn_42"
+    },
+    {
+      "id": "quiz_dn_l4_containers",
+      "title": {
+        "en": "اختبار: الحاويات والنشر",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dn_l4_containers",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الذي ينبغي تجنبه داخل صورة Docker؟",
+            "ar": "ما الذي ينبغي تجنبه داخل صورة Docker؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "أسرار الإنتاج الثابتة",
+                "ar": "أسرار الإنتاج الثابتة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "ملفات التطبيق اللازمة",
+                "ar": "ملفات التطبيق اللازمة"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تعريف منفذ الخدمة",
+                "ar": "تعريف منفذ الخدمة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "أسرار الإنتاج الثابتة",
+            "ar": "الإجابة الصحيحة: أسرار الإنتاج الثابتة"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dn_l4_containers"
+    },
+    {
+      "id": "quiz_dn_l4_performance",
+      "title": {
+        "en": "اختبار: أداء .NET",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dn_l4_performance",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الخطوة الأولى لتحسين الأداء؟",
+            "ar": "ما الخطوة الأولى لتحسين الأداء؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "قياس وتحديد عنق الزجاجة",
+                "ar": "قياس وتحديد عنق الزجاجة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "زيادة عدد الطبقات",
+                "ar": "زيادة عدد الطبقات"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تعطيل السجلات كلها",
+                "ar": "تعطيل السجلات كلها"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "قياس وتحديد عنق الزجاجة",
+            "ar": "الإجابة الصحيحة: قياس وتحديد عنق الزجاجة"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dn_l4_performance"
+    },
+    {
+      "id": "quiz_dn_l4_deployment",
+      "title": {
+        "en": "اختبار: خط أنابيب CI/CD",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dn_l4_deployment",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما فائدة ربط Artifact بcommit محدد؟",
+            "ar": "ما فائدة ربط Artifact بcommit محدد؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "إمكانية تتبع مصدر النسخة وإعادة بنائها",
+                "ar": "إمكانية تتبع مصدر النسخة وإعادة بنائها"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "إخفاء نتائج الاختبارات",
+                "ar": "إخفاء نتائج الاختبارات"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تغيير اسم الخدمة",
+                "ar": "تغيير اسم الخدمة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "إمكانية تتبع مصدر النسخة وإعادة بنائها",
+            "ar": "الإجابة الصحيحة: إمكانية تتبع مصدر النسخة وإعادة بنائها"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dn_l4_deployment"
+    },
+    {
+      "id": "quiz_dn_l4_health",
+      "title": {
+        "en": "اختبار: الفحوصات الصحية",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dn_l4_health",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الفرق بين readiness وliveness؟",
+            "ar": "ما الفرق بين readiness وliveness؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "جاهزية استقبال الحركة مقابل سلامة استمرار العملية",
+                "ar": "جاهزية استقبال الحركة مقابل سلامة استمرار العملية"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "كلاهما يقيس حجم قاعدة البيانات",
+                "ar": "كلاهما يقيس حجم قاعدة البيانات"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "الأول للمصادقة والثاني للتشفير",
+                "ar": "الأول للمصادقة والثاني للتشفير"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "جاهزية استقبال الحركة مقابل سلامة استمرار العملية",
+            "ar": "الإجابة الصحيحة: جاهزية استقبال الحركة مقابل سلامة استمرار العملية"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dn_l4_health"
+    },
+    {
+      "id": "dn_final",
+      "title": {
+        "en": "final",
+        "ar": "الاختبار النهائي"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Microservices؟",
+            "ar": "Microservices؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "خدمات مستقلة",
+                "ar": "خدمات مستقلة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "ملف واحد",
+                "ar": "ملف واحد"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "خدمات مستقلة",
+            "ar": "خدمات مستقلة"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "dn_l4"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/dotnet.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

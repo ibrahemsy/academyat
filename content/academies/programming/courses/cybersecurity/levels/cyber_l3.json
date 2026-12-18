@@ -1,0 +1,644 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "cyber_l3",
+  "courseId": "cybersecurity",
+  "title": {
+    "en": "متقدم",
+    "ar": "متقدم"
+  },
+  "description": {
+    "en": "متقدم",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "cyber_l3-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "cyber_ls3",
+          "title": {
+            "en": "الثغرات الشائعة",
+            "ar": "الثغرات الشائعة"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 18,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الثغرات الشائعة",
+                  "ar": "تنشأ الثغرات من أخطاء التصميم أو التنفيذ أو الإعداد أو إدارة الصلاحيات. تشمل المخاطر الشائعة التحكم المكسور بالوصول والحقن البرمجي وسوء الإعداد والتبعيات الضعيفة. يساعد إطار OWASP Top 10 على فهم فئات مخاطر تطبيقات الويب، لكنه ليس قائمة كاملة بكل ما يجب اختباره.\n\nاختبر الأنظمة التي تملك تصريحاً واضحاً لاختبارها فقط. أصلح السبب الجذري، وحدث الاعتماديات، وراجع الإعدادات الافتراضية والصلاحيات. وثق الأثر وخطوات إعادة الإنتاج دون كشف بيانات حساسة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# validate inputs and enforce server-side authorization"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cyber_ls3"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cyber_l3_web_security",
+          "title": {
+            "en": "أساسيات أمن تطبيقات الويب",
+            "ar": "أساسيات أمن تطبيقات الويب"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "أساسيات أمن تطبيقات الويب",
+                  "ar": "تحتاج تطبيقات الويب إلى تحقق من المدخلات وترميز المخرجات والتحكم بالوصول وإدارة جلسات آمنة. لا تثق بمعرف يرسله العميل؛ تحقق من صلاحية المستخدم على الخادم لكل مورد. استخدم استعلامات parameterized لتقليل SQL injection، وتجنب إدخال HTML غير موثوق دون تنقية.\n\nاختبر التطبيق في بيئة مصرح بها، وراجع الإعدادات الافتراضية والرؤوس الأمنية وسجلات الأخطاء. لا تعتبر إخفاء زر أو صفحة في الواجهة حاجزاً أمنياً حقيقياً."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# enforce authorization on every server request"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cyber_l3_web_security"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cyber_l3_network_basics",
+          "title": {
+            "en": "أساسيات أمن الشبكات",
+            "ar": "أساسيات أمن الشبكات"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "أساسيات أمن الشبكات",
+                  "ar": "تساعد الجدران النارية وتقسيم الشبكات ومراقبة التدفق على تقليل سطح الهجوم. افصل الأنظمة الحساسة عن شبكات المستخدمين والضيوف، واسمح بالاتصالات المطلوبة فقط. راجع قواعد الجدار الناري دورياً وأزل القواعد القديمة التي لم تعد تخدم حاجة عمل.\n\nلا تفتح منافذ الإدارة للإنترنت دون ضرورة وضوابط قوية. استخدم VPN أو بوابة وصول آمنة مع MFA وتسجيل للعمليات، وراقب الاتصالات غير المعتادة وفق سياسة الخصوصية."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# default deny; allow only required traffic"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cyber_l3_network_basics"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cyber_l3_dependency_security",
+          "title": {
+            "en": "أمن الاعتماديات",
+            "ar": "أمن الاعتماديات"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "أمن الاعتماديات",
+                  "ar": "قد تحتوي المكتبات الخارجية على ثغرات أو تعليمات بناء غير آمنة. احتفظ بقائمة الاعتماديات والإصدارات، وراقب تنبيهات الثغرات، وحدّث الحزم من مصادر موثوقة. راجع صلاحيات أدوات البناء والـ CI حتى لا تستطيع حزمة غير موثوقة الوصول إلى أسرار الإنتاج.\n\nلا تدمج تحديثاً آلياً دون تشغيل الاختبارات ومراجعة التغييرات. احذف الاعتماديات غير المستخدمة، وثبّت نسخاً قابلة لإعادة الإنتاج، وخطط لمعالجة الثغرات بحسب شدتها والتعرض الفعلي."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# scan dependencies and review security advisories"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cyber_l3_dependency_security"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cyber_l3_logging",
+          "title": {
+            "en": "السجلات الأمنية",
+            "ar": "السجلات الأمنية"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "السجلات الأمنية",
+                  "ar": "تسجل الأنظمة أحداث المصادقة والوصول والتغييرات الإدارية والأخطاء. تساعد السجلات على التحقيق واكتشاف الأنشطة غير المعتادة، بشرط مزامنة الوقت وحماية السجلات من التعديل وتحديد مدة احتفاظ مناسبة.\n\nلا تسجل كلمات المرور أو رموز الجلسات أو البيانات الشخصية غير اللازمة. اجعل الوصول إلى السجلات محدوداً، وراقب حذفها أو توقف تدفقها؛ غياب السجلات قد يكون مؤشراً مهماً بحد ذاته."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# centralize logs and protect their integrity"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cyber_l3_logging"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cyber_l3_secure_config",
+          "title": {
+            "en": "الإعداد الآمن",
+            "ar": "الإعداد الآمن"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الإعداد الآمن",
+                  "ar": "تعني Hardening تقليل الخدمات والميزات والحسابات غير الضرورية وتطبيق إعدادات آمنة. غيّر كلمات المرور الافتراضية، وأوقف الخدمات التي لا تحتاجها، وطبق تحديثات النظام، وراجع صلاحيات الملفات والمنافذ.\n\nاستخدم قوالب إعداد موحدة وراقب الانحراف عنها، لكن اختبر التغيير قبل تطبيقه على الأنظمة الحساسة. وثق الاستثناءات ومالكها وموعد مراجعتها حتى لا تتحول إلى ثغرات دائمة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# disable unused services and default credentials"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cyber_l3_secure_config"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_cyber_ls3",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "حقن SQL؟",
+            "ar": "حقن SQL؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "SQL Injection",
+                "ar": "SQL Injection"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "CSS",
+                "ar": "CSS"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "SQL Injection",
+            "ar": "SQL Injection"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cyber_ls3"
+    },
+    {
+      "id": "quiz_cyber_l3_web_security",
+      "title": {
+        "en": "اختبار: أساسيات أمن تطبيقات الويب",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cyber_l3_web_security",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أين يجب التحقق من صلاحية الوصول إلى مورد؟",
+            "ar": "أين يجب التحقق من صلاحية الوصول إلى مورد؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "على الخادم لكل طلب",
+                "ar": "على الخادم لكل طلب"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "في الواجهة فقط",
+                "ar": "في الواجهة فقط"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "في اسم الرابط",
+                "ar": "في اسم الرابط"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "على الخادم لكل طلب",
+            "ar": "الإجابة الصحيحة: على الخادم لكل طلب"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cyber_l3_web_security"
+    },
+    {
+      "id": "quiz_cyber_l3_network_basics",
+      "title": {
+        "en": "اختبار: أساسيات أمن الشبكات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cyber_l3_network_basics",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما فائدة تقسيم الشبكة؟",
+            "ar": "ما فائدة تقسيم الشبكة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تقليل الحركة الجانبية وعزل الأنظمة",
+                "ar": "تقليل الحركة الجانبية وعزل الأنظمة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "زيادة عدد عناوين البريد",
+                "ar": "زيادة عدد عناوين البريد"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تشفير الملفات تلقائياً",
+                "ar": "تشفير الملفات تلقائياً"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تقليل الحركة الجانبية وعزل الأنظمة",
+            "ar": "الإجابة الصحيحة: تقليل الحركة الجانبية وعزل الأنظمة"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cyber_l3_network_basics"
+    },
+    {
+      "id": "quiz_cyber_l3_dependency_security",
+      "title": {
+        "en": "اختبار: أمن الاعتماديات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cyber_l3_dependency_security",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما أول خطوة عند اكتشاف ثغرة في مكتبة مستخدمة؟",
+            "ar": "ما أول خطوة عند اكتشاف ثغرة في مكتبة مستخدمة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تقييم التعرض وتحديث أو استبدال المكتبة",
+                "ar": "تقييم التعرض وتحديث أو استبدال المكتبة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل التنبيه دائماً",
+                "ar": "تجاهل التنبيه دائماً"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "حذف سجلات النظام",
+                "ar": "حذف سجلات النظام"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تقييم التعرض وتحديث أو استبدال المكتبة",
+            "ar": "الإجابة الصحيحة: تقييم التعرض وتحديث أو استبدال المكتبة"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cyber_l3_dependency_security"
+    },
+    {
+      "id": "quiz_cyber_l3_logging",
+      "title": {
+        "en": "اختبار: السجلات الأمنية",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cyber_l3_logging",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الذي لا ينبغي تسجيله؟",
+            "ar": "ما الذي لا ينبغي تسجيله؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "كلمات المرور ورموز الجلسات",
+                "ar": "كلمات المرور ورموز الجلسات"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "وقت الحدث",
+                "ar": "وقت الحدث"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "معرف الخدمة",
+                "ar": "معرف الخدمة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "كلمات المرور ورموز الجلسات",
+            "ar": "الإجابة الصحيحة: كلمات المرور ورموز الجلسات"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cyber_l3_logging"
+    },
+    {
+      "id": "quiz_cyber_l3_secure_config",
+      "title": {
+        "en": "اختبار: الإعداد الآمن",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cyber_l3_secure_config",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الهدف من Hardening؟",
+            "ar": "ما الهدف من Hardening؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تقليل سطح الهجوم",
+                "ar": "تقليل سطح الهجوم"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "زيادة عدد الخدمات المفتوحة",
+                "ar": "زيادة عدد الخدمات المفتوحة"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تعطيل التحديثات",
+                "ar": "تعطيل التحديثات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تقليل سطح الهجوم",
+            "ar": "الإجابة الصحيحة: تقليل سطح الهجوم"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cyber_l3_secure_config"
+    },
+    {
+      "id": "cyber_q3",
+      "title": {
+        "en": "q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 65,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "حقن SQL؟",
+            "ar": "حقن SQL؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "SQL Injection",
+                "ar": "SQL Injection"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "CSS",
+                "ar": "CSS"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "SQL Injection",
+            "ar": "SQL Injection"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "cyber_l3"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/cybersecurity.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

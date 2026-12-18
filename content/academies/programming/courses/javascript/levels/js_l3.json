@@ -1,0 +1,630 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "js_l3",
+  "courseId": "javascript",
+  "title": {
+    "en": "متقدم",
+    "ar": "متقدم"
+  },
+  "description": {
+    "en": "متقدم",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "js_l3-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "j3a",
+          "title": {
+            "en": "الأخطاء",
+            "ar": "الأخطاء"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الأخطاء",
+                  "ar": "تساعد try/catch/finally على معالجة الاستثناءات. ضع داخل try العملية التي قد تفشل، واستخدم catch للتعامل مع نوع الخطأ أو تسجيله، واستخدم finally لتنظيف الموارد أو إعادة حالة التحميل. لا تضع كتلة try ضخمة حول كل التطبيق لأنها تخفي مصدر المشكلة.\n\nأنشئ رسائل للمستخدم لا تكشف تفاصيل داخلية، واحتفظ بسجل تقني مفيد للمطور دون تضمين كلمات مرور أو رموز وصول. عندما لا تستطيع الطبقة الحالية معالجة الخطأ، أعد رميه مع سياق إضافي حتى تتعامل معه الطبقة المناسبة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "try {\n  await saveProfile();\n} catch (error) {\n  showMessage('تعذر حفظ الملف الشخصي');\n} finally {\n  setSaving(false);\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_j3a"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "j3b",
+          "title": {
+            "en": "this والربط",
+            "ar": "this والربط"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "this والربط",
+                  "ar": "تختلف قيمة this بحسب طريقة استدعاء الدالة. في method عادية تشير غالباً إلى الكائن الذي استدعاها، أما Arrow Function فلا تنشئ this خاصاً بها بل تلتقطه من النطاق المحيط. قد يؤدي تمرير method كـ callback إلى فقدان السياق المتوقع إذا لم تربطها أو تستخدم صياغة مناسبة.\n\nلا تفترض أن this تشير دائماً إلى window؛ الوضع الصارم والوحدات وطريقة الاستدعاء تؤثر في النتيجة. استخدم Arrow Functions عندما تريد الاحتفاظ بسياق النطاق الخارجي، واستخدم method عادية عندما تحتاج this إلى الكائن المستدعي."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "const user = {\n  name: 'Ali',\n  sayLater() {\n    setTimeout(() => console.log(this.name), 0);\n  }\n};"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_j3b"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "j3c",
+          "title": {
+            "en": "الأدوات",
+            "ar": "الأدوات"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الأدوات",
+                  "ar": "تساعد أدوات النظام البيئي على إدارة الحزم وتشغيل الاختبارات وبناء المشروع. يستخدم npm ملف package.json لتعريف scripts والاعتماديات، بينما يحتفظ package-lock.json بإصدارات دقيقة لتحسين قابلية إعادة البناء. نفّذ npm install لإضافة اعتماديات، وnpm ci في بيئات CI لتثبيت النسخ المقفلة.\n\nراجع الاعتماديات قبل إضافتها، وحدّثها بانتظام، ولا تثبت حزمة مجهولة لمجرد أنها توفر دالة صغيرة. ضع أوامر التطوير والاختبار والبناء في scripts موحدة حتى يعمل الفريق بالطريقة نفسها."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "{\n  \"scripts\": {\n    \"test\": \"vitest run\",\n    \"build\": \"vite build\"\n  }\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_j3c"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "js_l3_prototypes",
+          "title": {
+            "en": "النماذج الأولية وسلاسل الوراثة",
+            "ar": "النماذج الأولية وسلاسل الوراثة"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "النماذج الأولية وسلاسل الوراثة",
+                  "ar": "تعتمد كائنات JavaScript على سلسلة Prototype للبحث عن الخصائص والأساليب غير الموجودة مباشرة في الكائن. يمكن إنشاء كائنات باستخدام class، وهي صياغة أوضح فوق آلية النماذج الأولية. افهم الفرق بين الخاصية own والخاصية الموروثة عند فحص الكائنات.\n\nلا تعدّل النماذج الأولية العامة للمكتبات أو الأنواع المدمجة في تطبيق عادي؛ قد يؤدي ذلك إلى تعارضات غير متوقعة. فضّل التركيب Composition عندما يكون أنسب من وراثة عميقة يصعب فهمها."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "class Animal {\n  speak() { return 'sound'; }\n}\nclass Dog extends Animal {}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_js_l3_prototypes"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "js_l3_errors",
+          "title": {
+            "en": "الأخطاء والاستثناءات",
+            "ar": "الأخطاء والاستثناءات"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الأخطاء والاستثناءات",
+                  "ar": "تستخدم try/catch لمعالجة الاستثناءات المتوقعة، ويمكن استخدام finally لتنفيذ تنظيف سواء نجحت العملية أم فشلت. لا تلتقط كل الأخطاء ثم تتجاهلها؛ أضف سياقاً مفيداً للسجل وأعد رمي الخطأ إذا لم تستطع معالجته في الطبقة الحالية.\n\nأنشئ أخطاء مخصصة عندما تحتاج إلى التمييز بين فشل التحقق وفشل الشبكة. لا تعرض stack trace أو تفاصيل داخلية للمستخدم النهائي، ولا تسجل بيانات اعتماد أو معلومات شخصية في رسائل الخطأ."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "try {\n  await saveRecord();\n} catch (error) {\n  showMessage('تعذر الحفظ');\n} finally {\n  setLoading(false);\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_js_l3_errors"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "js_l3_testing",
+          "title": {
+            "en": "اختبار JavaScript",
+            "ar": "اختبار JavaScript"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "اختبار JavaScript",
+                  "ar": "تساعد اختبارات الوحدة على التحقق من دوال صغيرة دون تشغيل التطبيق كاملاً. اختبر النتيجة المتوقعة والحالات الحدية والمدخلات غير الصالحة. يمكن استخدام أطر مثل Vitest أو Jest بحسب بيئة المشروع، واستخدم mocks عندما تحتاج عزل اعتماد خارجي.\n\nلا تكتب اختباراً يكرر تنفيذ الكود نفسه دون فحص النتيجة. اجعل الاختبارات مستقلة ويمكن تشغيلها بأي ترتيب، وتجنب الاعتماد على الوقت أو الشبكة الحقيقية. أضف اختبارات regression لكل خطأ تم إصلاحه حتى لا يعود لاحقاً."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "expect(sum(2, 3)).toBe(5);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_js_l3_testing"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_j3a",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "التقاط؟",
+            "ar": "التقاط؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "catch",
+                "ar": "catch"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "ignore always",
+                "ar": "ignore always"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "catch",
+            "ar": "catch"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "j3a"
+    },
+    {
+      "id": "quiz_j3b",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "arrow و this؟",
+            "ar": "arrow و this؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "لا تربط this خاص",
+                "ar": "لا تربط this خاص"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "دائماً window",
+                "ar": "دائماً window"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لا تربط this خاص",
+            "ar": "لا تربط this خاص"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "j3b"
+    },
+    {
+      "id": "quiz_j3c",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "مدير حزم؟",
+            "ar": "مدير حزم؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "npm",
+                "ar": "npm"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "pip only",
+                "ar": "pip only"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "npm",
+            "ar": "npm"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "j3c"
+    },
+    {
+      "id": "quiz_js_l3_prototypes",
+      "title": {
+        "en": "اختبار: النماذج الأولية وسلاسل الوراثة",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_js_l3_prototypes",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أين يبحث JavaScript عن خاصية غير موجودة مباشرة في الكائن؟",
+            "ar": "أين يبحث JavaScript عن خاصية غير موجودة مباشرة في الكائن؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "سلسلة Prototype",
+                "ar": "سلسلة Prototype"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "ملف HTML",
+                "ar": "ملف HTML"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "localStorage",
+                "ar": "localStorage"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "سلسلة Prototype",
+            "ar": "الإجابة الصحيحة: سلسلة Prototype"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "js_l3_prototypes"
+    },
+    {
+      "id": "quiz_js_l3_errors",
+      "title": {
+        "en": "اختبار: الأخطاء والاستثناءات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_js_l3_errors",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الغرض من finally؟",
+            "ar": "ما الغرض من finally؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تنفيذ تنظيف في جميع الحالات",
+                "ar": "تنفيذ تنظيف في جميع الحالات"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "التقاط أخطاء الشبكة فقط",
+                "ar": "التقاط أخطاء الشبكة فقط"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إعادة تشغيل الدالة",
+                "ar": "إعادة تشغيل الدالة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تنفيذ تنظيف في جميع الحالات",
+            "ar": "الإجابة الصحيحة: تنفيذ تنظيف في جميع الحالات"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "js_l3_errors"
+    },
+    {
+      "id": "quiz_js_l3_testing",
+      "title": {
+        "en": "اختبار: اختبار JavaScript",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_js_l3_testing",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الذي ينبغي أن يتحقق منه اختبار الوحدة؟",
+            "ar": "ما الذي ينبغي أن يتحقق منه اختبار الوحدة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "سلوك دالة محددة ونتيجتها",
+                "ar": "سلوك دالة محددة ونتيجتها"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "لون شاشة المطور فقط",
+                "ar": "لون شاشة المطور فقط"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "سرعة الإنترنت فقط",
+                "ar": "سرعة الإنترنت فقط"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "سلوك دالة محددة ونتيجتها",
+            "ar": "الإجابة الصحيحة: سلوك دالة محددة ونتيجتها"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "js_l3_testing"
+    },
+    {
+      "id": "js_q3",
+      "title": {
+        "en": "q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 65,
+      "questions": [
+        {
+          "id": "1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "npm؟",
+            "ar": "npm؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "مدير حزم",
+                "ar": "مدير حزم"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "متصفح",
+                "ar": "متصفح"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "مدير حزم",
+            "ar": "مدير حزم"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "js_l3"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/javascript.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

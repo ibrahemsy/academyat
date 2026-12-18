@@ -1,0 +1,637 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "dn_l3",
+  "courseId": "dotnet",
+  "title": {
+    "en": "متقدم",
+    "ar": "متقدم"
+  },
+  "description": {
+    "en": "متقدم",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "dn_l3-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "dn_31",
+          "title": {
+            "en": "Entity Framework",
+            "ar": "Entity Framework"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 17,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Entity Framework",
+                  "ar": "يستخدم Entity Framework Core كـ ORM لربط أصناف C# بجداول قاعدة البيانات وتنفيذ الاستعلامات عبر LINQ. يمثل DbContext وحدة عمل واتصالاً بالبيانات، ويجب التعامل مع عمره ضمن نطاق مناسب مثل طلب HTTP. استخدم migrations لتتبع تغييرات المخطط.\n\nلا تحمل كل السجلات إلى الذاكرة ثم تصفها؛ اكتب استعلاماً قابلاً للترجمة إلى SQL. استخدم AsNoTracking لعمليات القراءة فقط عندما يناسب، وراجع SQL الناتج عند وجود مشكلة أداء أو استعلامات N+1."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "var orders = await db.Orders\n  .AsNoTracking()\n  .Where(o => o.IsPaid)\n  .ToListAsync();"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dn_31"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_32",
+          "title": {
+            "en": "المصادقة",
+            "ar": "المصادقة"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 17,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "المصادقة",
+                  "ar": "تثبت المصادقة هوية المستخدم، بينما يحدد التفويض ما إذا كان مسموحاً له تنفيذ إجراء معين. يوفر ASP.NET Core Identity إدارة المستخدمين وكلمات المرور والأدوار، ويمكن استخدام JWT في APIs وفق تصميم أمني مناسب. لا تخلط بين وجود token وصلاحية الوصول إلى كل الموارد.\n\nاستخدم تخزين كلمات مرور موثوقاً وإعدادات انتهاء وتجديد مناسبة، واحمِ مفاتيح التوقيع. تحقق من الصلاحيات على كل endpoint حساس، ولا تعتمد على إخفاء زر في الواجهة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "[Authorize(Roles = \"Admin\")]\n[HttpGet(\"admin/reports\")]"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dn_32"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l3_migrations",
+          "title": {
+            "en": "ترحيلات قاعدة البيانات",
+            "ar": "ترحيلات قاعدة البيانات"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "ترحيلات قاعدة البيانات",
+                  "ar": "تسجل EF Core Migrations تغييرات نموذج البيانات على شكل ترحيلات قابلة للتطبيق على قاعدة البيانات. أنشئ migration بعد تعديل الكيانات، وراجع SQL الناتج قبل تطبيقه في الإنتاج. احتفظ بتاريخ الترحيلات في Git حتى يعرف الفريق كيف تطور المخطط.\n\nلا تطبق تغييرات كاسرة على قاعدة بيانات حية دون خطة ترحيل ونسخ احتياطية. في الأنظمة الحساسة، افصل توليد script عن تنفيذه ونسق النشر مع إصدار التطبيق الذي يعتمد على المخطط الجديد."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "dotnet ef migrations add AddCourseTable"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dn_l3_migrations"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l3_authorization",
+          "title": {
+            "en": "التفويض والسياسات",
+            "ar": "التفويض والسياسات"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "التفويض والسياسات",
+                  "ar": "يحدد Authorization ما إذا كان المستخدم المصادق عليه يملك صلاحية تنفيذ إجراء. يمكن استخدام Roles أو Claims أو Policies، لكن لا تعتمد على الدور وحده إذا كانت الصلاحية مرتبطة بملكية مورد أو سياق عمل. تحقق من الوصول إلى كل سجل على الخادم.\n\nاستخدم سياسات مسماة لتجميع قواعد واضحة، واختبر مستخدمين بأدوار مختلفة وحالات عدم الملكية. سجل محاولات الوصول المرفوضة دون كشف تفاصيل حساسة عن الموارد."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "options.AddPolicy(\"CanManageCourses\", policy =>\n  policy.RequireClaim(\"permission\", \"courses.write\"));"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dn_l3_authorization"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l3_api_docs",
+          "title": {
+            "en": "توثيق APIs",
+            "ar": "توثيق APIs"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "توثيق APIs",
+                  "ar": "يساعد OpenAPI وSwagger على توثيق endpoints ونماذج الطلب والاستجابة ورموز الحالة. اجعل أسماء العمليات والحقول واضحة، ووثق متطلبات المصادقة والأخطاء المتوقعة. يمكن استخدام الوثائق لتوليد clients واختبار التكامل بين الفرق.\n\nلا تعرض endpoints الإدارية أو تفاصيل داخلية غير مناسبة للعامة دون حماية. حافظ على توافق الإصدارات، ووثق التغييرات الكاسرة، واختبر الوثائق مع التنفيذ الفعلي حتى لا تصبح قديمة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "builder.Services.AddEndpointsApiExplorer();\nbuilder.Services.AddSwaggerGen();"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dn_l3_api_docs"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l3_security",
+          "title": {
+            "en": "أمن تطبيقات .NET",
+            "ar": "أمن تطبيقات .NET"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "أمن تطبيقات .NET",
+                  "ar": "احمِ تطبيقات .NET عبر التحقق من المدخلات، واستخدام parameterized queries، وإدارة أسرار آمنة، وتحديث الاعتماديات، وفرض HTTPS. استخدم Data Protection أو مكتبات تشفير موثوقة عند الحاجة، ولا تنشئ خوارزمية خاصة بك.\n\nراجع CORS وCookies وCSRF وفق نوع التطبيق، وطبق أقل صلاحية على حسابات قاعدة البيانات والخدمات. لا تعرض stack traces في الإنتاج، وراقب الثغرات في الحزم وإصدارات وقت التشغيل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# keep secrets out of source control"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dn_l3_security"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_dn_31",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ORM في .NET؟",
+            "ar": "ORM في .NET؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "EF Core",
+                "ar": "EF Core"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "JDBC فقط",
+                "ar": "JDBC فقط"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "EF Core",
+            "ar": "EF Core"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dn_31"
+    },
+    {
+      "id": "quiz_dn_32",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "رمز مصادقة؟",
+            "ar": "رمز مصادقة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "JWT",
+                "ar": "JWT"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "CSS",
+                "ar": "CSS"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "JWT",
+            "ar": "JWT"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dn_32"
+    },
+    {
+      "id": "quiz_dn_l3_migrations",
+      "title": {
+        "en": "اختبار: ترحيلات قاعدة البيانات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dn_l3_migrations",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الغرض من EF Core Migration؟",
+            "ar": "ما الغرض من EF Core Migration؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تتبع تغييرات مخطط قاعدة البيانات",
+                "ar": "تتبع تغييرات مخطط قاعدة البيانات"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تشفير كلمة المرور",
+                "ar": "تشفير كلمة المرور"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إنشاء واجهة مستخدم",
+                "ar": "إنشاء واجهة مستخدم"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تتبع تغييرات مخطط قاعدة البيانات",
+            "ar": "الإجابة الصحيحة: تتبع تغييرات مخطط قاعدة البيانات"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dn_l3_migrations"
+    },
+    {
+      "id": "quiz_dn_l3_authorization",
+      "title": {
+        "en": "اختبار: التفويض والسياسات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dn_l3_authorization",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الفرق بين Authentication وAuthorization؟",
+            "ar": "ما الفرق بين Authentication وAuthorization؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "إثبات الهوية مقابل تحديد الصلاحيات",
+                "ar": "إثبات الهوية مقابل تحديد الصلاحيات"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "هما الشيء نفسه",
+                "ar": "هما الشيء نفسه"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "الأول للصور والثاني للنصوص",
+                "ar": "الأول للصور والثاني للنصوص"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "إثبات الهوية مقابل تحديد الصلاحيات",
+            "ar": "الإجابة الصحيحة: إثبات الهوية مقابل تحديد الصلاحيات"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dn_l3_authorization"
+    },
+    {
+      "id": "quiz_dn_l3_api_docs",
+      "title": {
+        "en": "اختبار: توثيق APIs",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dn_l3_api_docs",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الذي يصفه OpenAPI؟",
+            "ar": "ما الذي يصفه OpenAPI؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "عقد واجهة HTTP وعملياتها",
+                "ar": "عقد واجهة HTTP وعملياتها"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "ملفات الصور فقط",
+                "ar": "ملفات الصور فقط"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إعدادات نظام التشغيل",
+                "ar": "إعدادات نظام التشغيل"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "عقد واجهة HTTP وعملياتها",
+            "ar": "الإجابة الصحيحة: عقد واجهة HTTP وعملياتها"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dn_l3_api_docs"
+    },
+    {
+      "id": "quiz_dn_l3_security",
+      "title": {
+        "en": "اختبار: أمن تطبيقات .NET",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dn_l3_security",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الذي يقلل خطر SQL Injection؟",
+            "ar": "ما الذي يقلل خطر SQL Injection؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "استعلامات parameterized",
+                "ar": "استعلامات parameterized"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "دمج نص المستخدم في SQL",
+                "ar": "دمج نص المستخدم في SQL"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تعطيل المصادقة",
+                "ar": "تعطيل المصادقة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "استعلامات parameterized",
+            "ar": "الإجابة الصحيحة: استعلامات parameterized"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dn_l3_security"
+    },
+    {
+      "id": "dn_q3",
+      "title": {
+        "en": "q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 65,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "EF Core؟",
+            "ar": "EF Core؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "ORM",
+                "ar": "ORM"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "CSS",
+                "ar": "CSS"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "ORM",
+            "ar": "ORM"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "dn_l3"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/dotnet.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

@@ -1,0 +1,637 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "gh_l4",
+  "courseId": "github",
+  "title": {
+    "en": "احترافي",
+    "ar": "احترافي"
+  },
+  "description": {
+    "en": "احترافي",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "gh_l4-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "gh_41",
+          "title": {
+            "en": "GitHub Actions",
+            "ar": "GitHub Actions"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "GitHub Actions",
+                  "ar": "تسمح GitHub Actions بتشغيل workflows عند أحداث مثل push وpull_request. يحدد ملف YAML الوظائف والخطوات والبيئة، ويمكن تشغيل تحليل الكود والاختبارات والبناء تلقائياً. اجعل الفحوصات المطلوبة جزءاً من مراجعة PR حتى لا يندمج تغيير يكسر التطبيق.\n\nاستخدم صلاحيات workflow الأقل حاجة، وثبّت إصدارات Actions عند الحاجة إلى تحكم أكبر في سلسلة التوريد. لا تطبع الأسرار في السجلات، واستخدم GitHub Secrets أو OIDC وفق نوع الخدمة. راقب مدة التشغيل وتجنب إعادة بناء الشيء نفسه دون داعٍ."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "name: tests\non: [push, pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_gh_41"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "gh_42",
+          "title": {
+            "en": "الأمان في المستودع",
+            "ar": "الأمان في المستودع"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الأمان في المستودع",
+                  "ar": "عامل المستودع كجزء من سطح الهجوم: راجع صلاحيات الأعضاء، وفعل المصادقة متعددة العوامل، واحمِ الفروع المهمة بقواعد مراجعة وفحوصات مطلوبة. استخدم Dependabot أو أدوات فحص الاعتماديات لمتابعة الثغرات، ولا تقبل تحديثاً آلياً دون تشغيل الاختبارات.\n\nإذا رُفع سر بالخطأ، أبطله فوراً حتى لو حذفت الملف في commit لاحق؛ التاريخ قد يبقى متاحاً. استخدم Secrets للـ CI، وراجع صلاحيات الرموز الممنوحة للتطبيقات الخارجية دورياً."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# لا تضع مفاتيح الوصول في المستودع\n# استخدم Secrets وإدارة صلاحيات دقيقة"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_gh_42"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "gh_l4_branch_protection",
+          "title": {
+            "en": "حماية الفروع",
+            "ar": "حماية الفروع"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "حماية الفروع",
+                  "ar": "تمنع قواعد حماية الفروع التغييرات غير المراجعة على فروع مهمة. يمكن اشتراط Pull Request وفحوصات ناجحة ومنع force push والحذف، وتحديد عدد المراجعات المطلوبة. اختر السياسة وفق حجم الفريق ومخاطر المشروع حتى لا تتحول إلى عائق غير ضروري.\n\nراجع صلاحيات bypass بعناية، لأن منح تجاوز الحماية يضعف القاعدة. اختبر إعدادات الحماية على فرع تجريبي قبل تطبيقها على الفرع الرئيسي، ووثق طريقة التعامل مع الإصلاحات الطارئة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# Require pull requests and passing checks on main"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_gh_l4_branch_protection"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "gh_l4_dependabot",
+          "title": {
+            "en": "تحديث الاعتماديات",
+            "ar": "تحديث الاعتماديات"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تحديث الاعتماديات",
+                  "ar": "تساعد أدوات مثل Dependabot على اكتشاف تحديثات الاعتماديات وفتح Pull Requests تلقائياً. لا تدمج كل تحديث دون فحص؛ راجع سجل التغيير والتوافق وشغّل الاختبارات وتحليل الثغرات. صنف التحديثات الأمنية بحسب الخطورة وسرعة المعالجة المطلوبة.\n\nثبّت نسخ الاعتماديات عبر ملفات lock حيث ينطبق ذلك، وقلل الاعتماديات غير الضرورية. عند ظهور ثغرة، حدّث الحزمة إلى نسخة آمنة وتحقق من عدم إدخال تغيير سلوكي يكسر التطبيق."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# Enable dependency update alerts and version updates"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_gh_l4_dependabot"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "gh_l4_secrets",
+          "title": {
+            "en": "إدارة الأسرار",
+            "ar": "إدارة الأسرار"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "إدارة الأسرار",
+                  "ar": "استخدم GitHub Secrets أو متغيرات بيئة محمية لتمرير مفاتيح CI إلى خطوات محددة. امنح الرمز أقل صلاحيات ممكنة وحدد نطاقه ومدة صلاحيته، ولا تطبع قيمته في السجلات. عند تسرب سر، أبطله ودوّره فوراً ولا تعتمد على حذفه من آخر commit.\n\nافصل أسرار التطوير والاختبار والإنتاج، ولا تشارك مفاتيح التوقيع في Issues أو Pull Requests من مساهمين غير موثوقين. استخدم OIDC عندما تدعم الخدمة ذلك لتجنب تخزين مفاتيح طويلة العمر."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "${{ secrets.DEPLOY_TOKEN }}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_gh_l4_secrets"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "gh_l4_contributing",
+          "title": {
+            "en": "قواعد المساهمة",
+            "ar": "قواعد المساهمة"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "قواعد المساهمة",
+                  "ar": "يحدد CONTRIBUTING.md طريقة إعداد بيئة التطوير وتشغيل الاختبارات ومعايير الرسائل وفتح Pull Requests. تساعد القواعد الواضحة المساهمين الجدد على إرسال تغييرات متوافقة مع أسلوب المشروع، وتقلل النقاش المتكرر حول التنسيق والتسمية.\n\nأضف تعليمات خاصة بالمشروع فقط، وحدثها عندما تتغير أوامر البناء. اجعل README يشرح البدء السريع، بينما يوضح دليل المساهمة تفاصيل سير العمل والمراجعة والإبلاغ عن المشكلات."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# See CONTRIBUTING.md for setup, tests and PR guidelines"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_gh_l4_contributing"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_gh_41",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أتمتة GitHub؟",
+            "ar": "أتمتة GitHub؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Actions",
+                "ar": "Actions"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "Paint",
+                "ar": "Paint"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Actions",
+            "ar": "Actions"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "gh_41"
+    },
+    {
+      "id": "quiz_gh_42",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أسرار CI؟",
+            "ar": "أسرار CI؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Secrets",
+                "ar": "Secrets"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "README فقط",
+                "ar": "README فقط"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Secrets",
+            "ar": "Secrets"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "gh_42"
+    },
+    {
+      "id": "quiz_gh_l4_branch_protection",
+      "title": {
+        "en": "اختبار: حماية الفروع",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_gh_l4_branch_protection",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الإجراء الذي يقلل خطر استبدال تاريخ main قسراً؟",
+            "ar": "ما الإجراء الذي يقلل خطر استبدال تاريخ main قسراً؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "منع force push",
+                "ar": "منع force push"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "السماح للجميع بالكتابة",
+                "ar": "السماح للجميع بالكتابة"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "حذف الفحوصات",
+                "ar": "حذف الفحوصات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "منع force push",
+            "ar": "الإجابة الصحيحة: منع force push"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "gh_l4_branch_protection"
+    },
+    {
+      "id": "quiz_gh_l4_dependabot",
+      "title": {
+        "en": "اختبار: تحديث الاعتماديات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_gh_l4_dependabot",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الذي يجب فعله قبل دمج تحديث اعتماد آلي؟",
+            "ar": "ما الذي يجب فعله قبل دمج تحديث اعتماد آلي؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "مراجعة التغيير وتشغيل الاختبارات",
+                "ar": "مراجعة التغيير وتشغيل الاختبارات"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "دمجه دائماً دون فحص",
+                "ar": "دمجه دائماً دون فحص"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "حذف ملف lock",
+                "ar": "حذف ملف lock"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "مراجعة التغيير وتشغيل الاختبارات",
+            "ar": "الإجابة الصحيحة: مراجعة التغيير وتشغيل الاختبارات"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "gh_l4_dependabot"
+    },
+    {
+      "id": "quiz_gh_l4_secrets",
+      "title": {
+        "en": "اختبار: إدارة الأسرار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_gh_l4_secrets",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أين تحفظ قيمة سر CI؟",
+            "ar": "أين تحفظ قيمة سر CI؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "GitHub Secrets",
+                "ar": "GitHub Secrets"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "ملف README عام",
+                "ar": "ملف README عام"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "اسم الفرع",
+                "ar": "اسم الفرع"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "GitHub Secrets",
+            "ar": "الإجابة الصحيحة: GitHub Secrets"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "gh_l4_secrets"
+    },
+    {
+      "id": "quiz_gh_l4_contributing",
+      "title": {
+        "en": "اختبار: قواعد المساهمة",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_gh_l4_contributing",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الغرض من CONTRIBUTING.md؟",
+            "ar": "ما الغرض من CONTRIBUTING.md؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "توحيد طريقة المساهمة بالمشروع",
+                "ar": "توحيد طريقة المساهمة بالمشروع"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تخزين مفاتيح الإنتاج",
+                "ar": "تخزين مفاتيح الإنتاج"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "استبدال README",
+                "ar": "استبدال README"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "توحيد طريقة المساهمة بالمشروع",
+            "ar": "الإجابة الصحيحة: توحيد طريقة المساهمة بالمشروع"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "gh_l4_contributing"
+    },
+    {
+      "id": "gh_final",
+      "title": {
+        "en": "final",
+        "ar": "الاختبار النهائي"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أتمتة؟",
+            "ar": "أتمتة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Actions",
+                "ar": "Actions"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "Paint",
+                "ar": "Paint"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Actions",
+            "ar": "Actions"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "gh_l4"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/github.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

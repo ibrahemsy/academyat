@@ -1,0 +1,698 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "rust_libs_level_5",
+  "courseId": "rust_libs",
+  "title": {
+    "en": "Professional",
+    "ar": "احترافي"
+  },
+  "description": {
+    "en": "مشروع متكامل",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "rust_libs_level_5-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "rust_libs_l5_d1",
+          "title": {
+            "en": "بناء حزمة احترافية",
+            "ar": "بناء حزمة احترافية"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "بناء حزمة احترافية",
+                  "ar": "يشرح هذا الدرس **بناء حزمة احترافية** في مكتبات وحزم Rust. تعرّف على المفهوم، والهدف من استخدامه، وكيف يؤثر في بنية البرنامج وسلامته.\n\n**الأهداف التعليمية**\n- فهم المصطلحات والسلوك المتوقع.\n- كتابة مثال صغير قابل للتشغيل.\n- اختبار الحالات الحدّية ومعالجة الأخطاء.\n\n**خطوات التطبيق**\n1. أنشئ مشروعاً تجريبياً واستخدم إصداراً مستقراً من الأدوات.\n2. نفّذ المثال ثم غيّر المدخلات.\n3. افحص رسائل المترجم أو وقت التشغيل.\n4. أضف اختباراً لحالة صحيحة وأخرى غير صالحة.\n5. راجع التوثيق وسجل التغييرات قبل ترقية الحزم.\n\n**مثال**\n```\n// بناء حزمة احترافية\nfn main() {\n    let values = vec![1, 2, 3, 4];\n    let selected: Vec<_> = values.into_iter().filter(|x| x % 2 == 0).collect();\n    println!(\"{:?}\", selected);\n}\n```\n\n**ممارسات سليمة**\nفضّل الواجهات الواضحة والأنواع المناسبة، وتجنب تجاهل الأخطاء. لا تضف اعتماديات إلا عند الحاجة، وافحص مصدرها وتوافقها.\n\n**تمرين**\nطبّق بناء حزمة احترافية في برنامج صغير، ثم اشرح كيف تتعامل مع حالة غير متوقعة.\n\n**معيار الإتقان**\nتستطيع شرح المفهوم وتشغيل المثال واختباره وتفسير سبب اختيارك للحل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "// بناء حزمة احترافية\nfn main() {\n    let values = vec![1, 2, 3, 4];\n    let selected: Vec<_> = values.into_iter().filter(|x| x % 2 == 0).collect();\n    println!(\"{:?}\", selected);\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "rust_libs_l5_d1_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "rust_libs_l5_d2",
+          "title": {
+            "en": "تصميم crate قابلة لإعادة الاستخدام",
+            "ar": "تصميم crate قابلة لإعادة الاستخدام"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تصميم crate قابلة لإعادة الاستخدام",
+                  "ar": "يشرح هذا الدرس **تصميم crate قابلة لإعادة الاستخدام** في مكتبات وحزم Rust. تعرّف على المفهوم، والهدف من استخدامه، وكيف يؤثر في بنية البرنامج وسلامته.\n\n**الأهداف التعليمية**\n- فهم المصطلحات والسلوك المتوقع.\n- كتابة مثال صغير قابل للتشغيل.\n- اختبار الحالات الحدّية ومعالجة الأخطاء.\n\n**خطوات التطبيق**\n1. أنشئ مشروعاً تجريبياً واستخدم إصداراً مستقراً من الأدوات.\n2. نفّذ المثال ثم غيّر المدخلات.\n3. افحص رسائل المترجم أو وقت التشغيل.\n4. أضف اختباراً لحالة صحيحة وأخرى غير صالحة.\n5. راجع التوثيق وسجل التغييرات قبل ترقية الحزم.\n\n**مثال**\n```\n// تصميم crate قابلة لإعادة الاستخدام\nfn main() {\n    let values = vec![1, 2, 3, 4];\n    let selected: Vec<_> = values.into_iter().filter(|x| x % 2 == 0).collect();\n    println!(\"{:?}\", selected);\n}\n```\n\n**ممارسات سليمة**\nفضّل الواجهات الواضحة والأنواع المناسبة، وتجنب تجاهل الأخطاء. لا تضف اعتماديات إلا عند الحاجة، وافحص مصدرها وتوافقها.\n\n**تمرين**\nطبّق تصميم crate قابلة لإعادة الاستخدام في برنامج صغير، ثم اشرح كيف تتعامل مع حالة غير متوقعة.\n\n**معيار الإتقان**\nتستطيع شرح المفهوم وتشغيل المثال واختباره وتفسير سبب اختيارك للحل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "// تصميم crate قابلة لإعادة الاستخدام\nfn main() {\n    let values = vec![1, 2, 3, 4];\n    let selected: Vec<_> = values.into_iter().filter(|x| x % 2 == 0).collect();\n    println!(\"{:?}\", selected);\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "rust_libs_l5_d2_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "rust_libs_l5_d3",
+          "title": {
+            "en": "Features وOptional dependencies",
+            "ar": "Features وOptional dependencies"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Features وOptional dependencies",
+                  "ar": "يشرح هذا الدرس **Features وOptional dependencies** في مكتبات وحزم Rust. تعرّف على المفهوم، والهدف من استخدامه، وكيف يؤثر في بنية البرنامج وسلامته.\n\n**الأهداف التعليمية**\n- فهم المصطلحات والسلوك المتوقع.\n- كتابة مثال صغير قابل للتشغيل.\n- اختبار الحالات الحدّية ومعالجة الأخطاء.\n\n**خطوات التطبيق**\n1. أنشئ مشروعاً تجريبياً واستخدم إصداراً مستقراً من الأدوات.\n2. نفّذ المثال ثم غيّر المدخلات.\n3. افحص رسائل المترجم أو وقت التشغيل.\n4. أضف اختباراً لحالة صحيحة وأخرى غير صالحة.\n5. راجع التوثيق وسجل التغييرات قبل ترقية الحزم.\n\n**مثال**\n```\n// Features وOptional dependencies\nfn main() {\n    let values = vec![1, 2, 3, 4];\n    let selected: Vec<_> = values.into_iter().filter(|x| x % 2 == 0).collect();\n    println!(\"{:?}\", selected);\n}\n```\n\n**ممارسات سليمة**\nفضّل الواجهات الواضحة والأنواع المناسبة، وتجنب تجاهل الأخطاء. لا تضف اعتماديات إلا عند الحاجة، وافحص مصدرها وتوافقها.\n\n**تمرين**\nطبّق Features وOptional dependencies في برنامج صغير، ثم اشرح كيف تتعامل مع حالة غير متوقعة.\n\n**معيار الإتقان**\nتستطيع شرح المفهوم وتشغيل المثال واختباره وتفسير سبب اختيارك للحل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "// Features وOptional dependencies\nfn main() {\n    let values = vec![1, 2, 3, 4];\n    let selected: Vec<_> = values.into_iter().filter(|x| x % 2 == 0).collect();\n    println!(\"{:?}\", selected);\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "rust_libs_l5_d3_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "rust_libs_l5_d4",
+          "title": {
+            "en": "Cargo workspace",
+            "ar": "Cargo workspace"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Cargo workspace",
+                  "ar": "يشرح هذا الدرس **Cargo workspace** في مكتبات وحزم Rust. تعرّف على المفهوم، والهدف من استخدامه، وكيف يؤثر في بنية البرنامج وسلامته.\n\n**الأهداف التعليمية**\n- فهم المصطلحات والسلوك المتوقع.\n- كتابة مثال صغير قابل للتشغيل.\n- اختبار الحالات الحدّية ومعالجة الأخطاء.\n\n**خطوات التطبيق**\n1. أنشئ مشروعاً تجريبياً واستخدم إصداراً مستقراً من الأدوات.\n2. نفّذ المثال ثم غيّر المدخلات.\n3. افحص رسائل المترجم أو وقت التشغيل.\n4. أضف اختباراً لحالة صحيحة وأخرى غير صالحة.\n5. راجع التوثيق وسجل التغييرات قبل ترقية الحزم.\n\n**مثال**\n```\n// Cargo workspace\nfn main() {\n    let values = vec![1, 2, 3, 4];\n    let selected: Vec<_> = values.into_iter().filter(|x| x % 2 == 0).collect();\n    println!(\"{:?}\", selected);\n}\n```\n\n**ممارسات سليمة**\nفضّل الواجهات الواضحة والأنواع المناسبة، وتجنب تجاهل الأخطاء. لا تضف اعتماديات إلا عند الحاجة، وافحص مصدرها وتوافقها.\n\n**تمرين**\nطبّق Cargo workspace في برنامج صغير، ثم اشرح كيف تتعامل مع حالة غير متوقعة.\n\n**معيار الإتقان**\nتستطيع شرح المفهوم وتشغيل المثال واختباره وتفسير سبب اختيارك للحل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "// Cargo workspace\nfn main() {\n    let values = vec![1, 2, 3, 4];\n    let selected: Vec<_> = values.into_iter().filter(|x| x % 2 == 0).collect();\n    println!(\"{:?}\", selected);\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "rust_libs_l5_d4_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "rust_libs_l5_d5",
+          "title": {
+            "en": "التوثيق والأمثلة",
+            "ar": "التوثيق والأمثلة"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "التوثيق والأمثلة",
+                  "ar": "يشرح هذا الدرس **التوثيق والأمثلة** في مكتبات وحزم Rust. تعرّف على المفهوم، والهدف من استخدامه، وكيف يؤثر في بنية البرنامج وسلامته.\n\n**الأهداف التعليمية**\n- فهم المصطلحات والسلوك المتوقع.\n- كتابة مثال صغير قابل للتشغيل.\n- اختبار الحالات الحدّية ومعالجة الأخطاء.\n\n**خطوات التطبيق**\n1. أنشئ مشروعاً تجريبياً واستخدم إصداراً مستقراً من الأدوات.\n2. نفّذ المثال ثم غيّر المدخلات.\n3. افحص رسائل المترجم أو وقت التشغيل.\n4. أضف اختباراً لحالة صحيحة وأخرى غير صالحة.\n5. راجع التوثيق وسجل التغييرات قبل ترقية الحزم.\n\n**مثال**\n```\n// التوثيق والأمثلة\nfn main() {\n    let values = vec![1, 2, 3, 4];\n    let selected: Vec<_> = values.into_iter().filter(|x| x % 2 == 0).collect();\n    println!(\"{:?}\", selected);\n}\n```\n\n**ممارسات سليمة**\nفضّل الواجهات الواضحة والأنواع المناسبة، وتجنب تجاهل الأخطاء. لا تضف اعتماديات إلا عند الحاجة، وافحص مصدرها وتوافقها.\n\n**تمرين**\nطبّق التوثيق والأمثلة في برنامج صغير، ثم اشرح كيف تتعامل مع حالة غير متوقعة.\n\n**معيار الإتقان**\nتستطيع شرح المفهوم وتشغيل المثال واختباره وتفسير سبب اختيارك للحل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "// التوثيق والأمثلة\nfn main() {\n    let values = vec![1, 2, 3, 4];\n    let selected: Vec<_> = values.into_iter().filter(|x| x % 2 == 0).collect();\n    println!(\"{:?}\", selected);\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "rust_libs_l5_d5_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "rust_libs_l5_d6",
+          "title": {
+            "en": "الفحص الأمني للاعتماديات",
+            "ar": "الفحص الأمني للاعتماديات"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الفحص الأمني للاعتماديات",
+                  "ar": "يشرح هذا الدرس **الفحص الأمني للاعتماديات** في مكتبات وحزم Rust. تعرّف على المفهوم، والهدف من استخدامه، وكيف يؤثر في بنية البرنامج وسلامته.\n\n**الأهداف التعليمية**\n- فهم المصطلحات والسلوك المتوقع.\n- كتابة مثال صغير قابل للتشغيل.\n- اختبار الحالات الحدّية ومعالجة الأخطاء.\n\n**خطوات التطبيق**\n1. أنشئ مشروعاً تجريبياً واستخدم إصداراً مستقراً من الأدوات.\n2. نفّذ المثال ثم غيّر المدخلات.\n3. افحص رسائل المترجم أو وقت التشغيل.\n4. أضف اختباراً لحالة صحيحة وأخرى غير صالحة.\n5. راجع التوثيق وسجل التغييرات قبل ترقية الحزم.\n\n**مثال**\n```\n// الفحص الأمني للاعتماديات\nfn main() {\n    let values = vec![1, 2, 3, 4];\n    let selected: Vec<_> = values.into_iter().filter(|x| x % 2 == 0).collect();\n    println!(\"{:?}\", selected);\n}\n```\n\n**ممارسات سليمة**\nفضّل الواجهات الواضحة والأنواع المناسبة، وتجنب تجاهل الأخطاء. لا تضف اعتماديات إلا عند الحاجة، وافحص مصدرها وتوافقها.\n\n**تمرين**\nطبّق الفحص الأمني للاعتماديات في برنامج صغير، ثم اشرح كيف تتعامل مع حالة غير متوقعة.\n\n**معيار الإتقان**\nتستطيع شرح المفهوم وتشغيل المثال واختباره وتفسير سبب اختيارك للحل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "// الفحص الأمني للاعتماديات\nfn main() {\n    let values = vec![1, 2, 3, 4];\n    let selected: Vec<_> = values.into_iter().filter(|x| x % 2 == 0).collect();\n    println!(\"{:?}\", selected);\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "rust_libs_l5_d6_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "rust_libs_l5_d7",
+          "title": {
+            "en": "مشروع خدمة Rust",
+            "ar": "مشروع خدمة Rust"
+          },
+          "order": 7000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "مشروع خدمة Rust",
+                  "ar": "يشرح هذا الدرس **مشروع خدمة Rust** في مكتبات وحزم Rust. تعرّف على المفهوم، والهدف من استخدامه، وكيف يؤثر في بنية البرنامج وسلامته.\n\n**الأهداف التعليمية**\n- فهم المصطلحات والسلوك المتوقع.\n- كتابة مثال صغير قابل للتشغيل.\n- اختبار الحالات الحدّية ومعالجة الأخطاء.\n\n**خطوات التطبيق**\n1. أنشئ مشروعاً تجريبياً واستخدم إصداراً مستقراً من الأدوات.\n2. نفّذ المثال ثم غيّر المدخلات.\n3. افحص رسائل المترجم أو وقت التشغيل.\n4. أضف اختباراً لحالة صحيحة وأخرى غير صالحة.\n5. راجع التوثيق وسجل التغييرات قبل ترقية الحزم.\n\n**مثال**\n```\n// مشروع خدمة Rust\nfn main() {\n    let values = vec![1, 2, 3, 4];\n    let selected: Vec<_> = values.into_iter().filter(|x| x % 2 == 0).collect();\n    println!(\"{:?}\", selected);\n}\n```\n\n**ممارسات سليمة**\nفضّل الواجهات الواضحة والأنواع المناسبة، وتجنب تجاهل الأخطاء. لا تضف اعتماديات إلا عند الحاجة، وافحص مصدرها وتوافقها.\n\n**تمرين**\nطبّق مشروع خدمة Rust في برنامج صغير، ثم اشرح كيف تتعامل مع حالة غير متوقعة.\n\n**معيار الإتقان**\nتستطيع شرح المفهوم وتشغيل المثال واختباره وتفسير سبب اختيارك للحل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "// مشروع خدمة Rust\nfn main() {\n    let values = vec![1, 2, 3, 4];\n    let selected: Vec<_> = values.into_iter().filter(|x| x % 2 == 0).collect();\n    println!(\"{:?}\", selected);\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "rust_libs_l5_d7_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "rust_libs_l5_d1_quiz",
+      "title": {
+        "en": "اختبار بناء حزمة احترافية",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "rust_libs_l5_d1_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الأفضل عند استخدام بناء حزمة احترافية؟",
+            "ar": "ما الممارسة الأفضل عند استخدام بناء حزمة احترافية؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فهم قواعد اللغة أو المكتبة واختبار الحالات المتوقعة والحدّية",
+                "ar": "فهم قواعد اللغة أو المكتبة واختبار الحالات المتوقعة والحدّية"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إضافة مكتبات دون مراجعة مصدرها",
+                "ar": "إضافة مكتبات دون مراجعة مصدرها"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "فهم القواعد والاختبار وإدارة الاعتماديات يحسن سلامة البرنامج.",
+            "ar": "فهم القواعد والاختبار وإدارة الاعتماديات يحسن سلامة البرنامج."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "rust_libs_l5_d1"
+    },
+    {
+      "id": "rust_libs_l5_d2_quiz",
+      "title": {
+        "en": "اختبار تصميم crate قابلة لإعادة الاستخدام",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "rust_libs_l5_d2_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الأفضل عند استخدام تصميم crate قابلة لإعادة الاستخدام؟",
+            "ar": "ما الممارسة الأفضل عند استخدام تصميم crate قابلة لإعادة الاستخدام؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فهم قواعد اللغة أو المكتبة واختبار الحالات المتوقعة والحدّية",
+                "ar": "فهم قواعد اللغة أو المكتبة واختبار الحالات المتوقعة والحدّية"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إضافة مكتبات دون مراجعة مصدرها",
+                "ar": "إضافة مكتبات دون مراجعة مصدرها"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "فهم القواعد والاختبار وإدارة الاعتماديات يحسن سلامة البرنامج.",
+            "ar": "فهم القواعد والاختبار وإدارة الاعتماديات يحسن سلامة البرنامج."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "rust_libs_l5_d2"
+    },
+    {
+      "id": "rust_libs_l5_d3_quiz",
+      "title": {
+        "en": "اختبار Features وOptional dependencies",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "rust_libs_l5_d3_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الأفضل عند استخدام Features وOptional dependencies؟",
+            "ar": "ما الممارسة الأفضل عند استخدام Features وOptional dependencies؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فهم قواعد اللغة أو المكتبة واختبار الحالات المتوقعة والحدّية",
+                "ar": "فهم قواعد اللغة أو المكتبة واختبار الحالات المتوقعة والحدّية"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إضافة مكتبات دون مراجعة مصدرها",
+                "ar": "إضافة مكتبات دون مراجعة مصدرها"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "فهم القواعد والاختبار وإدارة الاعتماديات يحسن سلامة البرنامج.",
+            "ar": "فهم القواعد والاختبار وإدارة الاعتماديات يحسن سلامة البرنامج."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "rust_libs_l5_d3"
+    },
+    {
+      "id": "rust_libs_l5_d4_quiz",
+      "title": {
+        "en": "اختبار Cargo workspace",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "rust_libs_l5_d4_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الأفضل عند استخدام Cargo workspace؟",
+            "ar": "ما الممارسة الأفضل عند استخدام Cargo workspace؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فهم قواعد اللغة أو المكتبة واختبار الحالات المتوقعة والحدّية",
+                "ar": "فهم قواعد اللغة أو المكتبة واختبار الحالات المتوقعة والحدّية"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إضافة مكتبات دون مراجعة مصدرها",
+                "ar": "إضافة مكتبات دون مراجعة مصدرها"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "فهم القواعد والاختبار وإدارة الاعتماديات يحسن سلامة البرنامج.",
+            "ar": "فهم القواعد والاختبار وإدارة الاعتماديات يحسن سلامة البرنامج."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "rust_libs_l5_d4"
+    },
+    {
+      "id": "rust_libs_l5_d5_quiz",
+      "title": {
+        "en": "اختبار التوثيق والأمثلة",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "rust_libs_l5_d5_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الأفضل عند استخدام التوثيق والأمثلة؟",
+            "ar": "ما الممارسة الأفضل عند استخدام التوثيق والأمثلة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فهم قواعد اللغة أو المكتبة واختبار الحالات المتوقعة والحدّية",
+                "ar": "فهم قواعد اللغة أو المكتبة واختبار الحالات المتوقعة والحدّية"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إضافة مكتبات دون مراجعة مصدرها",
+                "ar": "إضافة مكتبات دون مراجعة مصدرها"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "فهم القواعد والاختبار وإدارة الاعتماديات يحسن سلامة البرنامج.",
+            "ar": "فهم القواعد والاختبار وإدارة الاعتماديات يحسن سلامة البرنامج."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "rust_libs_l5_d5"
+    },
+    {
+      "id": "rust_libs_l5_d6_quiz",
+      "title": {
+        "en": "اختبار الفحص الأمني للاعتماديات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "rust_libs_l5_d6_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الأفضل عند استخدام الفحص الأمني للاعتماديات؟",
+            "ar": "ما الممارسة الأفضل عند استخدام الفحص الأمني للاعتماديات؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فهم قواعد اللغة أو المكتبة واختبار الحالات المتوقعة والحدّية",
+                "ar": "فهم قواعد اللغة أو المكتبة واختبار الحالات المتوقعة والحدّية"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إضافة مكتبات دون مراجعة مصدرها",
+                "ar": "إضافة مكتبات دون مراجعة مصدرها"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "فهم القواعد والاختبار وإدارة الاعتماديات يحسن سلامة البرنامج.",
+            "ar": "فهم القواعد والاختبار وإدارة الاعتماديات يحسن سلامة البرنامج."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "rust_libs_l5_d6"
+    },
+    {
+      "id": "rust_libs_l5_d7_quiz",
+      "title": {
+        "en": "اختبار مشروع خدمة Rust",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "rust_libs_l5_d7_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الأفضل عند استخدام مشروع خدمة Rust؟",
+            "ar": "ما الممارسة الأفضل عند استخدام مشروع خدمة Rust؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فهم قواعد اللغة أو المكتبة واختبار الحالات المتوقعة والحدّية",
+                "ar": "فهم قواعد اللغة أو المكتبة واختبار الحالات المتوقعة والحدّية"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إضافة مكتبات دون مراجعة مصدرها",
+                "ar": "إضافة مكتبات دون مراجعة مصدرها"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "فهم القواعد والاختبار وإدارة الاعتماديات يحسن سلامة البرنامج.",
+            "ar": "فهم القواعد والاختبار وإدارة الاعتماديات يحسن سلامة البرنامج."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "rust_libs_l5_d7"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/rust_libs.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

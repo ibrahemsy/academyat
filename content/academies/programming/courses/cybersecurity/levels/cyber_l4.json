@@ -1,0 +1,644 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "cyber_l4",
+  "courseId": "cybersecurity",
+  "title": {
+    "en": "احترافي",
+    "ar": "احترافي"
+  },
+  "description": {
+    "en": "احترافي",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "cyber_l4-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "cyber_ls4",
+          "title": {
+            "en": "الدفاع والمراقبة",
+            "ar": "الدفاع والمراقبة"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 18,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الدفاع والمراقبة",
+                  "ar": "تجمع المراقبة الأمنية السجلات والتنبيهات لاكتشاف سلوك غير معتاد. يساعد فريق SOC على فرز التنبيهات والتحقيق والتصعيد، بينما تحدد خطة الاستجابة للحوادث الأدوار والخطوات لحصر الأثر والتعافي. يجب أن تكون السجلات دقيقة ومتزامنة زمنياً ومحكومة بسياسة احتفاظ.\n\nضع خطة تشمل التحضير والكشف والتحليل والاحتواء والإزالة والتعافي والدروس المستفادة. اختبر النسخ الاحتياطية واستعادة الأنظمة، ولا تنتظر وقوع حادث لتحديد من يتخذ القرار وكيف يتم التواصل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# detect -> contain -> eradicate -> recover"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cyber_ls4"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cyber_l4_incident_plan",
+          "title": {
+            "en": "خطة الاستجابة للحوادث",
+            "ar": "خطة الاستجابة للحوادث"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "خطة الاستجابة للحوادث",
+                  "ar": "تحدد خطة الاستجابة للحوادث الأدوار وقنوات التواصل وطرق التصعيد ومعايير إعلان الحادث. جهز قائمة اتصال ومصادر سجلات ونسخاً احتياطية وإجراءات لعزل الأنظمة، وحدد من يملك صلاحية اتخاذ قرارات تؤثر في الخدمة.\n\nتدرب على الخطة بتمارين مكتبية دون تعريض الأنظمة للخطر. بعد الحادث وثق التسلسل الزمني والقرارات والدروس المستفادة، وحدّث الضوابط لتقليل تكرار السبب."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# prepare roles, contacts and escalation paths"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cyber_l4_incident_plan"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cyber_l4_containment",
+          "title": {
+            "en": "احتواء الحوادث",
+            "ar": "احتواء الحوادث"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "احتواء الحوادث",
+                  "ar": "يهدف الاحتواء إلى الحد من انتشار الحادث مع الحفاظ على الأدلة اللازمة للتحقيق. قد يشمل عزل جهاز أو إبطال جلسات أو تعطيل اعتماد متأثر وفق خطة معتمدة. يجب موازنة تقليل الضرر مع أثر إيقاف خدمة أساسية، وتوثيق من اتخذ القرار ومتى.\n\nلا تمسح الجهاز أو تعِد تهيئته قبل تقييم الحاجة إلى حفظ الأدلة. نسق مع فريق الاستجابة والجهات المعنية، واستخدم قنوات اتصال موثوقة إذا كان البريد أو الحسابات الداخلية جزءاً من الحادث."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# isolate affected assets according to incident procedure"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cyber_l4_containment"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cyber_l4_recovery",
+          "title": {
+            "en": "التعافي بعد الحوادث",
+            "ar": "التعافي بعد الحوادث"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "التعافي بعد الحوادث",
+                  "ar": "يعيد التعافي الخدمات والبيانات إلى حالة موثوقة بعد إزالة السبب والتحقق من سلامة الأنظمة. استعد من نسخ احتياطية معروفة السلامة، وغيّر الاعتمادات المتأثرة، وراقب النظام عن كثب بعد إعادة التشغيل.\n\nلا تعِد الخدمة لمجرد أن الجهاز يعمل؛ تحقق من إغلاق نقطة الدخول ومن عدم بقاء نشاط ضار. وثق أثر الحادث على المستخدمين والبيانات، وأبلغ الجهات المطلوبة وفق القوانين والسياسات المعمول بها."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# restore clean backups and validate systems"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cyber_l4_recovery"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cyber_l4_vulnerability_management",
+          "title": {
+            "en": "إدارة الثغرات",
+            "ar": "إدارة الثغرات"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "إدارة الثغرات",
+                  "ar": "تجمع إدارة الثغرات بين اكتشاف الأصول وفحصها وتقييم النتائج وترتيب المعالجة والتحقق من الإصلاح. ليست كل نتيجة أداة فحص ثغرة مؤكدة؛ راجع السياق وإمكانية الاستغلال والتعرض والأثر قبل تحديد الأولوية.\n\nحدد مسؤولاً وموعداً لكل إصلاح، ووثق الاستثناءات المؤقتة والضوابط التعويضية. أعد الفحص بعد التحديث للتأكد من إغلاق المشكلة، وراقب الأصول التي لا تظهر في أدوات الفحص لأنها قد تكون خارج نطاق الإدارة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# discover -> prioritize -> remediate -> verify"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cyber_l4_vulnerability_management"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cyber_l4_awareness",
+          "title": {
+            "en": "التوعية الأمنية",
+            "ar": "التوعية الأمنية"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "التوعية الأمنية",
+                  "ar": "تقلل التوعية الأمنية المخاطر عندما تساعد الموظفين على اتخاذ قرارات صحيحة والإبلاغ بسرعة. درّب المستخدمين على التصيد والمصادقة وحماية البيانات والتعامل مع الأجهزة المفقودة، واجعل الإرشادات قصيرة وقابلة للتطبيق في العمل اليومي.\n\nلا تستخدم التوعية لمعاقبة من يبلغ عن خطأ؛ سهّل الإبلاغ المبكر لأنه يقلل زمن الاستجابة. قس التحسن عبر سلوكيات مثل سرعة الإبلاغ ومعدل تكرار الأخطاء، لا عبر حضور دورة فقط."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# make reporting easy and non-punitive"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cyber_l4_awareness"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_cyber_ls4",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "مراقبة أمنية؟",
+            "ar": "مراقبة أمنية؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "SIEM",
+                "ar": "SIEM"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "Paint",
+                "ar": "Paint"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "SIEM",
+            "ar": "SIEM"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cyber_ls4"
+    },
+    {
+      "id": "quiz_cyber_l4_incident_plan",
+      "title": {
+        "en": "اختبار: خطة الاستجابة للحوادث",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cyber_l4_incident_plan",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الذي يجب تحديده قبل وقوع الحادث؟",
+            "ar": "ما الذي يجب تحديده قبل وقوع الحادث؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "الأدوار وقنوات التواصل والتصعيد",
+                "ar": "الأدوار وقنوات التواصل والتصعيد"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "اسم أداة واحدة فقط",
+                "ar": "اسم أداة واحدة فقط"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "رسالة اعتذار جاهزة",
+                "ar": "رسالة اعتذار جاهزة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الأدوار وقنوات التواصل والتصعيد",
+            "ar": "الإجابة الصحيحة: الأدوار وقنوات التواصل والتصعيد"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cyber_l4_incident_plan"
+    },
+    {
+      "id": "quiz_cyber_l4_containment",
+      "title": {
+        "en": "اختبار: احتواء الحوادث",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cyber_l4_containment",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الهدف من الاحتواء؟",
+            "ar": "ما الهدف من الاحتواء؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تقليل انتشار الحادث وأثره",
+                "ar": "تقليل انتشار الحادث وأثره"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "حذف كل الأدلة فوراً",
+                "ar": "حذف كل الأدلة فوراً"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إيقاف النسخ الاحتياطية",
+                "ar": "إيقاف النسخ الاحتياطية"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تقليل انتشار الحادث وأثره",
+            "ar": "الإجابة الصحيحة: تقليل انتشار الحادث وأثره"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cyber_l4_containment"
+    },
+    {
+      "id": "quiz_cyber_l4_recovery",
+      "title": {
+        "en": "اختبار: التعافي بعد الحوادث",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cyber_l4_recovery",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الذي يجب التحقق منه قبل إعادة الخدمة؟",
+            "ar": "ما الذي يجب التحقق منه قبل إعادة الخدمة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "إزالة سبب الحادث وسلامة النظام",
+                "ar": "إزالة سبب الحادث وسلامة النظام"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "مجرد تشغيل الجهاز",
+                "ar": "مجرد تشغيل الجهاز"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إخفاء التنبيهات",
+                "ar": "إخفاء التنبيهات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "إزالة سبب الحادث وسلامة النظام",
+            "ar": "الإجابة الصحيحة: إزالة سبب الحادث وسلامة النظام"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cyber_l4_recovery"
+    },
+    {
+      "id": "quiz_cyber_l4_vulnerability_management",
+      "title": {
+        "en": "اختبار: إدارة الثغرات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cyber_l4_vulnerability_management",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الخطوة التي تؤكد نجاح إصلاح الثغرة؟",
+            "ar": "ما الخطوة التي تؤكد نجاح إصلاح الثغرة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "إعادة الفحص والتحقق",
+                "ar": "إعادة الفحص والتحقق"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "إغلاق التذكرة دون اختبار",
+                "ar": "إغلاق التذكرة دون اختبار"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إيقاف التسجيل",
+                "ar": "إيقاف التسجيل"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "إعادة الفحص والتحقق",
+            "ar": "الإجابة الصحيحة: إعادة الفحص والتحقق"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cyber_l4_vulnerability_management"
+    },
+    {
+      "id": "quiz_cyber_l4_awareness",
+      "title": {
+        "en": "اختبار: التوعية الأمنية",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cyber_l4_awareness",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما السلوك الذي ينبغي تشجيعه عند الاشتباه بحادث؟",
+            "ar": "ما السلوك الذي ينبغي تشجيعه عند الاشتباه بحادث؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "الإبلاغ المبكر عبر القناة المعتمدة",
+                "ar": "الإبلاغ المبكر عبر القناة المعتمدة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "حذف الرسالة وإخفاء الأمر",
+                "ar": "حذف الرسالة وإخفاء الأمر"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "مشاركة الرابط مع الجميع",
+                "ar": "مشاركة الرابط مع الجميع"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الإبلاغ المبكر عبر القناة المعتمدة",
+            "ar": "الإجابة الصحيحة: الإبلاغ المبكر عبر القناة المعتمدة"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cyber_l4_awareness"
+    },
+    {
+      "id": "cyber_final",
+      "title": {
+        "en": "final",
+        "ar": "الاختبار النهائي"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "مراقبة أمنية؟",
+            "ar": "مراقبة أمنية؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "SIEM",
+                "ar": "SIEM"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "Paint",
+                "ar": "Paint"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "SIEM",
+            "ar": "SIEM"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "cyber_l4"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/cybersecurity.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}
