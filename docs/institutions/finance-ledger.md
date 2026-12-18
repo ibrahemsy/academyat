@@ -1,0 +1,55 @@
+# Institution finance ledger
+
+## Scope and separation
+
+The institution ledger is separate from creator marketplace earnings, platform commissions, and creator payout requests. It records financial activity attributable to an institution and its linked academies. It does not calculate a platform commission or invent a settlement share.
+
+## Authorization
+
+The API requires an authenticated user with an active membership in an active institution. Only these institution roles can read or write finance data:
+
+- `institution_owner`
+- `institution_admin`
+- `institution_finance`
+
+`institution_academic_manager` and `institution_viewer` are denied. Every query is scoped by the institution ID in the route and rechecks membership server-side.
+
+## Ledger semantics
+
+- Amounts are integer minor units; the ISO-style three-letter currency code is stored on every entry.
+- Balances are returned separately for each currency. No foreign-exchange conversion is performed.
+- Ledger rows are append-only. Database triggers reject updates and deletes; corrections must be represented by a new compensating entry.
+- Supported entry types: `course_revenue`, `refund`, `expense`, `payout`, and `adjustment`.
+- Course revenue is recorded automatically when a course order transitions to `paid`, if its academy is linked to an institution at that moment.
+- Historical paid orders are intentionally not backfilled. Linking an academy today must not silently attribute its past receipts to a new institution.
+- Revenue entries record the order's full captured total. No platform commission, creator share, tax, or net settlement is inferred by this ledger.
+- Refund recording is accounting reconciliation after an external refund has already completed. The API does not call a payment provider or move funds. An external refund reference is required, and cumulative refunds cannot exceed the recorded course revenue.
+- Manual expense, payout, and adjustment entries require a unique idempotency key. Expense and payout entries are debit-only; adjustment entries may be debit or credit and require an explanatory description.
+
+## API
+
+### Read a ledger page
+
+`GET /api/v1/institutions/{institutionId}/finance/ledger?page=1&pageSize=25&currencyCode=USD`
+
+Returns a currency-separated net balance, paginated entries, and total entry count. `pageSize` is limited to 100.
+
+### Post an expense, payout, or adjustment
+
+`POST /api/v1/institutions/{institutionId}/finance/entries`
+
+Required fields: `entryType`, `direction`, `currencyCode`, `amountMinor`, `idempotencyKey`, and `description`. Optional fields: `externalReference`, `academyId`. If `academyId` is supplied, it must already be linked to the institution.
+
+### Record a completed refund
+
+`POST /api/v1/institutions/{institutionId}/finance/orders/{orderId}/refunds`
+
+Required fields: `currencyCode`, `amountMinor`, `idempotencyKey`, `description`, and `externalReference`. The reference identifies the refund already processed outside Academiyat. The API reconciles the institution ledger, course order status, payment-attempt status, payment event, and institution audit event transactionally.
+
+## Migration and verification
+
+Migration: `20261218_institution_finance_ledger.sql`.
+
+The migration creates an immutable ledger, tenant/date/currency indexes, a unique course-revenue source constraint, and an order-settlement trigger. Integration coverage verifies migration registration, the settlement trigger, role denial, tenant isolation, idempotent manual entries, refund ceilings, refund state transitions, currency-separated balances, and immutability.
+
+**Validation status:** source and tests have been added to the branch; the PostgreSQL integration test has not been executed yet. A passing build or deployment is not claimed.
