@@ -7,12 +7,14 @@ import 'package:http/http.dart' as http;
 import '../../core/api_config.dart';
 
 typedef EducatorCategoriesLoader = Future<List<Map<String, dynamic>>> Function();
+typedef EducatorCredentialFilePicker = Future<FilePickerResult?> Function();
 
 class EducatorCredentialsPage extends StatefulWidget {
   const EducatorCredentialsPage({
     this.loadProfile,
     this.loadCredentials,
     this.loadCategories,
+    this.pickCredentialFile,
     super.key,
   });
 
@@ -20,6 +22,7 @@ class EducatorCredentialsPage extends StatefulWidget {
   final Future<Map<String, dynamic>?> Function()? loadProfile;
   final Future<List<Map<String, dynamic>>> Function()? loadCredentials;
   final EducatorCategoriesLoader? loadCategories;
+  final EducatorCredentialFilePicker? pickCredentialFile;
 
   @override
   State<EducatorCredentialsPage> createState() => _EducatorCredentialsPageState();
@@ -552,11 +555,13 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
   Future<void> _chooseAndUpload() async {
     if (_uploading || _saving) return;
     try {
-      final result = await FilePicker.platform.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: const ['pdf'],
-        withData: true,
-      );
+      final result = widget.pickCredentialFile != null
+          ? await widget.pickCredentialFile!()
+          : await FilePicker.platform.pickFiles(
+              type: FileType.custom,
+              allowedExtensions: const ['pdf'],
+              withData: true,
+            );
       if (!mounted || result == null || result.files.isEmpty) return;
       final file = result.files.single;
       setState(() {
