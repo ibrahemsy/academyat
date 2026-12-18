@@ -36,6 +36,51 @@ http.Response _json(Object body, {int statusCode = 200}) => http.Response(
 
 void main() {
   group('OrdersService pagination', () {
+    test('clears expired session when learner order page returns unauthorized', () async {
+      final auth = _TrackingAuthService();
+      final service = OrdersService(
+        baseUrl: 'https://api.example.test',
+        auth: auth,
+        client: MockClient((_) async => _json({'error': 'unauthorized'}, statusCode: 401)),
+      );
+
+      await expectLater(
+        service.listMyOrdersPage(),
+        throwsA(isA<Exception>()),
+      );
+      expect(auth.clearCalls, 1);
+    });
+
+    test('clears expired session when learner order detail returns unauthorized', () async {
+      final auth = _TrackingAuthService();
+      final service = OrdersService(
+        baseUrl: 'https://api.example.test',
+        auth: auth,
+        client: MockClient((_) async => _json({'error': 'unauthorized'}, statusCode: 401)),
+      );
+
+      await expectLater(
+        service.getOrder('11111111-1111-4111-8111-111111111111'),
+        throwsA(isA<Exception>()),
+      );
+      expect(auth.clearCalls, 1);
+    });
+
+    test('clears expired session when academy order queue returns unauthorized', () async {
+      final auth = _TrackingAuthService();
+      final service = OrdersService(
+        baseUrl: 'https://api.example.test',
+        auth: auth,
+        client: MockClient((_) async => _json({'error': 'unauthorized'}, statusCode: 401)),
+      );
+
+      await expectLater(
+        service.listAcademyPendingOrders('academy-1'),
+        throwsA(isA<Exception>()),
+      );
+      expect(auth.clearCalls, 1);
+    });
+
   group('OrdersService paged learner history', () {
     test('returns the requested page and continuation flag', () async {
       final client = MockClient((request) async {
