@@ -81,6 +81,9 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
         if (decoded is! Map) throw const FormatException('صيغة المستوى غير صحيحة.');
         map = Map<String, dynamic>.from(decoded);
       }
+      // Do not mutate disposed controllers or draft objects when a slow load
+      // completes after the editor has been closed.
+      if (!mounted) return;
       _raw = map;
       for (final previous in _units) {
         previous.dispose();
