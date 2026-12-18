@@ -483,4 +483,60 @@ void main() {
     }
   });
 
+  testWidgets('finance role can open the institution ledger workspace', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: InstitutionDetailPage(
+        institutionId: '7b5e37f0-83e7-4d73-9b72-5f7e9dbb38e4',
+        institutionName: 'مؤسسة الشمال',
+        role: 'institution_finance',
+        legalName: 'North Academy Group Ltd',
+        displayName: {'ar': 'مؤسسة الشمال'},
+        loadOverviewReport: () async => {
+          'academyCount': 0,
+          'activeLearnerCount': 0,
+          'activeInstructorCount': 0,
+          'activeEnrollmentCount': 0,
+          'completedEnrollmentCount': 0,
+        },
+        loadMembers: () async => <Map<String, dynamic>>[],
+        loadAcademies: () async => <Map<String, dynamic>>[],
+        buildFinanceWorkspace: () => const Scaffold(
+          body: Center(child: Text('Finance test workspace')),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('السجل المالي للمؤسسة'), findsOneWidget);
+    await tester.tap(find.text('السجل المالي للمؤسسة'));
+    await tester.pumpAndSettle();
+    expect(find.text('Finance test workspace'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('academic manager does not see the institution finance entry point', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: InstitutionDetailPage(
+        institutionId: '7b5e37f0-83e7-4d73-9b72-5f7e9dbb38e4',
+        institutionName: 'مؤسسة الشمال',
+        role: 'institution_academic_manager',
+        legalName: 'North Academy Group Ltd',
+        displayName: {'ar': 'مؤسسة الشمال'},
+        loadOverviewReport: () async => {
+          'academyCount': 0,
+          'activeLearnerCount': 0,
+          'activeInstructorCount': 0,
+          'activeEnrollmentCount': 0,
+          'completedEnrollmentCount': 0,
+        },
+        loadMembers: () async => <Map<String, dynamic>>[],
+        loadAcademies: () async => <Map<String, dynamic>>[],
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('السجل المالي للمؤسسة'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
 }
