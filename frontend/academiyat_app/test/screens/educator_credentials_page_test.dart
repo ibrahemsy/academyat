@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:typed_data';
+import 'package:file_picker/file_picker.dart';
 import 'package:academiyat_app/screens/instructor/educator_credentials_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -113,5 +116,50 @@ void main() {
     expect(attempts, 2);
     expect(find.text('لا توجد اعتمادات مسجلة حتى الآن.'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('ignores a credential file picker result after leaving the page',
+      (tester) async {
+    final pending = Completer<FilePickerResult?>();
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Builder(
+          builder: (context) => ElevatedButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => EducatorCredentialsPage(
+                  loadProfile: () async => {'displayName': 'مدرس تجريبي'},
+                  loadCredentials: () async => [],
+                  loadCategories: () async => [],
+                  pickCredentialFile: () => pending.future,
+                ),
+              ),
+            ),
+            child: const Text('فتح الملف المهني'),
+          ),
+        ),
+      ),
+    ));
+
+    await tester.tap(find.text('فتح الملف المهني'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('اختيار مستند PDF ورفعه'));
+    await tester.pump();
+
+    await tester.pageBack();
+    await tester.pump();
+
+    pending.complete(FilePickerResult(files: [
+      PlatformFile(
+        name: 'proof.pdf',
+        size: 1,
+        bytes: Uint8List.fromList([1]),
+      ),
+    ]));
+    await tester.pump();
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('مدرس تجريبي'), findsNothing);
   });
 }
