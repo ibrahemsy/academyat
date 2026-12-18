@@ -44,6 +44,20 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
     });
   }
 
+  Future<void> _togglePlayback() async {
+    if (!mounted || !_controller.value.isInitialized) return;
+    try {
+      if (_controller.value.isPlaying) {
+        await _controller.pause();
+      } else {
+        await _controller.play();
+      }
+      if (mounted) setState(() {});
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString());
+    }
+  }
+
   @override
   void dispose() {
     _controller.dispose();
@@ -116,15 +130,8 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
                   icon: Icon(
                     _controller.value.isPlaying ? Icons.pause_circle : Icons.play_circle,
                   ),
-                  onPressed: () {
-                    setState(() {
-                      if (_controller.value.isPlaying) {
-                        _controller.pause();
-                      } else {
-                        _controller.play();
-                      }
-                    });
-                  },
+                  tooltip: _controller.value.isPlaying ? 'إيقاف مؤقت' : 'متابعة التشغيل',
+                  onPressed: _togglePlayback,
                 ),
               ],
             );
