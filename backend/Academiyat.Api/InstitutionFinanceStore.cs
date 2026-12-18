@@ -698,26 +698,6 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
     }
 
     private static async Task<bool> HasFinanceAccessAsync(
-        NpgsqlConnection connection, Guid actorUserId, Guid institutionId,
-        CancellationToken cancellationToken)
-    {
-        await using var command = new NpgsqlCommand("""
-            SELECT EXISTS (
-                SELECT 1
-                FROM public.institutions i
-                JOIN public.institution_memberships m ON m.institution_id = i.id
-                JOIN public.academy_users u ON u.id = m.user_id AND u.is_active = true
-                WHERE i.id = @institution_id AND i.status = 'active'
-                  AND m.user_id = @actor_id AND m.status = 'active'
-                  AND m.role IN ('institution_owner', 'institution_admin', 'institution_finance')
-            );
-            """, connection);
-        command.Parameters.AddWithValue("institution_id", institutionId);
-        command.Parameters.AddWithValue("actor_id", actorUserId);
-        return (bool)(await command.ExecuteScalarAsync(cancellationToken) ?? false);
-    }
-
-    private static async Task<bool> HasFinanceAccessAsync(
         NpgsqlConnection connection, NpgsqlTransaction transaction,
         Guid actorUserId, Guid institutionId, CancellationToken cancellationToken)
     {
