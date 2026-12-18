@@ -148,6 +148,76 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
             institutionId, page, pageSize, totalEntries, balances, entries);
     }
 
+    public async Task<(IReadOnlyList<InstitutionFinanceLedgerEntry>? Entries, string? Error)> ExportLedgerAsync(
+        Guid actorUserId, Guid institutionId, string? currencyCode,
+        DateTimeOffset? fromUtc, DateTimeOffset? toUtc,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return (null, "database_unavailable");
+        currencyCode = string.IsNullOrWhiteSpace(currencyCode)
+            ? null : currencyCode.Trim().ToUpperInvariant();
+        if (currencyCode is not null && !Regex.IsMatch(currencyCode, "^[A-Z]{3}$"))
+            return (null, "invalid_currency_code");
+        if (fromUtc.HasValue && toUtc.HasValue && toUtc.Value <= fromUtc.Value)
+            return (null, "invalid_date_range");
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        if (!await HasFinanceAccessAsync(
+            connection, transaction, actorUserId, institutionId, cancellationToken))
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            return (null, "institution_finance_forbidden");
+        }
+
+        var entries = new List<InstitutionFinanceLedgerEntry>();
+        await using (var command = new NpgsqlCommand("""
+            SELECT e.id, e.account_id, a.account_key, a.account_name,
+                   e.academy_id, e.source_order_id, e.entry_type, e.direction,
+                   e.currency_code, e.amount_minor, e.description, e.external_reference,
+                   e.actor_user_id, e.created_at, e.status, e.reversal_of_entry_id
+            FROM public.institution_finance_ledger_entries_with_status e
+            JOIN public.institution_finance_accounts a
+              ON a.institution_id = e.institution_id AND a.id = e.account_id
+            WHERE e.institution_id = @institution_id
+              AND (@currency IS NULL OR e.currency_code = @currency)
+              AND (@from_utc IS NULL OR e.created_at >= @from_utc)
+              AND (@to_utc IS NULL OR e.created_at < @to_utc)
+            ORDER BY e.created_at DESC, e.id DESC
+            LIMIT 10001;
+            """, connection, transaction))
+        {
+            command.Parameters.AddWithValue("institution_id", institutionId);
+            command.Parameters.AddWithValue("currency", (object?)currencyCode ?? DBNull.Value);
+            command.Parameters.AddWithValue("from_utc", (object?)fromUtc ?? DBNull.Value);
+            command.Parameters.AddWithValue("to_utc", (object?)toUtc ?? DBNull.Value);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                entries.Add(new InstitutionFinanceLedgerEntry(
+                    reader.GetGuid(0), reader.GetGuid(1), reader.GetString(2), reader.GetString(3),
+                    reader.IsDBNull(4) ? null : reader.GetString(4),
+                    reader.IsDBNull(5) ? null : reader.GetGuid(5),
+                    reader.GetString(6), reader.GetString(7), reader.GetString(8).Trim(),
+                    reader.GetInt64(9), reader.GetString(10),
+                    reader.IsDBNull(11) ? null : reader.GetString(11),
+                    reader.IsDBNull(12) ? null : reader.GetGuid(12),
+                    reader.GetString(14),
+                    reader.IsDBNull(15) ? null : reader.GetGuid(15),
+                    new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(13), DateTimeKind.Utc))));
+            }
+        }
+
+        if (entries.Count > 10000)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            return (null, "export_limit_exceeded");
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+        return (entries, null);
+    }
+
     public async Task<(Guid? EntryId, string? Error)> CreateManualEntryAsync(
         Guid actorUserId, Guid institutionId, string entryType, string direction,
         string currencyCode, long amountMinor, string idempotencyKey,
