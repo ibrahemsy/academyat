@@ -1346,6 +1346,8 @@ public sealed class PostgresFactAttribute : FactAttribute
             Assert.Equal(1L, ledger.TotalEntries);
             Assert.Single(ledger.Entries);
             Assert.Equal("course_revenue", ledger.Entries[0].EntryType);
+            Assert.Equal("course_revenue", ledger.Entries[0].AccountKey);
+            Assert.Equal("Course revenue", ledger.Entries[0].AccountName);
             Assert.Equal(10000L, ledger.Entries[0].AmountMinor);
 
             var adminLedger = await finance.GetLedgerAsync(
