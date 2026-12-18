@@ -47,7 +47,7 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
     _initialized = controller.initialize().then((_) {
       // The user may leave the player while the platform is still preparing
       // the media. Never issue play() against a disposed controller.
-      if (!mounted) return;
+      if (!mounted) return Future<void>.value();
       setState(() {});
       return controller.play();
     }).catchError((Object e) {
