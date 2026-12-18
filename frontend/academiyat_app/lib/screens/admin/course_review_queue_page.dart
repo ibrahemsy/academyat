@@ -19,6 +19,7 @@ class _CourseReviewQueuePageState extends State<CourseReviewQueuePage> {
   final _auth = AuthService();
   late Future<List<Map<String, dynamic>>> _future;
   bool _busy = false;
+  bool _reviewDialogOpen = false;
   String? _message;
   bool _error = false;
 
@@ -71,7 +72,8 @@ class _CourseReviewQueuePageState extends State<CourseReviewQueuePage> {
   }
 
   Future<void> _review(Map<String, dynamic> course, String decision) async {
-    if (_busy || !mounted) return;
+    if (_busy || _reviewDialogOpen || !mounted) return;
+    setState(() => _reviewDialogOpen = true);
     final academyId = course['academyId']?.toString() ?? '';
     final courseId = course['id']?.toString() ?? '';
     if (academyId.isEmpty || courseId.isEmpty) return;
@@ -111,7 +113,12 @@ class _CourseReviewQueuePageState extends State<CourseReviewQueuePage> {
         ),
       ),
     );
-    if (confirmed != true || !mounted) {
+    if (!mounted) {
+      notes.dispose();
+      return;
+    }
+    setState(() => _reviewDialogOpen = false);
+    if (confirmed != true || _busy) {
       notes.dispose();
       return;
     }
@@ -198,7 +205,7 @@ class _CourseReviewQueuePageState extends State<CourseReviewQueuePage> {
           actions: [
             IconButton(
               tooltip: 'تحديث',
-              onPressed: _busy ? null : () => setState(() => _future = _load()),
+              onPressed: (_busy || _reviewDialogOpen) ? null : () => setState(() => _future = _load()),
               icon: const Icon(Icons.refresh),
             ),
           ],
@@ -272,12 +279,12 @@ class _CourseReviewQueuePageState extends State<CourseReviewQueuePage> {
                                       spacing: 8,
                                       children: [
                                         FilledButton.icon(
-                                          onPressed: _busy ? null : () => _review(course, 'approve'),
+                                          onPressed: (_busy || _reviewDialogOpen) ? null : () => _review(course, 'approve'),
                                           icon: const Icon(Icons.check),
                                           label: const Text('اعتماد'),
                                         ),
                                         OutlinedButton.icon(
-                                          onPressed: _busy ? null : () => _review(course, 'reject'),
+                                          onPressed: (_busy || _reviewDialogOpen) ? null : () => _review(course, 'reject'),
                                           icon: const Icon(Icons.close),
                                           label: const Text('رفض'),
                                         ),
