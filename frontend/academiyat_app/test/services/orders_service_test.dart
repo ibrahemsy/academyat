@@ -51,6 +51,22 @@ void main() {
       expect(auth.clearCalls, 1);
     });
 
+
+    test('clears expired session when full learner history returns unauthorized', () async {
+      final auth = _TrackingAuthService();
+      final service = OrdersService(
+        baseUrl: 'https://api.example.test',
+        auth: auth,
+        client: MockClient((_) async => _json({'error': 'unauthorized'}, statusCode: 401)),
+      );
+
+      await expectLater(
+        service.listMyOrders(),
+        throwsA(isA<Exception>()),
+      );
+      expect(auth.clearCalls, 1);
+    });
+
     test('clears expired session when learner order detail returns unauthorized', () async {
       final auth = _TrackingAuthService();
       final service = OrdersService(
