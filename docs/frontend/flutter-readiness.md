@@ -217,3 +217,11 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 
 - The course-review queue now stops loading after disposal during access-token retrieval. Review confirmation returns safely when the page has been disposed, and the review action checks mounting after token retrieval and after fetching the current course version. HTTP 401 from the detail GET now clears the expired token before reporting the session expiry.
 - Source changes are committed; no Flutter tests or platform builds have been run.
+
+
+## Academy membership and invitation lifecycle
+
+- Fixed the invitation-section refresh action: it previously assigned the members loader to the invitations future; it now reloads invitations through `_loadInvitations()`.
+- Added mounted checks after asynchronous access-token retrieval across membership loading and invitation/member write workflows, preventing follow-up requests after the page is disposed.
+- Added a widget regression asserting that refreshing invitations increments only the invitation loader and does not reload members.
+- The regression is committed but **not executed**. Flutter formatter, analyzer, full widget tests, and platform builds remain outstanding.
