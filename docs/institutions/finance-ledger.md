@@ -35,6 +35,12 @@ The API requires an authenticated user with an active membership in an active in
 
 Returns a currency-separated net balance, paginated entries, and total entry count. `pageSize` is limited to 100. Optional `currencyCode` filters the entry list; optional ISO-8601 `fromUtc` and `toUtc` filter the date range, with `toUtc` exclusive. Currency balances remain separated and are calculated over the selected date range.
 
+### Export a statement
+
+`GET /api/v1/institutions/{institutionId}/finance/ledger/export`
+
+Accepts the same optional `currencyCode`, `fromUtc`, and exclusive `toUtc` filters as the ledger list. Returns a UTF-8 CSV statement with account, amount, source, reversal, and timestamp fields. Export is limited to 10,000 rows per request; narrow the date or currency filters for larger histories. The endpoint uses the same active institution finance role checks.
+
 ### Post an expense, payout, or adjustment
 
 `POST /api/v1/institutions/{institutionId}/finance/entries`
