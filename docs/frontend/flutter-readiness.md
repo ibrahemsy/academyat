@@ -118,3 +118,5 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 - The assessment result now displays earned score against maximum score and the backend pass/fail outcome, while remaining compatible with response variants that omit one of those optional fields.
 - Added injectable submission handling and widget regressions for normalized answer serialization, successful pass results, unsuccessful results, and locking a successfully submitted attempt.
 - Tests are committed but not executed; API integration and actual grading still require runtime verification.
+
+- Content editor loading now checks widget mounting before touching text controllers or calling setState after an asynchronous load; added a regression for navigating away while the load is pending. This widget test is committed but unexecuted.
