@@ -631,6 +631,25 @@ public sealed class SqlMigrationIntegrationTests
             var ownerInstitutions = await institutions.ListForUserAsync(ownerId, CancellationToken.None);
             Assert.Contains(ownerInstitutions, item => item.InstitutionId == first.Id);
             Assert.DoesNotContain(ownerInstitutions, item => item.InstitutionId == second.Id);
+            await using (var disableMembershipActorConnection = await dataSource.OpenConnectionAsync())
+            await using (var disableMembershipActor = new NpgsqlCommand(
+                "UPDATE public.academy_users SET is_active = false WHERE id = @user_id;",
+                disableMembershipActorConnection))
+            {
+                disableMembershipActor.Parameters.AddWithValue("user_id", ownerId);
+                Assert.Equal(1, await disableMembershipActor.ExecuteNonQueryAsync());
+            }
+            Assert.Empty(await institutions.ListForUserAsync(ownerId, CancellationToken.None));
+            Assert.Null(await institutions.ListMembersAsync(
+                ownerId, first.Id!.Value, CancellationToken.None));
+            await using (var enableMembershipActorConnection = await dataSource.OpenConnectionAsync())
+            await using (var enableMembershipActor = new NpgsqlCommand(
+                "UPDATE public.academy_users SET is_active = true WHERE id = @user_id;",
+                enableMembershipActorConnection))
+            {
+                enableMembershipActor.Parameters.AddWithValue("user_id", ownerId);
+                Assert.Equal(1, await enableMembershipActor.ExecuteNonQueryAsync());
+            }
 
             Assert.Equal("institution_forbidden", await institutions.UpdateProfileAsync(
                 actorId, first.Id!.Value, "Unauthorized edit",
