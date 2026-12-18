@@ -317,3 +317,12 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 - Tests are committed but **not executed**. No Flutter format/analyze/test or platform build success is claimed. The in-flight coalescing guard is per service instance; backend idempotency remains the cross-instance/server-side protection.
 
 MediaService now accepts an optional HTTP client for deterministic tests. Both private credential uploads and media stream-access requests clear expired local credentials on HTTP 401 before parsing a response body. Added two tests using malformed unauthorized responses (upload and stream access). These tests are committed but **not executed**.
+
+
+## Catalogue offline-cache reliability (2026-12-19)
+
+- `CatalogueService` now accepts an optional HTTP client for deterministic network tests.
+- A successful live catalogue response is returned even if persisting its offline snapshot fails; cache-write failure no longer incorrectly triggers stale-cache fallback in place of fresh server data.
+- `CatalogueCache` accepts optional read/write adapters so secure-storage behavior can be tested without platform plugins.
+- Added five service regressions: live-data preservation on cache-write failure, fallback after network failure, respecting `allowCacheFallback: false`, fallback on malformed server payload, and surfacing cache-read failures rather than fabricating an empty catalogue.
+- Tests are committed but **not executed**. Flutter format/analyze/test and platform builds remain outstanding.
