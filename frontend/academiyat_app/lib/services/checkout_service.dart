@@ -9,13 +9,47 @@ import '../models/pricing.dart';
 import 'auth_service.dart';
 
 class CheckoutService {
-  CheckoutService({this.baseUrl, FlutterSecureStorage? storage, AuthService? auth})
-      : _storage = storage ?? const FlutterSecureStorage(),
-        _auth = auth ?? AuthService();
+  CheckoutService({
+    this.baseUrl,
+    FlutterSecureStorage? storage,
+    AuthService? auth,
+    http.Client? client,
+    Future<String?> Function(String key)? readStoredValue,
+    Future<void> Function(String key, String value)? writeStoredValue,
+    Future<void> Function(String key)? deleteStoredValue,
+  })  : _storage = storage ?? const FlutterSecureStorage(),
+        _auth = auth ?? AuthService(),
+        _client = client,
+        _readStoredValue = readStoredValue,
+        _writeStoredValue = writeStoredValue,
+        _deleteStoredValue = deleteStoredValue;
 
   final String? baseUrl;
   final FlutterSecureStorage _storage;
   final AuthService _auth;
+  final http.Client? _client;
+  final Future<String?> Function(String key)? _readStoredValue;
+  final Future<void> Function(String key, String value)? _writeStoredValue;
+  final Future<void> Function(String key)? _deleteStoredValue;
+  final Map<String, Future<Map<String, dynamic>>> _manualPaymentInFlight = {};
+  final Map<String, String> _manualPaymentSignatures = {};
+
+  Future<String?> _read(String key) =>
+      _readStoredValue?.call(key) ?? _storage.read(key: key);
+
+  Future<void> _write(String key, String value) =>
+      _writeStoredValue?.call(key, value) ?? _storage.write(key: key, value: value);
+
+  Future<void> _delete(String key) =>
+      _deleteStoredValue?.call(key) ?? _storage.delete(key: key);
+
+  Future<http.Response> _post(
+    Uri uri, {
+    Map<String, String>? headers,
+    Object? body,
+  }) =>
+      _client?.post(uri, headers: headers, body: body) ??
+      http.post(uri, headers: headers, body: body);
 
   String get _base => baseUrl ?? apiBaseUrl;
 
@@ -25,6 +59,43 @@ class CheckoutService {
   Future<String?> _token() => _auth.ensureAccessToken();
 
   Future<Map<String, dynamic>> requestManualPayment({
+    required String academyId,
+    required String courseId,
+    required String method,
+    required String evidence,
+  }) {
+    final normalizedAcademyId = academyId.trim();
+    final normalizedCourseId = courseId.trim();
+    final key = _requestKey(normalizedAcademyId, normalizedCourseId);
+    final signature = jsonEncode([method.trim(), evidence.trim()]);
+    final active = _manualPaymentInFlight[key];
+    if (active != null) {
+      if (_manualPaymentSignatures[key] != signature) {
+        return Future<Map<String, dynamic>>.error(
+          Exception('يوجد طلب دفع جارٍ لهذه الدورة ببيانات مختلفة. انتظر اكتماله قبل تغيير طريقة الدفع أو المرجع.'),
+        );
+      }
+      return active;
+    }
+
+    late final Future<Map<String, dynamic>> operation;
+    operation = _requestManualPayment(
+      academyId: academyId,
+      courseId: courseId,
+      method: method,
+      evidence: evidence,
+    ).whenComplete(() {
+      if (identical(_manualPaymentInFlight[key], operation)) {
+        _manualPaymentInFlight.remove(key);
+        _manualPaymentSignatures.remove(key);
+      }
+    });
+    _manualPaymentSignatures[key] = signature;
+    _manualPaymentInFlight[key] = operation;
+    return operation;
+  }
+
+  Future<Map<String, dynamic>> _requestManualPayment({
     required String academyId,
     required String courseId,
     required String method,
@@ -58,7 +129,7 @@ class CheckoutService {
     }
 
     final storageKey = _requestKey(normalizedAcademyId, normalizedCourseId);
-    final previousJson = await _storage.read(key: storageKey);
+    final previousJson = await _read(storageKey);
     Map<String, dynamic>? previous;
     if (previousJson != null) {
       try {
@@ -83,17 +154,16 @@ class CheckoutService {
         ? previous!['idempotencyKey'].toString()
         : List.generate(32, (_) => random.nextInt(16).toRadixString(16)).join();
 
-    await _storage.write(
-      key: storageKey,
-      value: jsonEncode({
+    await _write(
+      storageKey,
+      jsonEncode({
         'method': normalizedMethod,
         'evidence': normalizedEvidence,
         'idempotencyKey': idempotencyKey,
       }),
     );
 
-    final response = await http
-        .post(
+    final response = await _post(
           Uri.parse('$_base/api/v1/learning/checkout/manual'),
           headers: {
             'Content-Type': 'application/json',
@@ -120,6 +190,9 @@ class CheckoutService {
       );
     }
 
+    if (response.statusCode == 401) {
+      await _auth.clearToken();
+    }
     if (response.statusCode != 200 && response.statusCode != 201) {
       final code = body is Map ? body['code']?.toString() : null;
       final message = switch (code) {
@@ -171,7 +244,7 @@ class CheckoutService {
     }
 
     // Keep the idempotency key until the server's success contract is verified.
-    await _storage.delete(key: storageKey);
+    await _delete(storageKey);
     return Map<String, dynamic>.from(body);
   }
 
@@ -195,8 +268,7 @@ class CheckoutService {
       throw Exception('سجّل الدخول أولاً للتسجيل في الدورة.');
     }
 
-    final response = await http
-        .post(
+    final response = await _post(
           Uri.parse('$_base/api/v1/learning/enrollments'),
           headers: {
             'Content-Type': 'application/json',
