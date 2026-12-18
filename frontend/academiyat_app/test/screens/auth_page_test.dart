@@ -5,9 +5,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _FakeAuthService extends AuthService {
-  _FakeAuthService({this.loginError});
+  _FakeAuthService({this.loginError, this.requireEmailVerification = false});
 
   final String? loginError;
+  final bool requireEmailVerification;
   String? loggedInEmail;
   String? registeredEmail;
   String? registeredName;
@@ -37,7 +38,13 @@ class _FakeAuthService extends AuthService {
     registeredEmail = email.trim();
     registeredName = displayName.trim();
     registeredAcademy = academyId;
-    return {'accessToken': 'test-token'};
+    return requireEmailVerification
+        ? {
+            'emailVerificationRequired': true,
+            'membershipStatus': 'active',
+            'message': 'تأكيد البريد مطلوب.',
+          }
+        : {'accessToken': 'test-token'};
   }
 
   @override
@@ -182,6 +189,28 @@ void main() {
     expect(service.registeredEmail, 'new@example.com');
     expect(service.registeredName, 'متعلم جديد');
     expect(service.registeredAcademy, 'academy-1');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('registration requiring email verification opens confirmation screen',
+      (tester) async {
+    final service = _FakeAuthService(requireEmailVerification: true);
+    await _openAuthPage(tester, service);
+
+    await tester.tap(find.text('إنشاء حساب أو الانضمام لأكاديمية'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(0), 'new@example.com');
+    await tester.enterText(find.byType(TextField).at(1), 'متعلم جديد');
+    await tester.enterText(find.byType(TextField).at(2), 'academy-1');
+    await tester.enterText(find.byType(TextField).at(3), 'StrongPassword123!');
+    await tester.tap(find.text('إنشاء الحساب'));
+    await tester.pumpAndSettle();
+
+    expect(service.registeredEmail, 'new@example.com');
+    expect(find.text('تأكيد البريد الإلكتروني'), findsOneWidget);
+    expect(find.text('فعّل حساب MY ACADEMY'), findsOneWidget);
+    expect(tester.widget<TextField>(find.byType(TextField).first).controller?.text,
+        'new@example.com');
     expect(tester.takeException(), isNull);
   });
 
