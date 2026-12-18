@@ -518,3 +518,11 @@ Transfer handover final synchronization: the reviewed PR head before this synchr
 - أضفت ملف اختبار مستقل لمشغل الفيديو بثلاث حالات URL غير صالح. بذلك أصبح لكل ملف شاشة من جرد الشاشات الـ45 ملف اختبار مباشر بالاسم، مع ملاحظة أن ذلك لا يثبت تغطية كل حالات كل شاشة.
 - commits: `1a18f37f51bd56d29b1b8801f45cffdc2f9dcb9a`, `6c8b815ce315256f5f418076f047317d5bf59b47`, `91453341ed7cbc076f8532ffc4d92c5b729c0f03`, `4fd88c9c84e1953661b07be0f540ce657131f95c`, `a824e6b205a3fbeab1aed59097033b8c39b6c43d`, `da58d66da00ef71a486ab89ba7fc57031182a1d2`.
 - لم يتم تشغيل الاختبارات أو dart format/flutter analyze أو بناء أي منصة؛ يلزم تنفيذها قبل إعلان الجاهزية.
+## 23. حماية عارض PDF الخارجي — 2026-12-18
+
+- تمت مراجعة \`PdfViewerPage\` ومسار استدعائه من \`LevelDetailPage\` مع عقد نقطة الوصول إلى الوسائط في \`backend/Academiyat.Api/Program.cs\`.
+- أصبح عارض PDF يقبل فقط HTTPS مع مضيف صالح ودون user-info، ويرفض HTTP والروابط المشوهة قبل استدعاء \`url_launcher\`. كما أضيفت حراسة \`mounted\` للفتح التلقائي بعد الإطار الأول وحارس يمنع تكرار الفتح أثناء وجود عملية جارية.
+- أضيفت حالتا Widget regression: رفض HTTP ورفض الرابط الذي لا يحتوي مضيفاً، مع التأكد من عدم استدعاء external opener.
+- تأكدت من تصميم الخادم الحالي: رابط PDF stream يتضمن query capability قصيرة العمر لدعم عارض النظام الخارجي الذي لا يستطيع إرسال Authorization header؛ أما الفيديو فيستخدم Authorization header. لا يتم تسجيل الرمز في التطبيق أو إعادة تركيبه يدوياً.
+- commits: \`9fcf89c3e728a5527b299130cef277cd317a60bb\` (التحصين) و\`c11c00cc4510a57694ed429dd108ef3b18f4a28a\` (اختبارات PDF).
+- **حالة التحقق:** مراجعة مصدرية وتعديلات واختبارات مضافة فقط. لم يتم تشغيل \`dart format\` أو \`flutter analyze\` أو Flutter tests أو فتح PDF على جهاز فعلي؛ لا يوجد ادعاء نجاح اختبار أو بناء.
