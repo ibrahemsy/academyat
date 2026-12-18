@@ -272,15 +272,22 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
 
         string academyId;
         long orderTotal;
+        long recognizedRevenue;
         string orderCurrency;
         await using (var order = new NpgsqlCommand("""
-            SELECT o.academy_id, o.total_minor, o.currency_code
+            SELECT o.academy_id, o.total_minor, o.currency_code, revenue.amount_minor
             FROM public.marketplace_course_orders o
+            JOIN public.institution_finance_ledger_entries revenue
+              ON revenue.source_order_id = o.id
+             AND revenue.institution_id = @institution_id
+             AND revenue.entry_type = 'course_revenue'
+             AND revenue.direction = 'credit'
             WHERE o.id = @order_id
               AND o.status IN ('paid', 'partially_refunded')
-            FOR UPDATE OF o;
+            FOR UPDATE OF o, revenue;
             """, connection, transaction))
         {
+            order.Parameters.AddWithValue("institution_id", institutionId);
             order.Parameters.AddWithValue("order_id", orderId);
             await using var reader = await order.ExecuteReaderAsync(cancellationToken);
             if (!await reader.ReadAsync(cancellationToken))
@@ -291,30 +298,13 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
             academyId = reader.GetString(0);
             orderTotal = reader.GetInt64(1);
             orderCurrency = reader.GetString(2).Trim();
+            recognizedRevenue = reader.GetInt64(3);
         }
 
         if (orderCurrency != currencyCode)
         {
             await transaction.RollbackAsync(cancellationToken);
             return (null, "refund_currency_mismatch");
-        }
-
-        long recognizedRevenue;
-        await using (var revenue = new NpgsqlCommand("""
-            SELECT amount_minor FROM public.institution_finance_ledger_entries
-            WHERE institution_id = @institution_id AND source_order_id = @order_id
-              AND entry_type = 'course_revenue' AND direction = 'credit';
-            """, connection, transaction))
-        {
-            revenue.Parameters.AddWithValue("institution_id", institutionId);
-            revenue.Parameters.AddWithValue("order_id", orderId);
-            var value = await revenue.ExecuteScalarAsync(cancellationToken);
-            if (value is null || value is DBNull)
-            {
-                await transaction.RollbackAsync(cancellationToken);
-                return (null, "institution_revenue_not_recorded");
-            }
-            recognizedRevenue = Convert.ToInt64(value);
         }
 
         long alreadyRefunded;
