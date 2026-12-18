@@ -329,6 +329,7 @@ public sealed class InstitutionStore : IAsyncDisposable
                 SELECT 1
                 FROM public.institution_memberships m
                 JOIN public.institutions i ON i.id = m.institution_id
+                JOIN public.academy_users u ON u.id = m.user_id AND u.is_active = true
                 WHERE m.user_id = @user_id
                   AND m.institution_id = @institution_id
                   AND m.status = 'active'
@@ -505,6 +506,7 @@ public sealed class InstitutionStore : IAsyncDisposable
                 SELECT 1
                 FROM public.institution_memberships m
                 JOIN public.institutions i ON i.id = m.institution_id
+                JOIN public.academy_users u ON u.id = m.user_id AND u.is_active = true
                 WHERE m.user_id = @user_id
                   AND m.institution_id = @institution_id
                   AND m.status = 'active'
@@ -583,6 +585,7 @@ public sealed class InstitutionStore : IAsyncDisposable
                 SELECT 1
                 FROM public.institution_memberships m
                 JOIN public.institutions i ON i.id = m.institution_id
+                JOIN public.academy_users u ON u.id = m.user_id AND u.is_active = true
                 WHERE m.user_id = @user_id
                   AND m.institution_id = @institution_id
                   AND m.status = 'active'
@@ -656,6 +659,7 @@ public sealed class InstitutionStore : IAsyncDisposable
                 SELECT 1
                 FROM public.institution_memberships m
                 JOIN public.institutions i ON i.id = m.institution_id
+                JOIN public.academy_users u ON u.id = m.user_id AND u.is_active = true
                 WHERE m.user_id = @user_id
                   AND m.institution_id = @institution_id
                   AND m.status = 'active'
@@ -737,6 +741,7 @@ public sealed class InstitutionStore : IAsyncDisposable
                 SELECT 1
                 FROM public.institution_memberships m
                 JOIN public.institutions i ON i.id = m.institution_id
+                JOIN public.academy_users u ON u.id = m.user_id AND u.is_active = true
                 WHERE m.user_id = @user_id
                   AND m.institution_id = @institution_id
                   AND m.status = 'active'
@@ -831,6 +836,7 @@ public sealed class InstitutionStore : IAsyncDisposable
                 SELECT 1
                 FROM public.institution_memberships m
                 JOIN public.institutions i ON i.id = m.institution_id
+                JOIN public.academy_users u ON u.id = m.user_id AND u.is_active = true
                 WHERE m.user_id = @user_id
                   AND m.institution_id = @institution_id
                   AND m.status = 'active'
