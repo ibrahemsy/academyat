@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:http/http.dart' as http;
 import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
@@ -21,6 +22,7 @@ typedef InstitutionFinanceEntryReverser = Future<void> Function(
   String entryId,
   Map<String, dynamic> request,
 );
+typedef InstitutionFinanceExporter = Future<void> Function();
 
 class InstitutionFinancePage extends StatefulWidget {
   const InstitutionFinancePage({
@@ -31,6 +33,7 @@ class InstitutionFinancePage extends StatefulWidget {
     this.createEntry,
     this.recordRefund,
     this.reverseEntry,
+    this.exportStatement,
     this.httpClient,
     this.loadAccessToken,
     super.key,
@@ -43,6 +46,7 @@ class InstitutionFinancePage extends StatefulWidget {
   final InstitutionFinanceEntryCreator? createEntry;
   final InstitutionRefundRecorder? recordRefund;
   final InstitutionFinanceEntryReverser? reverseEntry;
+  final InstitutionFinanceExporter? exportStatement;
   final http.Client? httpClient;
   final Future<String?> Function()? loadAccessToken;
 
@@ -133,6 +137,45 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
     final decoded = jsonDecode(utf8.decode(response.bodyBytes));
     if (decoded is! Map) throw const FormatException('صيغة السجل المالي غير صحيحة.');
     return Map<String, dynamic>.from(decoded);
+  }
+
+  Future<void> _exportStatement() async {
+    if (widget.exportStatement != null) {
+      await widget.exportStatement!();
+      return;
+    }
+    final token = await _token();
+    final uri = Uri.parse(
+      '$apiBaseUrl/api/v1/institutions/${widget.institutionId}/finance/ledger/export',
+    ).replace(queryParameters: {
+      if (_currency != null) 'currencyCode': _currency!,
+      if (_fromUtc != null) 'fromUtc': _fromUtc!.toIso8601String(),
+      if (_toUtcExclusive != null) 'toUtc': _toUtcExclusive!.toIso8601String(),
+    });
+    final response = await _request((client) => client.get(
+      uri,
+      headers: {'Authorization': 'Bearer $token'},
+    ));
+    if (response.statusCode == 401) {
+      await _auth.clearToken();
+      throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+    }
+    if (response.statusCode == 403) throw Exception('لا تملك صلاحية تصدير مالية المؤسسة.');
+    if (response.statusCode == 413) throw Exception('التقرير يتجاوز حد 10,000 قيد؛ استخدم فلاتر التاريخ أو العملة.');
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تصدير السجل المالي (HTTP ${response.statusCode}).');
+    }
+    final savedPath = await FilePicker.platform.saveFile(
+      dialogTitle: 'حفظ كشف مالية المؤسسة',
+      fileName: 'institution-finance-${widget.institutionId}.csv',
+      type: FileType.custom,
+      allowedExtensions: const ['csv'],
+      bytes: response.bodyBytes,
+    );
+    if (savedPath == null || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('تم حفظ كشف المالية: $savedPath')),
+    );
   }
 
   Future<void> _createEntry(Map<String, dynamic> request) async {
@@ -713,6 +756,20 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
                       onPressed: _busy ? null : _addRefund,
                       icon: const Icon(Icons.assignment_return_outlined),
                       label: const Text('تسجيل استرداد منفذ'),
+                    ),
+                    OutlinedButton.icon(
+                      onPressed: _busy ? null : () async {
+                        setState(() => _busy = true);
+                        try {
+                          await _exportStatement();
+                        } catch (error) {
+                          await _showError(error);
+                        } finally {
+                          if (mounted) setState(() => _busy = false);
+                        }
+                      },
+                      icon: const Icon(Icons.file_download_outlined),
+                      label: const Text('تصدير CSV'),
                     ),
                   ],
                 ),
