@@ -818,3 +818,9 @@ Transfer handover final synchronization: the reviewed PR head before this synchr
 - `CreateLevelPage` تتحقق من `mounted` بعد انتظار رمز الدخول وقبل قراءة الدورة، وبعد GET وقبل تجهيز إنشاء المستوى، وبعد POST قبل معالجة الاستجابة. HTTP 401 في POST يمسح رمز الدخول المنتهي.
 - أضيف اختبار Widget يؤخر create action، ثم يغادر المستخدم الصفحة قبل اكتمالها، ويتأكد من عدم حدوث تنقل متأخر أو استثناء.
 - الاختبار committed ولم يُشغّل. لم تُنفذ أدوات Flutter أو اختبارات أو بناء.
+
+## متابعة Flutter — دورة حياة مراجعة طلبات الدفع اليدوي — 2026-12-19
+
+- `AcademyPaymentOrdersPage` تسترجع access token قبل عملية المراجعة وتتحقق من `mounted` قبل POST، ثم تمرره إلى `OrdersService.reviewOrder` حتى لا تعيد الخدمة انتظار رمز الدخول بعد التخلص من الشاشة. لا يبدأ refresh للقائمة بعد رجوع قرار المراجعة إذا غادر المستخدم الصفحة.
+- `OrdersService.reviewOrder` يدعم accessToken اختياريّاً وينظف الجلسة عند HTTP 401. أضيف اختبارا خدمة لمسار الرمز المسبق ومسار انتهاء الجلسة.
+- الاختبارات committed ولم تُشغّل. لم تُنفذ أدوات Flutter أو البناء.
