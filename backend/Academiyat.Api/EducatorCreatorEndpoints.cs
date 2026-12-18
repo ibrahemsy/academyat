@@ -170,7 +170,7 @@ public static class EducatorCreatorEndpoints
             });
         }).RequireAuthorization()
           .RequireRateLimiting("media-upload")
-          .WithRequestSizeLimit(51L * 1024 * 1024)
+          .WithMetadata(new RequestSizeLimitAttribute(51L * 1024 * 1024))
           .DisableAntiforgery();
 
         app.MapPost("/api/v1/educator/credentials", async (
