@@ -45,7 +45,7 @@ void main() {
         institutionId: 'institution-1',
         institutionName: 'مؤسسة الشمال',
         role: 'institution_academic_manager',
-        loadLedger: ({required page, currencyCode}) async {
+        loadLedger: ({required page, currencyCode, fromUtc, toUtc}) async {
           loads++;
           return sampleLedger();
         },
@@ -64,7 +64,7 @@ void main() {
         institutionId: 'institution-1',
         institutionName: 'مؤسسة الشمال',
         role: 'institution_finance',
-        loadLedger: ({required page, currencyCode}) async => sampleLedger(page: page),
+        loadLedger: ({required page, currencyCode, fromUtc, toUtc}) async => sampleLedger(page: page),
       ),
     ));
     await tester.pumpAndSettle();
@@ -88,7 +88,7 @@ void main() {
         institutionId: 'institution-1',
         institutionName: 'مؤسسة الشمال',
         role: 'institution_owner',
-        loadLedger: ({required page, currencyCode}) async {
+        loadLedger: ({required page, currencyCode, fromUtc, toUtc}) async {
           loads++;
           return sampleLedger(page: page);
         },
@@ -127,7 +127,7 @@ void main() {
         institutionId: 'institution-1',
         institutionName: 'مؤسسة الشمال',
         role: 'institution_finance',
-        loadLedger: ({required page, currencyCode}) async => sampleLedger(page: page),
+        loadLedger: ({required page, currencyCode, fromUtc, toUtc}) async => sampleLedger(page: page),
         recordRefund: (id, request) async {
           orderId = id;
           refund = request;
