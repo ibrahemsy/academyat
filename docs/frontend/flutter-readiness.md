@@ -102,3 +102,10 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 - Playback pause/resume now awaits the controller operation and reports platform failures in the player UI. The nullable controller lifecycle is guarded during initialization, playback, rendering, and disposal.
 - Added standalone widget tests for empty URLs, non-HTTP schemes, and HTTP URLs without a host. This closes the previously identified gap: the video player was the only one of the 45 listed screen files without a directly named screen test.
 - Execution status remains unchanged: these widget tests have been authored but not run in a Flutter SDK environment; analyzer, formatter, and platform builds remain outstanding.
+## PDF viewer link validation
+
+- Hardened the external PDF viewer so it accepts only absolute HTTPS URLs with a non-empty host and no embedded user-info; malformed, HTTP, and credential-bearing URLs are rejected before invoking the platform URL launcher.
+- Guarded the post-frame auto-open callback and opening action against a disposed widget or duplicate in-flight open.
+- Added widget regressions for HTTP and malformed host-less PDF URLs, including assertions that the injected external opener is never called.
+- Reviewed the backend media access contract in \`Program.cs\`: PDF stream URLs intentionally carry a short-lived query capability for external viewers that cannot attach authorization headers; video streams use the authorization header. The Flutter PDF route therefore consumes the server-provided signed stream URL without moving the capability into a separate header that the external viewer cannot send.
+- These tests are committed but have not been run. The PDF viewer hardening does not constitute a verified device-level external-app launch.
