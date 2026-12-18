@@ -404,6 +404,57 @@ app.MapGet("/api/v1/institutions/{institutionId:guid}/finance/ledger", async (
     return ledger is null ? Results.Forbid() : Results.Ok(ledger);
 }).RequireAuthorization();
 
+app.MapGet("/api/v1/institutions/{institutionId:guid}/finance/ledger/export", async (
+    Guid institutionId, string? currencyCode, DateTimeOffset? fromUtc, DateTimeOffset? toUtc,
+    ClaimsPrincipal principal, InstitutionFinanceStore finance, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!finance.IsAvailable)
+        return Results.Problem(title: "Institution finance database is unavailable", statusCode: 503);
+    var result = await finance.ExportLedgerAsync(
+        userId.Value, institutionId, currencyCode, fromUtc, toUtc, ct);
+    if (result.Error is not null)
+        return result.Error switch
+        {
+            "institution_finance_forbidden" => Results.Forbid(),
+            "export_limit_exceeded" => Results.Problem(
+                title: "The selected statement exceeds the 10,000-entry export limit",
+                statusCode: StatusCodes.Status413PayloadTooLarge),
+            _ => Results.BadRequest(new { code = result.Error })
+        };
+
+    static string Csv(string? value) =>
+        "\"" + (value ?? string.Empty).Replace("\"", "\"\"") + "\"";
+    var csv = new System.Text.StringBuilder();
+    csv.AppendLine("entry_id,created_at_utc,account_key,account_name,entry_type,direction,currency_code,amount_minor,description,academy_id,source_order_id,external_reference,status,reversal_of_entry_id");
+    foreach (var entry in result.Entries!)
+    {
+        var fields = new[]
+        {
+            entry.Id.ToString("D"),
+            entry.CreatedAt.ToUniversalTime().ToString("O"),
+            entry.AccountKey,
+            entry.AccountName,
+            entry.EntryType,
+            entry.Direction,
+            entry.CurrencyCode,
+            entry.AmountMinor.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            entry.Description,
+            entry.AcademyId ?? string.Empty,
+            entry.SourceOrderId?.ToString("D") ?? string.Empty,
+            entry.ExternalReference ?? string.Empty,
+            entry.Status,
+            entry.ReversalOfEntryId?.ToString("D") ?? string.Empty
+        };
+        csv.AppendLine(string.Join(",", fields.Select(Csv)));
+    }
+    var encoding = new System.Text.UTF8Encoding(true);
+    var bytes = encoding.GetPreamble().Concat(encoding.GetBytes(csv.ToString())).ToArray();
+    return Results.File(bytes, "text/csv; charset=utf-8",
+        $"institution-finance-{institutionId:N}.csv");
+}).RequireAuthorization();
+
 app.MapPost("/api/v1/institutions/{institutionId:guid}/finance/entries", async (
     Guid institutionId, CreateInstitutionFinanceEntryRequest request,
     ClaimsPrincipal principal, InstitutionFinanceStore finance, CancellationToken ct) =>
