@@ -193,11 +193,7 @@ void main() {
       final service = CheckoutService(
         baseUrl: 'https://api.example.test',
         auth: auth,
-        client: MockClient((_) async => http.Response(
-              jsonEncode({'title': 'Unauthorized'}),
-              401,
-              headers: {'content-type': 'application/json'},
-            )),
+        client: MockClient((_) async => http.Response('not-json', 401)),
         readStoredValue: (_) async => null,
         writeStoredValue: (_, __) async {},
         deleteStoredValue: (_) async {},
