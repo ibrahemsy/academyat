@@ -450,10 +450,11 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
         string originalDirection;
         string currencyCode;
         long amountMinor;
+        Guid accountId;
         Guid? existingReversal;
         await using (var original = new NpgsqlCommand("""
             SELECT academy_id, entry_type, direction, currency_code,
-                   amount_minor, reversal_of_entry_id
+                   amount_minor, account_id, reversal_of_entry_id
             FROM public.institution_finance_ledger_entries
             WHERE institution_id = @institution_id AND id = @entry_id
             FOR UPDATE;
@@ -472,7 +473,8 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
             originalDirection = reader.GetString(2);
             currencyCode = reader.GetString(3).Trim();
             amountMinor = reader.GetInt64(4);
-            existingReversal = reader.IsDBNull(5) ? null : reader.GetGuid(5);
+            accountId = reader.GetGuid(5);
+            existingReversal = reader.IsDBNull(6) ? null : reader.GetGuid(6);
         }
 
         if (originalType is not ("expense" or "payout" or "adjustment")
@@ -518,10 +520,10 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
         var reversalId = Guid.NewGuid();
         await using (var insert = new NpgsqlCommand("""
             INSERT INTO public.institution_finance_ledger_entries
-                (id, institution_id, academy_id, entry_type, direction, currency_code,
+                (id, institution_id, academy_id, account_id, entry_type, direction, currency_code,
                  amount_minor, idempotency_key, description, external_reference,
                  actor_user_id, reversal_of_entry_id, metadata)
-            VALUES (@id, @institution_id, @academy_id, 'adjustment', @direction,
+            VALUES (@id, @institution_id, @academy_id, @account_id, 'adjustment', @direction,
                     @currency, @amount, @key, @description, @reference, @actor,
                     @reversal_of, jsonb_build_object('source', 'institution_finance_reversal'));
             """, connection, transaction))
@@ -529,6 +531,7 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
             insert.Parameters.AddWithValue("id", reversalId);
             insert.Parameters.AddWithValue("institution_id", institutionId);
             insert.Parameters.AddWithValue("academy_id", (object?)academyId ?? DBNull.Value);
+            insert.Parameters.AddWithValue("account_id", accountId);
             insert.Parameters.AddWithValue("direction", reversalDirection);
             insert.Parameters.AddWithValue("currency", currencyCode);
             insert.Parameters.AddWithValue("amount", amountMinor);
