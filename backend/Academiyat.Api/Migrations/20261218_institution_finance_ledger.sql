@@ -21,6 +21,8 @@ CREATE TABLE IF NOT EXISTS public.institution_finance_ledger_entries (
     external_reference text NULL CHECK (external_reference IS NULL OR length(btrim(external_reference)) <= 200),
     actor_user_id uuid NULL
         REFERENCES public.academy_users(id) ON DELETE RESTRICT,
+    reversal_of_entry_id uuid NULL
+        REFERENCES public.institution_finance_ledger_entries(id) ON DELETE RESTRICT,
     metadata jsonb NOT NULL DEFAULT '{}'::jsonb
         CHECK (jsonb_typeof(metadata) = 'object'),
     created_at timestamptz NOT NULL DEFAULT now(),
@@ -32,6 +34,8 @@ CREATE TABLE IF NOT EXISTS public.institution_finance_ledger_entries (
             (entry_type IN ('expense', 'payout', 'adjustment')
                 AND source_order_id IS NULL)
         ),
+    CONSTRAINT ck_institution_finance_reversal_type
+        CHECK (reversal_of_entry_id IS NULL OR entry_type = 'adjustment'),
     CONSTRAINT ck_institution_finance_revenue_direction
         CHECK (
             (entry_type = 'course_revenue' AND direction = 'credit')
@@ -54,6 +58,21 @@ CREATE INDEX IF NOT EXISTS ix_institution_finance_ledger_scope_currency
 CREATE INDEX IF NOT EXISTS ix_institution_finance_ledger_source_order
     ON public.institution_finance_ledger_entries(institution_id, source_order_id)
     WHERE source_order_id IS NOT NULL;
+
+CREATE UNIQUE INDEX IF NOT EXISTS ux_institution_finance_single_reversal
+    ON public.institution_finance_ledger_entries(reversal_of_entry_id)
+    WHERE reversal_of_entry_id IS NOT NULL;
+
+-- Status is derived rather than mutated: a posted entry becomes "reversed"
+-- only when an immutable compensating entry points back to it.
+CREATE OR REPLACE VIEW public.institution_finance_ledger_entries_with_status AS
+SELECT entry.*,
+       CASE WHEN EXISTS (
+           SELECT 1
+           FROM public.institution_finance_ledger_entries reversal
+           WHERE reversal.reversal_of_entry_id = entry.id
+       ) THEN 'reversed' ELSE 'posted' END AS status
+FROM public.institution_finance_ledger_entries entry;
 
 CREATE OR REPLACE FUNCTION public.reject_institution_finance_ledger_mutation()
 RETURNS trigger
