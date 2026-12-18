@@ -406,9 +406,12 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
   @override
   Widget build(BuildContext context) {
     if (!_canAccess) {
-      return Scaffold(
-        appBar: AppBar(title: const Text('السجل المالي للمؤسسة')),
-        body: const Center(child: Text('لا تملك صلاحية الوصول إلى مالية المؤسسة.')),
+      return Directionality(
+        textDirection: TextDirection.rtl,
+        child: Scaffold(
+          appBar: AppBar(title: const Text('السجل المالي للمؤسسة')),
+          body: const Center(child: Text('لا تملك صلاحية الوصول إلى مالية المؤسسة.')),
+        ),
       );
     }
     return Directionality(
@@ -534,7 +537,7 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
                               context: context,
                               initialDate: _fromDate ?? DateTime.now(),
                               firstDate: DateTime(2000),
-                              lastDate: DateTime(2100),
+                              lastDate: _toDate ?? DateTime(2100),
                               helpText: 'تاريخ بداية السجل',
                             );
                             if (selected != null && mounted) {
@@ -555,7 +558,7 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
                             final selected = await showDatePicker(
                               context: context,
                               initialDate: _toDate ?? _fromDate ?? DateTime.now(),
-                              firstDate: DateTime(2000),
+                              firstDate: _fromDate ?? DateTime(2000),
                               lastDate: DateTime(2100),
                               helpText: 'تاريخ نهاية السجل',
                             );
