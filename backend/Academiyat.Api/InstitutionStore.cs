@@ -211,6 +211,7 @@ public sealed class InstitutionStore : IAsyncDisposable
             SELECT i.status
             FROM public.institutions i
             JOIN public.institution_memberships m ON m.institution_id = i.id
+            JOIN public.academy_users u ON u.id = m.user_id AND u.is_active = true
             WHERE i.id = @institution_id AND m.user_id = @actor_id
               AND m.status = 'active'
               AND m.role IN ('institution_owner', 'institution_admin')
@@ -354,6 +355,7 @@ public sealed class InstitutionStore : IAsyncDisposable
                 SELECT 1
                 FROM public.institution_memberships m
                 JOIN public.institutions i ON i.id = m.institution_id
+                JOIN public.academy_users u ON u.id = m.user_id AND u.is_active = true
                 WHERE m.user_id = @user_id AND m.institution_id = @institution_id
                   AND m.status = 'active' AND i.status = 'active'
             );
@@ -401,6 +403,7 @@ public sealed class InstitutionStore : IAsyncDisposable
             SELECT i.status
             FROM public.institutions i
             JOIN public.institution_memberships m ON m.institution_id = i.id
+            JOIN public.academy_users u ON u.id = m.user_id AND u.is_active = true
             WHERE m.user_id = @user_id AND m.institution_id = @institution_id
               AND m.status = 'active'
               AND m.role IN ('institution_owner', 'institution_admin', 'institution_academic_manager')
@@ -461,6 +464,7 @@ public sealed class InstitutionStore : IAsyncDisposable
             SELECT i.status
             FROM public.institutions i
             JOIN public.institution_memberships m ON m.institution_id = i.id
+            JOIN public.academy_users u ON u.id = m.user_id AND u.is_active = true
             WHERE m.user_id = @user_id AND m.institution_id = @institution_id
               AND m.status = 'active'
               AND m.role IN ('institution_owner', 'institution_admin', 'institution_academic_manager')
@@ -927,6 +931,7 @@ public sealed class InstitutionStore : IAsyncDisposable
                     SELECT 1
                     FROM public.institution_memberships actor
                     JOIN public.institutions i ON i.id = actor.institution_id
+                    JOIN public.academy_users actor_user ON actor_user.id = actor.user_id AND actor_user.is_active = true
                     WHERE actor.institution_id = @institution_id
                       AND actor.user_id = @actor_id
                       AND actor.status = 'active'
@@ -1315,6 +1320,7 @@ public sealed class InstitutionStore : IAsyncDisposable
             SELECT i.status
             FROM public.institutions i
             JOIN public.institution_memberships m ON m.institution_id = i.id
+            JOIN public.academy_users u ON u.id = m.user_id AND u.is_active = true
             WHERE i.id = @institution_id AND m.user_id = @actor_id
               AND m.status = 'active'
               AND m.role IN ('institution_owner', 'institution_admin')
@@ -1384,6 +1390,8 @@ public sealed class InstitutionStore : IAsyncDisposable
             FROM public.institutions i
             JOIN public.institution_memberships current_owner
               ON current_owner.institution_id = i.id
+            JOIN public.academy_users current_owner_user
+              ON current_owner_user.id = current_owner.user_id AND current_owner_user.is_active = true
             WHERE i.id = @institution_id
               AND current_owner.user_id = @actor_id
               AND current_owner.role = 'institution_owner'
