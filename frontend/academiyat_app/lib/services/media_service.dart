@@ -16,11 +16,19 @@ class MediaStreamAccess {
 }
 
 class MediaService {
-  MediaService({this.baseUrl, AuthService? auth})
-      : _auth = auth ?? AuthService();
+  MediaService({this.baseUrl, AuthService? auth, http.Client? client})
+      : _auth = auth ?? AuthService(),
+        _client = client;
 
   final String? baseUrl;
   final AuthService _auth;
+  final http.Client? _client;
+
+  Future<http.Response> _get(Uri uri, {Map<String, String>? headers}) =>
+      _client?.get(uri, headers: headers) ?? http.get(uri, headers: headers);
+
+  Future<http.StreamedResponse> _send(http.BaseRequest request) =>
+      _client?.send(request) ?? request.send();
 
   String get _base => baseUrl ?? apiBaseUrl;
 
@@ -61,15 +69,15 @@ class MediaService {
       throw const FormatException('تعذر قراءة الملف المحدد من الجهاز.');
     }
 
-    final streamed = await request.send().timeout(const Duration(minutes: 2));
+    final streamed = await _send(request).timeout(const Duration(minutes: 2));
     final response = await http.Response.fromStream(streamed);
-    final decoded = response.body.isEmpty
-        ? <String, dynamic>{}
-        : jsonDecode(utf8.decode(response.bodyBytes));
     if (response.statusCode == 401) {
       await _auth.clearToken();
       throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
     }
+    final decoded = response.body.isEmpty
+        ? <String, dynamic>{}
+        : jsonDecode(utf8.decode(response.bodyBytes));
     if (response.statusCode != 200 && response.statusCode != 201) {
       final code = decoded is Map ? decoded['code']?.toString() : null;
       final message = switch (code) {
@@ -97,11 +105,15 @@ class MediaService {
       throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
     }
 
-    final response = await http.get(
+    final response = await _get(
       Uri.parse('$_base/api/v1/media/${Uri.encodeComponent(mediaId)}/access'),
       headers: {'Authorization': 'Bearer $token'},
     ).timeout(const Duration(seconds: 15));
 
+    if (response.statusCode == 401) {
+      await _auth.clearToken();
+      throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+    }
     if (response.statusCode != 200) {
       throw Exception('تعذر الحصول على صلاحية فتح الملف (HTTP ${response.statusCode})');
     }
