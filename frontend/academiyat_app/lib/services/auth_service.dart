@@ -179,7 +179,8 @@ class AuthService {
           : switch (code) {
         'invalid_credentials' => 'البريد أو كلمة المرور غير صحيحة.',
         'account_disabled' => 'تم تعطيل هذا الحساب.',
-        'email_not_verified' => 'يجب تفعيل البريد الإلكتروني أولاً.',
+        'email_not_verified' || 'email_verification_required' =>
+          'يجب تأكيد البريد الإلكتروني أولاً. يمكنك طلب رابط تأكيد جديد.',
         _ => (body is Map ? (body['message'] ?? body['title'] ?? body['detail']) : null)
                 ?.toString() ??
             'تعذر تسجيل الدخول (HTTP ${response.statusCode})',
@@ -225,7 +226,8 @@ class AuthService {
         ? <String, dynamic>{}
         : jsonDecode(utf8.decode(response.bodyBytes));
 
-    if (response.statusCode != 200 && response.statusCode != 201) {
+    if (response.statusCode != 200 && response.statusCode != 201 &&
+        response.statusCode != 202) {
       final code = body is Map ? body['code']?.toString() : null;
       final message = switch (code) {
         'email_already_registered' => 'هذا البريد مسجل مسبقاً.',
@@ -247,10 +249,61 @@ class AuthService {
     }
 
     if (body is Map) {
+      if (response.statusCode == 202 || body['emailVerificationRequired'] == true) {
+        await clearToken();
+        return Map<String, dynamic>.from(body);
+      }
       await _persistAuthBody(body);
       return Map<String, dynamic>.from(body);
     }
     return {};
+  }
+
+  Future<Map<String, dynamic>> requestEmailVerification({
+    required String email,
+  }) async {
+    final response = await http
+        .post(
+          Uri.parse('$_base/api/v1/auth/email-verification/request'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({'email': email.trim()}),
+        )
+        .timeout(const Duration(seconds: 15));
+    final body = response.body.isEmpty
+        ? <String, dynamic>{}
+        : jsonDecode(utf8.decode(response.bodyBytes));
+    if (response.statusCode != 202) {
+      final code = body is Map ? body['code']?.toString() : null;
+      final message = code == 'email_verification_delivery_unavailable'
+          ? 'خدمة إرسال رسائل التأكيد غير مهيأة حالياً.'
+          : (body is Map ? (body['message'] ?? body['title'] ?? body['detail']) : null)
+                  ?.toString() ??
+              'تعذر طلب رابط تأكيد البريد (HTTP ${response.statusCode}).';
+      throw Exception(message);
+    }
+    return body is Map ? Map<String, dynamic>.from(body) : {};
+  }
+
+  Future<Map<String, dynamic>> confirmEmailVerification({
+    required String token,
+  }) async {
+    final response = await http
+        .post(
+          Uri.parse('$_base/api/v1/auth/email-verification/confirm'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({'token': token}),
+        )
+        .timeout(const Duration(seconds: 15));
+    final body = response.body.isEmpty
+        ? <String, dynamic>{}
+        : jsonDecode(utf8.decode(response.bodyBytes));
+    if (response.statusCode != 200) {
+      final message = (body is Map ? (body['message'] ?? body['title'] ?? body['detail']) : null)
+              ?.toString() ??
+          'رابط تأكيد البريد غير صالح أو منتهي الصلاحية.';
+      throw Exception(message);
+    }
+    return body is Map ? Map<String, dynamic>.from(body) : {};
   }
 
   /// Loads the authenticated account profile and active role memberships.
