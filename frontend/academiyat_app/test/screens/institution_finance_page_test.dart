@@ -218,4 +218,25 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('authorized finance role can export the filtered statement', (tester) async {
+    var exports = 0;
+    await tester.pumpWidget(MaterialApp(
+      home: InstitutionFinancePage(
+        institutionId: 'institution-1',
+        institutionName: 'مؤسسة الشمال',
+        role: 'institution_admin',
+        loadLedger: ({required page, currencyCode, fromUtc, toUtc}) async =>
+            sampleLedger(page: page),
+        exportStatement: () async { exports++; },
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('تصدير CSV'));
+    await tester.pumpAndSettle();
+
+    expect(exports, 1);
+    expect(tester.takeException(), isNull);
+  });
+
 }
