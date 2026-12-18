@@ -561,3 +561,11 @@ Transfer handover final synchronization: the reviewed PR head before this synchr
 - Added widget coverage for request submission/generic confirmation, reset confirmation/completion, and invalid-token error handling. Six widget tests now exist in the screen test file.
 - Source inspection confirms the malformed escaped sequences are gone. **No formatter, analyzer, or Flutter test execution has occurred.** CI run #6676 failed with six jobs completing before any steps were recorded, so it supplies no compile/test evidence.
 - Next: run Flutter format/analyze/tests locally or restore GitHub runner allocation; then continue with the remaining release gate.
+
+
+## 2026-12-18 — اختبار عزل تخصيص GitHub Runner
+
+- أضيف Workflow تشخيصي مستقل `.github/workflows/smoke-test.yml` لا ينفذ سوى طباعة علامة بدء Runner ومعلومات النظام، دون checkout أو تثبيت حزم أو بناء المشروع.
+- شُغّل تلقائياً عند تعديل ملف سير العمل، لكن التشغيل `50334685125` انتهى بالفشل خلال ثوانٍ، مع `runner_id=0` و`runner_name=""` و`steps=[]`. هذا يؤكد أن المشكلة تقع قبل تنفيذ أي أمر في الوظيفة؛ ولا يمكن من هذه البيانات وحدها الجزم بسبب الفوترة دون سجل GitHub التفصيلي.
+- تشغيل CI الرئيسي `50334685081` فشل أيضاً في الوظائف الست دون خطوات. لم ينتج أي artifact أو نتيجة بناء/اختبار.
+- تم تحديث README لتمييز الوظائف المضافة في فرع التطوير عن الوظائف التي اجتازت تحققاً تشغيلياً.
