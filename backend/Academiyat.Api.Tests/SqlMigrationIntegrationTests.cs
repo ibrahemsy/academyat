@@ -285,6 +285,8 @@ public sealed class SqlMigrationIntegrationTests
             SELECT to_regclass('public.institution_finance_ledger_entries') IS NOT NULL
                AND to_regclass('public.ux_institution_finance_course_revenue_order') IS NOT NULL
                AND to_regclass('public.ix_institution_finance_ledger_scope_date') IS NOT NULL
+               AND to_regclass('public.ux_institution_finance_single_reversal') IS NOT NULL
+               AND to_regclass('public.institution_finance_ledger_entries_with_status') IS NOT NULL
                AND EXISTS (
                    SELECT 1 FROM pg_trigger
                    WHERE tgname = 'trg_institution_finance_ledger_immutable'
