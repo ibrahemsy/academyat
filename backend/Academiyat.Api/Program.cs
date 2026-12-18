@@ -427,7 +427,8 @@ app.MapGet("/api/v1/institutions/{institutionId:guid}/finance/ledger/export", as
     static string Csv(string? value)
     {
         var safe = value ?? string.Empty;
-        if (safe.Length > 0 && "+-=@\t\r".Contains(safe[0]))
+        var formulaCandidate = safe.TrimStart();
+        if (formulaCandidate.Length > 0 && "+-=@".Contains(formulaCandidate[0]))
             safe = "'" + safe;
         return "\"" + safe.Replace("\"", "\"\"") + "\"";
     }
