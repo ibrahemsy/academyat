@@ -821,6 +821,24 @@ public sealed class SqlMigrationIntegrationTests
                 financeId, first.Id.Value, managerAcademyId, CancellationToken.None));
             Assert.NotNull(await institutions.GetOverviewReportAsync(
                 financeId, first.Id.Value, CancellationToken.None));
+            await using (var disableReportActor = await dataSource.OpenConnectionAsync())
+            await using (var disableAccount = new NpgsqlCommand(
+                "UPDATE public.academy_users SET is_active = false WHERE id = @user_id;",
+                disableReportActor))
+            {
+                disableAccount.Parameters.AddWithValue("user_id", financeId);
+                Assert.Equal(1, await disableAccount.ExecuteNonQueryAsync());
+            }
+            Assert.Null(await institutions.GetOverviewReportAsync(
+                financeId, first.Id.Value, CancellationToken.None));
+            await using (var enableReportActor = await dataSource.OpenConnectionAsync())
+            await using (var enableAccount = new NpgsqlCommand(
+                "UPDATE public.academy_users SET is_active = true WHERE id = @user_id;",
+                enableReportActor))
+            {
+                enableAccount.Parameters.AddWithValue("user_id", financeId);
+                Assert.Equal(1, await enableAccount.ExecuteNonQueryAsync());
+            }
             Assert.NotNull(await institutions.GetOverviewReportAsync(
                 academicManagerId, first.Id.Value, CancellationToken.None));
             Assert.Equal("institution_forbidden", await institutions.AddMemberAsync(
