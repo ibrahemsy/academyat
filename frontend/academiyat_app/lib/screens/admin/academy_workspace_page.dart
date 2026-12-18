@@ -59,6 +59,7 @@ class _AcademyWorkspacePageState extends State<AcademyWorkspacePage> {
         .whereType<Map>()
         .map((e) => Map<String, dynamic>.from(e))
         .where((m) => m['status'] == 'active')
+        .where((m) => m['academyId']?.toString().trim().isNotEmpty == true)
         .toList();
   }
 
