@@ -860,3 +860,9 @@ Transfer handover final synchronization: the reviewed PR head before this synchr
 - أضيف اختبار لمسار `paid` يؤكد رفض التأكيد دون مرجع تحويل، وتمرير المرجع عند إدخاله.
 - تمت مطابقة endpoint وDTO مع `Program.cs`: `POST /api/v1/admin/creator-payout-requests/{requestId:guid}/review` و`ReviewCreatorPayoutRequest(Status, ProviderPayoutReference)`؛ يتطلب المسار `SuperAdmin` ومراجعاً نشطاً ويعيد `204` عند النجاح.
 - الاختبارات committed ولم تُشغّل. لا توجد نتيجة Flutter formatter/analyzer أو بناء نهائي.
+
+## متابعة Flutter — منع تداخل مراجعات الدورات
+
+- `CourseReviewQueuePage` تمنع فتح نافذتي تأكيد مراجعة بالتوازي. تتعطل أزرار اعتماد/رفض الدورات الأخرى والتحديث حتى إغلاق النافذة، مع حارس إضافي يمنع استدعاء معالج مراجعة ثانٍ.
+- أضيف اختبار Widget يثبت تعطيل الإجراءات المتنافسة أثناء النافذة وإعادة تفعيلها بعد الإلغاء.
+- الاختبار committed لكنه لم يُشغّل؛ لا تدّعي هذه الإضافة نجاح الاختبارات أو البناء.
