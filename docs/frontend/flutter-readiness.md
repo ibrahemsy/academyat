@@ -134,3 +134,10 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 - Moved the mounted check to immediately after asynchronous level retrieval and before assigning loaded data, disposing/replacing draft objects, or writing to text controllers. A delayed response can no longer mutate disposed editor state after navigation away.
 - Added a widget regression that opens the editor with a pending load, navigates back, completes the load, and asserts that no framework exception occurs and the closed editor does not reappear.
 - The regression is committed but **not executed**; no Flutter formatter, analyzer, full test suite, or platform build is claimed.
+
+
+## Educator credential file-picker lifecycle
+
+- The credential PDF picker now checks `mounted` immediately after the platform picker returns and before any `setState` or upload work. Its picker is injectable so the asynchronous return path can be exercised deterministically.
+- Added a widget regression that opens the educator credentials page, starts a pending picker, navigates away, then returns a selected file and verifies that no disposed-widget exception occurs and no upload flow is started on the closed page.
+- The test is committed but **not executed**. Flutter formatter, analyzer, full tests, and platform builds remain outstanding.
