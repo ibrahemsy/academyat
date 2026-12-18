@@ -584,3 +584,16 @@ Transfer handover final synchronization: the reviewed PR head before this synchr
 - Corrected the expected final ledger count from 7 to 9, USD net balance from -250 to -425 minor units, and USD export count from 6 to 7. These figures now include every successful write in the test sequence.
 - Added refund idempotency replay coverage (same key and payload returns the original entry) and conflicting replay coverage (same key with a changed amount is rejected).
 - No production ledger code was changed in this batch. PostgreSQL tests remain unexecuted because GitHub-hosted runner allocation is failing before job steps.
+
+
+## 30. متابعة مالية المؤسسات ونتيجة CI الأحدث — 2026-12-18
+
+- تمت إعادة قراءة رأس الفرع مباشرة: `7ceac43b21233c1678ddfaaf787826cf407dd9e4`، وهو متطابق مع رأس PR #303 وقت الفحص. PR مفتوح ولم يُدمج.
+- تشغيل Academiyat CI رقم 6702، run ID `50335469156`، على هذا الرأس انتهى `completed/failure`.
+- الوظائف الست كلها انتهت بالفشل: `build-ios`, `validate-json`, `build-api`, `test-learning-ai`, `analyze-flutter`, `build-windows`. بيانات الوظائف تعرض `steps: null`؛ لذلك لا يوجد دليل على بدء أوامر البناء أو الاختبار. حالة commit status ما زالت pending بلا statuses.
+- تمت مراجعة اختبار دفتر مالية المؤسسات في `SqlMigrationIntegrationTests.cs` ومقارنة قيود الإيراد/المصروف/الاسترداد/العكس مع توقعات الإجمالي. توقعات الاختبار الحالية هي 9 قيود، رصيد USD قدره -425 بوحدات العملة الصغرى، ورصيد GBP قدره 1000، و7 قيود في تصدير USD. كما تمت مراجعة إعادة الاسترداد بنفس idempotency key وتعارض الحمولة؛ التوقعات متسقة مع مسارات الاختبار المكتوبة.
+- تمت مراجعة migration المالية: قيود immutable، قيد وحيد لإيراد الطلب، فهرس لعكس القيد الواحد، وفصل الرصيد حسب العملة. هذه مراجعة مصدر فقط وليست إثبات تنفيذ SQL.
+- تمت مراجعة اختبارات Flutter لمساحة المالية؛ تغطي رفض دور المدير الأكاديمي، فصل العملات، إنشاء مصروف، تسجيل استرداد خارجي مكتمل، التصفية، العكس، وتصدير CSV. لم يتم تشغيل Flutter tests أو تحليل Dart.
+- لم يُجر أي تعديل برمجي في هذه الدفعة؛ لا توجد نتيجة اختبار ناجحة أو حزمة إصدار جديدة. قيد GitHub Actions المرتبط بمدفوعات الحساب/حد الإنفاق سبق تأكيده من Annotation المرسل من مالك الحساب؛ الوظائف الحالية أيضاً لا تسجل خطوات.
+- الإجراء التالي: إزالة قيد Billing/spending من مالك حساب GitHub، ثم التأكد من نجاح Runner Smoke Test قبل إعادة CI الكامل. لا تُعلن جاهزية النسخة النهائية أو تدمج PR #303 قبل نجاح بوابة الاختبارات والبناء.
+
