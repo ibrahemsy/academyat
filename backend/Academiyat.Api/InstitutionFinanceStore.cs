@@ -209,13 +209,15 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
             return matches ? (existing.Id, null) : (null, "idempotency_key_conflict");
         }
 
+        var accountId = await EnsureAccountAsync(
+            connection, transaction, institutionId, entryType, currencyCode, cancellationToken);
         var entryId = Guid.NewGuid();
         await using (var insert = new NpgsqlCommand("""
             INSERT INTO public.institution_finance_ledger_entries
-                (id, institution_id, academy_id, entry_type, direction, currency_code,
+                (id, institution_id, academy_id, account_id, entry_type, direction, currency_code,
                  amount_minor, idempotency_key, description, external_reference,
                  actor_user_id, metadata)
-            VALUES (@id, @institution_id, @academy_id, @entry_type, @direction,
+            VALUES (@id, @institution_id, @academy_id, @account_id, @entry_type, @direction,
                     @currency, @amount, @key, @description, @reference, @actor,
                     jsonb_build_object('source', 'institution_finance_api'));
             """, connection, transaction))
@@ -223,6 +225,7 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
             insert.Parameters.AddWithValue("id", entryId);
             insert.Parameters.AddWithValue("institution_id", institutionId);
             insert.Parameters.AddWithValue("academy_id", (object?)academyId ?? DBNull.Value);
+            insert.Parameters.AddWithValue("account_id", accountId);
             insert.Parameters.AddWithValue("entry_type", entryType);
             insert.Parameters.AddWithValue("direction", direction);
             insert.Parameters.AddWithValue("currency", currencyCode);
@@ -337,13 +340,15 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
             return (null, "refund_exceeds_paid_amount");
         }
 
+        var refundAccountId = await EnsureAccountAsync(
+            connection, transaction, institutionId, "refund", currencyCode, cancellationToken);
         var entryId = Guid.NewGuid();
         await using (var insert = new NpgsqlCommand("""
             INSERT INTO public.institution_finance_ledger_entries
-                (id, institution_id, academy_id, source_order_id, entry_type, direction,
+                (id, institution_id, academy_id, account_id, source_order_id, entry_type, direction,
                  currency_code, amount_minor, idempotency_key, description,
                  external_reference, actor_user_id, metadata)
-            VALUES (@id, @institution_id, @academy_id, @order_id, 'refund', 'debit',
+            VALUES (@id, @institution_id, @academy_id, @account_id, @order_id, 'refund', 'debit',
                     @currency, @amount, @key, @description, @reference, @actor,
                     jsonb_build_object('source', 'institution_finance_api',
                                        'externalRefundConfirmed', true));
@@ -352,6 +357,7 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
             insert.Parameters.AddWithValue("id", entryId);
             insert.Parameters.AddWithValue("institution_id", institutionId);
             insert.Parameters.AddWithValue("academy_id", academyId);
+            insert.Parameters.AddWithValue("account_id", refundAccountId);
             insert.Parameters.AddWithValue("order_id", orderId);
             insert.Parameters.AddWithValue("currency", currencyCode);
             insert.Parameters.AddWithValue("amount", amountMinor);
