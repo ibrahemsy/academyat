@@ -850,3 +850,10 @@ Transfer handover synchronization: continuity sync commit `dd69f44fe0401a0c4abbc
 - These tests are committed but **not executed**. PR #303 remains Draft/open/unmerged; no green CI, build, or release artifact is claimed.
 
 - Media session follow-up: MediaService now supports an injectable HTTP client; credential upload and media stream-access HTTP 401 responses clear the local session before parsing potentially malformed bodies. Added two focused tests. They are committed but **not executed**.
+
+
+## 2026-12-19 continuation — catalogue offline cache
+
+- Made catalogue HTTP transport and secure-cache read/write adapters injectable for isolated tests.
+- Corrected a freshness bug: if the server returns a valid catalogue but local cache persistence fails, the service now returns the live server result instead of entering the catch path and potentially returning stale cached data.
+- Added five tests for live/cache behavior, fallback control, malformed server payload, and cache read failure propagation. Tests are committed but **not executed**.
