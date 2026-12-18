@@ -1413,6 +1413,29 @@ public sealed class PostgresFactAttribute : FactAttribute
                 "external-refund-002", CancellationToken.None);
             Assert.Null(finalRefund.Error);
 
+            var reversalKey = $"finance-reversal-{Guid.NewGuid():N}";
+            var reversal = await finance.ReverseEntryAsync(
+                financeId, institutionId, expense.EntryId!.Value, reversalKey,
+                "Reverse the posted operating expense", "reversal-ref-001", CancellationToken.None);
+            var reversalReplay = await finance.ReverseEntryAsync(
+                financeId, institutionId, expense.EntryId.Value, reversalKey,
+                "Reverse the posted operating expense", "reversal-ref-001", CancellationToken.None);
+            Assert.Null(reversal.Error);
+            Assert.Equal(reversal.EntryId, reversalReplay.EntryId);
+
+            var secondReversal = await finance.ReverseEntryAsync(
+                financeId, institutionId, expense.EntryId.Value,
+                $"finance-reversal-{Guid.NewGuid():N}", "Attempt a second reversal",
+                "reversal-ref-002", CancellationToken.None);
+            Assert.Equal("ledger_entry_already_reversed", secondReversal.Error);
+
+            var revenueEntryId = ledger.Entries.Single().Id;
+            var revenueReversal = await finance.ReverseEntryAsync(
+                financeId, institutionId, revenueEntryId,
+                $"finance-reversal-{Guid.NewGuid():N}", "Attempt to reverse captured revenue",
+                "reversal-ref-revenue", CancellationToken.None);
+            Assert.Equal("ledger_entry_not_reversible", revenueReversal.Error);
+
             var adjustment = await finance.CreateManualEntryAsync(
                 financeId, institutionId, "adjustment", "credit", "GBP", 1000,
                 $"finance-adjustment-{Guid.NewGuid():N}", "Opening reconciliation adjustment",
@@ -1422,13 +1445,17 @@ public sealed class PostgresFactAttribute : FactAttribute
             var finalLedger = await finance.GetLedgerAsync(
                 ownerId, institutionId, null, null, null, 1, 25, CancellationToken.None);
             Assert.NotNull(finalLedger);
-            Assert.Equal(6L, finalLedger.TotalEntries);
+            Assert.Equal(7L, finalLedger.TotalEntries);
             Assert.Equal(2, finalLedger.CurrencyBalances.Count);
             var balances = finalLedger.CurrencyBalances.ToDictionary(
                 item => (string)item.GetType().GetProperty("currencyCode")!.GetValue(item)!,
                 item => (long)item.GetType().GetProperty("balanceMinor")!.GetValue(item)!);
-            Assert.Equal(-750L, balances["USD"]);
+            Assert.Equal(-250L, balances["USD"]);
             Assert.Equal(1000L, balances["GBP"]);
+            Assert.Equal("reversed", finalLedger.Entries.Single(
+                entry => entry.Id == expense.EntryId!.Value).Status);
+            Assert.Equal(expense.EntryId, finalLedger.Entries.Single(
+                entry => entry.Id == reversal.EntryId!.Value).ReversalOfEntryId);
 
             var gbpLedger = await finance.GetLedgerAsync(
                 ownerId, institutionId, "GBP", null, null, 1, 25, CancellationToken.None);
