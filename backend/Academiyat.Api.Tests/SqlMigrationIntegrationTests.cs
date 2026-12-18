@@ -1420,8 +1420,8 @@ public sealed class PostgresFactAttribute : FactAttribute
                 ownerId, institutionId, "GBP", null, null, 1, 25, CancellationToken.None);
             Assert.NotNull(gbpLedger);
             Assert.Equal(1L, gbpLedger.TotalEntries);
-            Assert.Equal("GBP", gbpLedger.CurrencyBalances.Single().GetType()
-                .GetProperty("currencyCode")!.GetValue(gbpLedger.CurrencyBalances.Single()));
+            Assert.Equal("GBP", gbpLedger.Entries.Single().CurrencyCode);
+            Assert.Equal(2, gbpLedger.CurrencyBalances.Count);
 
             var futureLedger = await finance.GetLedgerAsync(
                 ownerId, institutionId, null, DateTimeOffset.UtcNow.AddDays(1), null,
