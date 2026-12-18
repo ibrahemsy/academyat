@@ -149,7 +149,8 @@ void main() {
 
       await expectLater(
         service.load(),
-        throwsA(isA<StateError>()),
+        throwsA(predicate((error) =>
+            error is Exception && error.toString().contains('503'))),
       );
     });
   });
