@@ -1203,13 +1203,16 @@ public sealed class InstitutionStore : IAsyncDisposable
             UPDATE public.institution_memberships m
             SET status = 'active', joined_at = now()
             FROM public.institutions i
-            JOIN public.academy_users u ON u.id = m.user_id AND u.is_active = true
             WHERE m.institution_id = @institution_id
               AND m.user_id = @user_id
               AND m.status = 'pending'
               AND m.invitation_expires_at > now()
               AND i.id = m.institution_id
               AND i.status = 'active'
+              AND EXISTS (
+                  SELECT 1 FROM public.academy_users u
+                  WHERE u.id = m.user_id AND u.is_active = true
+              )
             RETURNING m.role;
             """, connection, transaction))
         {
