@@ -3,9 +3,10 @@ import 'package:flutter/material.dart';
 import '../../services/auth_service.dart';
 
 class ForgotPasswordPage extends StatefulWidget {
-  const ForgotPasswordPage({super.key, this.initialToken});
+  const ForgotPasswordPage({super.key, this.initialToken, this.authService});
 
   final String? initialToken;
+  final AuthService? authService;
 
   @override
   State<ForgotPasswordPage> createState() => _ForgotPasswordPageState();
@@ -16,7 +17,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   final _email = TextEditingController();
   final _token = TextEditingController();
   final _password = TextEditingController();
-  final _auth = AuthService();
+  late final AuthService _auth;
   bool _busy = false;
   bool _requestSent = false;
   bool _resetComplete = false;
@@ -28,6 +29,7 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   @override
   void initState() {
     super.initState();
+    _auth = widget.authService ?? AuthService();
     final queryToken = Uri.base.queryParameters['token'];
     _token.text = widget.initialToken ?? queryToken ?? '';
   }
@@ -114,7 +116,17 @@ class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 24),
-                      if (_resetComplete) ...[\n                        const Card(\n                          child: Padding(\n                            padding: EdgeInsets.all(16),\n                            child: Text(\n                              'تم تغيير كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول باستخدام كلمة المرور الجديدة. تم إنهاء الجلسات السابقة.',\n                              textAlign: TextAlign.center,\n                            ),\n                          ),\n                        ),\n                      ] else if (hasToken) ...[
+                      if (_resetComplete) ...[
+                        const Card(
+                          child: Padding(
+                            padding: EdgeInsets.all(16),
+                            child: Text(
+                              'تم تغيير كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول باستخدام كلمة المرور الجديدة. تم إنهاء الجلسات السابقة.',
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ),
+                      ] else if (hasToken) ...[
                         TextFormField(
                           controller: _token,
                           decoration: const InputDecoration(
