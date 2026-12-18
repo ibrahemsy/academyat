@@ -157,7 +157,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
     Future<void> go(Widget page) async {
       if (popDrawer) Navigator.pop(context);
       final result = await Navigator.of(context).push<Object?>(
-        MaterialPageRoute<void>(builder: (_) => page),
+        MaterialPageRoute<Object?>(builder: (_) => page),
       );
       if (!mounted) return;
       // Authentication launched from the workspace drawer must refresh the
