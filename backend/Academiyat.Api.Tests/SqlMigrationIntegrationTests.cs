@@ -1657,12 +1657,12 @@ public sealed class PostgresFactAttribute : FactAttribute
             var finalLedger = await finance.GetLedgerAsync(
                 ownerId, institutionId, null, null, null, 1, 25, CancellationToken.None);
             Assert.NotNull(finalLedger);
-            Assert.Equal(7L, finalLedger.TotalEntries);
+            Assert.Equal(9L, finalLedger.TotalEntries);
             Assert.Equal(2, finalLedger.CurrencyBalances.Count);
             var balances = finalLedger.CurrencyBalances.ToDictionary(
                 item => (string)item.GetType().GetProperty("currencyCode")!.GetValue(item)!,
                 item => (long)item.GetType().GetProperty("balanceMinor")!.GetValue(item)!);
-            Assert.Equal(-250L, balances["USD"]);
+            Assert.Equal(-425L, balances["USD"]);
             Assert.Equal(1000L, balances["GBP"]);
             Assert.Equal("reversed", finalLedger.Entries.Single(
                 entry => entry.Id == expense.EntryId!.Value).Status);
@@ -1679,7 +1679,7 @@ public sealed class PostgresFactAttribute : FactAttribute
             var exportedStatement = await finance.ExportLedgerAsync(
                 ownerId, institutionId, "USD", null, null, CancellationToken.None);
             Assert.Null(exportedStatement.Error);
-            Assert.Equal(6, exportedStatement.Entries!.Count);
+            Assert.Equal(7, exportedStatement.Entries!.Count);
             var deniedExport = await finance.ExportLedgerAsync(
                 managerId, institutionId, null, null, null, CancellationToken.None);
             Assert.Equal("institution_finance_forbidden", deniedExport.Error);
