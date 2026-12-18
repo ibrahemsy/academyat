@@ -34,13 +34,17 @@ jobs:
           for path in files:
               with path.open(encoding="utf-8") as f:
                   json.load(f)
-          courses = list(Path("content/academies/programming/courses").glob("*/course.json"))
-          levels = list(Path("content/academies/programming/courses").glob("*/levels/*.json"))
+          catalog = json.loads(Path("content/catalog/courses-index.json").read_text(encoding="utf-8"))
+          courses = [course for course in catalog["courses"] if course.get("academyId") == "programming"]
+          levels = sum(
+              len(json.loads((Path("content") / course["path"]).read_text(encoding="utf-8"))["levelRefs"])
+              for course in courses
+          )
           if len(courses) != 68:
-              raise SystemExit(f"Expected 68 split course documents, found {len(courses)}")
-          if len(levels) != 340:
-              raise SystemExit(f"Expected 340 split level documents, found {len(levels)}")
-          print(f"Validated {len(files)} JSON files, {len(courses)} courses and {len(levels)} levels")
+              raise SystemExit(f"Expected 68 catalog-linked programming courses, found {len(courses)}")
+          if levels != 340:
+              raise SystemExit(f"Expected 340 catalog-linked programming levels, found {levels}")
+          print(f"Validated {len(files)} JSON files, {len(courses)} catalog-linked programming courses and {levels} levels")
           PY
       - name: Ensure generated curriculum files are committed
         run: |
