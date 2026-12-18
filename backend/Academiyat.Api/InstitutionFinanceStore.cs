@@ -552,12 +552,45 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
         return (reversalId, null);
     }
 
+    private static async Task<Guid> EnsureAccountAsync(
+        NpgsqlConnection connection, NpgsqlTransaction transaction,
+        Guid institutionId, string accountKey, string currencyCode,
+        CancellationToken cancellationToken)
+    {
+        var (name, type) = accountKey switch
+        {
+            "course_revenue" => ("Course revenue", "revenue"),
+            "refund" => ("Course refunds", "contra_revenue"),
+            "expense" => ("Institution expenses", "expense"),
+            "payout" => ("Institution payouts", "payout"),
+            "adjustment" => ("Finance adjustments", "adjustment"),
+            _ => throw new ArgumentOutOfRangeException(nameof(accountKey))
+        };
+        await using var command = new NpgsqlCommand("""
+            INSERT INTO public.institution_finance_accounts
+                (id, institution_id, account_key, account_name, account_type, currency_code)
+            VALUES (@id, @institution_id, @key, @name, @type, @currency)
+            ON CONFLICT (institution_id, account_key, currency_code)
+            DO UPDATE SET account_name = EXCLUDED.account_name
+            RETURNING id;
+            """, connection, transaction);
+        command.Parameters.AddWithValue("id", Guid.NewGuid());
+        command.Parameters.AddWithValue("institution_id", institutionId);
+        command.Parameters.AddWithValue("key", accountKey);
+        command.Parameters.AddWithValue("name", name);
+        command.Parameters.AddWithValue("type", type);
+        command.Parameters.AddWithValue("currency", currencyCode);
+        return (Guid)(await command.ExecuteScalarAsync(cancellationToken)
+            ?? throw new InvalidOperationException("Unable to create institution finance account."));
+    }
+
     private static async Task<InstitutionFinanceLedgerEntry?> FindIdempotentEntryAsync(
         NpgsqlConnection connection, NpgsqlTransaction transaction, Guid institutionId,
         string idempotencyKey, CancellationToken cancellationToken)
     {
         await using var command = new NpgsqlCommand("""
-            SELECT e.id, e.academy_id, e.source_order_id, e.entry_type, e.direction,
+            SELECT e.id, e.account_id, a.account_key, a.account_name,
+                   e.academy_id, e.source_order_id, e.entry_type, e.direction,
                    e.currency_code, e.amount_minor, e.description, e.external_reference,
                    e.actor_user_id, e.created_at,
                    CASE WHEN EXISTS (
@@ -566,6 +599,8 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
                    ) THEN 'reversed' ELSE 'posted' END AS status,
                    e.reversal_of_entry_id
             FROM public.institution_finance_ledger_entries e
+            JOIN public.institution_finance_accounts a
+              ON a.institution_id = e.institution_id AND a.id = e.account_id
             WHERE e.institution_id = @institution_id AND e.idempotency_key = @key
             FOR UPDATE OF e;
             """, connection, transaction);
@@ -574,16 +609,16 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         if (!await reader.ReadAsync(cancellationToken)) return null;
         return new InstitutionFinanceLedgerEntry(
-            reader.GetGuid(0),
-            reader.IsDBNull(1) ? null : reader.GetString(1),
-            reader.IsDBNull(2) ? null : reader.GetGuid(2),
-            reader.GetString(3), reader.GetString(4), reader.GetString(5).Trim(),
-            reader.GetInt64(6), reader.GetString(7),
-            reader.IsDBNull(8) ? null : reader.GetString(8),
-            reader.IsDBNull(9) ? null : reader.GetGuid(9),
-            reader.GetString(11),
+            reader.GetGuid(0), reader.GetGuid(1), reader.GetString(2), reader.GetString(3),
+            reader.IsDBNull(4) ? null : reader.GetString(4),
+            reader.IsDBNull(5) ? null : reader.GetGuid(5),
+            reader.GetString(6), reader.GetString(7), reader.GetString(8).Trim(),
+            reader.GetInt64(9), reader.GetString(10),
+            reader.IsDBNull(11) ? null : reader.GetString(11),
             reader.IsDBNull(12) ? null : reader.GetGuid(12),
-            new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(10), DateTimeKind.Utc)));
+            reader.GetString(14),
+            reader.IsDBNull(15) ? null : reader.GetGuid(15),
+            new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(13), DateTimeKind.Utc)));
     }
 
     private static async Task<bool> HasFinanceAccessAsync(
