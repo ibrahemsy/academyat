@@ -160,3 +160,9 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 - Added a monotonically increasing load generation to the educator affiliations screen. When refreshes overlap, only the newest request may update academy/affiliation data, surface an error, or clear the loading state; a slower older response is ignored before processing its status or payload.
 - Added a deterministic widget regression that starts two loads, completes the newer response first, then completes the older response and verifies that the older academy list cannot overwrite the latest data.
 - The source and regression are committed but **not executed**. Flutter formatter, analyzer, complete widget tests, and platform builds remain outstanding.
+
+## Educator affiliation submission protection
+
+- The affiliation request action now returns immediately if a submission is already in progress or the widget has been disposed; it also checks `mounted` after asynchronously retrieving the access token before sending the POST. This prevents duplicate submissions and avoids starting a network write after the user has left the screen.
+- Added a widget regression that holds the first POST open, attempts a second tap while the submit button is disabled, and verifies that only one request is sent.
+- The source and regression are committed but **not executed**. Flutter formatter, analyzer, full widget tests, and platform builds remain outstanding.
