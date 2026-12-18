@@ -552,3 +552,12 @@ Transfer handover final synchronization: the reviewed PR head before this synchr
 - Commits: `fec525842ef36681e8da4ee801a57bd42d73877b`, `9efe0942f663e0a7730806ab4bc8540adbdbf74b`, `88cf7cd6dc66ee48353ae7fa70ca130d42658881`, `b77ee39bbbd1e7ad76792fc2e9903beb8585042d`, and `3e08a00dc33fe413cddacd68f6e8b694c2e8b9ad`.
 - **Validation status:** Source and test changes are committed. No .NET build or PostgreSQL integration test has been executed; GitHub Actions remains blocked by the previously confirmed account billing/spending restriction. Do not treat the authored tests as passing.
 - Next: run PostgreSQL integration tests against a clean disposable database, then .NET build/test and Flutter format/analyze/test. Keep Issue #289 open until execution and real email delivery are verified.
+
+
+## 27. Password reset UI source fix and testability — 2026-12-18
+
+- Corrected literal escaped newline sequences in the reset-completion widget list in `forgot_password_page.dart`; they were source characters, not line breaks, and invalidated Dart syntax.
+- Added optional `AuthService` constructor injection to `ForgotPasswordPage` and retained the production default service.
+- Added widget coverage for request submission/generic confirmation, reset confirmation/completion, and invalid-token error handling. Six widget tests now exist in the screen test file.
+- Source inspection confirms the malformed escaped sequences are gone. **No formatter, analyzer, or Flutter test execution has occurred.** CI run #6676 failed with six jobs completing before any steps were recorded, so it supplies no compile/test evidence.
+- Next: run Flutter format/analyze/tests locally or restore GitHub runner allocation; then continue with the remaining release gate.
