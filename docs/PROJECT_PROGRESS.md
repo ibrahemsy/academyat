@@ -428,3 +428,10 @@ Transfer handover synchronization: continuity sync commit `dd69f44fe0401a0c4abbc
 - Added a PostgreSQL integration test that submits two identical manual-entry requests concurrently and asserts both return the same ledger entry ID.
 - Commits: `966d4bc496c20839031951a27c1273ad66d2c3d4`, `da8bb2e0234a1c05d1a0df1f6d4ea2a06c86375b`.
 - Tests/builds remain unexecuted; GitHub Actions has no run associated with the latest head yet. Do not treat this implementation or test addition as verified.
+
+## 2026-12-18 — Multi-currency ledger isolation test
+
+- Added PostgreSQL integration coverage that records USD revenue and a EUR expense for the same institution.
+- The test verifies a USD ledger filter restricts displayed entries to USD while currency balances remain separately represented for USD and EUR; no cross-currency aggregation or FX conversion is introduced.
+- Test commit: `a83a4dc5e8c2749938b2e03e9db888516f006170`; continuity note commit: `860797421e87bc54abd59ac11087fbf7ae3cdece`.
+- Test is added but not executed; no runtime validation is claimed.
