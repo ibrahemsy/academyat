@@ -127,6 +127,44 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
   });
 
+  testWidgets('drawer sign-in refreshes server-authoritative role navigation',
+      (tester) async {
+    GuestMode.enter();
+    await tester.view.setPhysicalSize(const Size(1280, 900));
+    await tester.view.setDevicePixelRatio(1);
+    await tester.pumpWidget(MaterialApp(
+      home: AcademiyatHomePage(
+        loadCatalogue: () async => _catalogue(),
+        loadCurrentUser: () async => {'role': 'student', 'memberships': []},
+        loadCreatorWorkspace: () async => false,
+        authPageBuilder: (context) => Scaffold(
+          body: Center(
+            child: TextButton(
+              onPressed: () {
+                GuestMode.leave();
+                Navigator.of(context).pop(true);
+              },
+              child: const Text('Complete sign in'),
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('لوحة التعلم'), findsNothing);
+    await tester.tap(find.text('تسجيل الدخول أو إنشاء حساب').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Complete sign in'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('لوحة التعلم'), findsOneWidget);
+    expect(find.text('طلباتي / المدفوعات'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+  });
+
   testWidgets('catalogue load failure offers retry and recovers',
       (tester) async {
     var attempts = 0;
