@@ -75,6 +75,29 @@ void main() {
     client.close();
   });
 
+  testWidgets('clears expired session when affiliation API returns 401',
+      (tester) async {
+    var clearCount = 0;
+    final client = MockClient((request) async {
+      return http.Response('{"code":"unauthorized"}', 401);
+    });
+
+    await tester.pumpWidget(MaterialApp(
+      home: EducatorAffiliationsPage(
+        httpClient: client,
+        loadAccessToken: () async => 'expired-access-token',
+        clearAccessToken: () async => clearCount++,
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(clearCount, 1);
+    expect(find.textContaining('انتهت الجلسة'), findsOneWidget);
+    expect(find.text('إعادة المحاولة'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    client.close();
+  });
+
   testWidgets('shows retry when academy loading fails', (tester) async {
     final client = MockClient((request) async {
       if (request.url.path == '/api/v1/catalog/academies') {
