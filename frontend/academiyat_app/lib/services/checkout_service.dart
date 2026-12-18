@@ -179,6 +179,10 @@ class CheckoutService {
         )
         .timeout(const Duration(seconds: 20));
 
+    if (response.statusCode == 401) {
+      await _auth.clearToken();
+    }
+
     dynamic body;
     try {
       body = response.body.isEmpty
@@ -190,9 +194,6 @@ class CheckoutService {
       );
     }
 
-    if (response.statusCode == 401) {
-      await _auth.clearToken();
-    }
     if (response.statusCode != 200 && response.statusCode != 201) {
       final code = body is Map ? body['code']?.toString() : null;
       final message = switch (code) {
