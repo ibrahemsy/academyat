@@ -32,7 +32,7 @@ The API requires an authenticated user with an active membership in an active in
 
 `GET /api/v1/institutions/{institutionId}/finance/ledger?page=1&pageSize=25&currencyCode=USD`
 
-Returns a currency-separated net balance, paginated entries, and total entry count. `pageSize` is limited to 100.
+Returns a currency-separated net balance, paginated entries, and total entry count. `pageSize` is limited to 100. Optional `currencyCode` filters the entry list; optional ISO-8601 `fromUtc` and `toUtc` filter the date range, with `toUtc` exclusive. Currency balances remain separated and are calculated over the selected date range.
 
 ### Post an expense, payout, or adjustment
 
