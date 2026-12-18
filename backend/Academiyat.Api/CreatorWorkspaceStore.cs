@@ -382,7 +382,7 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
         return "workspace_not_awaiting_review";
     }
 
-    public async Task<(string? Error)> UpdateStatusAsync(
+    public async Task<string?> UpdateStatusAsync(
         Guid workspaceId,
         Guid actorUserId,
         string newStatus,
