@@ -365,7 +365,7 @@ public sealed class EducatorStore : IAsyncDisposable
         return "profile_not_awaiting_review";
     }
 
-    public async Task<(string? Error)> SubmitForReviewAsync(Guid userId, CancellationToken cancellationToken)
+    public async Task<string?> SubmitForReviewAsync(Guid userId, CancellationToken cancellationToken)
     {
         if (_dataSource is null) return "database_unavailable";
 
