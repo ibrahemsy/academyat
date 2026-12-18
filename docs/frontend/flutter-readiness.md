@@ -225,3 +225,9 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 - Added mounted checks after asynchronous access-token retrieval across membership loading and invitation/member write workflows, preventing follow-up requests after the page is disposed.
 - Added a widget regression asserting that refreshing invitations increments only the invitation loader and does not reload members.
 - The regression is committed but **not executed**. Flutter formatter, analyzer, full widget tests, and platform builds remain outstanding.
+
+## Admin workspace authentication lifecycle
+
+- `AcademyWorkspacePage` now checks mounting after access-token retrieval and before requesting `/api/v1/auth/me`, preventing a follow-up load after navigation away.
+- Academy, institution, and course creation in `AdminDashboardPage` now check mounting after token retrieval and before their POST requests.
+- These are source-level guards without new tests in this pass. Flutter formatting, analysis, tests, and platform builds remain unexecuted.
