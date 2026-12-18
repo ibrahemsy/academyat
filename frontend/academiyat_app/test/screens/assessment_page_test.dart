@@ -18,7 +18,7 @@ void main() {
               'id': 'q1',
               'prompt': 'ما ناتج 2 + 2؟',
               'type': 'single_choice',
-              'choices': [
+              'options': [
                 {'id': 'a', 'label': '3'},
                 {'id': 'b', 'label': '4'},
               ],
@@ -105,7 +105,7 @@ void main() {
               'id': 'q1',
               'prompt': 'اختر الإجابة الصحيحة',
               'type': 'single_choice',
-              'choices': [
+              'options': [
                 {'id': 'a', 'label': '3'},
                 {'id': 'b', 'label': '4'},
               ],
