@@ -353,7 +353,7 @@ class _AcademyMembershipsPageState extends State<AcademyMembershipsPage> {
               return Column(children: invitations.map((invite) => Card(child: ListTile(
                 leading: const Icon(Icons.mail_outline), title: Text(invite['email']?.toString() ?? '—'),
                 subtitle: Text((invite['role'] ?? '') .toString() + ' • ' + (invite['status'] ?? '').toString() + ' • ينتهي: ' + (invite['expiresAt'] ?? '').toString()),
-                trailing: Wrap(mainAxisSize: MainAxisSize.min, children: [
+                trailing: Wrap(children: [
                   if (invite['status'] == 'pending' || invite['status'] == 'expired')
                     IconButton(
                       tooltip: 'إصدار رمز جديد',
