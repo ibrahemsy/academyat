@@ -137,6 +137,16 @@ void main() {
     expect(find.text('تسجيل الدخول'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+  testWidgets('uses the API studentId when the email is unavailable', (tester) async {
+    await tester.pumpWidget(buildPage(() async => [
+      {'studentId': 'student-api-id-42', 'averageProgressPercent': 20},
+    ]));
+    await tester.pumpAndSettle();
+
+    expect(find.text('student-api-id-42'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('tolerates numeric strings and malformed optional metrics', (tester) async {
     await tester.pumpWidget(buildPage(() async => [
       {
