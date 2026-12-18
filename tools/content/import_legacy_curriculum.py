@@ -341,8 +341,21 @@ def main() -> int:
             if preserved_field in previous:
                 item[preserved_field] = previous[preserved_field]
         merged_programming.append(item)
+    existing_course_list = existing.get("courses", [])
+    previous_programming_order = {
+        item.get("id"): index
+        for index, item in enumerate(existing_course_list)
+        if item.get("academyId") == "programming"
+    }
+    # Keep the existing catalog order stable; source filename sorting must not
+    # silently reshuffle learner-facing course cards during an import.
+    merged_programming.sort(
+        key=lambda item: previous_programming_order.get(
+            item["id"], len(previous_programming_order)
+        )
+    )
     existing["courses"] = [
-        item for item in existing.get("courses", [])
+        item for item in existing_course_list
         if item.get("academyId") != "programming"
     ] + merged_programming
 
