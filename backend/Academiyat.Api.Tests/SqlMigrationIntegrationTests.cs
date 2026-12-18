@@ -1336,7 +1336,7 @@ public sealed class PostgresFactAttribute : FactAttribute
             }
 
             var ledger = await finance.GetLedgerAsync(
-                financeId, institutionId, "usd", 1, 25, CancellationToken.None);
+                financeId, institutionId, "usd", null, null, 1, 25, CancellationToken.None);
             Assert.NotNull(ledger);
             Assert.Equal(1, ledger.TotalEntries);
             Assert.Single(ledger.Entries);
@@ -1344,11 +1344,11 @@ public sealed class PostgresFactAttribute : FactAttribute
             Assert.Equal(10000L, ledger.Entries[0].AmountMinor);
 
             Assert.Null(await finance.GetLedgerAsync(
-                managerId, institutionId, null, 1, 25, CancellationToken.None));
+                managerId, institutionId, null, null, null, 1, 25, CancellationToken.None));
             Assert.Null(await finance.GetLedgerAsync(
-                viewerId, institutionId, null, 1, 25, CancellationToken.None));
+                viewerId, institutionId, null, null, null, 1, 25, CancellationToken.None));
             Assert.Null(await finance.GetLedgerAsync(
-                otherFinanceId, institutionId, null, 1, 25, CancellationToken.None));
+                otherFinanceId, institutionId, null, null, null, 1, 25, CancellationToken.None));
 
             var expense = await finance.CreateManualEntryAsync(
                 financeId, institutionId, "expense", "debit", "USD", 500,
@@ -1400,7 +1400,7 @@ public sealed class PostgresFactAttribute : FactAttribute
             Assert.Null(finalRefund.Error);
 
             var finalLedger = await finance.GetLedgerAsync(
-                ownerId, institutionId, "USD", 1, 25, CancellationToken.None);
+                ownerId, institutionId, "USD", null, null, 1, 25, CancellationToken.None);
             Assert.NotNull(finalLedger);
             Assert.Equal(5L, finalLedger.TotalEntries);
             var balance = Assert.Single(finalLedger.CurrencyBalances);
