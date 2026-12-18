@@ -210,7 +210,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
       if (access.isSuperAdmin) {
         links.add(_navTile(Icons.admin_panel_settings_outlined, 'لوحة الإدارة العامة', () => go(const AdminDashboardPage())));
         links.add(_navTile(Icons.bar_chart_outlined, 'تقارير سريعة', () => go(const AdminReportsPage())));
-        links.add(_navTile(Icons.receipt_long_outlined, 'طلبات الدفع', () => go(const PaymentOrdersPage())));
+        links.add(_navTile(Icons.receipt_long_outlined, 'طلبات الدفع', () => go(PaymentOrdersPage())));
       }
       links.add(_navTile(Icons.person_outline, 'الملف الشخصي', () => go(const ProfilePage())));
       links.add(_navTile(Icons.lock_outline, 'تغيير كلمة المرور', () => go(const ChangePasswordPage())));
