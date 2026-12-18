@@ -1452,6 +1452,13 @@ public sealed class PostgresFactAttribute : FactAttribute
                 await deleteInstitutions.ExecuteNonQueryAsync();
             }
 
+            await using (var deletePaymentEvents = new NpgsqlCommand(
+                "DELETE FROM public.marketplace_course_payment_events WHERE order_id = @id;", connection))
+            {
+                deletePaymentEvents.Parameters.AddWithValue("id", orderId);
+                await deletePaymentEvents.ExecuteNonQueryAsync();
+            }
+
             await using (var deleteOrder = new NpgsqlCommand(
                 "DELETE FROM public.marketplace_course_orders WHERE id = @id;", connection))
             {
