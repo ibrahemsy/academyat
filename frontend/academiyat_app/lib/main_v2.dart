@@ -30,7 +30,10 @@ class AcademiyatAppV2 extends StatelessWidget {
         Uri.base.queryParameters['token'],
       )) {
         (final String token, _) when token.isNotEmpty =>
-          EmailVerificationPage(initialToken: token),
+          EmailVerificationPage(
+            initialToken: token,
+            onComplete: (_) => const AcademiyatHomePage(),
+          ),
         (_, final String token) when token.isNotEmpty =>
           ForgotPasswordPage(initialToken: token),
         _ => const AcademiyatHomePage(),
