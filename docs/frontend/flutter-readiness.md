@@ -243,3 +243,9 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 - `CreateLevelPage` now checks widget mounting after token retrieval and after the course-version GET, before continuing to the level-creation POST, and after the POST before processing its result. HTTP 401 from level creation clears the expired access token.
 - Added a widget regression that holds the injected create action, navigates away, then completes it and verifies that no late navigation or framework exception occurs.
 - The regression is committed but **not executed**. Flutter formatting, analysis, full tests, and platform builds remain outstanding.
+
+## Manual payment review authentication lifecycle
+
+- The academy payment-review screen now obtains its access token before dispatching the review operation and checks that it remains mounted. It passes that prevalidated token into `OrdersService.reviewOrder`, preventing a second asynchronous token lookup from starting a POST after the screen is disposed. It also avoids refreshing the queue after navigation away.
+- `OrdersService.reviewOrder` accepts an optional prevalidated token and clears expired credentials on HTTP 401.
+- Added service tests for prevalidated-token reuse and unauthorized-session cleanup. These tests are committed but **not executed**; Flutter formatting, analysis, full tests, and platform builds remain outstanding.
