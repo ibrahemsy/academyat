@@ -435,3 +435,10 @@ Transfer handover synchronization: continuity sync commit `dd69f44fe0401a0c4abbc
 - The test verifies a USD ledger filter restricts displayed entries to USD while currency balances remain separately represented for USD and EUR; no cross-currency aggregation or FX conversion is introduced.
 - Test commit: `a83a4dc5e8c2749938b2e03e9db888516f006170`; continuity note commit: `860797421e87bc54abd59ac11087fbf7ae3cdece`.
 - Test is added but not executed; no runtime validation is claimed.
+
+
+## 2026-12-18 — تدقيق صلاحيات المالية المؤسسية
+
+- تمت مراجعة تطابق أدوار الوصول المالي في Flutter وAPI ومخزن PostgreSQL: المسموح owner/admin/finance فقط، مع تحقق خادمي من نشاط الحساب والعضوية والمؤسسة ونطاق المؤسسة.
+- تمت إضافة سجل التدقيق التفصيلي إلى `PROJECT_CONTINUITY.md` (section 17).
+- هذه مراجعة مصدر؛ لم تُشغّل اختبارات أو عمليات بناء، ولا يوجد Artifact إصدار مثبت.
