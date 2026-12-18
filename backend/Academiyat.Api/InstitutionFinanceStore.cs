@@ -5,6 +5,9 @@ namespace Academiyat.Api;
 
 public sealed record InstitutionFinanceLedgerEntry(
     Guid Id,
+    Guid AccountId,
+    string AccountKey,
+    string AccountName,
     string? AcademyId,
     Guid? SourceOrderId,
     string EntryType,
@@ -81,15 +84,18 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
         var entries = new List<InstitutionFinanceLedgerEntry>();
         long totalEntries;
         await using (var list = new NpgsqlCommand("""
-            SELECT id, academy_id, source_order_id, entry_type, direction,
-                   currency_code, amount_minor, description, external_reference,
-                   actor_user_id, created_at, status, reversal_of_entry_id
-            FROM public.institution_finance_ledger_entries_with_status
-            WHERE institution_id = @institution_id
-              AND (@currency IS NULL OR currency_code = @currency)
-              AND (@from_utc IS NULL OR created_at >= @from_utc)
-              AND (@to_utc IS NULL OR created_at < @to_utc)
-            ORDER BY created_at DESC, id DESC
+            SELECT e.id, e.account_id, a.account_key, a.account_name,
+                   e.academy_id, e.source_order_id, e.entry_type, e.direction,
+                   e.currency_code, e.amount_minor, e.description, e.external_reference,
+                   e.actor_user_id, e.created_at, e.status, e.reversal_of_entry_id
+            FROM public.institution_finance_ledger_entries_with_status e
+            JOIN public.institution_finance_accounts a
+              ON a.institution_id = e.institution_id AND a.id = e.account_id
+            WHERE e.institution_id = @institution_id
+              AND (@currency IS NULL OR e.currency_code = @currency)
+              AND (@from_utc IS NULL OR e.created_at >= @from_utc)
+              AND (@to_utc IS NULL OR e.created_at < @to_utc)
+            ORDER BY e.created_at DESC, e.id DESC
             LIMIT @limit OFFSET @offset;
             """, connection))
         {
@@ -104,16 +110,16 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
             while (await reader.ReadAsync(cancellationToken))
             {
                 entries.Add(new InstitutionFinanceLedgerEntry(
-                    reader.GetGuid(0),
-                    reader.IsDBNull(1) ? null : reader.GetString(1),
-                    reader.IsDBNull(2) ? null : reader.GetGuid(2),
-                    reader.GetString(3), reader.GetString(4), reader.GetString(5).Trim(),
-                    reader.GetInt64(6), reader.GetString(7),
-                    reader.IsDBNull(8) ? null : reader.GetString(8),
-                    reader.IsDBNull(9) ? null : reader.GetGuid(9),
-                    reader.GetString(11),
+                    reader.GetGuid(0), reader.GetGuid(1), reader.GetString(2), reader.GetString(3),
+                    reader.IsDBNull(4) ? null : reader.GetString(4),
+                    reader.IsDBNull(5) ? null : reader.GetGuid(5),
+                    reader.GetString(6), reader.GetString(7), reader.GetString(8).Trim(),
+                    reader.GetInt64(9), reader.GetString(10),
+                    reader.IsDBNull(11) ? null : reader.GetString(11),
                     reader.IsDBNull(12) ? null : reader.GetGuid(12),
-                    new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(10), DateTimeKind.Utc))));
+                    reader.GetString(14),
+                    reader.IsDBNull(15) ? null : reader.GetGuid(15),
+                    new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(13), DateTimeKind.Utc))));
             }
         }
 
