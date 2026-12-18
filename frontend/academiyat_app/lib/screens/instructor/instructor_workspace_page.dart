@@ -14,6 +14,19 @@ import 'educator_affiliations_page.dart';
 typedef InstructorCoursesLoader = Future<List<Map<String, dynamic>>> Function();
 
 /// Collects academy-admin capabilities independently of membership ordering.
+List<String> activeInstructorWorkspaceAcademyIds(
+  Iterable<Map<String, dynamic>> memberships,
+) =>
+    memberships
+        .where((membership) =>
+            membership['status'] == 'active' &&
+            (membership['role'] == 'instructor' ||
+                membership['role'] == 'academy_admin'))
+        .map((membership) => membership['academyId']?.toString().trim() ?? '')
+        .where((academyId) => academyId.isNotEmpty)
+        .toSet()
+        .toList();
+
 Set<String> activeInstructorWorkspaceAcademyAdminIds(
   Iterable<Map<String, dynamic>> memberships,
 ) =>
@@ -85,9 +98,7 @@ class _InstructorWorkspacePageState extends State<InstructorWorkspacePage> {
     final academyAdminIds = activeInstructorWorkspaceAcademyAdminIds(memberships);
     final courses = <Map<String, dynamic>>[];
     final seen = <String>{};
-    for (final membership in memberships) {
-      final academyId = membership['academyId']?.toString().trim() ?? '';
-      if (academyId.isEmpty) continue;
+    for (final academyId in activeInstructorWorkspaceAcademyIds(memberships)) {
 
       final response = await http.get(
         Uri.parse(
