@@ -102,6 +102,7 @@ class _CourseInstructorsPageState extends State<CourseInstructorsPage> {
         return;
       }
       final token = await _token();
+      if (!mounted) return;
       final response = await http.get(
         Uri.parse(_base),
         headers: {'Authorization': 'Bearer $token'},
@@ -130,6 +131,7 @@ class _CourseInstructorsPageState extends State<CourseInstructorsPage> {
   }
 
   Future<void> _assign() async {
+    if (!mounted || _saving) return;
     final email = _email.text.trim();
     if (!RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$').hasMatch(email)) {
       setState(() => _error = 'أدخل بريداً إلكترونياً صحيحاً.');
@@ -152,6 +154,7 @@ class _CourseInstructorsPageState extends State<CourseInstructorsPage> {
         return;
       }
       final token = await _token();
+      if (!mounted) return;
       final response = await http.put(
         Uri.parse(_base),
         headers: {
@@ -191,7 +194,7 @@ class _CourseInstructorsPageState extends State<CourseInstructorsPage> {
         ],
       ),
     );
-    if (!mounted || confirmed != true) return;
+    if (!mounted || confirmed != true || _saving) return;
     setState(() {
       _saving = true;
       _error = null;
@@ -204,6 +207,7 @@ class _CourseInstructorsPageState extends State<CourseInstructorsPage> {
         return;
       }
       final token = await _token();
+      if (!mounted) return;
       final response = await http.delete(
         Uri.parse('$_base/${Uri.encodeComponent(email)}'),
         headers: {'Authorization': 'Bearer $token'},
