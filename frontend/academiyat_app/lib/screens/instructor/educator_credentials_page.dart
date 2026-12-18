@@ -557,7 +557,7 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
         allowedExtensions: const ['pdf'],
         withData: true,
       );
-      if (result == null || result.files.isEmpty) return;
+      if (!mounted || result == null || result.files.isEmpty) return;
       final file = result.files.single;
       setState(() {
         _uploading = true;
