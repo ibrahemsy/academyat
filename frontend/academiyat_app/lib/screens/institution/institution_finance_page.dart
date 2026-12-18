@@ -188,7 +188,7 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
 
   Future<void> _addEntry() async {
     final amount = TextEditingController();
-    final currency = TextEditingController(text: 'USD');
+    final currency = TextEditingController();
     final description = TextEditingController();
     final reference = TextEditingController();
     var type = 'expense';
