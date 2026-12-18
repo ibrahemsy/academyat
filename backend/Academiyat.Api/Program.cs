@@ -379,22 +379,28 @@ app.MapPost("/api/v1/institutions/{institutionId:guid}/members/{memberUserId:gui
 }).RequireAuthorization();
 
 app.MapGet("/api/v1/institutions/{institutionId:guid}/finance/ledger", async (
-    Guid institutionId, string? currencyCode, int? page, int? pageSize,
-    ClaimsPrincipal principal, InstitutionFinanceStore finance, CancellationToken ct) =>
+    Guid institutionId, string? currencyCode, DateTimeOffset? fromUtc, DateTimeOffset? toUtc,
+    int? page, int? pageSize, ClaimsPrincipal principal,
+    InstitutionFinanceStore finance, CancellationToken ct) =>
 {
     var userId = ActorId(principal);
     if (userId is null) return Results.Unauthorized();
     if (!finance.IsAvailable)
         return Results.Problem(title: "Institution finance database is unavailable", statusCode: 503);
-    if (page is < 1 || pageSize is < 1 or > 100)
+    var requestedPage = page ?? 1;
+    var requestedPageSize = pageSize ?? 25;
+    if (requestedPage < 1 || requestedPageSize is < 1 or > 100
+        || requestedPage > int.MaxValue / requestedPageSize)
         return Results.BadRequest(new { code = "invalid_pagination" });
+    if (fromUtc.HasValue && toUtc.HasValue && toUtc.Value <= fromUtc.Value)
+        return Results.BadRequest(new { code = "invalid_date_range" });
     if (!string.IsNullOrWhiteSpace(currencyCode)
         && !System.Text.RegularExpressions.Regex.IsMatch(currencyCode.Trim(), "^[A-Za-z]{3}$"))
         return Results.BadRequest(new { code = "invalid_currency_code" });
 
     var ledger = await finance.GetLedgerAsync(
         userId.Value, institutionId, currencyCode?.Trim().ToUpperInvariant(),
-        page ?? 1, pageSize ?? 25, ct);
+        fromUtc, toUtc, requestedPage, requestedPageSize, ct);
     return ledger is null ? Results.Forbid() : Results.Ok(ledger);
 }).RequireAuthorization();
 
