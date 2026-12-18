@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Academiyat.Api;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -1410,6 +1411,28 @@ public sealed class PostgresFactAttribute : FactAttribute
                 adminId, institutionId, null, null, null, 1, 25, CancellationToken.None);
             Assert.NotNull(adminLedger);
             Assert.Equal(1L, adminLedger.TotalEntries);
+
+            var eurExpense = await finance.CreateManualEntryAsync(
+                financeId, institutionId, "expense", "debit", "EUR", 300,
+                $"finance-eur-{Guid.NewGuid():N}", "Separate EUR currency balance",
+                "expense-eur-001", academyId, CancellationToken.None);
+            Assert.Null(eurExpense.Error);
+            Assert.NotNull(eurExpense.EntryId);
+
+            // Currency filtering narrows ledger rows but balances remain separated
+            // by currency rather than converting or combining unlike currencies.
+            var filteredLedger = await finance.GetLedgerAsync(
+                financeId, institutionId, "USD", null, null, 1, 25, CancellationToken.None);
+            Assert.NotNull(filteredLedger);
+            Assert.All(filteredLedger.Entries, entry => Assert.Equal("USD", entry.CurrencyCode));
+            using (var balancesJson = JsonDocument.Parse(JsonSerializer.Serialize(filteredLedger.CurrencyBalances)))
+            {
+                var currencies = balancesJson.RootElement.EnumerateArray()
+                    .Select(item => item.GetProperty("currencyCode").GetString())
+                    .ToHashSet(StringComparer.Ordinal);
+                Assert.Contains("USD", currencies);
+                Assert.Contains("EUR", currencies);
+            }
 
             Assert.Null(await finance.GetLedgerAsync(
                 managerId, institutionId, null, null, null, 1, 25, CancellationToken.None));
