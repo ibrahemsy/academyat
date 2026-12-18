@@ -58,10 +58,18 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
       widget.role == 'institution_admin' ||
       widget.role == 'institution_finance';
 
+  DateTime? get _fromUtc => _fromDate == null
+      ? null
+      : DateTime(_fromDate!.year, _fromDate!.month, _fromDate!.day).toUtc();
+
+  DateTime? get _toUtcExclusive => _toDate == null
+      ? null
+      : DateTime(_toDate!.year, _toDate!.month, _toDate!.day + 1).toUtc();
+
   @override
   void initState() {
     super.initState();
-    _ledger = _load();
+    _ledger = _canAccess ? _load() : Future.value(<String, dynamic>{});
   }
 
   Future<String> _token() async {
@@ -90,8 +98,8 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
       return widget.loadLedger!(
         page: _page,
         currencyCode: _currency,
-        fromUtc: _fromDate?.toUtc(),
-        toUtc: _toDate?.add(const Duration(days: 1)).toUtc(),
+        fromUtc: _fromUtc,
+        toUtc: _toUtcExclusive,
       );
     }
     final token = await _token();
@@ -101,9 +109,8 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
       'page': '$_page',
       'pageSize': '25',
       if (_currency != null) 'currencyCode': _currency!,
-      if (_fromDate != null) 'fromUtc': _fromDate!.toUtc().toIso8601String(),
-      if (_toDate != null)
-        'toUtc': _toDate!.add(const Duration(days: 1)).toUtc().toIso8601String(),
+      if (_fromUtc != null) 'fromUtc': _fromUtc!.toIso8601String(),
+      if (_toUtcExclusive != null) 'toUtc': _toUtcExclusive!.toIso8601String(),
     });
     final response = await _request((client) => client.get(
       uri,
