@@ -1468,6 +1468,14 @@ public sealed class PostgresFactAttribute : FactAttribute
             Assert.Equal("GBP", gbpLedger.Entries.Single().CurrencyCode);
             Assert.Equal(2, gbpLedger.CurrencyBalances.Count);
 
+            var exportedStatement = await finance.ExportLedgerAsync(
+                ownerId, institutionId, "USD", null, null, CancellationToken.None);
+            Assert.Null(exportedStatement.Error);
+            Assert.Equal(6, exportedStatement.Entries!.Count);
+            var deniedExport = await finance.ExportLedgerAsync(
+                managerId, institutionId, null, null, null, CancellationToken.None);
+            Assert.Equal("institution_finance_forbidden", deniedExport.Error);
+
             var futureLedger = await finance.GetLedgerAsync(
                 ownerId, institutionId, null, DateTimeOffset.UtcNow.AddDays(1), null,
                 1, 25, CancellationToken.None);
