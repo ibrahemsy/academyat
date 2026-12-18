@@ -234,7 +234,7 @@ public sealed class SqlMigrationIntegrationTests
             Assert.Null(resetError);
 
             var replayError = await store.ResetPasswordAsync(
-                rawResetToken!, "AnotherStrongPassword789!", CancellationToken.None);
+                rotatedToken!, "AnotherStrongPassword789!", CancellationToken.None);
             Assert.Equal("invalid_reset_token", replayError);
 
             var oldSession = await store.RotateRefreshSessionAsync(
