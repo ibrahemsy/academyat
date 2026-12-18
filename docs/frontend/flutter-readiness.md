@@ -254,3 +254,8 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 
 - Follow-up review found that the English academy-name regression added previously was not actually supported by the search index: the UI built the searchable academy map from `arabicTitle` only. The search index now joins all available localized academy title values, while the visible academy label remains Arabic. This aligns the implementation with the existing `Technology Academy` widget assertion.
 - The correction is committed; the test remains **unexecuted**. Flutter formatting, analysis, full tests, and platform builds remain outstanding.
+
+## Creator review queue disposal protection
+
+- `CreatorReviewQueuePage` now stops after the review dialog if the page was disposed, and checks `mounted` immediately after access-token retrieval before starting the review POST. The review operation is injectable for deterministic lifecycle coverage.
+- Added a widget regression that holds the review operation open, navigates away, then completes it and verifies that no late UI update or framework exception occurs. The test is committed but **not executed**; Flutter formatting, analysis, full tests, and platform builds remain outstanding.
