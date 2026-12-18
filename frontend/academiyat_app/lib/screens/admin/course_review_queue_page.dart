@@ -40,6 +40,7 @@ class _CourseReviewQueuePageState extends State<CourseReviewQueuePage> {
 
   Future<List<Map<String, dynamic>>> _loadFromApi() async {
     final token = await _auth.ensureAccessToken();
+    if (!mounted) return const <Map<String, dynamic>>[];
     if (token == null || token.isEmpty) throw Exception('سجّل الدخول بحساب المدير العام.');
     final response = await http.get(
       Uri.parse('$apiBaseUrl/api/v1/admin/catalog/courses'),
@@ -110,7 +111,7 @@ class _CourseReviewQueuePageState extends State<CourseReviewQueuePage> {
         ),
       ),
     );
-    if (confirmed != true) {
+    if (confirmed != true || !mounted) {
       notes.dispose();
       return;
     }
@@ -121,6 +122,7 @@ class _CourseReviewQueuePageState extends State<CourseReviewQueuePage> {
     setState(() { _busy = true; _message = null; });
     try {
       final token = await _auth.ensureAccessToken();
+      if (!mounted) return;
       if (token == null || token.isEmpty) throw Exception('سجّل الدخول مجدداً.');
       final detailUri = Uri.parse(
         '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(academyId)}'
@@ -130,9 +132,14 @@ class _CourseReviewQueuePageState extends State<CourseReviewQueuePage> {
         detailUri,
         headers: {'Authorization': 'Bearer $token'},
       ).timeout(const Duration(seconds: 15));
+      if (detailResponse.statusCode == 401) {
+        await _auth.clearToken();
+        throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+      }
       if (detailResponse.statusCode != 200) {
         throw Exception('تعذر قراءة النسخة الحالية للدورة (HTTP ${detailResponse.statusCode}).');
       }
+      if (!mounted) return;
       final detail = jsonDecode(utf8.decode(detailResponse.bodyBytes));
       if (detail is! Map) throw const FormatException('تفاصيل الدورة غير صحيحة.');
       final versionValue = detail['contentVersion'] ?? detail['version'];
