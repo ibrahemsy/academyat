@@ -200,12 +200,25 @@ public sealed class SqlMigrationIntegrationTests
                 '20261214_educator_evidence_assets',
                 '20261216_institution_tenant_foundation',
                 '20261216_z_institution_invitation_lifecycle',
-                '20261216_zz_institution_reporting_indexes'
+                '20261216_zz_institution_reporting_indexes',
+                '20261218_auth_password_reset_tokens'
             );
             """, connection))
         {
             var appliedCount = Convert.ToInt64(await history.ExecuteScalarAsync());
-            Assert.Equal(21L, appliedCount);
+            Assert.Equal(22L, appliedCount);
+        }
+
+        await using (var passwordResetTokens = new NpgsqlCommand("""
+            SELECT to_regclass('public.auth_password_reset_tokens') IS NOT NULL
+               AND EXISTS (
+                   SELECT 1 FROM pg_indexes
+                   WHERE schemaname = 'public'
+                     AND indexname = 'ix_auth_password_reset_tokens_user'
+               );
+            """, connection))
+        {
+            Assert.True((bool)(await passwordResetTokens.ExecuteScalarAsync() ?? false));
         }
 
         await using (var workspace = new NpgsqlCommand("""
