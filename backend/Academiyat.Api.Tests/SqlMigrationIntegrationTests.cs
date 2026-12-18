@@ -1210,6 +1210,7 @@ public sealed class PostgresFactAttribute : FactAttribute
         await using var dataSource = NpgsqlDataSource.Create(connectionString);
 
         var ownerId = Guid.NewGuid();
+        var adminId = Guid.NewGuid();
         var financeId = Guid.NewGuid();
         var managerId = Guid.NewGuid();
         var viewerId = Guid.NewGuid();
@@ -1223,6 +1224,7 @@ public sealed class PostgresFactAttribute : FactAttribute
         var emails = new[]
         {
             $"finance-owner-{ownerId:N}@example.invalid",
+            $"finance-admin-{adminId:N}@example.invalid",
             $"finance-role-{financeId:N}@example.invalid",
             $"finance-manager-{managerId:N}@example.invalid",
             $"finance-viewer-{viewerId:N}@example.invalid",
@@ -1234,7 +1236,7 @@ public sealed class PostgresFactAttribute : FactAttribute
         {
             await using (var connection = await dataSource.OpenConnectionAsync())
             {
-                var ids = new[] { ownerId, financeId, managerId, viewerId, otherFinanceId, learnerId };
+                var ids = new[] { ownerId, adminId, financeId, managerId, viewerId, otherFinanceId, learnerId };
                 for (var index = 0; index < ids.Length; index++)
                 {
                     await using var createUser = new NpgsqlCommand("""
@@ -1263,6 +1265,7 @@ public sealed class PostgresFactAttribute : FactAttribute
                 foreach (var membership in new[]
                 {
                     (institutionId, ownerId, "institution_owner"),
+                    (institutionId, adminId, "institution_admin"),
                     (institutionId, financeId, "institution_finance"),
                     (institutionId, managerId, "institution_academic_manager"),
                     (institutionId, viewerId, "institution_viewer"),
@@ -1343,6 +1346,11 @@ public sealed class PostgresFactAttribute : FactAttribute
             Assert.Equal("course_revenue", ledger.Entries[0].EntryType);
             Assert.Equal(10000L, ledger.Entries[0].AmountMinor);
 
+            var adminLedger = await finance.GetLedgerAsync(
+                adminId, institutionId, null, null, null, 1, 25, CancellationToken.None);
+            Assert.NotNull(adminLedger);
+            Assert.Equal(1L, adminLedger.TotalEntries);
+
             Assert.Null(await finance.GetLedgerAsync(
                 managerId, institutionId, null, null, null, 1, 25, CancellationToken.None));
             Assert.Null(await finance.GetLedgerAsync(
@@ -1380,6 +1388,12 @@ public sealed class PostgresFactAttribute : FactAttribute
                 $"finance-denied-{Guid.NewGuid():N}", "Unauthorized manager expense",
                 null, academyId, CancellationToken.None);
             Assert.Equal("institution_finance_forbidden", deniedPost.Error);
+
+            var crossTenantRefund = await finance.RecordRefundAsync(
+                otherFinanceId, otherInstitutionId, orderId, "USD", 100,
+                $"finance-refund-cross-{Guid.NewGuid():N}", "Cross-tenant refund attempt",
+                "external-refund-cross", CancellationToken.None);
+            Assert.Equal("paid_institution_order_not_found", crossTenantRefund.Error);
 
             var firstRefund = await finance.RecordRefundAsync(
                 financeId, institutionId, orderId, "USD", 3000,
@@ -1508,7 +1522,7 @@ public sealed class PostgresFactAttribute : FactAttribute
                 "DELETE FROM public.academy_users WHERE id = ANY(@ids);", connection);
             deleteUsers.Parameters.AddWithValue("ids", new[]
             {
-                ownerId, financeId, managerId, viewerId, otherFinanceId, learnerId
+                ownerId, adminId, financeId, managerId, viewerId, otherFinanceId, learnerId
             });
             await deleteUsers.ExecuteNonQueryAsync();
         }
