@@ -125,10 +125,17 @@ class _AdminReportsPageState extends State<AdminReportsPage> {
             final academiesById = {
               for (final academy in catalogue.academies) academy.id: academy.arabicTitle,
             };
+            final academySearchById = {
+              for (final academy in catalogue.academies)
+                academy.id: academy.title.values
+                    .map((value) => value?.toString() ?? '')
+                    .where((value) => value.isNotEmpty)
+                    .join(' '),
+            };
             final normalizedQuery = _query.trim().toLowerCase();
             final courses = catalogue.courses.where((course) {
               if (normalizedQuery.isEmpty) return true;
-              return _courseSearchText(course, academiesById)
+              return _courseSearchText(course, academySearchById)
                   .contains(normalizedQuery);
             }).toList();
 
