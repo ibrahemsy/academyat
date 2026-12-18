@@ -614,3 +614,13 @@ Transfer handover final synchronization: the reviewed PR head before this synchr
 - في run 6710: `build-windows` و`build-ios` انتهيا بالفشل مع `steps: null`، بينما `build-api`, `test-learning-ai`, `validate-json`, و`analyze-flutter` كانت queued وقت الفحص.
 - في run 6709: `test-learning-ai`, `build-ios`, `build-windows`, و`validate-json` انتهت بالفشل مع `steps: null`، بينما `analyze-flutter` و`build-api` كانتا queued وقت الفحص.
 - هذه حالة مختلطة وليست نتيجة نهائية للبوابة؛ لا توجد خطوات فاشلة مسجلة يمكن ربطها بالكود. يجب إعادة فحص هذه التشغيلات قبل الاستنتاج.
+
+
+## 33. تصحيح سيناريو نقل ملكية المؤسسة في اختبار التكامل — 2026-12-18
+
+- كشفت مراجعة متقاطعة بين `InstitutionStore.TransferOwnershipAsync` واختبار `Institution_store_keeps_academy_links_and_permissions_tenant_scoped` عن تناقض حقيقي في الاختبار: كان يرسل دعوة بدور `institution_viewer` ثم يتوقع نجاح نقل الملكية إليه، بينما تنفيذ الإنتاج يشترط أن يكون المالك الجديد عضواً نشطاً بدور `institution_admin`.
+- صححت السيناريو بحيث يتحقق أولاً من رفض المطّلع النشط كمالك جديد (`new_owner_must_be_active_member`)، ثم يسحب المالك عضويته، ويعيد دعوته بدور مدير المؤسسة، ويقبل الدعوة، وبعدها يتحقق من نجاح نقل الملكية.
+- أضفت أيضاً تحققاً من رفض نقل الملكية إلى المستخدم نفسه (`same_owner`).
+- لم أغيّر كود الإنتاج؛ كان الخلل في توقع الاختبار وليس في شرط الصلاحية المثبت في `TransferOwnershipAsync`.
+- تمت مراجعة مسار `AddMemberAsync` للتحقق من أن إعادة دعوة العضو المسحوب تعيد تعيين الدور والحالة إلى pending، ثم يفعّل `AcceptInvitationAsync` العضوية. لم يتم تشغيل الاختبار بسبب غياب Runner ينفذ الخطوات.
+- CI على الرأس السابق `423d078` انتهى بالفشل في الوظائف الست مع `steps: null`. يلزم انتظار التشغيل الجديد وفحص الوظائف وسجلاتها.
