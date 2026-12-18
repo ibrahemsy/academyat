@@ -304,3 +304,14 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 - These tests are committed but have **not been executed**. Flutter format, analyzer, full test suite, and platform builds remain outstanding; this is testability/source coverage, not a passing validation claim.
 
 - Additional logout-race hardening: `ensureAccessToken()` now captures a logout generation and refuses to return a token if logout begins while secure-storage reads or refresh work are pending. Added a delayed-read regression proving a stale access token cannot escape after logout. This additional test is committed but **not executed**.
+
+
+## Manual checkout concurrency and session handling (2026-12-19)
+
+- CheckoutService now coalesces identical in-flight manual payment submissions per academy/course, returning the same Future and preventing a second HTTP POST from being launched by repeated taps in the same service instance.
+- A concurrent submission for the same course with a different payment method/evidence is rejected while the first request is unresolved.
+- Added injectable HTTP and secure-storage read/write/delete adapters so checkout behavior can be tested without platform storage or network dependencies. Existing constructor call sites retain their defaults.
+- A 401 response clears the local authentication session before response-body decoding, including malformed/non-JSON unauthorized responses.
+- Added four focused tests: duplicate submission coalescing, conflicting in-flight payload rejection, idempotency-key reuse after an ambiguous 503 response, and 401 session clearing when the response body is malformed.
+- The backend contract was cross-checked: /api/v1/learning/checkout/manual requires Idempotency-Key (8–128 chars), returns 201 for a new order and 200 for an idempotent replay, and emits the documented conflict/error codes.
+- Tests are committed but **not executed**. No Flutter format/analyze/test or platform build success is claimed. The in-flight coalescing guard is per service instance; backend idempotency remains the cross-instance/server-side protection.
