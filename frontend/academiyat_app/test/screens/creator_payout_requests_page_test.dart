@@ -107,6 +107,51 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('confirming a paid payout requires and forwards provider reference',
+      (tester) async {
+    String? reviewedId;
+    String? reviewedStatus;
+    String? reviewedReference;
+    await tester.pumpWidget(MaterialApp(
+      home: CreatorPayoutRequestsPage(
+        loadRequests: ({required status}) async => [
+          {
+            'id': 'payout-paid',
+            'email': 'paid@example.com',
+            'amountMinor': 9900,
+            'currencyCode': 'GBP',
+            'status': 'processing',
+            'createdAt': '2026-12-18T10:00:00Z',
+          },
+        ],
+        reviewAction: (id, status, reference) async {
+          reviewedId = id;
+          reviewedStatus = status;
+          reviewedReference = reference;
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('paid@example.com'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تأكيد الدفع'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('تأكيد'));
+    await tester.pumpAndSettle();
+    expect(find.text('تحديث حالة طلب السحب'), findsOneWidget);
+    expect(reviewedId, isNull);
+
+    await tester.enterText(find.byType(TextField), 'BANK-TRANSFER-REF-42');
+    await tester.tap(find.text('تأكيد'));
+    await tester.pumpAndSettle();
+
+    expect(reviewedId, 'payout-paid');
+    expect(reviewedStatus, 'paid');
+    expect(reviewedReference, 'BANK-TRANSFER-REF-42');
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('payout queue can retry after a temporary service failure',
       (tester) async {
     var attempts = 0;
