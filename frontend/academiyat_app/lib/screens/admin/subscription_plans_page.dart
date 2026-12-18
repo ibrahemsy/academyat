@@ -34,6 +34,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
 
   Future<List<Map<String, dynamic>>> _loadFromApi() async {
     final token = await _token();
+    if (!mounted) return const [];
     final response = await http.get(
       Uri.parse('$apiBaseUrl/api/v1/admin/subscription-plans'),
       headers: {'Authorization': 'Bearer $token'},
