@@ -852,7 +852,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/media", asyn
         sha256 = stored.Sha256,
         attachedDocumentVersion = attached.Document?["contentVersion"]?.GetValue<int>()
     });
-}).RequireAuthorization().RequireRateLimiting("media-upload").WithRequestSizeLimit(maxMediaUploadBytes).DisableAntiforgery();
+}).RequireAuthorization().RequireRateLimiting("media-upload").WithMetadata(new RequestSizeLimitAttribute(maxMediaUploadBytes)).DisableAntiforgery();
 
 app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/live-sessions", async (
     string academyId, string courseId, string levelId, AddLiveSessionRequest request,
@@ -1840,7 +1840,7 @@ app.MapGet("/api/v1/learning/orders", async (
     var page = await identity.ListLearnerCourseOrdersAsync(
         learnerId.Value, pageSize + 1, pageOffset, ct);
     var hasMore = page.Count > pageSize;
-    var orders = hasMore ? page.Take(pageSize).ToArray() : page;
+    var orders = hasMore ? page.Take(pageSize).ToArray() : page.ToArray();
     return Results.Ok(new { count = orders.Length, limit = pageSize, offset = pageOffset, hasMore, orders });
 }).RequireAuthorization().RequireRateLimiting("course-orders");
 
