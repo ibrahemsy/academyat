@@ -732,7 +732,41 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
       return;
     }
     if (result['countryCode']!.isNotEmpty &&
-        !RegExp(r'^[A-Z]{2}
+        !RegExp(r'^[A-Z]{2}$').hasMatch(result['countryCode']!)) {
+      await _showMessage('رمز الدولة يجب أن يتكون من حرفين لاتينيين.', error: true);
+      return;
+    }
+    try {
+      final token = await _token();
+      final response = await http.put(
+        Uri.parse('$apiBaseUrl/api/v1/institutions/${widget.institutionId}/profile'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({
+          'legalName': result['legalName'],
+          'displayName': {
+            'ar': result['ar'],
+            if (result['en']!.isNotEmpty) 'en': result['en'],
+          },
+          'countryCode': result['countryCode']!.isEmpty ? null : result['countryCode'],
+        }),
+      ).timeout(const Duration(seconds: 20));
+      if (response.statusCode == 401) {
+        await _auth.clearToken();
+        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+      }
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        throw Exception('تعذر حفظ بيانات المؤسسة (HTTP ${response.statusCode})');
+      }
+      if (!mounted) return;
+      await _showMessage('تم تحديث بيانات المؤسسة.');
+      Navigator.of(context).pop();
+    } catch (error) {
+      await _showMessage(error.toString().replaceFirst('Exception: ', ''), error: true);
+    }
+  }
     final email = TextEditingController();
     var role = 'institution_academic_manager';
     final result = await showDialog<Map<String, String>>(
@@ -1568,92 +1602,4 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
     );
   }
 }
-).hasMatch(result['countryCode']!)) {
-      await _showMessage('رمز الدولة يجب أن يتكون من حرفين لاتينيين.', error: true);
-      return;
-    }
-    try {
-      final token = await _token();
-      final response = await http.put(
-        Uri.parse('$apiBaseUrl/api/v1/institutions/${widget.institutionId}/profile'),
-        headers: {
-          'Authorization': 'Bearer $token',
-          'Content-Type': 'application/json',
-        },
-        body: jsonEncode({
-          'legalName': result['legalName'],
-          'displayName': {
-            'ar': result['ar'],
-            if (result['en']!.isNotEmpty) 'en': result['en'],
-          },
-          'countryCode': result['countryCode']!.isEmpty ? null : result['countryCode'],
-        }),
-      ).timeout(const Duration(seconds: 20));
-      if (response.statusCode == 401) {
-        await _auth.clearToken();
-        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
-      }
-      if (response.statusCode < 200 || response.statusCode >= 300) {
-        throw Exception('تعذر حفظ بيانات المؤسسة (HTTP ${response.statusCode})');
-      }
-      if (!mounted) return;
-      await _showMessage('تم تحديث بيانات المؤسسة.');
-      Navigator.of(context).pop();
-    } catch (error) {
-      await _showMessage(error.toString().replaceFirst('Exception: ', ''), error: true);
-    }
-  }
-
-  Future<void> _addMember() async {
-    final email = TextEditingController();
-    var role = 'institution_academic_manager';
-    final result = await showDialog<Map<String, String>>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: const Text('دعوة عضو إلى المؤسسة'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: email,
-                keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(labelText: 'البريد الإلكتروني للحساب'),
-              ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
-                value: role,
-                decoration: const InputDecoration(labelText: 'الصلاحية'),
-                items: const [
-                  DropdownMenuItem(value: 'institution_admin', child: Text('مدير مؤسسة')),
-                  DropdownMenuItem(value: 'institution_academic_manager', child: Text('مدير أكاديمي')),
-                  DropdownMenuItem(value: 'institution_finance', child: Text('مسؤول مالي')),
-                  DropdownMenuItem(value: 'institution_viewer', child: Text('مطّلع')),
-                ],
-                onChanged: (value) {
-                  if (value != null) setDialogState(() => role = value);
-                },
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
-            FilledButton(
-              onPressed: () => Navigator.pop(dialogContext, {'email': email.text.trim(), 'role': role}),
-              child: const Text('إرسال الدعوة'),
-            ),
-          ],
-        ),
-      ),
-    );
-    email.dispose();
-    if (result == null || result['email']!.isEmpty) return;
-    try {
-      await _send('PUT', 'members', body: result);
-      if (mounted) setState(() => _members = _loadCollection('members'));
-      await _showMessage('أُرسلت الدعوة. ستصبح العضوية فعالة بعد قبول صاحب الحساب لها.');
-    } catch (error) {
-      await _showMessage(error.toString().replaceFirst('Exception: ', ''), error: true);
-    }
-  }
 }
