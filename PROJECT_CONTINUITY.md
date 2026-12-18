@@ -492,3 +492,10 @@ Transfer handover final synchronization: the reviewed PR head before this synchr
 - أجريت فحصاً نمطياً على ملفات الشاشات الـ45 بحثاً عن TODO وFIXME وUnimplementedError ومعالجات onPressed/onTap الفارغة حرفياً؛ لم تظهر مطابقات.
 - هذا لا يثبت صحة كل callback أو اكتمال تدفق العمل؛ يلزم تشغيل Flutter tests والتحقق من السلوك الفعلي على المنصات.
 - تحديث توثيق الجاهزية: commit `40fb6cb3b1ddc10729223ca99e625ce62b61fc79`.
+
+
+### مراجعة دقيقة لاختبار الانتساب
+
+- عدّلت تأكيد حالة الانتساب في اختبار `EducatorAffiliationsPage` ليبحث داخل النص المركّب لعنوان الحالة والدور بدلاً من افتراض وجود Widget نصي مستقل للحالة.
+- commit: `c4f5e717588f571a6639f7aba8aa7ced9d8ec3d7`.
+- الاختبار ما زال غير مشغّل؛ هذا تصحيح للمطابقة مع بنية الواجهة كما تظهر في المصدر.
