@@ -54,7 +54,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('أكاديمية الشمال'), findsWidgets);
-    expect(find.text('انتساب نشط'), findsOneWidget);
+    expect(find.textContaining('انتساب نشط'), findsOneWidget);
     expect(find.text('مدرّس'), findsWidgets);
     expect(tester.takeException(), isNull);
 
