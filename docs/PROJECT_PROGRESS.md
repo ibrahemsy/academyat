@@ -836,3 +836,5 @@ Transfer handover synchronization: continuity sync commit `dd69f44fe0401a0c4abbc
 - Added four focused service tests covering refresh request coalescing and token rotation, 401 refresh rejection cleanup, logout/refresh race ordering, and stale refresh-token isolation after a new-account login.
 - Source and tests are committed on `test/flutter-institution-role-access-matrix`; tests are **not executed**. No formatter, analyzer, full Flutter suite, backend suite, or platform build success is claimed.
 - PR #303 remains Draft/open/unmerged. GitHub Actions execution remains subject to the previously recorded runner-startup restriction; do not claim a green workflow or release artifact.
+
+- Follow-up security correction: added a logout-generation guard to `ensureAccessToken()` so a token read that began before logout cannot return stale credentials after logout has started or completed. Added a fifth AuthService regression using a delayed token read. The test remains **unexecuted**.
