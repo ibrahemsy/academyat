@@ -40,6 +40,7 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
 
     public async Task<InstitutionFinanceLedgerPage?> GetLedgerAsync(
         Guid actorUserId, Guid institutionId, string? currencyCode,
+        DateTimeOffset? fromUtc, DateTimeOffset? toUtc,
         int page, int pageSize, CancellationToken cancellationToken)
     {
         if (_dataSource is null) return null;
@@ -47,6 +48,8 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
         currencyCode = string.IsNullOrWhiteSpace(currencyCode)
             ? null : currencyCode.Trim().ToUpperInvariant();
         if (currencyCode is not null && !Regex.IsMatch(currencyCode, "^[A-Z]{3}$"))
+            return null;
+        if (fromUtc.HasValue && toUtc.HasValue && toUtc.Value <= fromUtc.Value)
             return null;
 
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
@@ -60,12 +63,16 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
             FROM public.institution_finance_ledger_entries
             WHERE institution_id = @institution_id
               AND (@currency IS NULL OR currency_code = @currency)
+              AND (@from_utc IS NULL OR created_at >= @from_utc)
+              AND (@to_utc IS NULL OR created_at < @to_utc)
             GROUP BY currency_code
             ORDER BY currency_code;
             """, connection))
         {
             totals.Parameters.AddWithValue("institution_id", institutionId);
             totals.Parameters.AddWithValue("currency", (object?)currencyCode ?? DBNull.Value);
+            totals.Parameters.AddWithValue("from_utc", (object?)fromUtc ?? DBNull.Value);
+            totals.Parameters.AddWithValue("to_utc", (object?)toUtc ?? DBNull.Value);
             await using var reader = await totals.ExecuteReaderAsync(cancellationToken);
             while (await reader.ReadAsync(cancellationToken))
                 balances.Add(new { currencyCode = reader.GetString(0).Trim(), balanceMinor = reader.GetInt64(1) });
@@ -80,12 +87,16 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
             FROM public.institution_finance_ledger_entries
             WHERE institution_id = @institution_id
               AND (@currency IS NULL OR currency_code = @currency)
+              AND (@from_utc IS NULL OR created_at >= @from_utc)
+              AND (@to_utc IS NULL OR created_at < @to_utc)
             ORDER BY created_at DESC, id DESC
             LIMIT @limit OFFSET @offset;
             """, connection))
         {
             list.Parameters.AddWithValue("institution_id", institutionId);
             list.Parameters.AddWithValue("currency", (object?)currencyCode ?? DBNull.Value);
+            list.Parameters.AddWithValue("from_utc", (object?)fromUtc ?? DBNull.Value);
+            list.Parameters.AddWithValue("to_utc", (object?)toUtc ?? DBNull.Value);
             list.Parameters.AddWithValue("limit", pageSize);
             list.Parameters.AddWithValue("offset", checked((page - 1) * pageSize));
             await using var reader = await list.ExecuteReaderAsync(cancellationToken);
@@ -107,11 +118,15 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
         await using (var count = new NpgsqlCommand("""
             SELECT count(*) FROM public.institution_finance_ledger_entries
             WHERE institution_id = @institution_id
-              AND (@currency IS NULL OR currency_code = @currency);
+              AND (@currency IS NULL OR currency_code = @currency)
+              AND (@from_utc IS NULL OR created_at >= @from_utc)
+              AND (@to_utc IS NULL OR created_at < @to_utc);
             """, connection))
         {
             count.Parameters.AddWithValue("institution_id", institutionId);
             count.Parameters.AddWithValue("currency", (object?)currencyCode ?? DBNull.Value);
+            count.Parameters.AddWithValue("from_utc", (object?)fromUtc ?? DBNull.Value);
+            count.Parameters.AddWithValue("to_utc", (object?)toUtc ?? DBNull.Value);
             totalEntries = Convert.ToInt64(await count.ExecuteScalarAsync(cancellationToken));
         }
 
