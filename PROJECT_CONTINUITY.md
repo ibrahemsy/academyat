@@ -569,3 +569,10 @@ Transfer handover final synchronization: the reviewed PR head before this synchr
 - شُغّل تلقائياً عند تعديل ملف سير العمل، لكن التشغيل `50334685125` انتهى بالفشل خلال ثوانٍ، مع `runner_id=0` و`runner_name=""` و`steps=[]`. هذا يؤكد أن المشكلة تقع قبل تنفيذ أي أمر في الوظيفة؛ ولا يمكن من هذه البيانات وحدها الجزم بسبب الفوترة دون سجل GitHub التفصيلي.
 - تشغيل CI الرئيسي `50334685081` فشل أيضاً في الوظائف الست دون خطوات. لم ينتج أي artifact أو نتيجة بناء/اختبار.
 - تم تحديث README لتمييز الوظائف المضافة في فرع التطوير عن الوظائف التي اجتازت تحققاً تشغيلياً.
+
+
+## 28. Password reset retry and client-side policy coverage — 2026-12-18
+
+- Expanded `forgot_password_page_test.dart` with a delivery-failure/retry scenario and a client-side short-password rejection scenario.
+- The screen test file now contains eight Widget scenarios. This is authored test coverage, not an executed result.
+- Current release blocker remains GitHub runner allocation: latest run `50334893524` (PR) and `50334884094` (push) both report runner_id 0, blank runner name, and zero executed steps across all six jobs.
