@@ -20,13 +20,13 @@ Catalogue sampleCatalogue() => const Catalogue(
       courses: [
         {
           'id': 'python',
-          'title': {'ar': 'أساسيات بايثون'},
+          'title': {'ar': 'أساسيات بايثون', 'en': 'Python Fundamentals'},
           'academyId': 'technology',
           'stage': 'professional',
         },
         {
           'id': 'accounting',
-          'title': {'ar': 'المحاسبة المالية'},
+          'title': {'ar': 'المحاسبة المالية', 'en': 'Financial Accounting'},
           'academyId': 'business',
           'stage': 'basic',
         },
@@ -52,6 +52,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('المحاسبة المالية'), findsOneWidget);
     expect(find.text('أساسيات بايثون'), findsNothing);
+    expect(find.text('النتائج: 1 من 2'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const ValueKey('reports-course-search')), 'Python Fundamentals');
+    await tester.pumpAndSettle();
+    expect(find.text('أساسيات بايثون'), findsOneWidget);
+    expect(find.text('المحاسبة المالية'), findsNothing);
+
+    await tester.enterText(find.byKey(const ValueKey('reports-course-search')), 'Technology Academy');
+    await tester.pumpAndSettle();
+    expect(find.text('أساسيات بايثون'), findsOneWidget);
+    expect(find.text('المحاسبة المالية'), findsNothing);
     expect(find.text('النتائج: 1 من 2'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
