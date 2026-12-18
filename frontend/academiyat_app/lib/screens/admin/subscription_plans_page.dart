@@ -201,9 +201,14 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
         return;
       }
       final token = await _token();
+      if (!mounted) return;
       final response = await http.post(Uri.parse('$apiBaseUrl' + path),
         headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
         body: jsonEncode(body)).timeout(const Duration(seconds: 20));
+      if (response.statusCode == 401) {
+        await _auth.clearToken();
+        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+      }
       if (response.statusCode != 200 && response.statusCode != 201 && response.statusCode != 204) {
         final decoded = response.body.isEmpty ? {} : jsonDecode(utf8.decode(response.bodyBytes));
         final code = decoded is Map ? decoded['code']?.toString() : null;
