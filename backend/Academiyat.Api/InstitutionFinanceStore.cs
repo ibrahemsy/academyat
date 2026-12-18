@@ -274,14 +274,13 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
         long orderTotal;
         string orderCurrency;
         await using (var order = new NpgsqlCommand("""
-            SELECT o.academy_id, o.total_minor, o.currency_code, o.status
+            SELECT o.academy_id, o.total_minor, o.currency_code
             FROM public.marketplace_course_orders o
             WHERE o.id = @order_id
               AND o.status IN ('paid', 'partially_refunded')
             FOR UPDATE OF o;
             """, connection, transaction))
         {
-            order.Parameters.AddWithValue("institution_id", institutionId);
             order.Parameters.AddWithValue("order_id", orderId);
             await using var reader = await order.ExecuteReaderAsync(cancellationToken);
             if (!await reader.ReadAsync(cancellationToken))
