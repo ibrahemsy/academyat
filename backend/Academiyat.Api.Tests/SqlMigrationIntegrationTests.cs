@@ -1469,54 +1469,55 @@ public sealed class PostgresFactAttribute : FactAttribute
                 ALTER TABLE public.institution_finance_ledger_entries
                 DISABLE TRIGGER trg_institution_finance_ledger_immutable;
                 """, connection))
-                await disableImmutability.ExecuteNonQueryAsync();
-
-            await using (var deleteLedger = new NpgsqlCommand("""
-                DELETE FROM public.institution_finance_ledger_entries
-                WHERE institution_id IN (@institution, @other_institution);
-                """, connection))
+                await disableImmutability.ExecuteNonQueryAsy
+            try
             {
-                deleteLedger.Parameters.AddWithValue("institution", institutionId);
-                deleteLedger.Parameters.AddWithValue("other_institution", otherInstitutionId);
-                await deleteLedger.ExecuteNonQueryAsync();
+    nc();
+                await using (var deleteLedger = new NpgsqlCommand("""
+                    DELETE FROM public.institution_finance_ledger_entries
+                    WHERE institution_id IN (@institution, @other_institution);
+                    """, connection))
+                {
+                    deleteLedger.Parameters.AddWithValue("institution", institutionId);
+                    deleteLedger.Parameters.AddWithValue("other_institution", otherInstitutionId);
+                    await deleteLedger.ExecuteNonQueryAsync();
+                }
+                await using (var deleteInstitutions = new NpgsqlCommand("""
+                    DELETE FROM public.institutions WHERE id IN (@institution, @other_institution);
+                    """, connection))
+                {
+                    deleteInstitutions.Parameters.AddWithValue("institution", institutionId);
+                    deleteInstitutions.Parameters.AddWithValue("other_institution", otherInstitutionId);
+                    await deleteInstitutions.ExecuteNonQueryAsync();
+                }
+                await using (var deletePaymentEvents = new NpgsqlCommand(
+                    "DELETE FROM public.marketplace_course_payment_events WHERE order_id = @id;", connection))
+                {
+                    deletePaymentEvents.Parameters.AddWithValue("id", orderId);
+                    await deletePaymentEvents.ExecuteNonQueryAsync();
+                }
+                await using (var deleteOrder = new NpgsqlCommand(
+                    "DELETE FROM public.marketplace_course_orders WHERE id = @id;", connection))
+                {
+                    deleteOrder.Parameters.AddWithValue("id", orderId);
+                    await deleteOrder.ExecuteNonQueryAsync();
+                }
+                await using (var deleteAcademies = new NpgsqlCommand(
+                    "DELETE FROM public.academies WHERE id IN (@academy, @other_academy);", connection))
+                {
+                    deleteAcademies.Parameters.AddWithValue("academy", academyId);
+                    deleteAcademies.Parameters.AddWithValue("other_academy", otherAcademyId);
+                    await deleteAcademies.ExecuteNonQueryAsync();
+                }
             }
-
-            await using (var deleteInstitutions = new NpgsqlCommand("""
-                DELETE FROM public.institutions WHERE id IN (@institution, @other_institution);
-                """, connection))
+            finally
             {
-                deleteInstitutions.Parameters.AddWithValue("institution", institutionId);
-                deleteInstitutions.Parameters.AddWithValue("other_institution", otherInstitutionId);
-                await deleteInstitutions.ExecuteNonQueryAsync();
+                await using (var enableImmutability = new NpgsqlCommand("""
+                    ALTER TABLE public.institution_finance_ledger_entries
+                    ENABLE TRIGGER trg_institution_finance_ledger_immutable;
+                    """, connection))
+                    await enableImmutability.ExecuteNonQueryAsync();
             }
-
-            await using (var deletePaymentEvents = new NpgsqlCommand(
-                "DELETE FROM public.marketplace_course_payment_events WHERE order_id = @id;", connection))
-            {
-                deletePaymentEvents.Parameters.AddWithValue("id", orderId);
-                await deletePaymentEvents.ExecuteNonQueryAsync();
-            }
-
-            await using (var deleteOrder = new NpgsqlCommand(
-                "DELETE FROM public.marketplace_course_orders WHERE id = @id;", connection))
-            {
-                deleteOrder.Parameters.AddWithValue("id", orderId);
-                await deleteOrder.ExecuteNonQueryAsync();
-            }
-
-            await using (var deleteAcademies = new NpgsqlCommand(
-                "DELETE FROM public.academies WHERE id IN (@academy, @other_academy);", connection))
-            {
-                deleteAcademies.Parameters.AddWithValue("academy", academyId);
-                deleteAcademies.Parameters.AddWithValue("other_academy", otherAcademyId);
-                await deleteAcademies.ExecuteNonQueryAsync();
-            }
-
-            await using (var enableImmutability = new NpgsqlCommand("""
-                ALTER TABLE public.institution_finance_ledger_entries
-                ENABLE TRIGGER trg_institution_finance_ledger_immutable;
-                """, connection))
-                await enableImmutability.ExecuteNonQueryAsync();
 
             await using var deleteUsers = new NpgsqlCommand(
                 "DELETE FROM public.academy_users WHERE id = ANY(@ids);", connection);
