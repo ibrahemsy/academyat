@@ -231,3 +231,9 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 - `AcademyWorkspacePage` now checks mounting after access-token retrieval and before requesting `/api/v1/auth/me`, preventing a follow-up load after navigation away.
 - Academy, institution, and course creation in `AdminDashboardPage` now check mounting after token retrieval and before their POST requests.
 - These are source-level guards without new tests in this pass. Flutter formatting, analysis, tests, and platform builds remain unexecuted.
+
+## Administrator reports bilingual search
+
+- Reviewed the public catalogue contract: `CourseContentStore.ReadCatalogAsync` exposes only published, public, approved courses to the public catalogue endpoint.
+- Fixed `AdminReportsPage` search so it indexes every available localized course title plus course ID, academy ID, and the academy's Arabic display name, rather than searching only the displayed Arabic title.
+- Extended the widget regression to search by an English course title and an English academy name as well as Arabic. The test is committed but **not executed**; Flutter formatting, analysis, full tests, and platform builds remain outstanding.
