@@ -1166,6 +1166,7 @@ public sealed class InstitutionStore : IAsyncDisposable
                    m.role, m.created_at, m.invitation_expires_at, inviter.email
             FROM public.institution_memberships m
             JOIN public.institutions i ON i.id = m.institution_id
+            JOIN public.academy_users invitee ON invitee.id = m.user_id AND invitee.is_active = true
             LEFT JOIN public.academy_users inviter ON inviter.id = m.invited_by
             WHERE m.user_id = @user_id AND m.status = 'pending'
               AND m.invitation_expires_at > now()
@@ -1202,6 +1203,7 @@ public sealed class InstitutionStore : IAsyncDisposable
             UPDATE public.institution_memberships m
             SET status = 'active', joined_at = now()
             FROM public.institutions i
+            JOIN public.academy_users u ON u.id = m.user_id AND u.is_active = true
             WHERE m.institution_id = @institution_id
               AND m.user_id = @user_id
               AND m.status = 'pending'
@@ -1258,6 +1260,10 @@ public sealed class InstitutionStore : IAsyncDisposable
               AND user_id = @user_id
               AND status = 'pending'
               AND invitation_expires_at > now()
+              AND EXISTS (
+                  SELECT 1 FROM public.academy_users u
+                  WHERE u.id = public.institution_memberships.user_id AND u.is_active = true
+              )
             RETURNING user_id;
             """, connection, transaction);
         decline.Parameters.AddWithValue("institution_id", institutionId);
