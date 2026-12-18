@@ -7,6 +7,13 @@ CREATE TABLE IF NOT EXISTS public.institution_finance_accounts (
     account_key text NOT NULL CHECK (account_key IN ('course_revenue', 'refund', 'expense', 'payout', 'adjustment')),
     account_name text NOT NULL CHECK (length(btrim(account_name)) BETWEEN 2 AND 120),
     account_type text NOT NULL CHECK (account_type IN ('revenue', 'contra_revenue', 'expense', 'payout', 'adjustment')),
+    CONSTRAINT ck_institution_finance_account_type_mapping CHECK (
+        (account_key = 'course_revenue' AND account_type = 'revenue')
+        OR (account_key = 'refund' AND account_type = 'contra_revenue')
+        OR (account_key = 'expense' AND account_type = 'expense')
+        OR (account_key = 'payout' AND account_type = 'payout')
+        OR (account_key = 'adjustment' AND account_type = 'adjustment')
+    ),
     currency_code char(3) NOT NULL CHECK (currency_code ~ '^[A-Z]{3}$'),
     created_at timestamptz NOT NULL DEFAULT now(),
     UNIQUE (institution_id, account_key, currency_code),
