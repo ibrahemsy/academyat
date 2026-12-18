@@ -722,3 +722,10 @@ Transfer handover final synchronization: the reviewed PR head before this synchr
 - أضيف تحويل دفاعي يقبل num والنص الرقمي، ويعيد قيمة فارغة للقيم غير الصالحة؛ مؤشرات العدد تتراجع إلى صفر، ومتوسط العلامة غير الصالح يظهر كقيمة غير متاحة، وتظل نسبة التقدم محصورة بين 0 و100.
 - أضيف اختبار Widget يغطي حالة بيانات legacy غير المتجانسة.
 - لم يتم تشغيل الاختبار أو formatter/analyzer أو بناء أي منصة. PR #303 يبقى Draft مفتوحاً وغير مدمج.
+
+
+## متابعة Flutter — توحيد معرّف الطالب مع استجابة API — 2026-12-18
+
+- قارنت DTO المعروض في مساري `/api/v1/instructor/.../learners` و`/api/v1/admin/academies/.../learners` مع بطاقة الطالب. كلا المسارين يعيدان `studentId`، لكن الواجهة كانت تتجاوز هذا الاسم وتبحث عن `userId` ثم `enrollmentId` إذا لم يتوفر البريد الإلكتروني.
+- أصبحت الأولوية: email ثم studentId ثم userId للتوافق ثم enrollmentId. أضيف اختبار Widget يثبت عرض studentId عند غياب البريد.
+- لم يتم تشغيل الاختبار أو formatter/analyzer؛ لا توجد نتيجة تشغيل ناجحة أو بناء منصة.
