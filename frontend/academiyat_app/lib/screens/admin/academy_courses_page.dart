@@ -20,6 +20,7 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
   final _auth = AuthService();
   late Future<List<Map<String, dynamic>>> _courses;
   bool _busy = false;
+  bool _courseDialogOpen = false;
   String? _message;
 
   @override
@@ -41,6 +42,8 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
   }
 
   Future<void> _createCourse() async {
+    if (!mounted || _busy || _courseDialogOpen) return;
+    _courseDialogOpen = true;
     final id = TextEditingController();
     final title = TextEditingController();
     final titleEn = TextEditingController();
@@ -113,16 +116,27 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
       ),
     );
     id.dispose(); title.dispose(); titleEn.dispose(); description.dispose(); amount.dispose(); currency.dispose();
-    if (draft == null || !mounted || _busy) return;
+    if (mounted) {
+      setState(() => _courseDialogOpen = false);
+    } else {
+      _courseDialogOpen = false;
+      return;
+    }
+    if (draft == null || _busy) return;
     setState(() { _busy = true; _message = null; });
     try {
       final token = await _auth.ensureAccessToken();
+      if (!mounted) return;
       if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً.');
       final uri = Uri.parse('$apiBaseUrl/api/v1/admin/academies/' + Uri.encodeComponent(widget.academyId) + '/courses');
       final response = await http.post(uri,
         headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
         body: jsonEncode({'documentType': 'course', ...draft}),
       ).timeout(const Duration(seconds: 20));
+      if (response.statusCode == 401) {
+        await _auth.clearToken();
+        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+      }
       if (response.statusCode != 200 && response.statusCode != 201) {
         final body = response.body.isEmpty ? {} : jsonDecode(utf8.decode(response.bodyBytes));
         final code = body is Map ? body['code'] ?? body['title'] : null;
@@ -151,7 +165,7 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
         appBar: AppBar(title: const Text('برامج ودورات الأكاديمية'), actions: [
           IconButton(tooltip: 'تحديث', onPressed: _busy ? null : () => setState(() => _courses = _load()), icon: const Icon(Icons.refresh)),
         ]),
-        floatingActionButton: FloatingActionButton.extended(onPressed: _busy ? null : _createCourse, icon: const Icon(Icons.add), label: const Text('برنامج جديد')),
+        floatingActionButton: FloatingActionButton.extended(onPressed: _busy || _courseDialogOpen ? null : _createCourse, icon: const Icon(Icons.add), label: const Text('برنامج جديد')),
         body: FutureBuilder<List<Map<String, dynamic>>>(
           future: _courses,
           builder: (context, snapshot) {
