@@ -181,7 +181,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
             });
           }, child: const Text('حفظ السعر')),
         ],
-      )),
+      ))),
     );
     country.dispose(); currency.dispose(); amount.dispose(); product.dispose(); reason.dispose();
     if (draft == null || !mounted) return;
