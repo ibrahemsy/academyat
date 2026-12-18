@@ -484,3 +484,11 @@ Transfer handover final synchronization: the reviewed PR head before this synchr
 - أضيف `docs/frontend/flutter-readiness.md` وفيه جرد الشاشات، نطاق المراجعة، والأعمال المتبقية قبل اعتماد الواجهة.
 - commits: `1bd61e4f310f76f662e98e5e178348b79e3f6964`, `e94848d318d9f9e8b4b0a5b4b3270c014f3aeb97`, `bf0eec95c10c355736b692616577b4a62a377c7a`, `d8ddc21c3d1ccdfd2c241e4f20439abe64228683`, `966af66b17be2b6006e581c3373fabdf55c9b2f4`, `89dc1f205126bb0d915d568da24512e0f3040935`, `cc092996e21ae7bb485d25f8786d6770422f5250`, `ca29141b05188705eeb8a0ebbc321d6018e1ee68`.
 - **الحالة:** التعديلات واختبارات widget أضيفت إلى الفرع، لكن لم يتم تشغيل `dart format` أو `flutter analyze` أو `flutter test` أو بناء أي منصة. لا تعتمد الواجهة كجاهزة قبل إتمام قائمة `docs/frontend/flutter-readiness.md`.
+
+
+### ملحق تدقيق الواجهة — فحص أنماط الملفات الـ45
+
+- بعد إضافة الاختبارات، أعدت جرد المستودع وتأكدت من وجود 45 ملف شاشة و63 ملف اختبار Flutter.
+- أجريت فحصاً نمطياً على ملفات الشاشات الـ45 بحثاً عن TODO وFIXME وUnimplementedError ومعالجات onPressed/onTap الفارغة حرفياً؛ لم تظهر مطابقات.
+- هذا لا يثبت صحة كل callback أو اكتمال تدفق العمل؛ يلزم تشغيل Flutter tests والتحقق من السلوك الفعلي على المنصات.
+- تحديث توثيق الجاهزية: commit `40fb6cb3b1ddc10729223ca99e625ce62b61fc79`.
