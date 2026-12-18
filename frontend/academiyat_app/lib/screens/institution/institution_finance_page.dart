@@ -308,7 +308,7 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
   Future<void> _addRefund() async {
     final orderId = TextEditingController();
     final amount = TextEditingController();
-    final currency = TextEditingController(text: 'USD');
+    final currency = TextEditingController();
     final description = TextEditingController(text: 'استرداد طلب دورة');
     final reference = TextEditingController();
     final idempotencyKey = 'institution-refund-${DateTime.now().microsecondsSinceEpoch}';
