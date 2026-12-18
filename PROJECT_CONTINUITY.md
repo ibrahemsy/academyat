@@ -606,3 +606,11 @@ Transfer handover final synchronization: the reviewed PR head before this synchr
 - يتحقق الاختبار أيضاً من رفض تعديل ملف المؤسسة، ودعوة عضو جديد، وربط/فك ربط الأكاديميات. ثم يسحب المالك عضوية المطّلع كما كان الاختبار يفعل.
 - التغيير اختباري فقط؛ لم يتغير كود الإنتاج أو صلاحياته. لم يتم تشغيل PostgreSQL integration tests لأن بيئة CI ما زالت تفشل قبل تنفيذ الخطوات.
 - آخر CI تمت مراجعته على الرأس السابق: run 6705 و6704 انتهيا بالفشل في كل الوظائف مع `steps: null`. يلزم إصلاح إعداد GitHub Actions/Billing قبل الحصول على نتيجة تنفيذ.
+
+
+## 32. متابعة CI بعد إضافة تغطية المطّلع — 2026-12-18
+
+- بعد commit الاختبار والتوثيق، ظهر run PR رقم 6710 (`50336737859`) وrun push رقم 6709 (`50336732290`) على الرأس `d2f92932c5400f0858209d0fa0b91e361bde148e`.
+- في run 6710: `build-windows` و`build-ios` انتهيا بالفشل مع `steps: null`، بينما `build-api`, `test-learning-ai`, `validate-json`, و`analyze-flutter` كانت queued وقت الفحص.
+- في run 6709: `test-learning-ai`, `build-ios`, `build-windows`, و`validate-json` انتهت بالفشل مع `steps: null`، بينما `analyze-flutter` و`build-api` كانتا queued وقت الفحص.
+- هذه حالة مختلطة وليست نتيجة نهائية للبوابة؛ لا توجد خطوات فاشلة مسجلة يمكن ربطها بالكود. يجب إعادة فحص هذه التشغيلات قبل الاستنتاج.
