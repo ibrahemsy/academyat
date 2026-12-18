@@ -535,3 +535,10 @@ Transfer handover final synchronization: the reviewed PR head before this synchr
 - أضيف AssessmentSubmitter للحقن في الاختبارات، مع حالات Widget لتمرير إجابة اختيار واحد والتحقق من رسالة الاجتياز، ورسالة عدم الاجتياز، وتعطيل إعادة التسليم بعد النجاح.
 - الملفات: frontend/academiyat_app/lib/screens/catalogue/assessment_page.dart وfrontend/academiyat_app/test/screens/assessment_page_test.dart.
 - حالة التحقق: تمت مراجعة عقد المصدر وتعديل Flutter والاختبارات. لم يتم تشغيل dart format أو flutter analyze أو اختبارات Flutter، ولم يتم تنفيذ إرسال API حي.
+
+## 25. حماية دورة حياة محرر المحتوى — 2026-12-18
+
+- اكتشفت أن ContentEditorPage._load قد ينتهي بعد مغادرة الشاشة ثم يحدّث TextEditingController أو يستدعي setState على State تم التخلص منه.
+- أضيف فحص mounted بعد اكتمال التحميل وقبل تحديث وحدات التحكم أو الحالة، وكذلك داخل مسار catch.
+- أضيف اختبار Widget يؤجل تحميل المستوى، يغلق المحرر، ثم يكمل Future ويتحقق من عدم ظهور استثناء.
+- لم يتم تشغيل الاختبار أو dart format أو flutter analyze؛ التعديل مراجعة مصدرية واختبار مضاف فقط.
