@@ -272,13 +272,14 @@ public sealed class SqlMigrationIntegrationTests
                 '20261216_institution_tenant_foundation',
                 '20261216_z_institution_invitation_lifecycle',
                 '20261216_zz_institution_reporting_indexes',
+                '20261218_auth_email_verification_tokens',
                 '20261218_auth_password_reset_tokens',
                 '20261218_institution_finance_ledger'
             );
             """, connection))
         {
             var appliedCount = Convert.ToInt64(await history.ExecuteScalarAsync());
-            Assert.Equal(23L, appliedCount);
+            Assert.Equal(24L, appliedCount);
         }
 
         await using (var institutionFinanceLedger = new NpgsqlCommand("""
@@ -303,7 +304,13 @@ public sealed class SqlMigrationIntegrationTests
         }
 
         await using (var passwordResetTokens = new NpgsqlCommand("""
-            SELECT to_regclass('public.auth_password_reset_tokens') IS NOT NULL
+            SELECT to_regclass('public.auth_email_verification_tokens') IS NOT NULL
+               AND EXISTS (
+                   SELECT 1 FROM pg_indexes
+                   WHERE schemaname = 'public'
+                     AND indexname = 'ix_auth_email_verification_tokens_user'
+               )
+               AND to_regclass('public.auth_password_reset_tokens') IS NOT NULL
                AND EXISTS (
                    SELECT 1 FROM pg_indexes
                    WHERE schemaname = 'public'
@@ -1614,6 +1621,82 @@ public sealed class PostgresFactAttribute : FactAttribute
                 ownerId, adminId, financeId, managerId, viewerId, otherFinanceId, learnerId
             });
             await deleteUsers.ExecuteNonQueryAsync();
+        }
+    }
+
+    [PostgresFact]
+    public async Task Email_verification_tokens_are_rotated_single_use_and_confirm_the_account()
+    {
+        var connectionString = Environment.GetEnvironmentVariable("ACADEMIYAT_TEST_CONNECTION_STRING")
+            ?? throw new InvalidOperationException(
+                "PostgreSQL integration tests require ACADEMIYAT_TEST_CONNECTION_STRING.");
+
+        var configuration = new ConfigurationManager();
+        configuration["ConnectionStrings:Academiyat"] = connectionString;
+        await using var identity = new IdentityStore(configuration, NullLogger<IdentityStore>.Instance);
+        await identity.InitializeAsync(configuration);
+        await using var verification = new EmailVerificationStore(configuration);
+        await using var dataSource = NpgsqlDataSource.Create(connectionString);
+
+        var userId = Guid.NewGuid();
+        var email = $"email-verification-{userId:N}@example.invalid";
+        var user = new AcademyUser(userId, email, "student", false, DateTimeOffset.UtcNow);
+        var hasher = new Microsoft.AspNetCore.Identity.PasswordHasher<AcademyUser>();
+        var passwordHash = hasher.HashPassword(user, "CurrentStrongPassword123!");
+
+        await using (var connection = await dataSource.OpenConnectionAsync())
+        await using (var createUser = new NpgsqlCommand("""
+            INSERT INTO public.academy_users
+                (id, email, normalized_email, password_hash, global_role, email_confirmed, is_active)
+            VALUES (@id, @email, @normalized, @hash, 'student', false, true);
+            """, connection))
+        {
+            createUser.Parameters.AddWithValue("id", userId);
+            createUser.Parameters.AddWithValue("email", email);
+            createUser.Parameters.AddWithValue("normalized", email.ToUpperInvariant());
+            createUser.Parameters.AddWithValue("hash", passwordHash);
+            await createUser.ExecuteNonQueryAsync();
+        }
+
+        try
+        {
+            var (firstToken, firstEmail, firstError) =
+                await verification.CreateTokenAsync(email, CancellationToken.None);
+            Assert.Null(firstError);
+            Assert.Equal(email, firstEmail);
+            Assert.False(string.IsNullOrWhiteSpace(firstToken));
+
+            var (secondToken, secondEmail, secondError) =
+                await verification.CreateTokenAsync(email, CancellationToken.None);
+            Assert.Null(secondError);
+            Assert.Equal(email, secondEmail);
+            Assert.False(string.IsNullOrWhiteSpace(secondToken));
+
+            var revokedReplay = await verification.ConfirmTokenAsync(
+                firstToken!, CancellationToken.None);
+            Assert.Equal("invalid_verification_token", revokedReplay);
+
+            var confirmed = await verification.ConfirmTokenAsync(
+                secondToken!, CancellationToken.None);
+            Assert.Null(confirmed);
+
+            var singleUseReplay = await verification.ConfirmTokenAsync(
+                secondToken!, CancellationToken.None);
+            Assert.Equal("invalid_verification_token", singleUseReplay);
+
+            var login = await identity.ValidateCredentialsAsync(
+                email, "CurrentStrongPassword123!", CancellationToken.None);
+            Assert.NotNull(login.User);
+            Assert.True(login.User!.EmailConfirmed);
+            Assert.Null(login.Error);
+        }
+        finally
+        {
+            await using var connection = await dataSource.OpenConnectionAsync();
+            await using var deleteUser = new NpgsqlCommand(
+                "DELETE FROM public.academy_users WHERE id = @id;", connection);
+            deleteUser.Parameters.AddWithValue("id", userId);
+            await deleteUser.ExecuteNonQueryAsync();
         }
     }
 
