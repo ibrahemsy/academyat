@@ -1437,6 +1437,22 @@ public sealed class PostgresFactAttribute : FactAttribute
             Assert.Null(firstPost.Error);
             Assert.Equal(firstPost.EntryId, replayPost.EntryId);
 
+            // Concurrent first-use requests with the same tenant-scoped key must
+            // serialize and return the same immutable ledger entry.
+            var concurrentKey = $"finance-concurrent-{Guid.NewGuid():N}";
+            var concurrentPosts = await Task.WhenAll(
+                finance.CreateManualEntryAsync(
+                    financeId, institutionId, "expense", "debit", "USD", 175,
+                    concurrentKey, "Concurrent idempotency verification",
+                    "expense-invoice-concurrent", academyId, CancellationToken.None),
+                finance.CreateManualEntryAsync(
+                    financeId, institutionId, "expense", "debit", "USD", 175,
+                    concurrentKey, "Concurrent idempotency verification",
+                    "expense-invoice-concurrent", academyId, CancellationToken.None));
+            Assert.All(concurrentPosts, result => Assert.Null(result.Error));
+            Assert.NotNull(concurrentPosts[0].EntryId);
+            Assert.Equal(concurrentPosts[0].EntryId, concurrentPosts[1].EntryId);
+
             var conflictingReplay = await finance.CreateManualEntryAsync(
                 financeId, institutionId, "expense", "debit", "USD", 251,
                 idempotencyKey, "Duplicate-safe finance expense",
