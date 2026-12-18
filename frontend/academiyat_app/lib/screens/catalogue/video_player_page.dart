@@ -34,8 +34,11 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
       httpHeaders: headers,
     );
     _initialized = _controller.initialize().then((_) {
-      if (mounted) setState(() {});
-      _controller.play();
+      // The user may leave the player while the platform is still preparing
+      // the media. Never issue play() against a disposed controller.
+      if (!mounted) return;
+      setState(() {});
+      return _controller.play();
     }).catchError((Object e) {
       if (mounted) setState(() => _error = e.toString());
     });
