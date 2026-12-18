@@ -315,3 +315,5 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 - Added four focused tests: duplicate submission coalescing, conflicting in-flight payload rejection, idempotency-key reuse after an ambiguous 503 response, and 401 session clearing when the response body is malformed.
 - The backend contract was cross-checked: /api/v1/learning/checkout/manual requires Idempotency-Key (8–128 chars), returns 201 for a new order and 200 for an idempotent replay, and emits the documented conflict/error codes.
 - Tests are committed but **not executed**. No Flutter format/analyze/test or platform build success is claimed. The in-flight coalescing guard is per service instance; backend idempotency remains the cross-instance/server-side protection.
+
+MediaService now accepts an optional HTTP client for deterministic tests. Both private credential uploads and media stream-access requests clear expired local credentials on HTTP 401 before parsing a response body. Added two tests using malformed unauthorized responses (upload and stream access). These tests are committed but **not executed**.
