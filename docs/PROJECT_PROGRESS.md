@@ -838,3 +838,13 @@ Transfer handover synchronization: continuity sync commit `dd69f44fe0401a0c4abbc
 - PR #303 remains Draft/open/unmerged. GitHub Actions execution remains subject to the previously recorded runner-startup restriction; do not claim a green workflow or release artifact.
 
 - Follow-up security correction: added a logout-generation guard to `ensureAccessToken()` so a token read that began before logout cannot return stale credentials after logout has started or completed. Added a fifth AuthService regression using a delayed token read. The test remains **unexecuted**.
+
+
+## 2026-12-19 continuation — manual checkout reliability
+
+- Added per-service in-flight coalescing for identical manual checkout submissions; same-course submissions with changed method/evidence are blocked until the first result resolves.
+- Added injectable HTTP and secure-storage accessors to CheckoutService for deterministic service tests.
+- Checkout now clears the auth session on HTTP 401 before parsing the response body, so malformed unauthorized payloads cannot bypass session cleanup.
+- Added four service regressions for duplicate POST prevention, conflicting payload protection, persisted idempotency-key reuse after ambiguous 503, and malformed 401 session cleanup.
+- Cross-checked the endpoint contract in Program.cs: Idempotency-Key is mandatory and bounded; successful new orders return 201 and replayed orders return 200. Server-side idempotency remains the protection across app instances.
+- These tests are committed but **not executed**. PR #303 remains Draft/open/unmerged; no green CI, build, or release artifact is claimed.
