@@ -197,3 +197,8 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 
 - `AcademyLearnersPage` now parses numeric JSON values and numeric strings defensively for progress and average assessment score. Malformed/non-finite optional values render safely, and progress is clamped to 0–100 before display.
 - Added a widget regression covering numeric strings, malformed values, and out-of-range progress. The test is committed but **not executed**; Flutter formatting, analysis, full tests, and platform builds remain outstanding.
+
+## Institution directory asynchronous lifecycle
+
+- Institution ownership recovery now checks that the page is still mounted after asynchronously loading eligible owners and after the confirmation dialog returns. Institution status changes also stop after confirmation or token retrieval if the page has been disposed, preventing stale-context dialogs and writes after navigation.
+- Added a widget regression that disposes the directory while recovery candidates are pending, then completes the future and verifies that no dialog or framework exception occurs. The regression is committed but **not executed**.
