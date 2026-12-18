@@ -310,6 +310,11 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
         headers: headers,
         body: jsonEncode(_profileRequestBody()),
       ).timeout(const Duration(seconds: 20));
+      if (!mounted) return;
+      if (saveResponse.statusCode == 401) {
+        await _auth.clearToken();
+        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+      }
       if (saveResponse.statusCode != 200) {
         final body = saveResponse.body.isEmpty ? {} : jsonDecode(utf8.decode(saveResponse.bodyBytes));
         final code = body is Map ? body['code']?.toString() : null;
@@ -319,6 +324,11 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
         Uri.parse('$apiBaseUrl/api/v1/educator/profile/submit'),
         headers: {'Authorization': 'Bearer $token'},
       ).timeout(const Duration(seconds: 20));
+      if (!mounted) return;
+      if (submitResponse.statusCode == 401) {
+        await _auth.clearToken();
+        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+      }
       if (submitResponse.statusCode != 200) {
         final body = submitResponse.body.isEmpty ? {} : jsonDecode(utf8.decode(submitResponse.bodyBytes));
         final code = body is Map ? body['code']?.toString() : null;
@@ -643,6 +653,7 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
           'evidenceStorageKey': _storageKey,
         }),
       ).timeout(const Duration(seconds: 20));
+      if (!mounted) return;
       if (response.statusCode == 401) {
         await _auth.clearToken();
         throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
