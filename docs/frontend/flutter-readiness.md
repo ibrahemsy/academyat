@@ -154,3 +154,9 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 
 - Compared the Flutter learner card with both instructor and academy-admin learner-progress response projections in the API. The server exposes `studentId`; the UI now uses it as the identity fallback when an email is absent, before falling back to legacy `userId` or enrollment ID fields.
 - Added a widget regression for an API-shaped learner record without an email. Test is committed but **not executed**.
+
+## Educator affiliation reload ordering
+
+- Added a monotonically increasing load generation to the educator affiliations screen. When refreshes overlap, only the newest request may update academy/affiliation data, surface an error, or clear the loading state; a slower older response is ignored before processing its status or payload.
+- Added a deterministic widget regression that starts two loads, completes the newer response first, then completes the older response and verifies that the older academy list cannot overwrite the latest data.
+- The source and regression are committed but **not executed**. Flutter formatter, analyzer, complete widget tests, and platform builds remain outstanding.
