@@ -58,8 +58,13 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
             return null;
 
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
-        if (!await HasFinanceAccessAsync(connection, actorUserId, institutionId, cancellationToken))
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        if (!await HasFinanceAccessAsync(
+            connection, transaction, actorUserId, institutionId, cancellationToken))
+        {
+            await transaction.RollbackAsync(cancellationToken);
             return null;
+        }
 
         var balances = new List<object>();
         await using (var totals = new NpgsqlCommand("""
@@ -71,7 +76,7 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
               AND (@to_utc IS NULL OR created_at < @to_utc)
             GROUP BY currency_code
             ORDER BY currency_code;
-            """, connection))
+            """, connection, transaction))
         {
             totals.Parameters.AddWithValue("institution_id", institutionId);
             totals.Parameters.AddWithValue("from_utc", (object?)fromUtc ?? DBNull.Value);
@@ -97,7 +102,7 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
               AND (@to_utc IS NULL OR e.created_at < @to_utc)
             ORDER BY e.created_at DESC, e.id DESC
             LIMIT @limit OFFSET @offset;
-            """, connection))
+            """, connection, transaction))
         {
             list.Parameters.AddWithValue("institution_id", institutionId);
             list.Parameters.AddWithValue("currency", (object?)currencyCode ?? DBNull.Value);
@@ -129,7 +134,7 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
               AND (@currency IS NULL OR currency_code = @currency)
               AND (@from_utc IS NULL OR created_at >= @from_utc)
               AND (@to_utc IS NULL OR created_at < @to_utc);
-            """, connection))
+            """, connection, transaction))
         {
             count.Parameters.AddWithValue("institution_id", institutionId);
             count.Parameters.AddWithValue("currency", (object?)currencyCode ?? DBNull.Value);
@@ -138,6 +143,7 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
             totalEntries = Convert.ToInt64(await count.ExecuteScalarAsync(cancellationToken));
         }
 
+        await transaction.CommitAsync(cancellationToken);
         return new InstitutionFinanceLedgerPage(
             institutionId, page, pageSize, totalEntries, balances, entries);
     }
