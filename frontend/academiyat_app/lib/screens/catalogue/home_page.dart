@@ -25,6 +25,7 @@ import 'platform_ui_catalog_page.dart';
 typedef HomeCatalogueLoader = Future<Catalogue> Function();
 typedef HomeCurrentUserLoader = Future<Map<String, dynamic>?> Function();
 typedef HomeCreatorWorkspaceLoader = Future<bool> Function();
+typedef HomeAuthPageBuilder = Widget Function(BuildContext context);
 
 class AcademiyatHomePage extends StatefulWidget {
   const AcademiyatHomePage({
@@ -33,12 +34,14 @@ class AcademiyatHomePage extends StatefulWidget {
     this.loadCurrentUser,
     this.loadCreatorWorkspace,
     this.enableAccountCapabilityLookup = true,
+    this.authPageBuilder,
   });
 
   final HomeCatalogueLoader? loadCatalogue;
   final HomeCurrentUserLoader? loadCurrentUser;
   final HomeCreatorWorkspaceLoader? loadCreatorWorkspace;
   final bool enableAccountCapabilityLookup;
+  final HomeAuthPageBuilder? authPageBuilder;
 
   @override
   State<AcademiyatHomePage> createState() => _AcademiyatHomePageState();
@@ -149,6 +152,8 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
     }).toList();
   }
 
+  Widget _authPage() => widget.authPageBuilder?.call(context) ?? const AuthPage();
+
   Widget _navTile(IconData icon, String title, VoidCallback onTap) {
     return ListTile(leading: Icon(icon), title: Text(title), onTap: onTap);
   }
@@ -171,7 +176,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
       return [
         _navTile(Icons.dashboard_customize_outlined, 'معاينة جميع الأدوار والواجهات', () => go(const GuestWorkspacePreviewPage())),
         _navTile(Icons.view_quilt_outlined, 'دليل جميع وحدات الواجهات', () => go(const PlatformUiCatalogPage())),
-        _navTile(Icons.login_outlined, 'تسجيل الدخول أو إنشاء حساب', () => go(const AuthPage())),
+        _navTile(Icons.login_outlined, 'تسجيل الدخول أو إنشاء حساب', () => go(_authPage())),
       ];
     }
     final access = _roleAccess;
@@ -212,7 +217,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
     } else if (_roleLoadFailed) {
       links.add(_navTile(Icons.refresh, 'إعادة التحقق من الحساب والصلاحيات', _loadAccountCapabilities));
     }
-    links.add(_navTile(Icons.account_circle_outlined, 'تسجيل الدخول', () => go(const AuthPage())));
+    links.add(_navTile(Icons.account_circle_outlined, 'تسجيل الدخول', () => go(_authPage())));
     return links;
   }
 
@@ -257,7 +262,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
               onPressed: () async {
                 await Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (_) => GuestMode.isEnabled ? const AuthPage() : const ProfilePage(),
+                    builder: (_) => GuestMode.isEnabled ? _authPage() : const ProfilePage(),
                   ),
                 );
                 if (mounted) {
