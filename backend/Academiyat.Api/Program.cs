@@ -1134,6 +1134,15 @@ app.MapPost("/api/v1/auth/register", async (
             "registration_invite_only" => Results.Problem(title: "This academy requires an invitation", statusCode: 403),
             _ => Results.BadRequest(new { code = error })
         };
+    if (user is null)
+        return Results.Problem(title: "Registration did not return an account", statusCode: 503);
+    await store.RecordAuditEventAsync(user.Id, request.AcademyId, "student.registered",
+        "membership", user.Id.ToString(),
+        new JsonObject
+        {
+            ["status"] = membershipStatus,
+            ["emailVerificationRequired"] = !user.EmailConfirmed
+        }, ct);
     if (user is { EmailConfirmed: false })
     {
         if (!emailSender.IsConfigured)
@@ -1165,9 +1174,6 @@ app.MapPost("/api/v1/auth/register", async (
                 extensions: new Dictionary<string, object?> { ["code"] = "email_verification_delivery_failed" });
         }
 
-        await store.RecordAuditEventAsync(user.Id, request.AcademyId, "student.registered",
-            "membership", user.Id.ToString(),
-            new JsonObject { ["status"] = membershipStatus, ["emailVerificationRequired"] = true }, ct);
         return Results.Accepted(value: new
         {
             emailVerificationRequired = true,
@@ -1178,8 +1184,6 @@ app.MapPost("/api/v1/auth/register", async (
     var refreshToken = await store.CreateRefreshSessionAsync(user!.Id, ct);
     if (refreshToken is null)
         return Results.Problem(title: "Unable to create an authentication session", statusCode: 503);
-    await store.RecordAuditEventAsync(user.Id, request.AcademyId, "student.registered", "membership",
-        user.Id.ToString(), new JsonObject { ["status"] = membershipStatus }, ct);
     return Results.Ok(new
     {
         accessToken = tokens.Create(user),
