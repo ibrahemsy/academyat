@@ -14,6 +14,8 @@ public sealed record InstitutionFinanceLedgerEntry(
     string Description,
     string? ExternalReference,
     Guid? ActorUserId,
+    string Status,
+    Guid? ReversalOfEntryId,
     DateTimeOffset CreatedAt);
 
 public sealed record InstitutionFinanceLedgerPage(
@@ -81,8 +83,8 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
         await using (var list = new NpgsqlCommand("""
             SELECT id, academy_id, source_order_id, entry_type, direction,
                    currency_code, amount_minor, description, external_reference,
-                   actor_user_id, created_at
-            FROM public.institution_finance_ledger_entries
+                   actor_user_id, created_at, status, reversal_of_entry_id
+            FROM public.institution_finance_ledger_entries_with_status
             WHERE institution_id = @institution_id
               AND (@currency IS NULL OR currency_code = @currency)
               AND (@from_utc IS NULL OR created_at >= @from_utc)
@@ -109,6 +111,8 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
                     reader.GetInt64(6), reader.GetString(7),
                     reader.IsDBNull(8) ? null : reader.GetString(8),
                     reader.IsDBNull(9) ? null : reader.GetGuid(9),
+                    reader.GetString(11),
+                    reader.IsDBNull(12) ? null : reader.GetGuid(12),
                     new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(10), DateTimeKind.Utc))));
             }
         }
@@ -412,8 +416,9 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
     {
         await using var command = new NpgsqlCommand("""
             SELECT id, academy_id, source_order_id, entry_type, direction, currency_code,
-                   amount_minor, description, external_reference, actor_user_id, created_at
-            FROM public.institution_finance_ledger_entries
+                   amount_minor, description, external_reference, actor_user_id, created_at,
+                   status, reversal_of_entry_id
+            FROM public.institution_finance_ledger_entries_with_status
             WHERE institution_id = @institution_id AND idempotency_key = @key
             FOR UPDATE;
             """, connection, transaction);
@@ -429,6 +434,8 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
             reader.GetInt64(6), reader.GetString(7),
             reader.IsDBNull(8) ? null : reader.GetString(8),
             reader.IsDBNull(9) ? null : reader.GetGuid(9),
+            reader.GetString(11),
+            reader.IsDBNull(12) ? null : reader.GetGuid(12),
             new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(10), DateTimeKind.Utc)));
     }
 
