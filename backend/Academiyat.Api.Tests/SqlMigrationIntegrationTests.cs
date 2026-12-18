@@ -1341,7 +1341,7 @@ public sealed class PostgresFactAttribute : FactAttribute
             Assert.Equal(1, ledger.TotalEntries);
             Assert.Single(ledger.Entries);
             Assert.Equal("course_revenue", ledger.Entries[0].EntryType);
-            Assert.Equal(10000, ledger.Entries[0].AmountMinor);
+            Assert.Equal(10000L, ledger.Entries[0].AmountMinor);
 
             Assert.Null(await finance.GetLedgerAsync(
                 managerId, institutionId, null, 1, 25, CancellationToken.None));
@@ -1387,22 +1387,22 @@ public sealed class PostgresFactAttribute : FactAttribute
                 "external-refund-001", CancellationToken.None);
             Assert.Null(firstRefund.Error);
 
+            var excessiveRefund = await finance.RecordRefundAsync(
+                financeId, institutionId, orderId, "USD", 7001,
+                $"finance-refund-{Guid.NewGuid():N}", "Refund above remaining captured amount",
+                "external-refund-excess", CancellationToken.None);
+            Assert.Equal("refund_exceeds_paid_amount", excessiveRefund.Error);
+
             var finalRefund = await finance.RecordRefundAsync(
                 financeId, institutionId, orderId, "USD", 7000,
                 $"finance-refund-{Guid.NewGuid():N}", "Final approved refund",
                 "external-refund-002", CancellationToken.None);
             Assert.Null(finalRefund.Error);
 
-            var excessiveRefund = await finance.RecordRefundAsync(
-                financeId, institutionId, orderId, "USD", 1,
-                $"finance-refund-{Guid.NewGuid():N}", "Refund beyond captured amount",
-                "external-refund-003", CancellationToken.None);
-            Assert.Equal("paid_institution_order_not_found", excessiveRefund.Error);
-
             var finalLedger = await finance.GetLedgerAsync(
                 ownerId, institutionId, "USD", 1, 25, CancellationToken.None);
             Assert.NotNull(finalLedger);
-            Assert.Equal(5, finalLedger.TotalEntries);
+            Assert.Equal(5L, finalLedger.TotalEntries);
             var balance = Assert.Single(finalLedger.CurrencyBalances);
             Assert.Equal(-750L, (long)balance.GetType().GetProperty("balanceMinor")!.GetValue(balance)!);
 
