@@ -47,6 +47,19 @@ http.Response _json(Object body, {int statusCode = 200}) => http.Response(
       headers: {'content-type': 'application/json'},
     );
 
+class _DelayedReadAuthService extends _MemoryAuthService {
+  _DelayedReadAuthService({
+    required super.client,
+    required this.readGate,
+    super.refreshToken,
+  });
+
+  final Completer<String?> readGate;
+
+  @override
+  Future<String?> readToken() => readGate.future;
+}
+
 void main() {
   group('AuthService refresh lifecycle', () {
     test('coalesces concurrent refresh requests and persists the rotated pair',
@@ -138,6 +151,28 @@ void main() {
       expect(auth.accessToken, isNull);
       expect(auth.refreshToken, isNull);
     });
+  });
+
+  test('an access-token read started before logout cannot return a stale token',
+      () async {
+    final readGate = Completer<String?>();
+    final auth = _DelayedReadAuthService(
+      client: MockClient((request) async {
+        expect(request.url.path, '/api/v1/auth/logout');
+        expect(jsonDecode(request.body), {'refreshToken': 'active-refresh'});
+        return http.Response('', 204);
+      }),
+      readGate: readGate,
+      refreshToken: 'active-refresh',
+    );
+
+    final pendingToken = auth.ensureAccessToken();
+    await Future<void>.delayed(Duration.zero);
+    await auth.logout();
+    readGate.complete('stale-access-token');
+
+    expect(await pendingToken, isNull);
+    expect(auth.refreshToken, isNull);
   });
 
   test('a login response without refresh token cannot retain a previous account token',
