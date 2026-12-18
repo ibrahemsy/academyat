@@ -5,6 +5,7 @@
 - Production entrypoint: `lib/main.dart` delegates to `lib/main_v2.dart` (`AcademiyatAppV2`). The previous demo entrypoints are separate and are not the production entrypoint.
 - The production app opens `AcademiyatHomePage`, which loads the public catalogue and resolves the current user's server-authoritative profile before exposing role workspaces.
 - Inventory at this audit: 45 screen widgets across admin (16), auth (6), catalogue (10), creator (3), institution (2), instructor (6), and student (2).
+- Test inventory after the video-player addition: 64 Flutter test files; each of the 45 listed screen widgets now has a directly named screen test file. This is file-level inventory only, not evidence that every screen state or playback path is covered or passing.
 
 ## Work completed in this pass
 
@@ -77,7 +78,7 @@
 ## Remaining work before declaring the frontend ready
 
 1. Run `dart format` on changed files, then `flutter analyze` and the complete `flutter test` suite.
-2. Add/verify direct widget coverage for video playback, navigation and responsive layouts; inspect keyboard, focus, semantics, and long-content behavior.
+2. Extend direct widget coverage from invalid video URL handling to successful playback/controller lifecycle; continue verifying navigation and responsive layouts, keyboard, focus, semantics, and long-content behavior.
 3. Verify every screen's API request/response contract against the current backend and test loading, empty, unauthorized, validation, server-error, and retry states.
 4. Verify role visibility for every role and direct deep-link/API denial for unauthorized roles; client-side hiding is not authorization.
 5. Build and launch the production Windows app and the supported web/mobile targets; verify media playback, secure storage, file picking, and URL launching on each target.
