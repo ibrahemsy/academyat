@@ -120,3 +120,10 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 - Tests are committed but not executed; API integration and actual grading still require runtime verification.
 
 - Content editor loading now checks widget mounting before touching text controllers or calling setState after an asynchronous load; added a regression for navigating away while the load is pending. This widget test is committed but unexecuted.
+
+
+## Instructor workspace request deduplication
+
+- The workspace now derives an ordered, unique list of academy IDs from active instructor and academy-admin memberships before requesting each academy catalogue. Multiple active memberships in one academy no longer trigger duplicate catalogue HTTP requests; academy-admin capability remains computed independently from the complete membership set.
+- Added a unit regression for duplicate academy memberships, inactive memberships, whitespace normalization, and first-seen ordering.
+- The regression is committed but **not executed**. Formatter, analyzer, full Flutter tests, and platform builds remain outstanding.
