@@ -686,11 +686,14 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
                         ),
                         OutlinedButton.icon(
                           onPressed: _busy ? null : () async {
+                            final lastAllowed = _toDate ?? DateTime(2100);
+                            final candidate = _fromDate ?? DateTime.now();
+                            final initial = candidate.isAfter(lastAllowed) ? lastAllowed : candidate;
                             final selected = await showDatePicker(
                               context: context,
-                              initialDate: _fromDate ?? DateTime.now(),
+                              initialDate: initial,
                               firstDate: DateTime(2000),
-                              lastDate: _toDate ?? DateTime(2100),
+                              lastDate: lastAllowed,
                               helpText: 'تاريخ بداية السجل',
                             );
                             if (selected != null && mounted) {
@@ -708,10 +711,13 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
                         ),
                         OutlinedButton.icon(
                           onPressed: _busy ? null : () async {
+                            final firstAllowed = _fromDate ?? DateTime(2000);
+                            final candidate = _toDate ?? DateTime.now();
+                            final initial = candidate.isBefore(firstAllowed) ? firstAllowed : candidate;
                             final selected = await showDatePicker(
                               context: context,
-                              initialDate: _toDate ?? _fromDate ?? DateTime.now(),
-                              firstDate: _fromDate ?? DateTime(2000),
+                              initialDate: initial,
+                              firstDate: firstAllowed,
                               lastDate: DateTime(2100),
                               helpText: 'تاريخ نهاية السجل',
                             );
