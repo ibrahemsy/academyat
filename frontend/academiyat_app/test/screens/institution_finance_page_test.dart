@@ -182,4 +182,40 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('finance officer reverses a manual entry without mutating the source', (tester) async {
+    String? reversedEntryId;
+    Map<String, dynamic>? reversal;
+    await tester.pumpWidget(MaterialApp(
+      home: InstitutionFinancePage(
+        institutionId: 'institution-1',
+        institutionName: 'مؤسسة الشمال',
+        role: 'institution_finance',
+        loadLedger: ({required page, currencyCode, fromUtc, toUtc}) async =>
+            sampleLedger(page: page),
+        reverseEntry: (entryId, request) async {
+          reversedEntryId = entryId;
+          reversal = request;
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.byTooltip('عكس القيد'), findsOneWidget);
+    await tester.tap(find.byTooltip('عكس القيد'));
+    await tester.pumpAndSettle();
+    final fields = find.byType(TextField);
+    expect(fields, findsNWidgets(2));
+    await tester.enterText(fields.at(0), 'Reverse duplicate expense posting');
+    await tester.enterText(fields.at(1), 'correction-ref-01');
+    await tester.tap(find.text('تأكيد العكس'));
+    await tester.pumpAndSettle();
+
+    expect(reversedEntryId, 'entry-2');
+    expect(reversal!['description'], 'Reverse duplicate expense posting');
+    expect(reversal!['externalReference'], 'correction-ref-01');
+    expect(reversal!['idempotencyKey'], startsWith('institution-reversal-'));
+    expect(find.text('تم إنشاء القيد العكسي مع الحفاظ على السجل الأصلي.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
