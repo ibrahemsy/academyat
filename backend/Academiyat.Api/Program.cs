@@ -31,6 +31,7 @@ builder.Services.AddHttpClient<LearningIntelligenceClient>(client =>
 builder.Services.AddHttpClient<PasswordResetEmailSender>();
 builder.Services.AddSingleton<IdentityStore>();
 builder.Services.AddSingleton<InstitutionStore>();
+builder.Services.AddSingleton<InstitutionFinanceStore>();
 builder.Services.AddSingleton<CreatorWorkspaceStore>();
 builder.Services.AddSingleton<PlatformBillingStore>();
 builder.Services.AddSingleton<EducatorStore>();
@@ -375,6 +376,77 @@ app.MapPost("/api/v1/institutions/{institutionId:guid}/members/{memberUserId:gui
             _ => Results.BadRequest(new { code = error })
         };
     return Results.Ok(new { institutionId, memberUserId, status = "pending", expiresInDays = 30 });
+}).RequireAuthorization();
+
+app.MapGet("/api/v1/institutions/{institutionId:guid}/finance/ledger", async (
+    Guid institutionId, string? currencyCode, int? page, int? pageSize,
+    ClaimsPrincipal principal, InstitutionFinanceStore finance, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!finance.IsAvailable)
+        return Results.Problem(title: "Institution finance database is unavailable", statusCode: 503);
+    if (page is < 1 || pageSize is < 1 or > 100)
+        return Results.BadRequest(new { code = "invalid_pagination" });
+    if (!string.IsNullOrWhiteSpace(currencyCode)
+        && !System.Text.RegularExpressions.Regex.IsMatch(currencyCode.Trim(), "^[A-Za-z]{3}$"))
+        return Results.BadRequest(new { code = "invalid_currency_code" });
+
+    var ledger = await finance.GetLedgerAsync(
+        userId.Value, institutionId, currencyCode?.Trim().ToUpperInvariant(),
+        page ?? 1, pageSize ?? 25, ct);
+    return ledger is null ? Results.Forbid() : Results.Ok(ledger);
+}).RequireAuthorization();
+
+app.MapPost("/api/v1/institutions/{institutionId:guid}/finance/entries", async (
+    Guid institutionId, CreateInstitutionFinanceEntryRequest request,
+    ClaimsPrincipal principal, InstitutionFinanceStore finance, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!finance.IsAvailable)
+        return Results.Problem(title: "Institution finance database is unavailable", statusCode: 503);
+    var result = await finance.CreateManualEntryAsync(
+        userId.Value, institutionId, request.EntryType, request.Direction,
+        request.CurrencyCode, request.AmountMinor, request.IdempotencyKey,
+        request.Description, request.ExternalReference, request.AcademyId, ct);
+    if (result.Error is not null)
+        return result.Error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Institution finance database is unavailable", statusCode: 503),
+            "institution_finance_forbidden" => Results.Forbid(),
+            "academy_not_linked_to_institution" => Results.BadRequest(new { code = result.Error }),
+            "idempotency_key_conflict" => Results.Conflict(new { code = result.Error }),
+            _ => Results.BadRequest(new { code = result.Error })
+        };
+    return Results.Ok(new { entryId = result.EntryId, status = "posted" });
+}).RequireAuthorization();
+
+app.MapPost("/api/v1/institutions/{institutionId:guid}/finance/orders/{orderId:guid}/refunds", async (
+    Guid institutionId, Guid orderId, RecordInstitutionRefundRequest request,
+    ClaimsPrincipal principal, InstitutionFinanceStore finance, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!finance.IsAvailable)
+        return Results.Problem(title: "Institution finance database is unavailable", statusCode: 503);
+    var result = await finance.RecordRefundAsync(
+        userId.Value, institutionId, orderId, request.CurrencyCode,
+        request.AmountMinor, request.IdempotencyKey, request.Description,
+        request.ExternalReference, ct);
+    if (result.Error is not null)
+        return result.Error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Institution finance database is unavailable", statusCode: 503),
+            "institution_finance_forbidden" => Results.Forbid(),
+            "paid_institution_order_not_found" => Results.NotFound(new { code = result.Error }),
+            "institution_revenue_not_recorded" => Results.Conflict(new { code = result.Error }),
+            "refund_exceeds_paid_amount" or "refund_currency_mismatch"
+                or "refund_order_state_conflict" or "idempotency_key_conflict"
+                => Results.Conflict(new { code = result.Error }),
+            _ => Results.BadRequest(new { code = result.Error })
+        };
+    return Results.Ok(new { entryId = result.EntryId, orderId, status = "refund_recorded" });
 }).RequireAuthorization();
 
 app.MapGet("/api/v1/institutions/{institutionId:guid}/reports/courses", async (
@@ -3036,6 +3108,12 @@ public sealed record LinkCreatorYouTubeChannelRequest(string ExternalChannelId, 
 public sealed record ReviewCreatorWorkspaceRequest(string Decision, string? Notes);
 public sealed record LoginRequest(string Email, string Password);
 public sealed record RefreshTokenRequest(string? RefreshToken);
+public sealed record CreateInstitutionFinanceEntryRequest(
+    string EntryType, string Direction, string CurrencyCode, long AmountMinor,
+    string IdempotencyKey, string Description, string? ExternalReference, string? AcademyId);
+public sealed record RecordInstitutionRefundRequest(
+    string CurrencyCode, long AmountMinor, string IdempotencyKey,
+    string Description, string ExternalReference);
 public sealed record PasswordResetRequest(string? Email);
 public sealed record PasswordResetConfirmRequest(string? Token, string? NewPassword);
 
