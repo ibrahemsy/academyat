@@ -91,10 +91,11 @@ class _CreatorReviewQueuePageState extends State<CreatorReviewQueuePage> {
       ),
     );
     notesController.dispose();
-    if (notes == null) return;
+    if (!mounted || notes == null) return;
     setState(() => _busy = true);
     try {
       final token = await _auth.ensureAccessToken();
+      if (!mounted) return;
       if (token == null || token.isEmpty) throw Exception('انتهت الجلسة.');
       final response = await http.post(
         Uri.parse('$apiBaseUrl/api/v1/admin/creator-workspaces/${Uri.encodeComponent(id)}/review'),
