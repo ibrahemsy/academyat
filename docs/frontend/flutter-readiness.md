@@ -173,3 +173,5 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 - Added an injectable credential-submission action and a widget regression that holds the first request pending, attempts a second submission, and verifies that only one request is dispatched.
 - Added `mounted` checks after asynchronous access-token retrieval and before starting profile-save, profile-create, credential-submit, and credential-save POST requests. This avoids beginning write requests after the user has navigated away.
 - These source changes and the widget regression are committed but **not executed**. Flutter formatter, analyzer, full widget tests, and platform builds remain outstanding.
+
+- Follow-up lifecycle hardening: after the profile-save, profile-submit, and credential-create POST requests return, the page now checks `mounted` before starting any subsequent workflow step or touching UI state. Profile save/submit HTTP 401 responses also clear the expired access token rather than leaving the user with a stale session.
