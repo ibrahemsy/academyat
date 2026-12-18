@@ -10,7 +10,12 @@ CREATE TABLE IF NOT EXISTS public.institution_finance_accounts (
     account_name text NOT NULL CHECK (length(btrim(account_name)) BETWEEN 2 AND 120),
     account_type text NOT NULL
         CHECK (account_type IN ('revenue', 'contra_revenue', 'expense', 'payout', 'adjustment')),
-    currency_code char(3) NOT NULL CHECK (currency_code ~ '^[A-Z]{3}
+    currency_code char(3) NOT NULL CHECK (currency_code ~ '^[A-Z]{3}$'),
+    created_at timestamptz NOT NULL DEFAULT now(),
+    UNIQUE (institution_id, account_key, currency_code),
+    UNIQUE (institution_id, id)
+);
+
 -- refund has actually been completed; this schema never moves money itself.
 CREATE TABLE IF NOT EXISTS public.institution_finance_ledger_entries (
     id uuid PRIMARY KEY,
