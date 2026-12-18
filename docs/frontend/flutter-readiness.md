@@ -180,3 +180,9 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 
 - The content editor now checks `mounted` immediately after access-token retrieval in both level loading and level saving. If the user leaves the editor while authentication is pending, the page no longer starts a follow-up GET/PUT request after disposal.
 - This is a source-level lifecycle guard; no dedicated delayed-token test was added because the current page does not expose an injectable token provider. Existing content-editor widget regressions remain committed but unexecuted.
+
+## Administrator educator-affiliation review
+
+- Hardened the review action against overlapping requests for the same affiliation, checks that the page is still mounted after access-token retrieval, and URL-encodes the affiliation ID as a single route segment before calling the review endpoint.
+- Added an injectable review operation and a widget regression that holds approval pending, attempts the same decision again, and verifies that only one review action is dispatched before the queue refreshes.
+- The new regression is committed but **not executed**. Flutter formatter, analyzer, full widget tests, and platform builds remain outstanding.
