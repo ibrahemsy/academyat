@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../services/auth_service.dart';
 import '../../services/guest_mode.dart';
 import 'forgot_password_page.dart';
+import 'email_verification_page.dart';
 
 class AuthPage extends StatefulWidget {
   const AuthPage({super.key, this.authService});
@@ -102,13 +103,24 @@ class _AuthPageState extends State<AuthPage> {
       _notice = null;
     });
     try {
-      await _auth.registerStudent(
+      final registration = await _auth.registerStudent(
         email: _email.text,
         password: _password.text,
         displayName: _displayName.text,
         academyId: _academyId.text.trim().isEmpty ? null : _academyId.text.trim(),
       );
       GuestMode.leave();
+      if (registration['emailVerificationRequired'] == true) {
+        if (!mounted) return;
+        await Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => EmailVerificationPage(initialEmail: _email.text.trim()),
+          ),
+        );
+        if (!mounted) return;
+        setState(() => _notice = 'أكّد بريدك الإلكتروني ثم سجّل الدخول.');
+        return;
+      }
       if (!mounted) return;
       setState(() => _notice = 'تم إنشاء الحساب.');
       Navigator.of(context).pop(true);
@@ -283,6 +295,22 @@ class _AuthPageState extends State<AuthPage> {
                                 ),
                               ),
                       child: const Text('نسيت كلمة المرور؟'),
+                    ),
+                  ),
+                if (!_registerMode)
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton(
+                      onPressed: (_busy || _checkingSession)
+                          ? null
+                          : () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => EmailVerificationPage(
+                                    initialEmail: _email.text.trim(),
+                                  ),
+                                ),
+                              ),
+                      child: const Text('إعادة إرسال رابط تأكيد البريد'),
                     ),
                   ),
                 const SizedBox(height: 8),
