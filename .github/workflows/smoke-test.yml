@@ -1,4 +1,5 @@
 name: Runner Smoke Test
+# Triggered on workflow-file changes to isolate runner allocation from project build jobs.
 
 on:
   push:
