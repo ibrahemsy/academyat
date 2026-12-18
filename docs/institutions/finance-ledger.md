@@ -17,6 +17,7 @@ The API requires an authenticated user with an active membership in an active in
 ## Ledger semantics
 
 - Amounts are integer minor units; the ISO-style three-letter currency code is stored on every entry.
+- Each institution has separate system accounts by entry category and currency (course revenue, refunds, expenses, payouts, adjustments); ledger entries retain the account ID and account name. No cross-institution account is shared.
 - Balances are returned separately for each currency. No foreign-exchange conversion is performed.
 - Ledger rows are append-only. Database triggers reject updates and deletes. A manual expense, payout, or adjustment can be reversed only by adding one compensating adjustment linked to the original entry; the original entry's `posted`/`reversed` status is derived from that link and is never mutated. Course revenue and refunds are not reversed through this path.
 - Supported entry types: `course_revenue`, `refund`, `expense`, `payout`, and `adjustment`.
@@ -56,6 +57,6 @@ Required fields: `currencyCode`, `amountMinor`, `idempotencyKey`, `description`,
 
 Migration: `20261218_institution_finance_ledger.sql`.
 
-The migration creates an immutable ledger, tenant/date/currency indexes, unique course-revenue and single-reversal constraints, a derived posted/reversed status view, and an order-settlement trigger. Integration coverage verifies migration registration, the settlement trigger, role denial, tenant isolation, idempotent manual entries, refund ceilings, refund state transitions, currency-separated balances, and immutability.
+The migration creates institution-scoped currency accounts, an immutable ledger with account references, tenant/date/currency indexes, unique course-revenue and single-reversal constraints, a derived posted/reversed status view, and an order-settlement trigger. Integration coverage verifies migration registration, the settlement trigger, role denial, tenant isolation, idempotent manual entries, refund ceilings, refund state transitions, currency-separated balances, and immutability.
 
 **Validation status:** source and tests have been added to the branch; the PostgreSQL integration test has not been executed yet. A passing build or deployment is not claimed.
