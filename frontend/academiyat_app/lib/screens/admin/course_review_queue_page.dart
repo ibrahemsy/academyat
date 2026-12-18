@@ -73,10 +73,10 @@ class _CourseReviewQueuePageState extends State<CourseReviewQueuePage> {
 
   Future<void> _review(Map<String, dynamic> course, String decision) async {
     if (_busy || _reviewDialogOpen || !mounted) return;
-    setState(() => _reviewDialogOpen = true);
     final academyId = course['academyId']?.toString() ?? '';
     final courseId = course['id']?.toString() ?? '';
     if (academyId.isEmpty || courseId.isEmpty) return;
+    setState(() => _reviewDialogOpen = true);
     final notes = TextEditingController();
     final confirmed = await showDialog<bool>(
       context: context,
