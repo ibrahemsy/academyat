@@ -86,3 +86,11 @@
 ## Verification status
 
 The new source and widget tests are committed, but **no Flutter formatter, analyzer, widget test suite, integration test, or platform build has been executed** for this pass. GitHub Actions runner startup has previously been blocked at account-level spending/runner provisioning before job steps. This document is an audit record, not a passing CI report or release certification.
+
+## Additional lifecycle and API-contract review
+
+- Verified the educator affiliation UI request/response contract against `EducatorCreatorEndpoints.cs` and `IdentityStore.ListActiveAcademiesAsync`: public academy items contain `id` and localized `displayName`; affiliation records expose `academyId`, `role`, and `status`; the create endpoint returns HTTP 201; both list and create routes require authorization.
+- Updated the guest banner to use the same injectable authentication route as the drawer, retaining the post-auth profile refresh.
+- Fixed a video-player lifecycle race: if media initialization completes after the page is disposed, playback is no longer started on the disposed controller.
+- Added an educator-affiliation widget test for HTTP 401 session expiry and token cleanup.
+- These are source changes and contract inspections only; no Flutter test, analyzer, formatter, or platform build has been executed.
