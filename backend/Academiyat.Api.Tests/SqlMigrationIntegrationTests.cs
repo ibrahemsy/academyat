@@ -1223,6 +1223,7 @@ public sealed class PostgresFactAttribute : FactAttribute
         var academyId = $"finance-academy-{Guid.NewGuid():N}";
         var otherAcademyId = $"finance-academy-{Guid.NewGuid():N}";
         var orderId = Guid.NewGuid();
+        var historicalOrderId = Guid.NewGuid();
         var emails = new[]
         {
             $"finance-owner-{ownerId:N}@example.invalid",
@@ -1337,7 +1338,55 @@ public sealed class PostgresFactAttribute : FactAttribute
                     WHERE id = @id;
                     """, connection);
                 settleOrder.Parameters.AddWithValue("id", orderId);
-                Assert.Equal(1, await settleOrder.ExecuteNonQueryAsync());
+                Assert.Equal(1, await settleOrder.ExecuteNonQuery());
+
+                await using (var oldAcademyMembership = new NpgsqlCommand("""
+                    INSERT INTO public.academy_memberships (academy_id, user_id, role, status)
+                    VALUES (@academy, @learner, 'student', 'active');
+                    """, connection))
+                {
+                    oldAcademyMembership.Parameters.AddWithValue("academy", otherAcademyId);
+                    oldAcademyMembership.Parameters.AddWithValue("learner", learnerId);
+                    await oldAcademyMembership.ExecuteNonQueryAsync();
+                }
+
+                await using (var oldOrder = new NpgsqlCommand("""
+                    INSERT INTO public.marketplace_course_orders
+                        (id, learner_user_id, academy_id, idempotency_key, currency_code,
+                         subtotal_minor, discount_minor, total_minor, status, payment_method,
+                         course_snapshot)
+                    VALUES (@id, @learner, @academy, @key, 'USD',
+                            2000, 0, 2000, 'pending_manual_review', 'in_person',
+                            '{"courseId":"historic-finance-test-course"}'::jsonb);
+                    """, connection))
+                {
+                    oldOrder.Parameters.AddWithValue("id", historicalOrderId);
+                    oldOrder.Parameters.AddWithValue("learner", learnerId);
+                    oldOrder.Parameters.AddWithValue("academy", otherAcademyId);
+                    oldOrder.Parameters.AddWithValue("key", $"finance-historic-order-{historicalOrderId:N}");
+                    await oldOrder.ExecuteNonQueryAsync();
+                }
+
+                await using (var settleHistoricalOrder = new NpgsqlCommand("""
+                    UPDATE public.marketplace_course_orders
+                    SET status = 'paid', paid_at = now(), updated_at = now()
+                    WHERE id = @id;
+                    """, connection))
+                {
+                    settleHistoricalOrder.Parameters.AddWithValue("id", historicalOrderId);
+                    await settleHistoricalOrder.ExecuteNonQueryAsync();
+                }
+
+                // Linking after settlement must not backfill or reassign historical revenue.
+                await using (var lateLink = new NpgsqlCommand("""
+                    INSERT INTO public.institution_academies (academy_id, institution_id)
+                    VALUES (@academy, @institution);
+                    """, connection))
+                {
+                    lateLink.Parameters.AddWithValue("academy", otherAcademyId);
+                    lateLink.Parameters.AddWithValue("institution", institutionId);
+                    await lateLink.ExecuteNonQueryAsync();
+                }
             }
 
             var ledger = await finance.GetLedgerAsync(
@@ -1530,15 +1579,15 @@ public sealed class PostgresFactAttribute : FactAttribute
                     await deleteInstitutions.ExecuteNonQueryAsync();
                 }
                 await using (var deletePaymentEvents = new NpgsqlCommand(
-                    "DELETE FROM public.marketplace_course_payment_events WHERE order_id = @id;", connection))
+                    "DELETE FROM public.marketplace_course_payment_events WHERE order_id = ANY(@ids);", connection))
                 {
-                    deletePaymentEvents.Parameters.AddWithValue("id", orderId);
+                    deletePaymentEvents.Parameters.AddWithValue("ids", new[] { orderId, historicalOrderId });
                     await deletePaymentEvents.ExecuteNonQueryAsync();
                 }
                 await using (var deleteOrder = new NpgsqlCommand(
-                    "DELETE FROM public.marketplace_course_orders WHERE id = @id;", connection))
+                    "DELETE FROM public.marketplace_course_orders WHERE id = ANY(@ids);", connection))
                 {
-                    deleteOrder.Parameters.AddWithValue("id", orderId);
+                    deleteOrder.Parameters.AddWithValue("ids", new[] { orderId, historicalOrderId });
                     await deleteOrder.ExecuteNonQueryAsync();
                 }
                 await using (var deleteAcademies = new NpgsqlCommand(
