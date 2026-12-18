@@ -7,11 +7,17 @@ import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
 
 typedef CreatorReviewQueueLoader = Future<List<Map<String, dynamic>>> Function();
+typedef CreatorReviewAction = Future<void> Function(
+  String creatorId,
+  String decision,
+  String notes,
+);
 
 class CreatorReviewQueuePage extends StatefulWidget {
-  const CreatorReviewQueuePage({super.key, this.loadQueue});
+  const CreatorReviewQueuePage({super.key, this.loadQueue, this.reviewAction});
 
   final CreatorReviewQueueLoader? loadQueue;
+  final CreatorReviewAction? reviewAction;
 
   @override
   State<CreatorReviewQueuePage> createState() => _CreatorReviewQueuePageState();
@@ -94,6 +100,16 @@ class _CreatorReviewQueuePageState extends State<CreatorReviewQueuePage> {
     if (!mounted || notes == null) return;
     setState(() => _busy = true);
     try {
+      final injectedReview = widget.reviewAction;
+      if (injectedReview != null) {
+        await injectedReview(id, decision, notes);
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(decision == 'approve' ? 'تم اعتماد مساحة المنشئ.' : 'تم رفض الطلب.')),
+        );
+        setState(() => _queue = _load());
+        return;
+      }
       final token = await _auth.ensureAccessToken();
       if (!mounted) return;
       if (token == null || token.isEmpty) throw Exception('انتهت الجلسة.');
