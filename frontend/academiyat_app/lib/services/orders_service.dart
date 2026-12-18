@@ -178,6 +178,7 @@ class OrdersService {
       Uri.parse('$_base/api/v1/learning/orders/${Uri.encodeComponent(normalizedOrderId)}'),
       headers: {'Authorization': 'Bearer $token'},
     ).timeout(const Duration(seconds: 15));
+    await _clearExpiredSession(response);
     if (response.statusCode != 200) {
       throw Exception('تعذر تحميل الطلب (HTTP ${response.statusCode})');
     }
