@@ -576,3 +576,11 @@ Transfer handover final synchronization: the reviewed PR head before this synchr
 - Expanded `forgot_password_page_test.dart` with a delivery-failure/retry scenario and a client-side short-password rejection scenario.
 - The screen test file now contains eight Widget scenarios. This is authored test coverage, not an executed result.
 - Current release blocker remains GitHub runner allocation: latest run `50334893524` (PR) and `50334884094` (push) both report runner_id 0, blank runner name, and zero executed steps across all six jobs.
+
+
+## 29. Institution finance integration expectation and refund replay coverage — 2026-12-18
+
+- Reviewed the PostgreSQL institution-finance integration scenario and reconciled every inserted row: course revenue, EUR expense, USD expense, one idempotent USD post, one concurrent first-use USD post, two refunds, one reversal, and one GBP adjustment.
+- Corrected the expected final ledger count from 7 to 9, USD net balance from -250 to -425 minor units, and USD export count from 6 to 7. These figures now include every successful write in the test sequence.
+- Added refund idempotency replay coverage (same key and payload returns the original entry) and conflicting replay coverage (same key with a changed amount is rejected).
+- No production ledger code was changed in this batch. PostgreSQL tests remain unexecuted because GitHub-hosted runner allocation is failing before job steps.
