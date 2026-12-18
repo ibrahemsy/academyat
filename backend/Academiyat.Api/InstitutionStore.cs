@@ -215,7 +215,7 @@ public sealed class InstitutionStore : IAsyncDisposable
             WHERE i.id = @institution_id AND m.user_id = @actor_id
               AND m.status = 'active'
               AND m.role IN ('institution_owner', 'institution_admin')
-            FOR UPDATE OF i, m;
+            FOR UPDATE OF i, m, u;
             """, connection, transaction))
         {
             access.Parameters.AddWithValue("institution_id", institutionId);
@@ -407,7 +407,7 @@ public sealed class InstitutionStore : IAsyncDisposable
             WHERE m.user_id = @user_id AND m.institution_id = @institution_id
               AND m.status = 'active'
               AND m.role IN ('institution_owner', 'institution_admin', 'institution_academic_manager')
-            FOR UPDATE OF i, m;
+            FOR UPDATE OF i, m, u;
             """, connection, transaction))
         {
             access.Parameters.AddWithValue("user_id", userId);
@@ -468,7 +468,7 @@ public sealed class InstitutionStore : IAsyncDisposable
             WHERE m.user_id = @user_id AND m.institution_id = @institution_id
               AND m.status = 'active'
               AND m.role IN ('institution_owner', 'institution_admin', 'institution_academic_manager')
-            FOR UPDATE OF i, m;
+            FOR UPDATE OF i, m, u;
             """, connection, transaction))
         {
             access.Parameters.AddWithValue("user_id", userId);
@@ -905,6 +905,7 @@ public sealed class InstitutionStore : IAsyncDisposable
                 SELECT EXISTS (
                     SELECT 1 FROM public.institution_memberships m
                     JOIN public.institutions i ON i.id = m.institution_id
+                    JOIN public.academy_users u ON u.id = m.user_id AND u.is_active = true
                     WHERE m.user_id = @user_id AND m.institution_id = @institution_id
                       AND m.status = 'active' AND i.status = 'active'
                 );
@@ -1038,10 +1039,11 @@ public sealed class InstitutionStore : IAsyncDisposable
             SELECT i.status
             FROM public.institutions i
             JOIN public.institution_memberships m ON m.institution_id = i.id
+            JOIN public.academy_users u ON u.id = m.user_id AND u.is_active = true
             WHERE i.id = @institution_id AND m.user_id = @actor_id
               AND m.status = 'active'
               AND m.role IN ('institution_owner', 'institution_admin')
-            FOR UPDATE OF i;
+            FOR UPDATE OF i, m, u;
             """, connection, transaction))
         {
             access.Parameters.AddWithValue("institution_id", institutionId);
@@ -1396,7 +1398,7 @@ public sealed class InstitutionStore : IAsyncDisposable
               AND current_owner.user_id = @actor_id
               AND current_owner.role = 'institution_owner'
               AND current_owner.status = 'active'
-            FOR UPDATE OF i, current_owner;
+            FOR UPDATE OF i, current_owner, current_owner_user;
             """, connection, transaction))
         {
             institutionLock.Parameters.AddWithValue("institution_id", institutionId);
