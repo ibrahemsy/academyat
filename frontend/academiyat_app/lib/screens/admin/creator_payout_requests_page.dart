@@ -21,6 +21,7 @@ class _CreatorPayoutRequestsPageState extends State<CreatorPayoutRequestsPage> {
   String? _error;
   String _filter = 'requested';
   String? _saving;
+  int _loadGeneration = 0;
 
   Future<String> _token() async {
     final token = await _auth.ensureAccessToken();
@@ -32,12 +33,14 @@ class _CreatorPayoutRequestsPageState extends State<CreatorPayoutRequestsPage> {
   void initState() { super.initState(); _load(); }
 
   Future<void> _load() async {
+    if (!mounted) return;
+    final generation = ++_loadGeneration;
     setState(() { _loading = true; _error = null; });
     try {
       final injected = widget.loadRequests;
       if (injected != null) {
         final rows = await injected(status: _filter);
-        if (!mounted) return;
+        if (!mounted || generation != _loadGeneration) return;
         setState(() {
           _requests = rows;
           _loading = false;
@@ -45,6 +48,7 @@ class _CreatorPayoutRequestsPageState extends State<CreatorPayoutRequestsPage> {
         return;
       }
       final token = await _token();
+      if (!mounted || generation != _loadGeneration) return;
       final uri = Uri.parse('$apiBaseUrl/api/v1/admin/creator-payout-requests')
           .replace(queryParameters: {'status': _filter, 'limit': '100', 'offset': '0'});
       final response = await http.get(uri, headers: {'Authorization': 'Bearer $token'})
@@ -54,14 +58,14 @@ class _CreatorPayoutRequestsPageState extends State<CreatorPayoutRequestsPage> {
       if (response.statusCode != 200) throw Exception('تعذر تحميل الطلبات (HTTP ${response.statusCode}).');
       final decoded = jsonDecode(utf8.decode(response.bodyBytes));
       if (decoded is! Map || decoded['requests'] is! List) throw const FormatException('استجابة الطلبات غير صحيحة.');
-      if (!mounted) return;
+      if (!mounted || generation != _loadGeneration) return;
       setState(() {
         _requests = (decoded['requests'] as List).whereType<Map>()
             .map((item) => Map<String, dynamic>.from(item)).toList();
         _loading = false;
       });
     } catch (e) {
-      if (mounted) setState(() { _error = e.toString().replaceFirst('Exception: ', ''); _loading = false; });
+      if (mounted && generation == _loadGeneration) setState(() { _error = e.toString().replaceFirst('Exception: ', ''); _loading = false; });
     }
   }
 
@@ -125,6 +129,7 @@ class _CreatorPayoutRequestsPageState extends State<CreatorPayoutRequestsPage> {
     setState(() => _saving = id);
     try {
       final token = await _token();
+      if (!mounted) return;
       final response = await http.post(
         Uri.parse('$apiBaseUrl/api/v1/admin/creator-payout-requests/${Uri.encodeComponent(id)}/review'),
         headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
@@ -133,6 +138,10 @@ class _CreatorPayoutRequestsPageState extends State<CreatorPayoutRequestsPage> {
           'providerPayoutReference': providerReference.isEmpty ? null : providerReference,
         }),
       ).timeout(const Duration(seconds: 20));
+      if (response.statusCode == 401) {
+        await _auth.clearToken();
+        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+      }
       if (response.statusCode != 204) {
         final body = response.body.isEmpty ? {} : jsonDecode(utf8.decode(response.bodyBytes));
         final code = body is Map ? body['code']?.toString() : null;
