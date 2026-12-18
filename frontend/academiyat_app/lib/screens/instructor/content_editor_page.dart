@@ -101,6 +101,7 @@ class _ContentEditorPageState extends State<ContentEditorPage> {
         }
         level = Map<String, dynamic>.from(decoded);
       }
+      if (!mounted) return;
       final title = level['title'];
       _titleAr.text = title is Map ? (title['ar'] ?? '').toString() : (title ?? '').toString();
       _rawJson.text = const JsonEncoder.withIndent('  ').convert(level);
@@ -109,6 +110,7 @@ class _ContentEditorPageState extends State<ContentEditorPage> {
         _loading = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _message = e.toString().replaceFirst('Exception: ', '');
         _messageIsError = true;
