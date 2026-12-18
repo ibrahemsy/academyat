@@ -75,6 +75,67 @@ void main() {
     client.close();
   });
 
+  testWidgets('ignores an older reload that completes after a newer reload',
+      (tester) async {
+    final academyResponses = <Completer<http.Response>>[];
+    final affiliationResponses = <Completer<http.Response>>[];
+    final client = MockClient((request) async {
+      if (request.method == 'GET' &&
+          request.url.path == '/api/v1/catalog/academies') {
+        final completer = Completer<http.Response>();
+        academyResponses.add(completer);
+        return completer.future;
+      }
+      if (request.method == 'GET' &&
+          request.url.path == '/api/v1/educator/affiliations') {
+        final completer = Completer<http.Response>();
+        affiliationResponses.add(completer);
+        return completer.future;
+      }
+      return http.Response('[]', 200);
+    });
+
+    await tester.pumpWidget(MaterialApp(
+      home: EducatorAffiliationsPage(
+        httpClient: client,
+        loadAccessToken: () async => 'test-access-token',
+        clearAccessToken: () async {},
+      ),
+    ));
+    await tester.pump();
+    expect(academyResponses, hasLength(1));
+    expect(affiliationResponses, hasLength(1));
+
+    await tester.tap(find.byTooltip('تحديث'));
+    await tester.pump();
+    expect(academyResponses, hasLength(2));
+    expect(affiliationResponses, hasLength(2));
+
+    academyResponses[1].complete(http.Response(
+      jsonEncode([
+        {'id': 'academy-new', 'displayName': {'ar': 'الأكاديمية الأحدث'}},
+      ]),
+      200,
+    ));
+    affiliationResponses[1].complete(http.Response('[]', 200));
+    await tester.pumpAndSettle();
+    expect(find.text('الأكاديمية الأحدث'), findsWidgets);
+
+    academyResponses[0].complete(http.Response(
+      jsonEncode([
+        {'id': 'academy-old', 'displayName': {'ar': 'الأكاديمية القديمة'}},
+      ]),
+      200,
+    ));
+    affiliationResponses[0].complete(http.Response('[]', 200));
+    await tester.pumpAndSettle();
+
+    expect(find.text('الأكاديمية الأحدث'), findsWidgets);
+    expect(find.text('الأكاديمية القديمة'), findsNothing);
+    expect(tester.takeException(), isNull);
+    client.close();
+  });
+
   testWidgets('clears expired session when affiliation API returns 401',
       (tester) async {
     var clearCount = 0;
