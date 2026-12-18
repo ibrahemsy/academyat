@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
 import '../auth/auth_page.dart';
+import 'institution_finance_page.dart';
 
 class InstitutionWorkspacePage extends StatefulWidget {
   const InstitutionWorkspacePage({
@@ -442,6 +443,9 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
 
   bool get _canManageAcademies =>
       _canManageMembers || widget.role == 'institution_academic_manager';
+
+  bool get _canAccessFinance =>
+      _canManageMembers || widget.role == 'institution_finance';
 
   @override
   void initState() {
@@ -1458,6 +1462,24 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
                 subtitle: Text('الصلاحية: ${widget.role}'),
               ),
             ),
+            if (_canAccessFinance)
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.account_balance_wallet_outlined),
+                  title: const Text('السجل المالي للمؤسسة'),
+                  subtitle: const Text('الإيرادات والمصروفات والتسويات والاستردادات حسب العملة'),
+                  trailing: const Icon(Icons.chevron_left),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => InstitutionFinancePage(
+                        institutionId: widget.institutionId,
+                        institutionName: widget.institutionName,
+                        role: widget.role,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             _overviewReport(),
             _courseEnrollmentReport(),
             _courseProgressReport(),
