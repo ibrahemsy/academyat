@@ -1101,6 +1101,9 @@ app.MapPost("/api/v1/auth/register", async (
     RegisterRequest request,
     IdentityStore store,
     AuthTokenService tokens,
+    EmailVerificationStore verificationStore,
+    EmailVerificationEmailSender emailSender,
+    ILogger<EmailVerificationEmailSender> logger,
     IConfiguration configuration,
     CancellationToken ct) =>
 {
@@ -1132,10 +1135,46 @@ app.MapPost("/api/v1/auth/register", async (
             _ => Results.BadRequest(new { code = error })
         };
     if (user is { EmailConfirmed: false })
-        return Results.Problem(
-            title: "Email verification is required before sign-in",
-            statusCode: StatusCodes.Status403Forbidden,
-            extensions: new Dictionary<string, object?> { ["code"] = "email_verification_required" });
+    {
+        if (!emailSender.IsConfigured)
+            return Results.Problem(
+                title: "Email verification delivery is not configured",
+                statusCode: StatusCodes.Status503ServiceUnavailable,
+                extensions: new Dictionary<string, object?> { ["code"] = "email_verification_delivery_unavailable" });
+
+        var (rawToken, recipient, tokenError) =
+            await verificationStore.CreateTokenAsync(request.Email, ct);
+        if (tokenError == "database_unavailable" || rawToken is null || recipient is null)
+            return Results.Problem(title: "Unable to create an email verification token", statusCode: 503);
+
+        var sent = false;
+        try
+        {
+            sent = await emailSender.SendAsync(recipient, rawToken, ct);
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
+        {
+            logger.LogError(exception, "Registration email verification delivery failed");
+        }
+        if (!sent)
+        {
+            await verificationStore.RevokeTokenAsync(rawToken, ct);
+            return Results.Problem(
+                title: "Email verification message could not be delivered",
+                statusCode: StatusCodes.Status503ServiceUnavailable,
+                extensions: new Dictionary<string, object?> { ["code"] = "email_verification_delivery_failed" });
+        }
+
+        await store.RecordAuditEventAsync(user.Id, request.AcademyId, "student.registered",
+            "membership", user.Id.ToString(),
+            new JsonObject { ["status"] = membershipStatus, ["emailVerificationRequired"] = true }, ct);
+        return Results.Accepted(value: new
+        {
+            emailVerificationRequired = true,
+            membershipStatus,
+            message = "تم إنشاء الحساب. أرسلنا رابط تأكيد إلى بريدك الإلكتروني؛ أكّد البريد ثم سجّل الدخول."
+        });
+    }
     var refreshToken = await store.CreateRefreshSessionAsync(user!.Id, ct);
     if (refreshToken is null)
         return Results.Problem(title: "Unable to create an authentication session", statusCode: 503);
