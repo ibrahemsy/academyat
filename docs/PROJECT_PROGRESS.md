@@ -828,3 +828,11 @@ Transfer handover synchronization: continuity sync commit `dd69f44fe0401a0c4abbc
 - وحّدت معالجة HTTP 401 في عمليات إنشاء الأكاديمية والمؤسسة والدورة بلوحة الإدارة العامة؛ تُمسح جلسة الدخول المنتهية وتظهر رسالة تطلب تسجيل الدخول مجدداً.
 - أصبحت `AcademyWorkspacePage` تستبعد العضويات النشطة التي لا تحتوي `academyId` صالحاً غير فارغ، لمنع فتح مساحة عمل بمعرّف مستأجر فارغ.
 - أضيف اختبار Widget لصفوف العضوية ذات المعرّف المفقود أو الفارغ مع صف صالح. الاختبار محفوظ ولم يُشغّل بعد؛ لم تُنفذ أدوات Flutter أو الاختبارات أو بناء المنصات.
+
+
+## 2026-12-19 continuation — AuthService transport and session regressions
+
+- Added optional `http.Client` injection to `AuthService` without changing existing construction call sites or the default production transport.
+- Added four focused service tests covering refresh request coalescing and token rotation, 401 refresh rejection cleanup, logout/refresh race ordering, and stale refresh-token isolation after a new-account login.
+- Source and tests are committed on `test/flutter-institution-role-access-matrix`; tests are **not executed**. No formatter, analyzer, full Flutter suite, backend suite, or platform build success is claimed.
+- PR #303 remains Draft/open/unmerged. GitHub Actions execution remains subject to the previously recorded runner-startup restriction; do not claim a green workflow or release artifact.
