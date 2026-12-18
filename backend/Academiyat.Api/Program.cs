@@ -1214,6 +1214,11 @@ app.MapPost("/api/v1/auth/login", async (
             // Invalid password, unknown account, disabled account and lockout intentionally share one response.
             _ => Results.Unauthorized()
         };
+    if (user is { EmailConfirmed: false })
+        return Results.Problem(
+            title: "Email verification is required before sign-in",
+            statusCode: StatusCodes.Status403Forbidden,
+            extensions: new Dictionary<string, object?> { ["code"] = "email_verification_required" });
     var refreshToken = await store.CreateRefreshSessionAsync(user!.Id, ct);
     if (refreshToken is null)
         return Results.Problem(title: "Unable to create an authentication session", statusCode: 503);
