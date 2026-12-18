@@ -111,3 +111,10 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 - Added widget regressions for HTTP and malformed host-less PDF URLs, including assertions that the injected external opener is never called.
 - Reviewed the backend media access contract in \`Program.cs\`: PDF stream URLs intentionally carry a short-lived query capability for external viewers that cannot attach authorization headers; video streams use the authorization header. The Flutter PDF route therefore consumes the server-provided signed stream URL without moving the capability into a separate header that the external viewer cannot send.
 - These tests are committed but have not been run. The PDF viewer hardening does not constitute a verified device-level external-app launch.
+
+## Assessment submission result contract
+
+- Matched the Flutter submission payload to the backend SubmitAssessmentRequest contract: the request body contains only the answers dictionary keyed by question ID, with each answer represented as a string array. Removed unrelated academy/course/level fields from the POST body; those identifiers are already carried by the route.
+- The assessment result now displays earned score against maximum score and the backend pass/fail outcome, while remaining compatible with response variants that omit one of those optional fields.
+- Added injectable submission handling and widget regressions for normalized answer serialization, successful pass results, unsuccessful results, and locking a successfully submitted attempt.
+- Tests are committed but not executed; API integration and actual grading still require runtime verification.
