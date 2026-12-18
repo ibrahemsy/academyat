@@ -169,7 +169,7 @@ class _InstitutionDirectoryPageState extends State<InstitutionDirectoryPage> {
       if (confirmed != true || selectedUserId == null) return;
 
       if (widget.recoverOwnership != null && widget.loadRecoveryCandidates != null) {
-        await widget.recoverOwnership!(id, selectedUserId, reason);
+        await widget.recoverOwnership!(id, selectedUserId!, reason);
       } else {
         final recovery = await http.post(
           Uri.parse('$apiBaseUrl/api/v1/admin/institutions/${Uri.encodeComponent(id)}/ownership/recover'),
