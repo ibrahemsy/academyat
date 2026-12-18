@@ -281,3 +281,9 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 - Added widget regressions for a review completing after navigation away (including disabled in-flight action controls), and for the `paid` transition requiring and forwarding a non-empty provider payout reference.
 - Cross-checked the Flutter review route/body against `Program.cs`: `POST /api/v1/admin/creator-payout-requests/{requestId:guid}/review`, `ReviewCreatorPayoutRequest(Status, ProviderPayoutReference)`, and `204 No Content` on success. The endpoint requires `SuperAdmin` and an active reviewer.
 - Tests are committed but **not executed**. Flutter formatting, analysis, full tests, backend tests, and platform builds remain outstanding.
+
+## Course-review dialog concurrency guard
+
+- The global course-review queue now allows only one confirmation dialog at a time. While a decision dialog is open, other approve/reject actions and manual refresh are disabled; the handler also rejects a second invocation defensively.
+- Added a widget regression that opens an approval dialog, verifies competing review and refresh controls are locked, then cancels and verifies the controls are restored.
+- The regression is committed but **not executed**. Flutter formatting, analysis, full tests, and platform builds remain outstanding.
