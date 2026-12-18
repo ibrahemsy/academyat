@@ -127,3 +127,10 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 - The workspace now derives an ordered, unique list of academy IDs from active instructor and academy-admin memberships before requesting each academy catalogue. Multiple active memberships in one academy no longer trigger duplicate catalogue HTTP requests; academy-admin capability remains computed independently from the complete membership set.
 - Added a unit regression for duplicate academy memberships, inactive memberships, whitespace normalization, and first-seen ordering.
 - The regression is committed but **not executed**. Formatter, analyzer, full Flutter tests, and platform builds remain outstanding.
+
+
+## Visual level editor lifecycle
+
+- Moved the mounted check to immediately after asynchronous level retrieval and before assigning loaded data, disposing/replacing draft objects, or writing to text controllers. A delayed response can no longer mutate disposed editor state after navigation away.
+- Added a widget regression that opens the editor with a pending load, navigates back, completes the load, and asserts that no framework exception occurs and the closed editor does not reappear.
+- The regression is committed but **not executed**; no Flutter formatter, analyzer, full test suite, or platform build is claimed.
