@@ -95,10 +95,10 @@ public sealed class PrivateMediaStore(IWebHostEnvironment environment, IConfigur
         EnsureSafeStoragePath(directory);
         var fileName = $"{assetId:N}{extension}";
         var fullPath = Path.Combine(directory, fileName);
+        var ownsPartialFile = false;
         try
         {
             long written = 0;
-            var ownsPartialFile = false;
             using var hasher = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
             var buffer = new byte[128 * 1024];
             await using (var output = new FileStream(
