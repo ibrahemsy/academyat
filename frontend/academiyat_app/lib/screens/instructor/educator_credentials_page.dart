@@ -8,6 +8,7 @@ import '../../core/api_config.dart';
 
 typedef EducatorCategoriesLoader = Future<List<Map<String, dynamic>>> Function();
 typedef EducatorCredentialFilePicker = Future<FilePickerResult?> Function();
+typedef EducatorCredentialSubmitter = Future<void> Function(String credentialId);
 
 class EducatorCredentialsPage extends StatefulWidget {
   const EducatorCredentialsPage({
@@ -15,6 +16,7 @@ class EducatorCredentialsPage extends StatefulWidget {
     this.loadCredentials,
     this.loadCategories,
     this.pickCredentialFile,
+    this.submitCredential,
     super.key,
   });
 
@@ -23,6 +25,7 @@ class EducatorCredentialsPage extends StatefulWidget {
   final Future<List<Map<String, dynamic>>> Function()? loadCredentials;
   final EducatorCategoriesLoader? loadCategories;
   final EducatorCredentialFilePicker? pickCredentialFile;
+  final EducatorCredentialSubmitter? submitCredential;
 
   @override
   State<EducatorCredentialsPage> createState() => _EducatorCredentialsPageState();
@@ -526,23 +529,27 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
     if (!mounted || _submittingCredentialIds.contains(credentialId)) return;
     setState(() => _submittingCredentialIds.add(credentialId));
     try {
-      final token = await _auth.ensureAccessToken();
-      if (!mounted) return;
-      if (token == null || token.isEmpty) {
-        throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
-      }
-      final response = await http.post(
-        Uri.parse('$apiBaseUrl/api/v1/educator/credentials/${Uri.encodeComponent(credentialId)}/submit'),
-        headers: {'Authorization': 'Bearer $token'},
-      ).timeout(const Duration(seconds: 20));
-      if (response.statusCode == 401) {
-        await _auth.clearToken();
-        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
-      }
-      if (response.statusCode != 200) {
-        final body = response.body.isEmpty ? {} : jsonDecode(utf8.decode(response.bodyBytes));
-        final code = body is Map ? body['code']?.toString() : null;
-        throw Exception(code ?? 'تعذر إرسال الاعتماد للمراجعة (HTTP ${response.statusCode}).');
+      if (widget.submitCredential != null) {
+        await widget.submitCredential!(credentialId);
+      } else {
+        final token = await _auth.ensureAccessToken();
+        if (!mounted) return;
+        if (token == null || token.isEmpty) {
+          throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+        }
+        final response = await http.post(
+          Uri.parse('$apiBaseUrl/api/v1/educator/credentials/${Uri.encodeComponent(credentialId)}/submit'),
+          headers: {'Authorization': 'Bearer $token'},
+        ).timeout(const Duration(seconds: 20));
+        if (response.statusCode == 401) {
+          await _auth.clearToken();
+          throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+        }
+        if (response.statusCode != 200) {
+          final body = response.body.isEmpty ? {} : jsonDecode(utf8.decode(response.bodyBytes));
+          final code = body is Map ? body['code']?.toString() : null;
+          throw Exception(code ?? 'تعذر إرسال الاعتماد للمراجعة (HTTP ${response.statusCode}).');
+        }
       }
       if (!mounted) return;
       setState(() {
