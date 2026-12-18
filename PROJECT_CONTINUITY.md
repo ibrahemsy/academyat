@@ -542,3 +542,13 @@ Transfer handover final synchronization: the reviewed PR head before this synchr
 - أضيف فحص mounted بعد اكتمال التحميل وقبل تحديث وحدات التحكم أو الحالة، وكذلك داخل مسار catch.
 - أضيف اختبار Widget يؤجل تحميل المستوى، يغلق المحرر، ثم يكمل Future ويتحقق من عدم ظهور استثناء.
 - لم يتم تشغيل الاختبار أو dart format أو flutter analyze؛ التعديل مراجعة مصدرية واختبار مضاف فقط.
+
+
+## 26. Account-level throttling for authentication emails — 2026-12-18
+
+- Reviewed the current email verification and password reset token issuance paths. Before this change, a new request could revoke the previous token and issue another token without an account-specific cooldown; IP rate limiting alone was insufficient for requests spread across addresses.
+- Added per-user serialization using the already locked account row, a one-minute cooldown, and a rolling maximum of five issued tokens per account per hour. Requests over the limit return no token/recipient to the route, preserving its generic public response.
+- Extended the existing PostgreSQL integration scenarios to cover immediate throttling, issuance after the cooldown, token rotation/replay denial, and the five-per-hour cap for both email verification and password reset.
+- Commits: `fec525842ef36681e8da4ee801a57bd42d73877b`, `9efe0942f663e0a7730806ab4bc8540adbdbf74b`, `88cf7cd6dc66ee48353ae7fa70ca130d42658881`, `b77ee39bbbd1e7ad76792fc2e9903beb8585042d`, and `3e08a00dc33fe413cddacd68f6e8b694c2e8b9ad`.
+- **Validation status:** Source and test changes are committed. No .NET build or PostgreSQL integration test has been executed; GitHub Actions remains blocked by the previously confirmed account billing/spending restriction. Do not treat the authored tests as passing.
+- Next: run PostgreSQL integration tests against a clean disposable database, then .NET build/test and Flutter format/analyze/test. Keep Issue #289 open until execution and real email delivery are verified.
