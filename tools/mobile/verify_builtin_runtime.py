@@ -97,6 +97,10 @@ for path in APP.rglob("*"):
         continue
     relative = path.relative_to(ROOT)
     for label, pattern in DYNAMIC_CODE_PATTERNS.items():
+        # JavaScript's Function constructor is executable dynamic code, but
+        # Dart uses Function(...) as a normal callback type declaration.
+        if path.suffix.lower() == ".dart" and label.startswith("JavaScript"):
+            continue
         if pattern.search(source):
             FAILURES.append(f"{relative}: forbidden {label}")
     if path.suffix.lower() == ".html" and REMOTE_SCRIPT.search(source):
