@@ -10,7 +10,10 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('تعذر تشغيل الفيديو\nرابط الفيديو غير صالح.'), findsOneWidget);
+    expect(
+      find.text('تعذر تشغيل الفيديو\nرابط الفيديو غير صالح.'),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 
