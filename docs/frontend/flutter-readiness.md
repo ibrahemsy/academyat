@@ -287,3 +287,5 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 - The global course-review queue now allows only one confirmation dialog at a time. While a decision dialog is open, other approve/reject actions and manual refresh are disabled; the handler also rejects a second invocation defensively.
 - Added a widget regression that opens an approval dialog, verifies competing review and refresh controls are locked, then cancels and verifies the controls are restored.
 - The regression is committed but **not executed**. Flutter formatting, analysis, full tests, and platform builds remain outstanding.
+
+- Follow-up review of the guard ordering: malformed course/academy identifiers are rejected before the dialog lock is acquired, so invalid queue rows cannot leave the review controls permanently disabled.
