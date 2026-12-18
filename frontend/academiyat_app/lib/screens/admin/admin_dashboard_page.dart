@@ -77,6 +77,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     setState(() { _busy = true; _message = null; });
     try {
       final token = await _token();
+      if (!mounted) return;
       final response = await http.post(
         Uri.parse('$apiBaseUrl/api/v1/admin/academies'),
         headers: {
@@ -128,6 +129,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     setState(() { _busy = true; _message = null; });
     try {
       final token = await _token();
+      if (!mounted) return;
       final response = await http.post(
         Uri.parse('$apiBaseUrl/api/v1/admin/institutions'),
         headers: {
@@ -187,6 +189,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     setState(() { _busy = true; _message = null; });
     try {
       final token = await _token();
+      if (!mounted) return;
       final academyId = _courseAcademy.text.trim();
       final amount = int.tryParse(_priceMinor.text.trim()) ?? 0;
       final pricing = _isFree
