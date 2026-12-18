@@ -7,8 +7,13 @@ void main() {
   Widget page({
     required Future<List<Map<String, dynamic>>> Function() load,
     Future<void> Function(String, Map<String, dynamic>)? submit,
+    Future<String?> Function()? loadToken,
   }) => MaterialApp(
-        home: SubscriptionPlansPage(loadPlans: load, submitAction: submit),
+        home: SubscriptionPlansPage(
+          loadPlans: load,
+          submitAction: submit,
+          loadAccessToken: loadToken,
+        ),
       );
 
   testWidgets('renders plans and their country/provider prices', (tester) async {
@@ -66,6 +71,40 @@ void main() {
 
     expect(calls, 2);
     expect(find.text('لا توجد خطط اشتراك بعد.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('initial load does not start after disposal while token retrieval is pending',
+      (tester) async {
+    final token = Completer<String?>();
+    await tester.pumpWidget(MaterialApp(
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            onPressed: () => Navigator.of(context).push<void>(
+              MaterialPageRoute<void>(
+                builder: (_) => SubscriptionPlansPage(
+                  loadAccessToken: () => token.future,
+                ),
+              ),
+            ),
+            child: const Text('open-token-pending-plans'),
+          ),
+        ),
+      ),
+    ));
+
+    await tester.tap(find.text('open-token-pending-plans'));
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    token.complete('late-access-token');
+    await tester.pumpAndSettle();
+
+    expect(find.text('open-token-pending-plans'), findsOneWidget);
+    expect(find.text('خطط الاشتراك والأسعار'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
