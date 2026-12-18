@@ -1469,10 +1469,10 @@ public sealed class PostgresFactAttribute : FactAttribute
                 ALTER TABLE public.institution_finance_ledger_entries
                 DISABLE TRIGGER trg_institution_finance_ledger_immutable;
                 """, connection))
-                await disableImmutability.ExecuteNonQueryAsy
+                await disableImmutability.ExecuteNonQueryAsync();
+
             try
             {
-    nc();
                 await using (var deleteLedger = new NpgsqlCommand("""
                     DELETE FROM public.institution_finance_ledger_entries
                     WHERE institution_id IN (@institution, @other_institution);
