@@ -98,6 +98,7 @@ class _AcademyMembershipsPageState extends State<AcademyMembershipsPage> {
     try {
       final token = await _auth.ensureAccessToken();
       if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً.');
+      if (!mounted) return;
       final url = '$apiBaseUrl/api/v1/admin/academies/' + Uri.encodeComponent(widget.academyId) + '/invitations';
       final response = await http.post(Uri.parse(url),
         headers: {'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json'},
@@ -134,6 +135,7 @@ class _AcademyMembershipsPageState extends State<AcademyMembershipsPage> {
     try {
       final token = await _auth.ensureAccessToken();
       if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً.');
+      if (!mounted) return;
       final url = '$apiBaseUrl/api/v1/admin/academies/' +
           Uri.encodeComponent(widget.academyId) + '/invitations/' +
           Uri.encodeComponent(id) + '/resend';
@@ -184,6 +186,7 @@ class _AcademyMembershipsPageState extends State<AcademyMembershipsPage> {
     try {
       final token = await _auth.ensureAccessToken();
       if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً.');
+      if (!mounted) return;
       final url = '$apiBaseUrl/api/v1/admin/academies/' + Uri.encodeComponent(widget.academyId) + '/invitations/' + Uri.encodeComponent(id) + '/revoke';
       final response = await http.post(Uri.parse(url), headers: {'Authorization': 'Bearer ' + token}).timeout(const Duration(seconds: 15));
       if (response.statusCode != 204) throw Exception('تعذر إلغاء الدعوة (HTTP ' + response.statusCode.toString() + ').');
@@ -206,6 +209,7 @@ class _AcademyMembershipsPageState extends State<AcademyMembershipsPage> {
     try {
       final token = await _auth.ensureAccessToken();
       if (token == null || token.isEmpty) throw Exception('سجّل الدخول.');
+      if (!mounted) return;
       final response = await http.put(
         Uri.parse(
           '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/members',
@@ -255,6 +259,7 @@ class _AcademyMembershipsPageState extends State<AcademyMembershipsPage> {
     try {
       final token = await _auth.ensureAccessToken();
       if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً.');
+      if (!mounted) return;
       final response = await http.put(
         Uri.parse(
           '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/members',
@@ -344,7 +349,7 @@ class _AcademyMembershipsPageState extends State<AcademyMembershipsPage> {
             ],
             const Divider(height: 32),
             Row(children: [Expanded(child: Text('دعوات الأكاديمية', style: Theme.of(context).textTheme.titleMedium)),
-              IconButton(onPressed: _busy ? null : () => setState(() => _invitations = _load()), icon: const Icon(Icons.refresh))]),
+              IconButton(onPressed: _busy ? null : () => setState(() => _invitations = _loadInvitations()), icon: const Icon(Icons.refresh))]),
             FutureBuilder<List<Map<String, dynamic>>>(future: _invitations, builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) return const LinearProgressIndicator();
               if (snapshot.hasError) return Text(snapshot.error.toString().replaceFirst('Exception: ', ''));
