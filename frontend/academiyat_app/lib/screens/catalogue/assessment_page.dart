@@ -143,12 +143,14 @@ class _AssessmentPageState extends State<AssessmentPage> {
       final score = body['score'];
       final maxScore = body['maxScore'];
       final passed = body['passed'];
-      final resultText = score != null && maxScore != null
+      final resultText = score != null && maxScore != null && passed is bool
           ? 'تم التسليم. النتيجة: $score من $maxScore. '
-              '${passed == true ? 'اجتزت الاختبار بنجاح.' : 'لم تجتز الاختبار.'}'
-          : score != null
-              ? 'تم التسليم. النتيجة: $score'
-              : 'تم تسليم الاختبار بنجاح.';
+              '${passed ? 'اجتزت الاختبار بنجاح.' : 'لم تجتز الاختبار.'}'
+          : score != null && maxScore != null
+              ? 'تم التسليم. النتيجة: $score من $maxScore'
+              : score != null
+                  ? 'تم التسليم. النتيجة: $score'
+                  : 'تم تسليم الاختبار بنجاح.';
       if (mounted) {
         setState(() {
           _resultMessage = resultText;
