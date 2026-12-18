@@ -265,7 +265,8 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
         {
             var matches = existing.EntryType == "refund" && existing.Direction == "debit"
                 && existing.SourceOrderId == orderId && existing.CurrencyCode == currencyCode
-                && existing.AmountMinor == amountMinor && existing.ExternalReference == externalReference;
+                && existing.AmountMinor == amountMinor && existing.Description == description
+                && existing.ExternalReference == externalReference;
             await transaction.RollbackAsync(cancellationToken);
             return matches ? (existing.Id, null) : (null, "idempotency_key_conflict");
         }
