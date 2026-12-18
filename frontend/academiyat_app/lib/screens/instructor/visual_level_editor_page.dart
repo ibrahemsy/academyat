@@ -907,7 +907,7 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                         leading: CircleAvatar(child: Text((index + 1).toString())),
                         title: Text(promptText?.toString() ?? question['id'].toString()),
                         subtitle: Text(typeLabel + ' • ' + (question['points'] ?? 1).toString() + ' درجة • ' + question['id'].toString()),
-                        trailing: Wrap(mainAxisSize: MainAxisSize.min, children: [
+                        trailing: Wrap(children: [
                           IconButton(
                             tooltip: 'رفع السؤال',
                             visualDensity: VisualDensity.compact,
@@ -1289,9 +1289,7 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                         leading: const Icon(Icons.quiz_outlined),
                         title: Text(title?.toString() ?? 'اختبار'),
                         subtitle: Text('${assessment['id']} • $count سؤال'),
-                        trailing: Wrap(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
+                        trailing: Wrap(children: [
                             if (_canReviewDocument(assessment))
                               PopupMenuButton<String>(
                                 tooltip: 'مراجعة الاختبار',
