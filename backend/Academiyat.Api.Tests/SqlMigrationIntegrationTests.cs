@@ -1420,7 +1420,7 @@ public sealed class PostgresFactAttribute : FactAttribute
             Assert.Null(adjustment.Error);
 
             var finalLedger = await finance.GetLedgerAsync(
-                ownerId, institutionId, "USD", null, null, 1, 25, CancellationToken.None);
+                ownerId, institutionId, null, null, null, 1, 25, CancellationToken.None);
             Assert.NotNull(finalLedger);
             Assert.Equal(6L, finalLedger.TotalEntries);
             Assert.Equal(2, finalLedger.CurrencyBalances.Count);
