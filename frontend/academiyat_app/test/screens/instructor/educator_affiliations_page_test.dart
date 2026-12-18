@@ -86,7 +86,7 @@ void main() {
       home: EducatorAffiliationsPage(
         httpClient: client,
         loadAccessToken: () async => 'expired-access-token',
-        clearAccessToken: () async => clearCount++,
+        clearAccessToken: () async { clearCount++; },
       ),
     ));
     await tester.pumpAndSettle();
