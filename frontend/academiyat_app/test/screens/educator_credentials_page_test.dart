@@ -10,6 +10,7 @@ void main() {
     required Future<Map<String, dynamic>?> Function() profile,
     Future<List<Map<String, dynamic>>> Function()? credentials,
     Future<List<Map<String, dynamic>>> Function()? categories,
+    Future<void> Function(String credentialId)? submitCredential,
   }) => MaterialApp(
         home: EducatorCredentialsPage(
           loadProfile: profile,
@@ -18,6 +19,7 @@ void main() {
             {'code': 'school_teacher', 'displayName': {'ar': 'مدرس مدرسي'}},
             {'code': 'professional_trainer', 'displayName': {'ar': 'مدرب مهني'}},
           ],
+          submitCredential: submitCredential,
         ),
       );
 
@@ -115,6 +117,41 @@ void main() {
 
     expect(attempts, 2);
     expect(find.text('لا توجد اعتمادات مسجلة حتى الآن.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('prevents duplicate submissions for the same credential', (tester) async {
+    final pending = Completer<void>();
+    var submissions = 0;
+    await tester.pumpWidget(page(
+      profile: () async => {'displayName': 'مدرس تجريبي'},
+      credentials: () async => [
+        {
+          'id': 'credential-1',
+          'title': 'بكالوريوس هندسة',
+          'issuingOrganization': 'جامعة دمشق',
+          'verificationStatus': 'unsubmitted',
+        },
+      ],
+      submitCredential: (id) {
+        expect(id, 'credential-1');
+        submissions++;
+        return pending.future;
+      },
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('إرسال للمراجعة'));
+    await tester.pump();
+    expect(submissions, 1);
+
+    await tester.tap(find.text('إرسال للمراجعة'));
+    await tester.pump();
+    expect(submissions, 1);
+
+    pending.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('تم إرسال الاعتماد للمراجعة.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
