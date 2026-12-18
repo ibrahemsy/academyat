@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:academiyat_app/screens/instructor/visual_level_editor_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -73,5 +74,55 @@ void main() {
     expect(find.text('مستوى تجريبي'), findsOneWidget);
     expect(find.text('تعذر تحميل المستوى مؤقتاً.'), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('does not mutate disposed draft controllers when a level load completes late',
+      (tester) async {
+    final pending = Completer<Map<String, dynamic>>();
+
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Builder(
+          builder: (context) => ElevatedButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => VisualLevelEditorPage(
+                  academyId: 'academy-1',
+                  courseId: 'course-1',
+                  levelId: 'level-1',
+                  loadLevel: () => pending.future,
+                ),
+              ),
+            ),
+            child: const Text('فتح المحرر'),
+          ),
+        ),
+      ),
+    ));
+
+    await tester.tap(find.text('فتح المحرر'));
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    await tester.pageBack();
+    await tester.pump();
+
+    pending.complete({
+      'id': 'level-1',
+      'title': {'ar': 'مستوى متأخر', 'en': 'Late level'},
+      'version': 1,
+      'units': [
+        {
+          'id': 'unit-1',
+          'title': {'ar': 'وحدة', 'en': 'Unit'},
+          'lessons': <Object>[],
+        },
+      ],
+    });
+    await tester.pump();
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('مستوى متأخر'), findsNothing);
   });
 }
