@@ -249,3 +249,8 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 - The academy payment-review screen now obtains its access token before dispatching the review operation and checks that it remains mounted. It passes that prevalidated token into `OrdersService.reviewOrder`, preventing a second asynchronous token lookup from starting a POST after the screen is disposed. It also avoids refreshing the queue after navigation away.
 - `OrdersService.reviewOrder` accepts an optional prevalidated token and clears expired credentials on HTTP 401.
 - Added service tests for prevalidated-token reuse and unauthorized-session cleanup. These tests are committed but **not executed**; Flutter formatting, analysis, full tests, and platform builds remain outstanding.
+
+## Localized academy-name search correction
+
+- Follow-up review found that the English academy-name regression added previously was not actually supported by the search index: the UI built the searchable academy map from `arabicTitle` only. The search index now joins all available localized academy title values, while the visible academy label remains Arabic. This aligns the implementation with the existing `Technology Academy` widget assertion.
+- The correction is committed; the test remains **unexecuted**. Flutter formatting, analysis, full tests, and platform builds remain outstanding.
