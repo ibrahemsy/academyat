@@ -254,6 +254,38 @@ def convert_course(source: dict[str, Any], source_path: Path) -> tuple[dict[str,
     return course_doc, level_documents
 
 
+
+def merge_programming_catalog(
+    existing_courses: list[dict[str, Any]],
+    imported_courses: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Merge imported programming courses without dropping older authored entries."""
+    previous_programming = {
+        item.get("id"): item
+        for item in existing_courses
+        if item.get("academyId") == "programming"
+    }
+    imported_ids = {item["id"] for item in imported_courses}
+    merged_imported = []
+    for item in imported_courses:
+        previous = previous_programming.get(item["id"], {})
+        for state_field in ("status", "visibility", "reviewStatus"):
+            if state_field in previous:
+                item[state_field] = previous[state_field]
+        merged_imported.append(item)
+
+    legacy_programming = [
+        item for item in existing_courses
+        if item.get("academyId") == "programming"
+        and item.get("id") not in imported_ids
+    ]
+    other_academies = [
+        item for item in existing_courses
+        if item.get("academyId") != "programming"
+    ]
+    return other_academies + legacy_programming + merged_imported
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--source-dir", type=Path, default=DEFAULT_SOURCE)
@@ -328,22 +360,9 @@ def main() -> int:
         "registrationMode": "approval",
     }
     existing["academies"] = list(academies.values())
-    previous_programming = {
-        item.get("id"): item
-        for item in existing.get("courses", [])
-        if item.get("academyId") == "programming"
-    }
-    merged_programming = []
-    for item in course_entries:
-        previous = previous_programming.get(item["id"], {})
-        for state_field in ("status", "visibility", "reviewStatus"):
-            if state_field in previous:
-                item[state_field] = previous[state_field]
-        merged_programming.append(item)
-    existing["courses"] = [
-        item for item in existing.get("courses", [])
-        if item.get("academyId") != "programming"
-    ] + merged_programming
+    existing["courses"] = merge_programming_catalog(
+        existing.get("courses", []), course_entries
+    )
 
     # Parse every generated document before writing anything.
     for _, document in converted:
