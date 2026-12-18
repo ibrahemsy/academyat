@@ -306,11 +306,10 @@ def main() -> int:
             "academyId": "programming",
             "title": course_doc["title"],
             "description": course_doc["description"],
-            "stage": course_doc["academic"]["stage"],
             "path": f"academies/programming/courses/{course_id}/course.json",
-            "levelCount": len(levels),
             "status": "draft",
             "visibility": "private",
+            "stage": course_doc["academic"]["stage"],
             "reviewStatus": "needs_review",
         })
 
@@ -336,9 +335,11 @@ def main() -> int:
     merged_programming = []
     for item in course_entries:
         previous = previous_programming.get(item["id"], {})
-        for state_field in ("status", "visibility", "reviewStatus"):
-            if state_field in previous:
-                item[state_field] = previous[state_field]
+        # The catalog is a curated presentation contract. Preserve editorial
+        # titles/descriptions and publication state when regenerating file paths.
+        for preserved_field in ("title", "description", "status", "visibility", "stage", "reviewStatus"):
+            if preserved_field in previous:
+                item[preserved_field] = previous[preserved_field]
         merged_programming.append(item)
     existing["courses"] = [
         item for item in existing.get("courses", [])
