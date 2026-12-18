@@ -420,3 +420,11 @@ Transfer handover synchronization: continuity sync commit `dd69f44fe0401a0c4abbc
 - إضافة شاشة Flutter لتأكيد البريد وإعادة الإرسال، وربط التسجيل وروابط الويب.
 - إضافة اختبارات PostgreSQL وsender وFlutter، وتوثيق `docs/auth/email-verification.md`.
 - لم يتم تشغيل الاختبارات أو البناء بعد؛ إعدادات Resend ورابط HTTPS لازمة قبل التشغيل الفعلي.
+
+## 2026-12-18 — Finance idempotency concurrency hardening
+
+- Static review identified a race between concurrent first-use requests sharing a tenant-scoped idempotency key.
+- Added a PostgreSQL transaction advisory lock, scoped by institution ID and idempotency key, before idempotency lookups in manual entry, refund, and reversal operations.
+- Added a PostgreSQL integration test that submits two identical manual-entry requests concurrently and asserts both return the same ledger entry ID.
+- Commits: `966d4bc496c20839031951a27c1273ad66d2c3d4`, `da8bb2e0234a1c05d1a0df1f6d4ea2a06c86375b`.
+- Tests/builds remain unexecuted; GitHub Actions has no run associated with the latest head yet. Do not treat this implementation or test addition as verified.
