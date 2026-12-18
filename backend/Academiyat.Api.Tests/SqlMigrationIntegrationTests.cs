@@ -1195,4 +1195,292 @@ public sealed class PostgresFactAttribute : FactAttribute
             Skip = "Set ACADEMIYAT_TEST_CONNECTION_STRING to run PostgreSQL integration tests.";
         }
     }
+    [PostgresFact]
+    public async Task Institution_finance_ledger_is_scoped_idempotent_immutable_and_records_refunds()
+    {
+        var connectionString = Environment.GetEnvironmentVariable("ACADEMIYAT_TEST_CONNECTION_STRING")
+            ?? throw new InvalidOperationException(
+                "PostgreSQL integration tests require ACADEMIYAT_TEST_CONNECTION_STRING.");
+
+        var configuration = new ConfigurationManager();
+        configuration["ConnectionStrings:Academiyat"] = connectionString;
+        await using var identity = new IdentityStore(configuration, NullLogger<IdentityStore>.Instance);
+        await identity.InitializeAsync(configuration);
+        await using var finance = new InstitutionFinanceStore(configuration);
+        await using var dataSource = NpgsqlDataSource.Create(connectionString);
+
+        var ownerId = Guid.NewGuid();
+        var financeId = Guid.NewGuid();
+        var managerId = Guid.NewGuid();
+        var viewerId = Guid.NewGuid();
+        var otherFinanceId = Guid.NewGuid();
+        var learnerId = Guid.NewGuid();
+        var institutionId = Guid.NewGuid();
+        var otherInstitutionId = Guid.NewGuid();
+        var academyId = $"finance-academy-{Guid.NewGuid():N}";
+        var otherAcademyId = $"finance-academy-{Guid.NewGuid():N}";
+        var orderId = Guid.NewGuid();
+        var emails = new[]
+        {
+            $"finance-owner-{ownerId:N}@example.invalid",
+            $"finance-role-{financeId:N}@example.invalid",
+            $"finance-manager-{managerId:N}@example.invalid",
+            $"finance-viewer-{viewerId:N}@example.invalid",
+            $"finance-other-{otherFinanceId:N}@example.invalid",
+            $"finance-learner-{learnerId:N}@example.invalid"
+        };
+
+        try
+        {
+            await using (var connection = await dataSource.OpenConnectionAsync())
+            {
+                var ids = new[] { ownerId, financeId, managerId, viewerId, otherFinanceId, learnerId };
+                for (var index = 0; index < ids.Length; index++)
+                {
+                    await using var createUser = new NpgsqlCommand("""
+                        INSERT INTO public.academy_users
+                            (id, email, normalized_email, password_hash, global_role, email_confirmed, is_active)
+                        VALUES (@id, @email, @normalized, 'integration-test-only', 'student', true, true);
+                        """, connection);
+                    createUser.Parameters.AddWithValue("id", ids[index]);
+                    createUser.Parameters.AddWithValue("email", emails[index]);
+                    createUser.Parameters.AddWithValue("normalized", emails[index].ToUpperInvariant());
+                    await createUser.ExecuteNonQueryAsync();
+                }
+
+                foreach (var tuple in new[] { (institutionId, "finance-one"), (otherInstitutionId, "finance-two") })
+                {
+                    await using var createInstitution = new NpgsqlCommand("""
+                        INSERT INTO public.institutions (id, slug, legal_name, status, created_by)
+                        VALUES (@id, @slug, 'Finance integration test', 'active', @actor);
+                        """, connection);
+                    createInstitution.Parameters.AddWithValue("id", tuple.Item1);
+                    createInstitution.Parameters.AddWithValue("slug", $"{tuple.Item2}-{tuple.Item1:N}");
+                    createInstitution.Parameters.AddWithValue("actor", ownerId);
+                    await createInstitution.ExecuteNonQueryAsync();
+                }
+
+                foreach (var membership in new[]
+                {
+                    (institutionId, ownerId, "institution_owner"),
+                    (institutionId, financeId, "institution_finance"),
+                    (institutionId, managerId, "institution_academic_manager"),
+                    (institutionId, viewerId, "institution_viewer"),
+                    (otherInstitutionId, otherFinanceId, "institution_finance")
+                })
+                {
+                    await using var addMember = new NpgsqlCommand("""
+                        INSERT INTO public.institution_memberships
+                            (institution_id, user_id, role, status, joined_at)
+                        VALUES (@institution, @user, @role, 'active', now());
+                        """, connection);
+                    addMember.Parameters.AddWithValue("institution", membership.Item1);
+                    addMember.Parameters.AddWithValue("user", membership.Item2);
+                    addMember.Parameters.AddWithValue("role", membership.Item3);
+                    await addMember.ExecuteNonQueryAsync();
+                }
+
+                foreach (var id in new[] { academyId, otherAcademyId })
+                {
+                    await using var createAcademy = new NpgsqlCommand("""
+                        INSERT INTO public.academies (id, display_name, stage, registration_mode, status)
+                        VALUES (@id, '{"en":"Finance test academy"}'::jsonb,
+                                'professional', 'approval', 'active');
+                        """, connection);
+                    createAcademy.Parameters.AddWithValue("id", id);
+                    await createAcademy.ExecuteNonQueryAsync();
+                }
+
+                await using (var linkAcademy = new NpgsqlCommand("""
+                    INSERT INTO public.institution_academies (academy_id, institution_id)
+                    VALUES (@academy, @institution);
+                    """, connection))
+                {
+                    linkAcademy.Parameters.AddWithValue("academy", academyId);
+                    linkAcademy.Parameters.AddWithValue("institution", institutionId);
+                    await linkAcademy.ExecuteNonQueryAsync();
+                }
+
+                await using (var learnerMembership = new NpgsqlCommand("""
+                    INSERT INTO public.academy_memberships (academy_id, user_id, role, status)
+                    VALUES (@academy, @learner, 'student', 'active');
+                    """, connection))
+                {
+                    learnerMembership.Parameters.AddWithValue("academy", academyId);
+                    learnerMembership.Parameters.AddWithValue("learner", learnerId);
+                    await learnerMembership.ExecuteNonQueryAsync();
+                }
+
+                await using var createOrder = new NpgsqlCommand("""
+                    INSERT INTO public.marketplace_course_orders
+                        (id, learner_user_id, academy_id, idempotency_key, currency_code,
+                         subtotal_minor, discount_minor, total_minor, status, payment_method,
+                         course_snapshot)
+                    VALUES (@id, @learner, @academy, @key, 'USD',
+                            10000, 0, 10000, 'pending_manual_review', 'in_person',
+                            '{"courseId":"finance-test-course"}'::jsonb);
+                    """, connection);
+                createOrder.Parameters.AddWithValue("id", orderId);
+                createOrder.Parameters.AddWithValue("learner", learnerId);
+                createOrder.Parameters.AddWithValue("academy", academyId);
+                createOrder.Parameters.AddWithValue("key", $"finance-order-{orderId:N}");
+                await createOrder.ExecuteNonQueryAsync();
+
+                await using var settleOrder = new NpgsqlCommand("""
+                    UPDATE public.marketplace_course_orders
+                    SET status = 'paid', paid_at = now(), updated_at = now()
+                    WHERE id = @id;
+                    """, connection);
+                settleOrder.Parameters.AddWithValue("id", orderId);
+                Assert.Equal(1, await settleOrder.ExecuteNonQueryAsync());
+            }
+
+            var ledger = await finance.GetLedgerAsync(
+                financeId, institutionId, "usd", 1, 25, CancellationToken.None);
+            Assert.NotNull(ledger);
+            Assert.Equal(1, ledger.TotalEntries);
+            Assert.Single(ledger.Entries);
+            Assert.Equal("course_revenue", ledger.Entries[0].EntryType);
+            Assert.Equal(10000, ledger.Entries[0].AmountMinor);
+
+            Assert.Null(await finance.GetLedgerAsync(
+                managerId, institutionId, null, 1, 25, CancellationToken.None));
+            Assert.Null(await finance.GetLedgerAsync(
+                viewerId, institutionId, null, 1, 25, CancellationToken.None));
+            Assert.Null(await finance.GetLedgerAsync(
+                otherFinanceId, institutionId, null, 1, 25, CancellationToken.None));
+
+            var expense = await finance.CreateManualEntryAsync(
+                financeId, institutionId, "expense", "debit", "USD", 500,
+                $"finance-exp-{Guid.NewGuid():N}", "Institution operating expense",
+                "expense-invoice-001", academyId, CancellationToken.None);
+            Assert.Null(expense.Error);
+            Assert.NotNull(expense.EntryId);
+
+            var idempotencyKey = $"finance-idem-{Guid.NewGuid():N}";
+            var firstPost = await finance.CreateManualEntryAsync(
+                financeId, institutionId, "expense", "debit", "USD", 250,
+                idempotencyKey, "Duplicate-safe finance expense",
+                "expense-invoice-002", academyId, CancellationToken.None);
+            var replayPost = await finance.CreateManualEntryAsync(
+                financeId, institutionId, "expense", "debit", "USD", 250,
+                idempotencyKey, "Duplicate-safe finance expense",
+                "expense-invoice-002", academyId, CancellationToken.None);
+            Assert.Null(firstPost.Error);
+            Assert.Equal(firstPost.EntryId, replayPost.EntryId);
+
+            var conflictingReplay = await finance.CreateManualEntryAsync(
+                financeId, institutionId, "expense", "debit", "USD", 251,
+                idempotencyKey, "Duplicate-safe finance expense",
+                "expense-invoice-002", academyId, CancellationToken.None);
+            Assert.Equal("idempotency_key_conflict", conflictingReplay.Error);
+
+            var deniedPost = await finance.CreateManualEntryAsync(
+                managerId, institutionId, "expense", "debit", "USD", 100,
+                $"finance-denied-{Guid.NewGuid():N}", "Unauthorized manager expense",
+                null, academyId, CancellationToken.None);
+            Assert.Equal("institution_finance_forbidden", deniedPost.Error);
+
+            var firstRefund = await finance.RecordRefundAsync(
+                financeId, institutionId, orderId, "USD", 3000,
+                $"finance-refund-{Guid.NewGuid():N}", "First approved refund",
+                "external-refund-001", CancellationToken.None);
+            Assert.Null(firstRefund.Error);
+
+            var finalRefund = await finance.RecordRefundAsync(
+                financeId, institutionId, orderId, "USD", 7000,
+                $"finance-refund-{Guid.NewGuid():N}", "Final approved refund",
+                "external-refund-002", CancellationToken.None);
+            Assert.Null(finalRefund.Error);
+
+            var excessiveRefund = await finance.RecordRefundAsync(
+                financeId, institutionId, orderId, "USD", 1,
+                $"finance-refund-{Guid.NewGuid():N}", "Refund beyond captured amount",
+                "external-refund-003", CancellationToken.None);
+            Assert.Equal("paid_institution_order_not_found", excessiveRefund.Error);
+
+            var finalLedger = await finance.GetLedgerAsync(
+                ownerId, institutionId, "USD", 1, 25, CancellationToken.None);
+            Assert.NotNull(finalLedger);
+            Assert.Equal(5, finalLedger.TotalEntries);
+            var balance = Assert.Single(finalLedger.CurrencyBalances);
+            Assert.Equal(-750L, (long)balance.GetType().GetProperty("balanceMinor")!.GetValue(balance)!);
+
+            await using (var connection = await dataSource.OpenConnectionAsync())
+            {
+                await using var orderStatus = new NpgsqlCommand(
+                    "SELECT status FROM public.marketplace_course_orders WHERE id = @id;", connection);
+                orderStatus.Parameters.AddWithValue("id", orderId);
+                Assert.Equal("refunded", (string?)await orderStatus.ExecuteScalarAsync());
+
+                await using var mutate = new NpgsqlCommand("""
+                    UPDATE public.institution_finance_ledger_entries
+                    SET amount_minor = amount_minor + 1
+                    WHERE id = @id;
+                    """, connection);
+                mutate.Parameters.AddWithValue("id", firstPost.EntryId);
+                var exception = await Assert.ThrowsAsync<PostgresException>(
+                    () => mutate.ExecuteNonQueryAsync());
+                Assert.Equal("55000", exception.SqlState);
+            }
+        }
+        finally
+        {
+            await using var connection = await dataSource.OpenConnectionAsync();
+            await using (var disableImmutability = new NpgsqlCommand("""
+                ALTER TABLE public.institution_finance_ledger_entries
+                DISABLE TRIGGER trg_institution_finance_ledger_immutable;
+                """, connection))
+                await disableImmutability.ExecuteNonQueryAsync();
+
+            await using (var deleteLedger = new NpgsqlCommand("""
+                DELETE FROM public.institution_finance_ledger_entries
+                WHERE institution_id IN (@institution, @other_institution);
+                """, connection))
+            {
+                deleteLedger.Parameters.AddWithValue("institution", institutionId);
+                deleteLedger.Parameters.AddWithValue("other_institution", otherInstitutionId);
+                await deleteLedger.ExecuteNonQueryAsync();
+            }
+
+            await using (var deleteInstitutions = new NpgsqlCommand("""
+                DELETE FROM public.institutions WHERE id IN (@institution, @other_institution);
+                """, connection))
+            {
+                deleteInstitutions.Parameters.AddWithValue("institution", institutionId);
+                deleteInstitutions.Parameters.AddWithValue("other_institution", otherInstitutionId);
+                await deleteInstitutions.ExecuteNonQueryAsync();
+            }
+
+            await using (var deleteOrder = new NpgsqlCommand(
+                "DELETE FROM public.marketplace_course_orders WHERE id = @id;", connection))
+            {
+                deleteOrder.Parameters.AddWithValue("id", orderId);
+                await deleteOrder.ExecuteNonQueryAsync();
+            }
+
+            await using (var deleteAcademies = new NpgsqlCommand(
+                "DELETE FROM public.academies WHERE id IN (@academy, @other_academy);", connection))
+            {
+                deleteAcademies.Parameters.AddWithValue("academy", academyId);
+                deleteAcademies.Parameters.AddWithValue("other_academy", otherAcademyId);
+                await deleteAcademies.ExecuteNonQueryAsync();
+            }
+
+            await using (var enableImmutability = new NpgsqlCommand("""
+                ALTER TABLE public.institution_finance_ledger_entries
+                ENABLE TRIGGER trg_institution_finance_ledger_immutable;
+                """, connection))
+                await enableImmutability.ExecuteNonQueryAsync();
+
+            await using var deleteUsers = new NpgsqlCommand(
+                "DELETE FROM public.academy_users WHERE id = ANY(@ids);", connection);
+            deleteUsers.Parameters.AddWithValue("ids", new[]
+            {
+                ownerId, financeId, managerId, viewerId, otherFinanceId, learnerId
+            });
+            await deleteUsers.ExecuteNonQueryAsync();
+        }
+    }
+
 }
