@@ -857,3 +857,4 @@ Transfer handover synchronization: continuity sync commit `dd69f44fe0401a0c4abbc
 - Made catalogue HTTP transport and secure-cache read/write adapters injectable for isolated tests.
 - Corrected a freshness bug: if the server returns a valid catalogue but local cache persistence fails, the service now returns the live server result instead of entering the catch path and potentially returning stale cached data.
 - Added five tests for live/cache behavior, fallback control, malformed server payload, and cache read failure propagation. Tests are committed but **not executed**.
+- Error-diagnostics follow-up: cache-read failure during offline fallback no longer masks the original catalogue network/decoding exception; updated regression asserts the original HTTP 503 remains visible. Not executed.
