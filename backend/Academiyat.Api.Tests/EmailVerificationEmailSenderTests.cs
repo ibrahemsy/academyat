@@ -1,4 +1,5 @@
 using System.Net;
+using System.Text.Json;
 using Academiyat.Api;
 using Microsoft.Extensions.Configuration;
 using Xunit;
@@ -47,7 +48,8 @@ public sealed class EmailVerificationEmailSenderTests
         Assert.Equal("test-api-key", handler.Request.Headers.Authorization.Parameter);
         Assert.Contains("student@example.test", handler.Body);
         Assert.Contains("source=mail&amp;emailVerificationToken=opaque-token%2B%2F%3D", handler.Body);
-        Assert.Contains("24 ساعة", handler.Body);
+        using var document = JsonDocument.Parse(handler.Body!);
+        Assert.Contains("24 ساعة", document.RootElement.GetProperty("text").GetString());
     }
 
     [Theory]
