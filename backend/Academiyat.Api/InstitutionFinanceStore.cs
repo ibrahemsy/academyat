@@ -273,6 +273,8 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
             }
         }
 
+        await AcquireIdempotencyLockAsync(
+            connection, transaction, institutionId, idempotencyKey, cancellationToken);
         var existing = await FindIdempotentEntryAsync(
             connection, transaction, institutionId, idempotencyKey, cancellationToken);
         if (existing is not null)
@@ -348,6 +350,8 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
             return (null, "institution_finance_forbidden");
         }
 
+        await AcquireIdempotencyLockAsync(
+            connection, transaction, institutionId, idempotencyKey, cancellationToken);
         var existing = await FindIdempotentEntryAsync(
             connection, transaction, institutionId, idempotencyKey, cancellationToken);
         if (existing is not null)
@@ -561,6 +565,8 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
         }
 
         var reversalDirection = originalDirection == "credit" ? "debit" : "credit";
+        await AcquireIdempotencyLockAsync(
+            connection, transaction, institutionId, idempotencyKey, cancellationToken);
         var existing = await FindIdempotentEntryAsync(
             connection, transaction, institutionId, idempotencyKey, cancellationToken);
         if (existing is not null)
@@ -658,6 +664,19 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
         command.Parameters.AddWithValue("currency", currencyCode);
         return (Guid)(await command.ExecuteScalarAsync(cancellationToken)
             ?? throw new InvalidOperationException("Unable to create institution finance account."));
+    }
+
+    private static async Task AcquireIdempotencyLockAsync(
+        NpgsqlConnection connection, NpgsqlTransaction transaction,
+        Guid institutionId, string idempotencyKey, CancellationToken cancellationToken)
+    {
+        // Serialize concurrent requests that reuse the same tenant-scoped key,
+        // including the case where the ledger row does not exist yet.
+        await using var command = new NpgsqlCommand(
+            "SELECT pg_advisory_xact_lock(hashtextextended(@lock_key, 0));",
+            connection, transaction);
+        command.Parameters.AddWithValue("lock_key", $"{institutionId:D}:{idempotencyKey}");
+        await command.ExecuteNonQueryAsync(cancellationToken);
     }
 
     private static async Task<InstitutionFinanceLedgerEntry?> FindIdempotentEntryAsync(
