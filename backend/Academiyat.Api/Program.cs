@@ -428,6 +428,30 @@ app.MapPost("/api/v1/institutions/{institutionId:guid}/finance/entries", async (
     return Results.Ok(new { entryId = result.EntryId, status = "posted" });
 }).RequireAuthorization();
 
+app.MapPost("/api/v1/institutions/{institutionId:guid}/finance/entries/{entryId:guid}/reverse", async (
+    Guid institutionId, Guid entryId, ReverseInstitutionFinanceEntryRequest request,
+    ClaimsPrincipal principal, InstitutionFinanceStore finance, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!finance.IsAvailable)
+        return Results.Problem(title: "Institution finance database is unavailable", statusCode: 503);
+    var result = await finance.ReverseEntryAsync(
+        userId.Value, institutionId, entryId, request.IdempotencyKey,
+        request.Description, request.ExternalReference, ct);
+    if (result.Error is not null)
+        return result.Error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Institution finance database is unavailable", statusCode: 503),
+            "institution_finance_forbidden" => Results.Forbid(),
+            "ledger_entry_not_found" => Results.NotFound(new { code = result.Error }),
+            "ledger_entry_already_reversed" or "idempotency_key_conflict"
+                => Results.Conflict(new { code = result.Error }),
+            _ => Results.BadRequest(new { code = result.Error })
+        };
+    return Results.Ok(new { entryId = result.EntryId, reversedEntryId = entryId, status = "reversed" });
+}).RequireAuthorization();
+
 app.MapPost("/api/v1/institutions/{institutionId:guid}/finance/orders/{orderId:guid}/refunds", async (
     Guid institutionId, Guid orderId, RecordInstitutionRefundRequest request,
     ClaimsPrincipal principal, InstitutionFinanceStore finance, CancellationToken ct) =>
@@ -3117,6 +3141,8 @@ public sealed record RefreshTokenRequest(string? RefreshToken);
 public sealed record CreateInstitutionFinanceEntryRequest(
     string EntryType, string Direction, string CurrencyCode, long AmountMinor,
     string IdempotencyKey, string Description, string? ExternalReference, string? AcademyId);
+public sealed record ReverseInstitutionFinanceEntryRequest(
+    string IdempotencyKey, string Description, string? ExternalReference);
 public sealed record RecordInstitutionRefundRequest(
     string CurrencyCode, long AmountMinor, string IdempotencyKey,
     string Description, string ExternalReference);
