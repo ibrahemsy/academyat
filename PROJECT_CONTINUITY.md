@@ -526,3 +526,12 @@ Transfer handover final synchronization: the reviewed PR head before this synchr
 - تأكدت من تصميم الخادم الحالي: رابط PDF stream يتضمن query capability قصيرة العمر لدعم عارض النظام الخارجي الذي لا يستطيع إرسال Authorization header؛ أما الفيديو فيستخدم Authorization header. لا يتم تسجيل الرمز في التطبيق أو إعادة تركيبه يدوياً.
 - commits: \`9fcf89c3e728a5527b299130cef277cd317a60bb\` (التحصين) و\`c11c00cc4510a57694ed429dd108ef3b18f4a28a\` (اختبارات PDF).
 - **حالة التحقق:** مراجعة مصدرية وتعديلات واختبارات مضافة فقط. لم يتم تشغيل \`dart format\` أو \`flutter analyze\` أو Flutter tests أو فتح PDF على جهاز فعلي؛ لا يوجد ادعاء نجاح اختبار أو بناء.
+
+## 24. مطابقة تسليم الاختبارات مع عقد الخادم — 2026-12-18
+
+- تمت مراجعة AssessmentPage مقابل SubmitAssessmentRequest(Dictionary<string, string[]> Answers) وAssessmentGradingService ومساري POST في Program.cs.
+- أزيلت الحقول الزائدة من جسم الطلب، وأبقيت فقط answers بالشكل الذي يتوقعه الخادم. بقيت معرفات enrollment/academy/course/level/assessment في مسار الطلب.
+- كانت الواجهة تعرض score وحده وتتجاهل maxScore وpassed؛ أصبحت تعرض النتيجة من الدرجة القصوى وحالة الاجتياز، مع دعم استجابة لا تتضمن كل الحقول الاختيارية.
+- أضيف AssessmentSubmitter للحقن في الاختبارات، مع حالات Widget لتمرير إجابة اختيار واحد والتحقق من رسالة الاجتياز، ورسالة عدم الاجتياز، وتعطيل إعادة التسليم بعد النجاح.
+- الملفات: frontend/academiyat_app/lib/screens/catalogue/assessment_page.dart وfrontend/academiyat_app/test/screens/assessment_page_test.dart.
+- حالة التحقق: تمت مراجعة عقد المصدر وتعديل Flutter والاختبارات. لم يتم تشغيل dart format أو flutter analyze أو اختبارات Flutter، ولم يتم تنفيذ إرسال API حي.
