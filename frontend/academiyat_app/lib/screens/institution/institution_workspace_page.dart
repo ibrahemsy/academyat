@@ -403,6 +403,7 @@ class InstitutionDetailPage extends StatefulWidget {
     this.resendInvitation,
     this.httpClient,
     this.loadAccessToken,
+    this.buildFinanceWorkspace,
     super.key,
   });
 
@@ -423,6 +424,7 @@ class InstitutionDetailPage extends StatefulWidget {
   /// Optional HTTP transport and token source for deterministic request tests.
   final http.Client? httpClient;
   final Future<String?> Function()? loadAccessToken;
+  final Widget Function()? buildFinanceWorkspace;
 
   @override
   State<InstitutionDetailPage> createState() => _InstitutionDetailPageState();
@@ -1471,11 +1473,12 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
                   trailing: const Icon(Icons.chevron_left),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (_) => InstitutionFinancePage(
-                        institutionId: widget.institutionId,
-                        institutionName: widget.institutionName,
-                        role: widget.role,
-                      ),
+                      builder: (_) => widget.buildFinanceWorkspace?.call() ??
+                          InstitutionFinancePage(
+                            institutionId: widget.institutionId,
+                            institutionName: widget.institutionName,
+                            role: widget.role,
+                          ),
                     ),
                   ),
                 ),
