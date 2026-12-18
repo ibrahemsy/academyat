@@ -155,4 +155,62 @@ void main() {
   });
 
 
+
+  testWidgets('new plan price accepts an optional country and sends the API contract',
+      (tester) async {
+    const planId = '4cbd36c8-6b3b-4e7e-8c9b-1a8f0d53c123';
+    String? submittedPath;
+    Map<String, dynamic>? submittedBody;
+    await tester.pumpWidget(page(
+      load: () async => [
+        {
+          'plan': {
+            'id': planId,
+            'planKey': 'professional',
+            'displayName': {'ar': 'الخطة الاحترافية', 'en': 'Professional'},
+            'billingInterval': 'monthly',
+          },
+          'prices': [],
+        },
+      ],
+      submit: (path, body) async {
+        submittedPath = path;
+        submittedBody = body;
+      },
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('الخطة الاحترافية'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('إضافة سعر / تحديث السعر'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('حفظ السعر'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('أدخل رمز عملة صحيحاً ورمز دولة صحيحاً إن وجد وسعراً وسبب التغيير.'),
+      findsOneWidget,
+    );
+
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(1), 'USD');
+    await tester.enterText(fields.at(2), '250');
+    await tester.enterText(fields.at(4), 'Regional price adjustment');
+    await tester.tap(find.text('حفظ السعر'));
+    await tester.pumpAndSettle();
+
+    expect(
+      submittedPath,
+      '/api/v1/admin/subscription-plans/$planId/prices',
+    );
+    expect(submittedBody?['currencyCode'], 'USD');
+    expect(submittedBody?['provider'], 'web');
+    expect(submittedBody?['countryCode'], isNull);
+    expect(submittedBody?['amountMinor'], 250);
+    expect(submittedBody?['reason'], 'Regional price adjustment');
+    expect(find.text('تم إضافة السعر الجديد.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+
 }
