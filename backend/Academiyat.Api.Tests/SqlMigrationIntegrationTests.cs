@@ -272,12 +272,32 @@ public sealed class SqlMigrationIntegrationTests
                 '20261216_institution_tenant_foundation',
                 '20261216_z_institution_invitation_lifecycle',
                 '20261216_zz_institution_reporting_indexes',
-                '20261218_auth_password_reset_tokens'
+                '20261218_auth_password_reset_tokens',
+                '20261218_institution_finance_ledger'
             );
             """, connection))
         {
             var appliedCount = Convert.ToInt64(await history.ExecuteScalarAsync());
-            Assert.Equal(22L, appliedCount);
+            Assert.Equal(23L, appliedCount);
+        }
+
+        await using (var institutionFinanceLedger = new NpgsqlCommand("""
+            SELECT to_regclass('public.institution_finance_ledger_entries') IS NOT NULL
+               AND to_regclass('public.ux_institution_finance_course_revenue_order') IS NOT NULL
+               AND to_regclass('public.ix_institution_finance_ledger_scope_date') IS NOT NULL
+               AND EXISTS (
+                   SELECT 1 FROM pg_trigger
+                   WHERE tgname = 'trg_institution_finance_ledger_immutable'
+                     AND NOT tgisinternal
+               )
+               AND EXISTS (
+                   SELECT 1 FROM pg_trigger
+                   WHERE tgname = 'trg_marketplace_order_institution_revenue'
+                     AND NOT tgisinternal
+               );
+            """, connection))
+        {
+            Assert.True((bool)(await institutionFinanceLedger.ExecuteScalarAsync() ?? false));
         }
 
         await using (var passwordResetTokens = new NpgsqlCommand("""
