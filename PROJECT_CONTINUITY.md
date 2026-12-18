@@ -812,3 +812,9 @@ Transfer handover final synchronization: the reviewed PR head before this synchr
 - وسّع اختبار التقارير ليغطي البحث بـ `Python Fundamentals` و`Technology Academy` إلى جانب البحث العربي.
 - راجعت `CourseContentStore.ReadCatalogAsync` وتأكدت أن API الفهرس العام يرشح الدورات المنشورة ذات الظهور العام والمراجعة المعتمدة؛ التقارير تقرأ من هذا المصدر.
 - الاختبار محفوظ في PR #303 ولم يُشغّل بعد. لا توجد نتائج formatter/analyzer أو بناء.
+
+## متابعة Flutter — دورة حياة إنشاء المستوى — 2026-12-19
+
+- `CreateLevelPage` تتحقق من `mounted` بعد انتظار رمز الدخول وقبل قراءة الدورة، وبعد GET وقبل تجهيز إنشاء المستوى، وبعد POST قبل معالجة الاستجابة. HTTP 401 في POST يمسح رمز الدخول المنتهي.
+- أضيف اختبار Widget يؤخر create action، ثم يغادر المستخدم الصفحة قبل اكتمالها، ويتأكد من عدم حدوث تنقل متأخر أو استثناء.
+- الاختبار committed ولم يُشغّل. لم تُنفذ أدوات Flutter أو اختبارات أو بناء.
