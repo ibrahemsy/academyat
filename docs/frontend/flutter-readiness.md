@@ -259,3 +259,8 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 
 - `CreatorReviewQueuePage` now stops after the review dialog if the page was disposed, and checks `mounted` immediately after access-token retrieval before starting the review POST. The review operation is injectable for deterministic lifecycle coverage.
 - Added a widget regression that holds the review operation open, navigates away, then completes it and verifies that no late UI update or framework exception occurs. The test is committed but **not executed**; Flutter formatting, analysis, full tests, and platform builds remain outstanding.
+
+## Subscription plan write lifecycle and session handling
+
+- `SubscriptionPlansPage` now checks that the page is still mounted after access-token retrieval before starting a plan/price POST. A `401` response clears the expired access token and reports an explicit session-expired message.
+- Added a widget regression that holds plan creation open, navigates away, then completes the injected submission and verifies there is no late UI update or framework exception. The test is committed but **not executed**; Flutter formatting, analysis, full tests, and platform builds remain outstanding.
