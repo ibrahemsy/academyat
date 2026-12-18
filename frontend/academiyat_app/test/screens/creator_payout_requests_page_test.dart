@@ -49,6 +49,63 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('late payout review completion is ignored after leaving the page',
+      (tester) async {
+    final completion = Completer<void>();
+    var reviewCalls = 0;
+    await tester.pumpWidget(MaterialApp(
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            onPressed: () => Navigator.of(context).push<void>(
+              MaterialPageRoute<void>(
+                builder: (_) => CreatorPayoutRequestsPage(
+                  loadRequests: ({required status}) async => [
+                    {
+                      'id': 'payout-late',
+                      'email': 'late@example.com',
+                      'amountMinor': 4500,
+                      'currencyCode': 'USD',
+                      'status': 'requested',
+                      'createdAt': '2026-12-18T10:00:00Z',
+                    },
+                  ],
+                  reviewAction: (_, __, ___) {
+                    reviewCalls++;
+                    return completion.future;
+                  },
+                ),
+              ),
+            ),
+            child: const Text('open-payout-queue'),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('open-payout-queue'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('late@example.com'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('بدء المراجعة'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تأكيد'));
+    await tester.pump();
+    expect(reviewCalls, 1);
+
+    // The in-flight state disables the remaining review controls.
+    final actionButtons = tester.widgetList<OutlinedButton>(find.byType(OutlinedButton));
+    expect(actionButtons.every((button) => button.onPressed == null), isTrue);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    completion.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.text('open-payout-queue'), findsOneWidget);
+    expect(find.text('طلبات سحب أرباح المنشئين'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('payout queue can retry after a temporary service failure',
       (tester) async {
     var attempts = 0;
