@@ -21,6 +21,7 @@ class AuthService {
       _client?.get(uri, headers: headers) ?? http.get(uri, headers: headers);
   Future<bool>? _refreshInFlight;
   bool _isLoggingOut = false;
+  int _logoutGeneration = 0;
 
   String get _base => baseUrl ?? apiBaseUrl;
 
@@ -141,14 +142,19 @@ class AuthService {
   }
 
   Future<String?> ensureAccessToken() async {
+    if (_isLoggingOut) return null;
+    final logoutGeneration = _logoutGeneration;
     final current = await readToken();
+    if (logoutGeneration != _logoutGeneration || _isLoggingOut) return null;
     if (current != null && current.isNotEmpty && _isAccessTokenUsable(current)) {
       return current;
     }
 
     final ok = await refreshAccessToken();
+    if (logoutGeneration != _logoutGeneration || _isLoggingOut) return null;
     if (ok) {
       final refreshed = await readToken();
+      if (logoutGeneration != _logoutGeneration || _isLoggingOut) return null;
       if (refreshed != null && refreshed.isNotEmpty &&
           _isAccessTokenUsable(refreshed)) {
         return refreshed;
@@ -396,6 +402,7 @@ class AuthService {
   }
 
   Future<void> logout() async {
+    _logoutGeneration++;
     _isLoggingOut = true;
     try {
       // A refresh already in flight may rotate the credential. Wait for it,
