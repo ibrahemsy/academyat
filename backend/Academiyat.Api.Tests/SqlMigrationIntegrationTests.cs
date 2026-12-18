@@ -1399,12 +1399,36 @@ public sealed class PostgresFactAttribute : FactAttribute
                 "external-refund-002", CancellationToken.None);
             Assert.Null(finalRefund.Error);
 
+            var adjustment = await finance.CreateManualEntryAsync(
+                financeId, institutionId, "adjustment", "credit", "GBP", 1000,
+                $"finance-adjustment-{Guid.NewGuid():N}", "Opening reconciliation adjustment",
+                "reconciliation-GBP-001", null, CancellationToken.None);
+            Assert.Null(adjustment.Error);
+
             var finalLedger = await finance.GetLedgerAsync(
                 ownerId, institutionId, "USD", null, null, 1, 25, CancellationToken.None);
             Assert.NotNull(finalLedger);
-            Assert.Equal(5L, finalLedger.TotalEntries);
-            var balance = Assert.Single(finalLedger.CurrencyBalances);
-            Assert.Equal(-750L, (long)balance.GetType().GetProperty("balanceMinor")!.GetValue(balance)!);
+            Assert.Equal(6L, finalLedger.TotalEntries);
+            Assert.Equal(2, finalLedger.CurrencyBalances.Count);
+            var balances = finalLedger.CurrencyBalances.ToDictionary(
+                item => (string)item.GetType().GetProperty("currencyCode")!.GetValue(item)!,
+                item => (long)item.GetType().GetProperty("balanceMinor")!.GetValue(item)!);
+            Assert.Equal(-750L, balances["USD"]);
+            Assert.Equal(1000L, balances["GBP"]);
+
+            var gbpLedger = await finance.GetLedgerAsync(
+                ownerId, institutionId, "GBP", null, null, 1, 25, CancellationToken.None);
+            Assert.NotNull(gbpLedger);
+            Assert.Equal(1L, gbpLedger.TotalEntries);
+            Assert.Equal("GBP", gbpLedger.CurrencyBalances.Single().GetType()
+                .GetProperty("currencyCode")!.GetValue(gbpLedger.CurrencyBalances.Single()));
+
+            var futureLedger = await finance.GetLedgerAsync(
+                ownerId, institutionId, null, DateTimeOffset.UtcNow.AddDays(1), null,
+                1, 25, CancellationToken.None);
+            Assert.NotNull(futureLedger);
+            Assert.Equal(0L, futureLedger.TotalEntries);
+            Assert.Empty(futureLedger.Entries);
 
             await using (var connection = await dataSource.OpenConnectionAsync())
             {
