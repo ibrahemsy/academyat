@@ -1,6 +1,32 @@
 import 'package:academiyat_app/screens/auth/forgot_password_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:academiyat_app/services/auth_service.dart';
+
+class FakePasswordResetAuthService extends AuthService {
+  String? requestedEmail;
+  String? confirmedToken;
+  String? confirmedPassword;
+  Object? requestError;
+  Object? confirmError;
+
+  @override
+  Future<void> requestPasswordReset({required String email}) async {
+    requestedEmail = email;
+    if (requestError != null) throw requestError!;
+  }
+
+  @override
+  Future<void> confirmPasswordReset({
+    required String token,
+    required String newPassword,
+  }) async {
+    confirmedToken = token;
+    confirmedPassword = newPassword;
+    if (confirmError != null) throw confirmError!;
+  }
+}
+
 
 void main() {
   testWidgets('password recovery displays an email request form', (tester) async {
@@ -32,6 +58,58 @@ void main() {
     expect(find.text('رمز الاستعادة'), findsOneWidget);
     expect(find.text('كلمة المرور الجديدة'), findsOneWidget);
     expect(find.text('تأكيد كلمة المرور الجديدة'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('submits reset request through the auth service and shows generic confirmation',
+      (tester) async {
+    final auth = FakePasswordResetAuthService();
+    await tester.pumpWidget(MaterialApp(home: ForgotPasswordPage(authService: auth)));
+
+    await tester.enterText(find.byType(TextFormField), 'student@example.com');
+    await tester.tap(find.text('إرسال رابط الاستعادة'));
+    await tester.pumpAndSettle();
+
+    expect(auth.requestedEmail, 'student@example.com');
+    expect(find.textContaining('إذا كان البريد مرتبطاً بحساب نشط'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('confirms a reset token and displays completion state', (tester) async {
+    final auth = FakePasswordResetAuthService();
+    await tester.pumpWidget(MaterialApp(
+      home: ForgotPasswordPage(
+        initialToken: 'secure-reset-token',
+        authService: auth,
+      ),
+    ));
+
+    await tester.enterText(find.byType(TextFormField).last, 'NewStrongPassword123!');
+    await tester.tap(find.text('تأكيد كلمة المرور الجديدة'));
+    await tester.pumpAndSettle();
+
+    expect(auth.confirmedToken, 'secure-reset-token');
+    expect(auth.confirmedPassword, 'NewStrongPassword123!');
+    expect(find.textContaining('تم تغيير كلمة المرور بنجاح'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('shows server rejection when reset token is invalid', (tester) async {
+    final auth = FakePasswordResetAuthService()
+      ..confirmError = Exception('رابط الاستعادة غير صالح أو انتهت صلاحيته.');
+    await tester.pumpWidget(MaterialApp(
+      home: ForgotPasswordPage(
+        initialToken: 'invalid-reset-token',
+        authService: auth,
+      ),
+    ));
+
+    await tester.enterText(find.byType(TextFormField).last, 'NewStrongPassword123!');
+    await tester.tap(find.text('تأكيد كلمة المرور الجديدة'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('رابط الاستعادة غير صالح أو انتهت صلاحيته.'), findsOneWidget);
+    expect(find.text('تعيين كلمة مرور جديدة'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
