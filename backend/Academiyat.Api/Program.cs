@@ -424,8 +424,13 @@ app.MapGet("/api/v1/institutions/{institutionId:guid}/finance/ledger/export", as
             _ => Results.BadRequest(new { code = result.Error })
         };
 
-    static string Csv(string? value) =>
-        "\"" + (value ?? string.Empty).Replace("\"", "\"\"") + "\"";
+    static string Csv(string? value)
+    {
+        var safe = value ?? string.Empty;
+        if (safe.Length > 0 && "+-=@\\t\\r".Contains(safe[0]))
+            safe = "'" + safe;
+        return "\"" + safe.Replace("\"", "\"\"") + "\"";
+    }
     var csv = new System.Text.StringBuilder();
     csv.AppendLine("entry_id,created_at_utc,account_key,account_name,entry_type,direction,currency_code,amount_minor,description,academy_id,source_order_id,external_reference,status,reversal_of_entry_id");
     foreach (var entry in result.Entries!)
