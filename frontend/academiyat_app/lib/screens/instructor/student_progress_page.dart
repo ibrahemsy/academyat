@@ -297,6 +297,7 @@ class _StudentProgressPageState extends State<StudentProgressPage> {
                             Expanded(
                               child: Text(
                                 e['email']?.toString() ??
+                                    e['studentId']?.toString() ??
                                     e['userId']?.toString() ??
                                     e['enrollmentId']?.toString() ??
                                     'طالب',
