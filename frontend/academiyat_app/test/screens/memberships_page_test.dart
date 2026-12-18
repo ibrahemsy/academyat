@@ -99,4 +99,34 @@ void main() {
     expect(find.text('first@example.com'), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('invitation refresh reloads invitations without reloading members',
+      (tester) async {
+    var memberLoads = 0;
+    var invitationLoads = 0;
+    await tester.pumpWidget(MaterialApp(
+      home: AcademyMembershipsPage(
+        academyId: 'academy-demo',
+        loadMembers: () async {
+          memberLoads++;
+          return <Map<String, dynamic>>[];
+        },
+        loadInvitations: () async {
+          invitationLoads++;
+          return <Map<String, dynamic>>[];
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(memberLoads, 1);
+    expect(invitationLoads, 1);
+    await tester.tap(find.byIcon(Icons.refresh).last);
+    await tester.pumpAndSettle();
+
+    expect(memberLoads, 1);
+    expect(invitationLoads, 2);
+    expect(tester.takeException(), isNull);
+  });
+
 }
