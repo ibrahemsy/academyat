@@ -660,3 +660,13 @@ Transfer handover final synchronization: the reviewed PR head before this synchr
   - `d3d6355`: إزالة مرجع Identity Core غير الضروري وترقية حزمة JwtBearer.
 - لا تدّعي هذه الدفعة نجاح الاختبارات بعد الإصلاح؛ يجب انتظار تشغيل جديد على الرأس النهائي. تشغيلات الدفع المتعاقبة أُلغيت بسبب `cancel-in-progress` أثناء نشر commits، والتشغيل PR السابق كان لا يزال في قائمة الانتظار عند آخر تحقق.
 - لم تُحذف المقررات القديمة التسعة، ولم يُدمج PR #303.
+
+
+## 37. متابعة CI: إصلاح ماسح Flutter وتحديث حزم الهوية — 2026-12-18
+
+- سجل PR run 6731 أكد نجاح `test-learning-ai` بعد إصلاح tokenizer؛ جميع اختبارات خدمة التوصيات في ذلك التشغيل نجحت.
+- فشل `analyze-flutter` في فحص سياسة الاعتماديات بسبب false positive: الماسح اعتبر نوع Dart الصحيح `Function()` (callback type) منشئ JavaScript Function. عُدّل `tools/mobile/verify_builtin_runtime.py` لتطبيق قواعد Dart على ملفات Dart فقط وقواعد JavaScript على HTML/JS/MJS فقط، وأضيفت اختبارات ذاتية لنطاق اللغة. commit: `3f2ed72`.
+- إعادة بناء API بعد تحديث JwtBearer كشفت تبعية IdentityModel: JwtBearer 10.0.16 يتطلب `System.IdentityModel.Tokens.Jwt >= 8.19.2`، بينما المشروع كان يثبت 8.14.0، كما أن `Microsoft.Bcl.Cryptography 10.0.2` متأثرة بثغرة. عُدّل المشروع إلى Tokens.Jwt 8.19.2 وBcl.Cryptography 10.0.16. commit: `83bc104`.
+- مرجع JwtBearer رُقي إلى 10.0.16 وأزيل المرجع المباشر الزائد لـ Identity.Core 10.0.0 في commit `d3d6355`. الإصداران 10.0.16 هما التصحيح المعلن للحزم المتأثرة في إرشادات GitHub الأمنية: GHSA-47j5-f64q-w7xc وGHSA-fq9x-gv3c-8fxr وGHSA-jhxf-6qff-p2jg.
+- بقي عائق مستقل في `validate-json`: بعد نجاح التحويل والاختبارات والتحقق البنيوي، يفشل فحص الالتزام لأن المستورد يولد مستندات split جديدة ويعدّل `courses-index.json` داخل Runner. لا يجوز تعطيل هذا الفحص أو إسقاط المقررات القديمة لمجرد جعل CI أخضر؛ يلزم تحديد استراتيجية حفظ/إيداع الـ360 مستنداً المولدة أو تعديل سياسة المصدر بطريقة لا تفقد المحتوى.
+- آخر تحقق قبل هذا التوثيق: PR #303 ما زال Draft مفتوحاً وغير مدمج. تشغيل PR على commit `10f7aba` كشف AI tests ناجحة، وملف API فشل قبل تحديث التبعيات أعلاه، وماسح Flutter فشل بسبب false positive الذي أصلح في `3f2ed72`. ننتظر تشغيلات على الرأس `83bc104` وما بعده لتأكيد الإصلاحات.
