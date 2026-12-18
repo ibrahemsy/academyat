@@ -54,6 +54,7 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
   final Set<String> _selectedCategoryCodes = {};
   final Set<String> _selectedLanguages = {};
   final Set<String> _selectedTeachingModes = {};
+  final Set<String> _submittingCredentialIds = {};
   String? _message;
   bool _isError = false;
 
@@ -295,6 +296,7 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
     setState(() { _saving = true; _message = null; });
     try {
       final token = await _auth.ensureAccessToken();
+      if (!mounted) return;
       if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً.');
       final headers = {
         'Authorization': 'Bearer $token',
@@ -441,6 +443,7 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
     setState(() { _creatingProfile = true; _message = null; });
     try {
       final token = await _auth.ensureAccessToken();
+      if (!mounted) return;
       if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً.');
       final response = await http.post(
         Uri.parse('$apiBaseUrl/api/v1/educator/profile'),
@@ -520,8 +523,11 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
   }
 
   Future<void> _submitCredential(String credentialId) async {
+    if (!mounted || _submittingCredentialIds.contains(credentialId)) return;
+    setState(() => _submittingCredentialIds.add(credentialId));
     try {
       final token = await _auth.ensureAccessToken();
+      if (!mounted) return;
       if (token == null || token.isEmpty) {
         throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
       }
@@ -549,6 +555,8 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
         _message = error.toString().replaceFirst('Exception: ', '');
         _isError = true;
       });
+    } finally {
+      if (mounted) setState(() => _submittingCredentialIds.remove(credentialId));
     }
   }
 
@@ -610,6 +618,7 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
     });
     try {
       final token = await _auth.ensureAccessToken();
+      if (!mounted) return;
       if (token == null || token.isEmpty) {
         throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
       }
@@ -848,7 +857,7 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
                       isThreeLine: true,
                       trailing: status == 'unsubmitted' && id.isNotEmpty
                           ? TextButton(
-                              onPressed: _loadingCredentials || _saving
+                              onPressed: _loadingCredentials || _saving || _submittingCredentialIds.contains(id)
                                   ? null
                                   : () => _submitCredential(id),
                               child: const Text('إرسال للمراجعة'),
