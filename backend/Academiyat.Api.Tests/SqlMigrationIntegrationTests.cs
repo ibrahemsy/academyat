@@ -642,6 +642,15 @@ public sealed class SqlMigrationIntegrationTests
             Assert.Empty(await institutions.ListForUserAsync(ownerId, CancellationToken.None));
             Assert.Null(await institutions.ListMembersAsync(
                 ownerId, first.Id!.Value, CancellationToken.None));
+            Assert.Null(await institutions.ListAcademiesAsync(
+                ownerId, first.Id.Value, CancellationToken.None));
+            Assert.Equal("institution_forbidden", await institutions.UpdateProfileAsync(
+                ownerId, first.Id.Value, "Disabled owner edit",
+                """{"ar":"محاولة حساب معطل"}""", "GB", CancellationToken.None));
+            Assert.Equal("institution_forbidden", await institutions.LinkAcademyAsync(
+                ownerId, first.Id.Value, "disabled-owner-academy", CancellationToken.None));
+            Assert.Equal("institution_forbidden", await institutions.UnlinkAcademyAsync(
+                ownerId, first.Id.Value, "disabled-owner-academy", CancellationToken.None));
             await using (var enableMembershipActorConnection = await dataSource.OpenConnectionAsync())
             await using (var enableMembershipActor = new NpgsqlCommand(
                 "UPDATE public.academy_users SET is_active = true WHERE id = @user_id;",
