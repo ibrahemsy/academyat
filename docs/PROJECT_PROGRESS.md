@@ -864,3 +864,5 @@ Transfer handover synchronization: continuity sync commit `dd69f44fe0401a0c4abbc
 
 - Standardized HTTP 401 handling across all order read paths: clear the expired session before reporting the error for learner order pagination/history, individual order detail, and academy pending-order queue. Manual review already had this behavior.
 - Added three regression tests asserting token cleanup for the three read categories. Tests are committed but **not executed**.
+
+- Extended the 401 regression coverage to the full learner-order-history aggregation path as well; all four read paths are now explicitly covered. Test remains unexecuted.
