@@ -73,6 +73,7 @@ class _ContentEditorPageState extends State<ContentEditorPage> {
         level = await widget.loadLevel!();
       } else {
         final token = await _token();
+        if (!mounted) return;
         final paths = [
           '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/levels/${Uri.encodeComponent(widget.levelId)}',
           '$apiBaseUrl/api/v1/educator/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/levels/${Uri.encodeComponent(widget.levelId)}',
@@ -153,6 +154,7 @@ class _ContentEditorPageState extends State<ContentEditorPage> {
         savedDocument = await widget.saveLevel!(payload, expectedVersion);
       } else {
         final token = await _token();
+        if (!mounted) return;
         final path =
             '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/levels/${Uri.encodeComponent(widget.levelId)}';
         final response = await http.put(
