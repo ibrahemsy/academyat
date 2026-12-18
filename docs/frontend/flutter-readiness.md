@@ -175,3 +175,8 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 - These source changes and the widget regression are committed but **not executed**. Flutter formatter, analyzer, full widget tests, and platform builds remain outstanding.
 
 - Follow-up lifecycle hardening: after the profile-save, profile-submit, and credential-create POST requests return, the page now checks `mounted` before starting any subsequent workflow step or touching UI state. Profile save/submit HTTP 401 responses also clear the expired access token rather than leaving the user with a stale session.
+
+## Content editor authentication lifecycle
+
+- The content editor now checks `mounted` immediately after access-token retrieval in both level loading and level saving. If the user leaves the editor while authentication is pending, the page no longer starts a follow-up GET/PUT request after disposal.
+- This is a source-level lifecycle guard; no dedicated delayed-token test was added because the current page does not expose an injectable token provider. Existing content-editor widget regressions remain committed but unexecuted.
