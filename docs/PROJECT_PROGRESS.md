@@ -848,3 +848,5 @@ Transfer handover synchronization: continuity sync commit `dd69f44fe0401a0c4abbc
 - Added four service regressions for duplicate POST prevention, conflicting payload protection, persisted idempotency-key reuse after ambiguous 503, and malformed 401 session cleanup.
 - Cross-checked the endpoint contract in Program.cs: Idempotency-Key is mandatory and bounded; successful new orders return 201 and replayed orders return 200. Server-side idempotency remains the protection across app instances.
 - These tests are committed but **not executed**. PR #303 remains Draft/open/unmerged; no green CI, build, or release artifact is claimed.
+
+- Media session follow-up: MediaService now supports an injectable HTTP client; credential upload and media stream-access HTTP 401 responses clear the local session before parsing potentially malformed bodies. Added two focused tests. They are committed but **not executed**.
