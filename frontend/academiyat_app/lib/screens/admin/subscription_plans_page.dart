@@ -120,7 +120,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
             });
           }, child: const Text('إنشاء الخطة')),
         ],
-      )),
+      ))),
     );
     key.dispose(); ar.dispose(); en.dispose(); country.dispose(); currency.dispose(); amount.dispose(); product.dispose();
     if (draft == null || !mounted) return;
