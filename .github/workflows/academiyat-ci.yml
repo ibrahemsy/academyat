@@ -35,7 +35,15 @@ jobs:
               with path.open(encoding="utf-8") as f:
                   json.load(f)
           catalog = json.loads(Path("content/catalog/courses-index.json").read_text(encoding="utf-8"))
-          courses = [course for course in catalog["courses"] if course.get("academyId") == "programming"]
+          source_dir = Path("content/catalog/imported/develop-unified-curriculum")
+          imported_ids = {
+              str(json.loads(path.read_text(encoding="utf-8")).get("id") or path.stem)
+              for path in source_dir.glob("*.json")
+          }
+          courses = [
+              course for course in catalog["courses"]
+              if course.get("academyId") == "programming" and course.get("id") in imported_ids
+          ]
           levels = sum(
               len(json.loads((Path("content") / course["path"]).read_text(encoding="utf-8"))["levelRefs"])
               for course in courses
