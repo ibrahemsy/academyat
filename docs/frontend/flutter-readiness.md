@@ -212,3 +212,8 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 
 - `CreatorPayoutRequestsPage` now tags each queue load with a generation so stale responses/errors cannot overwrite a newer refresh/filter result. It checks mounting and generation after token retrieval and asynchronous loads, and clears expired credentials when a review POST returns HTTP 401.
 - Source changes are committed; no Flutter tests or platform builds have been run.
+
+## Course review queue lifecycle and authentication
+
+- The course-review queue now stops loading after disposal during access-token retrieval. Review confirmation returns safely when the page has been disposed, and the review action checks mounting after token retrieval and after fetching the current course version. HTTP 401 from the detail GET now clears the expired token before reporting the session expiry.
+- Source changes are committed; no Flutter tests or platform builds have been run.
