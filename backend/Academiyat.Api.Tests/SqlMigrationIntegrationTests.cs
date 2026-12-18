@@ -890,6 +890,23 @@ public sealed class SqlMigrationIntegrationTests
                 otherOwnerId, first.Id.Value, CancellationToken.None));
             Assert.Equal("institution_forbidden", await institutions.LinkAcademyAsync(
                 otherOwnerId, first.Id.Value, academyId, CancellationToken.None));
+
+            // Viewers can inspect the same tenant-scoped directory and reports
+            // as the workspace UI exposes, but every setup mutation is denied.
+            Assert.NotNull(await institutions.ListMembersAsync(
+                otherOwnerId, first.Id.Value, CancellationToken.None));
+            Assert.NotNull(await institutions.ListAcademiesAsync(
+                otherOwnerId, first.Id.Value, CancellationToken.None));
+            Assert.NotNull(await institutions.GetOverviewReportAsync(
+                otherOwnerId, first.Id.Value, CancellationToken.None));
+            Assert.Equal("institution_forbidden", await institutions.UpdateProfileAsync(
+                otherOwnerId, first.Id.Value, "Viewer must not edit profile",
+                """{"ar":"صلاحية مطّلع للقراءة فقط"}""", "GB", CancellationToken.None));
+            Assert.Equal("institution_forbidden", await institutions.AddMemberAsync(
+                otherOwnerId, first.Id.Value, emails[5], "institution_viewer", CancellationToken.None));
+            Assert.Equal("institution_forbidden", await institutions.UnlinkAcademyAsync(
+                otherOwnerId, first.Id.Value, academyId, CancellationToken.None));
+
             Assert.Null(await institutions.RevokeMemberAsync(
                 ownerId, first.Id.Value, otherOwnerId, CancellationToken.None));
 
