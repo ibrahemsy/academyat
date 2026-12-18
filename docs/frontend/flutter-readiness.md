@@ -148,3 +148,9 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 - Hardened learner progress rendering against inconsistent numeric fields: numeric JSON values and numeric strings are accepted; malformed or absent optional values fall back safely instead of throwing during list construction. Progress remains clamped to 0–100, and an invalid average score displays as unavailable.
 - Added a widget regression covering numeric strings, out-of-range progress, and malformed optional metric values.
 - The new regression is committed but **not executed**. Flutter formatter, analyzer, full tests, and platform builds remain outstanding.
+
+
+## Learner identity field contract
+
+- Compared the Flutter learner card with both instructor and academy-admin learner-progress response projections in the API. The server exposes `studentId`; the UI now uses it as the identity fallback when an email is absent, before falling back to legacy `userId` or enrollment ID fields.
+- Added a widget regression for an API-shaped learner record without an email. Test is committed but **not executed**.
