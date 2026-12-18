@@ -5,3 +5,14 @@
 import 'main_v2.dart' as structured;
 
 void main() => structured.main();
+
+double lessonPlaybackPercent(
+  Duration position,
+  Duration duration, {
+  bool completed = false,
+}) {
+  if (completed) return 100;
+  if (duration <= Duration.zero) return 0;
+  final ratio = position.inMicroseconds / duration.inMicroseconds;
+  return (ratio * 100).clamp(0.0, 99.9).toDouble();
+}
