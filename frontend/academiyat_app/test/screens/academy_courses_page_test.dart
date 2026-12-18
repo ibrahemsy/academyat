@@ -7,6 +7,30 @@ void main() {
         home: AcademyCoursesPage(academyId: 'academy-1', loadCourses: load),
       );
 
+  testWidgets('validates course identifiers and localized titles before creation',
+      (tester) async {
+    await tester.pumpWidget(page(() async => []));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    expect(find.text('إنشاء برنامج / دورة'), findsOneWidget);
+
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), 'invalid course id');
+    await tester.enterText(fields.at(1), 'دورة تجريبية');
+    await tester.enterText(fields.at(2), 'Test course');
+    await tester.tap(find.text('إنشاء الدورة'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('أدخل رمز دورة صالحاً وعنواناً بالعربية والإنجليزية.'),
+      findsOneWidget,
+    );
+    expect(find.text('إنشاء برنامج / دورة'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('renders academy courses and their statuses', (tester) async {
     await tester.pumpWidget(page(() async => [
           {
