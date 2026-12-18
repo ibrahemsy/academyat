@@ -1111,6 +1111,8 @@ public sealed class SqlMigrationIntegrationTests
             Assert.Empty(await institutions.ListAcademiesAsync(
                 ownerId, first.Id.Value, CancellationToken.None) ?? []);
 
+            Assert.Equal("same_owner", await institutions.TransferOwnershipAsync(
+                ownerId, first.Id.Value, ownerId, CancellationToken.None));
             Assert.Equal("new_owner_must_be_active_member",
                 await institutions.TransferOwnershipAsync(
                     ownerId, first.Id.Value, otherOwnerId, CancellationToken.None));
@@ -1123,6 +1125,18 @@ public sealed class SqlMigrationIntegrationTests
             Assert.Equal("institution_forbidden", await institutions.AddMemberAsync(
                 otherOwnerId, first.Id.Value, emails[1], "institution_admin", CancellationToken.None));
             Assert.NotNull(await institutions.GetOverviewReportAsync(
+                otherOwnerId, first.Id.Value, CancellationToken.None));
+
+            // An active viewer is still ineligible to become owner. The owner
+            // must explicitly promote that member to institution_admin first.
+            Assert.Equal("new_owner_must_be_active_member",
+                await institutions.TransferOwnershipAsync(
+                    ownerId, first.Id.Value, otherOwnerId, CancellationToken.None));
+            Assert.Null(await institutions.RevokeMemberAsync(
+                ownerId, first.Id.Value, otherOwnerId, CancellationToken.None));
+            Assert.Null(await institutions.AddMemberAsync(
+                ownerId, first.Id.Value, emails[2], "institution_admin", CancellationToken.None));
+            Assert.Null(await institutions.AcceptInvitationAsync(
                 otherOwnerId, first.Id.Value, CancellationToken.None));
             Assert.Null(await institutions.TransferOwnershipAsync(
                 ownerId, first.Id.Value, otherOwnerId, CancellationToken.None));
