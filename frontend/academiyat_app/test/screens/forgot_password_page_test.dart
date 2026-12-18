@@ -113,6 +113,48 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('shows delivery failure and allows a later retry', (tester) async {
+    final auth = FakePasswordResetAuthService()
+      ..requestError = Exception('خدمة البريد غير متاحة حالياً.');
+    await tester.pumpWidget(MaterialApp(home: ForgotPasswordPage(authService: auth)));
+
+    await tester.enterText(find.byType(TextFormField), 'student@example.com');
+    await tester.tap(find.text('إرسال رابط الاستعادة'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('خدمة البريد غير متاحة حالياً.'), findsOneWidget);
+    expect(find.text('إذا كان البريد مرتبطاً بحساب نشط'), findsNothing);
+
+    auth.requestError = null;
+    await tester.tap(find.text('إرسال رابط الاستعادة'));
+    await tester.pumpAndSettle();
+
+    expect(auth.requestedEmail, 'student@example.com');
+    expect(find.textContaining('إذا كان البريد مرتبطاً بحساب نشط'), findsOneWidget);
+    expect(find.text('خدمة البريد غير متاحة حالياً.'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('rejects a short replacement password before calling the server',
+      (tester) async {
+    final auth = FakePasswordResetAuthService();
+    await tester.pumpWidget(MaterialApp(
+      home: ForgotPasswordPage(
+        initialToken: 'secure-reset-token',
+        authService: auth,
+      ),
+    ));
+
+    await tester.enterText(find.byType(TextFormField).last, 'short');
+    await tester.tap(find.text('تأكيد كلمة المرور الجديدة'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('كلمة المرور يجب أن تتكون من 12 محرفاً على الأقل'), findsOneWidget);
+    expect(auth.confirmedToken, isNull);
+    expect(auth.confirmedPassword, isNull);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('back action returns to the previous route', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
