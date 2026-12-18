@@ -361,9 +361,11 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                                         MaterialPageRoute<void>(builder: (_) => _authPage()),
                                       );
                                       if (mounted) {
-                  setState(() {});
-                  if (!GuestMode.isEnabled) _loadAccountCapabilities();
-                }
+                                        setState(() {});
+                                        if (!GuestMode.isEnabled) {
+                                          await _loadAccountCapabilities();
+                                        }
+                                      }
                                     },
                                     icon: const Icon(Icons.login),
                                     label: const Text('تسجيل الدخول أو إنشاء حساب'),
