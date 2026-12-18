@@ -11,7 +11,7 @@
 - Fixed workspace-drawer authentication navigation: after successful sign-in or leaving guest mode, the home page now reloads `/auth/me` and rebuilds role-specific navigation. Previously, sign-in launched from the drawer could leave the visible role links stale until a separate refresh action.
 - Added an injectable auth-page builder and a widget regression test for the drawer sign-in -> role profile refresh flow.
 - Added injectable HTTP/session dependencies to `EducatorAffiliationsPage` and widget tests for loading academy affiliations, submitting an affiliation request, and showing a retry state on API failure.
-- Source-level spot checks of the main production entrypoint, home navigation, auth, admin dashboard, instructor workspace, creator workspace, student learning dashboard, course/video/assessment/live-session/PDF screens found no explicit TODO, FIXME, `UnimplementedError`, or obvious empty `onPressed`/`onTap` handlers in the reviewed files. This was a targeted scan, not a complete semantic audit of every callback.
+- A source-level pattern scan covered all 45 screen files and found no explicit TODO, FIXME, `UnimplementedError`, or exact empty `onPressed`/`onTap` handler patterns. This does not prove every callback is functionally correct; request/response behavior and end-to-end navigation still require execution.
 
 ## Screen inventory
 
