@@ -1,8 +1,45 @@
+import 'dart:async';
 import 'package:academiyat_app/screens/admin/institution_directory_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('does not open ownership recovery dialog after page disposal', (tester) async {
+    final candidates = Completer<List<Map<String, dynamic>>>();
+    await tester.pumpWidget(MaterialApp(
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => InstitutionDirectoryPage(
+                loadInstitutions: () async => [
+                  {'institutionId': 'institution-1', 'status': 'active', 'slug': 'north'},
+                ],
+                loadRecoveryCandidates: (_) => candidates.future,
+                recoverOwnership: (_, __, ___) async {},
+              ),
+            )),
+            child: const Text('فتح المؤسسات'),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('فتح المؤسسات'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('استعادة الملكية'));
+    await tester.pump();
+
+    Navigator.of(tester.element(find.text('استعادة الملكية'))).pop();
+    await tester.pumpAndSettle();
+    candidates.complete([
+      {'userId': 'owner-2', 'email': 'owner@example.test', 'role': 'institution_admin'},
+    ]);
+    await tester.pumpAndSettle();
+
+    expect(find.text('استعادة ملكية المؤسسة'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('SuperAdmin can recover institution ownership with a reason',
       (tester) async {
     await tester.view.setPhysicalSize(const Size(1280, 900));
