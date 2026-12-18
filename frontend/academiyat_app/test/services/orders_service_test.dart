@@ -12,6 +12,22 @@ class _TestAuthService extends AuthService {
   Future<String?> ensureAccessToken() async => 'test-access-token';
 }
 
+class _TrackingAuthService extends AuthService {
+  int tokenCalls = 0;
+  int clearCalls = 0;
+
+  @override
+  Future<String?> ensureAccessToken() async {
+    tokenCalls++;
+    return 'test-access-token';
+  }
+
+  @override
+  Future<void> clearToken() async {
+    clearCalls++;
+  }
+}
+
 http.Response _json(Object body, {int statusCode = 200}) => http.Response(
       jsonEncode(body),
       statusCode,
@@ -392,6 +408,52 @@ void main() {
         decision: 'approve',
         note: 'Evidence verified',
       );
+    });
+
+    test('uses a prevalidated access token without starting another auth wait', () async {
+      final auth = _TrackingAuthService();
+      final client = MockClient((request) async {
+        expect(request.headers['Authorization'], 'Bearer page-token');
+        return _json({
+          'orderId': '11111111-1111-4111-8111-111111111111',
+          'status': 'paid',
+        });
+      });
+      final service = OrdersService(
+        baseUrl: 'https://api.example.test',
+        auth: auth,
+        client: client,
+      );
+
+      await service.reviewOrder(
+        academyId: 'academy-1',
+        orderId: '11111111-1111-4111-8111-111111111111',
+        decision: 'approve',
+        accessToken: 'page-token',
+      );
+
+      expect(auth.tokenCalls, 0);
+      expect(auth.clearCalls, 0);
+    });
+
+    test('clears the expired session when manual review returns unauthorized', () async {
+      final auth = _TrackingAuthService();
+      final service = OrdersService(
+        baseUrl: 'https://api.example.test',
+        auth: auth,
+        client: MockClient((_) async => _json({'code': 'unauthorized'}, statusCode: 401)),
+      );
+
+      await expectLater(
+        service.reviewOrder(
+          academyId: 'academy-1',
+          orderId: '11111111-1111-4111-8111-111111111111',
+          decision: 'approve',
+        ),
+        throwsA(isA<Exception>()),
+      );
+      expect(auth.tokenCalls, 1);
+      expect(auth.clearCalls, 1);
     });
 
     test('normalizes academy and order identifiers before manual review', () async {
