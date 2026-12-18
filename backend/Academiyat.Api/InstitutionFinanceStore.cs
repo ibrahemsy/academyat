@@ -62,7 +62,6 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
                    COALESCE(sum(CASE WHEN direction = 'credit' THEN amount_minor ELSE -amount_minor END), 0)::bigint
             FROM public.institution_finance_ledger_entries
             WHERE institution_id = @institution_id
-              AND (@currency IS NULL OR currency_code = @currency)
               AND (@from_utc IS NULL OR created_at >= @from_utc)
               AND (@to_utc IS NULL OR created_at < @to_utc)
             GROUP BY currency_code
@@ -70,7 +69,6 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
             """, connection))
         {
             totals.Parameters.AddWithValue("institution_id", institutionId);
-            totals.Parameters.AddWithValue("currency", (object?)currencyCode ?? DBNull.Value);
             totals.Parameters.AddWithValue("from_utc", (object?)fromUtc ?? DBNull.Value);
             totals.Parameters.AddWithValue("to_utc", (object?)toUtc ?? DBNull.Value);
             await using var reader = await totals.ExecuteReaderAsync(cancellationToken);
