@@ -295,6 +295,7 @@ public sealed class InstitutionStore : IAsyncDisposable
                    i.status, m.role, m.status, m.joined_at
             FROM public.institution_memberships m
             JOIN public.institutions i ON i.id = m.institution_id
+            JOIN public.academy_users u ON u.id = m.user_id AND u.is_active = true
             WHERE m.user_id = @user_id AND m.status = 'active'
               AND i.status = 'active'
             ORDER BY i.legal_name, i.id;
@@ -971,6 +972,7 @@ public sealed class InstitutionStore : IAsyncDisposable
             SELECT EXISTS (
                 SELECT 1 FROM public.institution_memberships m
                 JOIN public.institutions i ON i.id = m.institution_id
+                JOIN public.academy_users u ON u.id = m.user_id AND u.is_active = true
                 WHERE m.user_id = @user_id AND m.institution_id = @institution_id
                   AND m.status = 'active' AND i.status = 'active'
             );
