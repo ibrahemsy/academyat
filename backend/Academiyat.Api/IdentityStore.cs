@@ -374,6 +374,29 @@ public sealed class IdentityStore : IAsyncDisposable
             storedEmail = reader.GetString(1);
         }
 
+        // The user row is locked above, so concurrent reset requests for this
+        // account serialize before checking the rolling resend budget.
+        await using (var throttle = new NpgsqlCommand("""
+            SELECT COUNT(*)::int,
+                   COALESCE(bool_or(created_at > now() - interval '1 minute'), false)
+            FROM public.auth_password_reset_tokens
+            WHERE user_id = @user
+              AND created_at > now() - interval '1 hour';
+            """, connection, transaction))
+        {
+            throttle.Parameters.AddWithValue("user", userId);
+            await using var throttleReader = await throttle.ExecuteReaderAsync(cancellationToken);
+            await throttleReader.ReadAsync(cancellationToken);
+            var issuedInLastHour = throttleReader.GetInt32(0);
+            var issuedInLastMinute = throttleReader.GetBoolean(1);
+            await throttleReader.CloseAsync();
+            if (issuedInLastMinute || issuedInLastHour >= 5)
+            {
+                await transaction.CommitAsync(cancellationToken);
+                return (null, null, null);
+            }
+        }
+
         await using (var revoke = new NpgsqlCommand("""
             UPDATE public.auth_password_reset_tokens
             SET revoked_at = COALESCE(revoked_at, now())
