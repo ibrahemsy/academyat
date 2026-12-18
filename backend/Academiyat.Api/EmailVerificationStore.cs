@@ -46,6 +46,29 @@ public sealed class EmailVerificationStore : IAsyncDisposable
             storedEmail = reader.GetString(1);
         }
 
+        // Serialize issuance per user (the user row is already locked above), then
+        // enforce a one-minute cooldown and a rolling five-per-hour resend budget.
+        await using (var throttle = new NpgsqlCommand("""
+            SELECT COUNT(*)::int,
+                   COALESCE(bool_or(created_at > now() - interval '1 minute'), false)
+            FROM public.auth_email_verification_tokens
+            WHERE user_id = @user
+              AND created_at > now() - interval '1 hour';
+            """, connection, transaction))
+        {
+            throttle.Parameters.AddWithValue("user", userId);
+            await using var throttleReader = await throttle.ExecuteReaderAsync(cancellationToken);
+            await throttleReader.ReadAsync(cancellationToken);
+            var issuedInLastHour = throttleReader.GetInt32(0);
+            var issuedInLastMinute = throttleReader.GetBoolean(1);
+            await throttleReader.CloseAsync();
+            if (issuedInLastMinute || issuedInLastHour >= 5)
+            {
+                await transaction.CommitAsync(cancellationToken);
+                return (null, null, null);
+            }
+        }
+
         await using (var revoke = new NpgsqlCommand("""
             UPDATE public.auth_email_verification_tokens
             SET revoked_at = COALESCE(revoked_at, now())
