@@ -43,7 +43,7 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
         int page, int pageSize, CancellationToken cancellationToken)
     {
         if (_dataSource is null) return null;
-        if (page < 1 || pageSize is < 1 or > 100) return null;
+        if (page < 1 || pageSize is < 1 or > 100 || page > int.MaxValue / pageSize) return null;
         currencyCode = string.IsNullOrWhiteSpace(currencyCode)
             ? null : currencyCode.Trim().ToUpperInvariant();
         if (currencyCode is not null && !Regex.IsMatch(currencyCode, "^[A-Z]{3}$"))
@@ -180,7 +180,8 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
         {
             var matches = existing.EntryType == entryType && existing.Direction == direction
                 && existing.CurrencyCode == currencyCode && existing.AmountMinor == amountMinor
-                && existing.Description == description && existing.AcademyId == academyId;
+                && existing.Description == description && existing.AcademyId == academyId
+                && existing.ExternalReference == externalReference;
             await transaction.RollbackAsync(cancellationToken);
             return matches ? (existing.Id, null) : (null, "idempotency_key_conflict");
         }
