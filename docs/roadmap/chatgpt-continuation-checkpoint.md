@@ -41,5 +41,11 @@ Last reviewed: 2026-12-19
 - After each change: run relevant formatting, static analysis, unit/integration tests, and CI; report exact results.
 - Do not label the application production-ready until release blockers and platform builds are verified.
 
+## Follow-up fixes recorded on 2026-12-19
+- Fixed Unicode tokenization in the learning recommendation service. The previous regular expression treated whitespace as part of a token and prevented meaningful Arabic/English term matching.
+- Updated the curriculum importer to preserve curated catalog titles, descriptions, publication states, and academy stage when rebuilding the index.
+- Stabilized existing catalog ordering so sorting source filenames does not reorder learner-facing course entries.
+- The learning-intelligence CI job passed after the tokenization correction in workflow run 7112. The curriculum validation job still failed on that run because it was based on the earlier importer revision; the subsequent ordering correction is committed and requires a fresh CI run.
+
 ## Current session result
 This checkpoint records the verified state from the integration branch README, Flutter package manifest, Flutter entrypoint, and API project files. No build or test execution has been performed in this session yet.
