@@ -851,3 +851,12 @@ Transfer handover final synchronization: the reviewed PR head before this synchr
 - أصبح مزود access token في `SubscriptionPlansPage` قابلاً للحقن، مع الإبقاء على `AuthService` الافتراضي في التشغيل الطبيعي.
 - أضيف اختبار Widget يؤخر استرجاع الرمز ثم يغادر المستخدم الصفحة قبل اكتماله؛ بعد إكماله يتأكد الاختبار من عدم بدء تحميل القائمة أو تحديث واجهة متخلصة.
 - الاختبار محفوظ ولم يُشغّل. ما زالت أدوات Flutter formatter/analyzer والاختبارات الكاملة والبناء غير منفذة.
+
+
+## متابعة Flutter — دورة حياة مراجعة طلبات سحب أرباح المنشئين
+
+- `CreatorPayoutRequestsPage` تدعم الآن حقن إجراء المراجعة ومزود رمز الدخول لأغراض الاختبار، دون تغيير مسار HTTP الإنتاجي.
+- أضيف اختبار لتأخير قرار المراجعة ثم مغادرة الصفحة قبل اكتماله، والتحقق من عدم تحديث الواجهة بعد التخلص وتعطيل أزرار المراجعة أثناء الطلب.
+- أضيف اختبار لمسار `paid` يؤكد رفض التأكيد دون مرجع تحويل، وتمرير المرجع عند إدخاله.
+- تمت مطابقة endpoint وDTO مع `Program.cs`: `POST /api/v1/admin/creator-payout-requests/{requestId:guid}/review` و`ReviewCreatorPayoutRequest(Status, ProviderPayoutReference)`؛ يتطلب المسار `SuperAdmin` ومراجعاً نشطاً ويعيد `204` عند النجاح.
+- الاختبارات committed ولم تُشغّل. لا توجد نتيجة Flutter formatter/analyzer أو بناء نهائي.
