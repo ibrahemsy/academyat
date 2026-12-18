@@ -192,3 +192,8 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 - The course instructor screen now blocks duplicate assignment calls at the method boundary, even if the action is triggered outside the disabled button. It also checks widget mounting after token retrieval before starting catalogue, assignment, or removal HTTP requests, and prevents a removal confirmation opened during another save from starting a concurrent write.
 - Added a widget regression that holds an assignment request pending, attempts a second assignment, and verifies that only one operation is dispatched.
 - The regression is committed but **not executed**. Flutter formatter, analyzer, complete tests, and platform builds remain outstanding.
+
+## Academy learner metrics compatibility
+
+- `AcademyLearnersPage` now parses numeric JSON values and numeric strings defensively for progress and average assessment score. Malformed/non-finite optional values render safely, and progress is clamped to 0–100 before display.
+- Added a widget regression covering numeric strings, malformed values, and out-of-range progress. The test is committed but **not executed**; Flutter formatting, analysis, full tests, and platform builds remain outstanding.
