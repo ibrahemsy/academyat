@@ -18,7 +18,7 @@ The API requires an authenticated user with an active membership in an active in
 
 - Amounts are integer minor units; the ISO-style three-letter currency code is stored on every entry.
 - Balances are returned separately for each currency. No foreign-exchange conversion is performed.
-- Ledger rows are append-only. Database triggers reject updates and deletes; corrections must be represented by a new compensating entry.
+- Ledger rows are append-only. Database triggers reject updates and deletes. A manual expense, payout, or adjustment can be reversed only by adding one compensating adjustment linked to the original entry; the original entry's `posted`/`reversed` status is derived from that link and is never mutated. Course revenue and refunds are not reversed through this path.
 - Supported entry types: `course_revenue`, `refund`, `expense`, `payout`, and `adjustment`.
 - Course revenue is recorded automatically when a course order transitions to `paid`, if its academy is linked to an institution at that moment.
 - Historical paid orders are intentionally not backfilled. Linking an academy today must not silently attribute its past receipts to a new institution.
@@ -40,6 +40,12 @@ Returns a currency-separated net balance, paginated entries, and total entry cou
 
 Required fields: `entryType`, `direction`, `currencyCode`, `amountMinor`, `idempotencyKey`, and `description`. Optional fields: `externalReference`, `academyId`. If `academyId` is supplied, it must already be linked to the institution.
 
+### Reverse a manual ledger entry
+
+`POST /api/v1/institutions/{institutionId}/finance/entries/{entryId}/reverse`
+
+Required fields: `idempotencyKey` and `description`; optional field: `externalReference`. Only expense, payout, and non-reversal adjustment entries may be reversed, and each entry may be reversed once. The compensating adjustment uses the same amount and currency with the opposite direction. The source row remains unchanged.
+
 ### Record a completed refund
 
 `POST /api/v1/institutions/{institutionId}/finance/orders/{orderId}/refunds`
@@ -50,6 +56,6 @@ Required fields: `currencyCode`, `amountMinor`, `idempotencyKey`, `description`,
 
 Migration: `20261218_institution_finance_ledger.sql`.
 
-The migration creates an immutable ledger, tenant/date/currency indexes, a unique course-revenue source constraint, and an order-settlement trigger. Integration coverage verifies migration registration, the settlement trigger, role denial, tenant isolation, idempotent manual entries, refund ceilings, refund state transitions, currency-separated balances, and immutability.
+The migration creates an immutable ledger, tenant/date/currency indexes, unique course-revenue and single-reversal constraints, a derived posted/reversed status view, and an order-settlement trigger. Integration coverage verifies migration registration, the settlement trigger, role denial, tenant isolation, idempotent manual entries, refund ceilings, refund state transitions, currency-separated balances, and immutability.
 
 **Validation status:** source and tests have been added to the branch; the PostgreSQL integration test has not been executed yet. A passing build or deployment is not claimed.
