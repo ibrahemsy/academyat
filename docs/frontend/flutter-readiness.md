@@ -207,3 +207,8 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 
 - `AcademyCoursesPage` now prevents opening overlapping course-creation dialogs, disables the creation action while the dialog is active, stops before issuing the create request if the page was disposed during token retrieval, and clears an expired token on HTTP 401.
 - Added a widget regression for invalid course identifiers and missing localized titles. The regression is committed but **not executed**.
+
+## Creator payout queue request ordering and authentication
+
+- `CreatorPayoutRequestsPage` now tags each queue load with a generation so stale responses/errors cannot overwrite a newer refresh/filter result. It checks mounting and generation after token retrieval and asynchronous loads, and clears expired credentials when a review POST returns HTTP 401.
+- Source changes are committed; no Flutter tests or platform builds have been run.
