@@ -8,6 +8,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(
       home: VideoPlayerPage(title: 'درس تجريبي', streamUrl: ''),
     ));
+    await tester.pumpAndSettle();
 
     expect(find.text('تعذر تشغيل الفيديو\nرابط الفيديو غير صالح.'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -20,6 +21,7 @@ void main() {
         streamUrl: 'https:///missing-host',
       ),
     ));
+    await tester.pumpAndSettle();
 
     expect(find.textContaining('رابط الفيديو غير صالح.'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -33,6 +35,7 @@ void main() {
         streamUrl: 'javascript:alert(1)',
       ),
     ));
+    await tester.pumpAndSettle();
 
     expect(find.textContaining('رابط الفيديو غير صالح.'), findsOneWidget);
     expect(tester.takeException(), isNull);
