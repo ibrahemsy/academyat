@@ -237,3 +237,9 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 - Reviewed the public catalogue contract: `CourseContentStore.ReadCatalogAsync` exposes only published, public, approved courses to the public catalogue endpoint.
 - Fixed `AdminReportsPage` search so it indexes every available localized course title plus course ID, academy ID, and the academy's Arabic display name, rather than searching only the displayed Arabic title.
 - Extended the widget regression to search by an English course title and an English academy name as well as Arabic. The test is committed but **not executed**; Flutter formatting, analysis, full tests, and platform builds remain outstanding.
+
+## Level creation lifecycle and expired authentication
+
+- `CreateLevelPage` now checks widget mounting after token retrieval and after the course-version GET, before continuing to the level-creation POST, and after the POST before processing its result. HTTP 401 from level creation clears the expired access token.
+- Added a widget regression that holds the injected create action, navigates away, then completes it and verifies that no late navigation or framework exception occurs.
+- The regression is committed but **not executed**. Flutter formatting, analysis, full tests, and platform builds remain outstanding.
