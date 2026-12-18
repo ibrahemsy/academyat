@@ -13,6 +13,18 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('rejects HTTP URLs that do not include a host', (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: VideoPlayerPage(
+        title: 'درس تجريبي',
+        streamUrl: 'https:///missing-host',
+      ),
+    ));
+
+    expect(find.textContaining('رابط الفيديو غير صالح.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('rejects non-HTTP video URLs without initializing the player',
       (tester) async {
     await tester.pumpWidget(const MaterialApp(
