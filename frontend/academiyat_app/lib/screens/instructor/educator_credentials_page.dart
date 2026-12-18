@@ -248,7 +248,7 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
 
   bool _profileMetadataIsValid() {
     final country = _countryCode.text.trim();
-    if (country.isNotEmpty && !RegExp("^[A-Za-z]{2}$").hasMatch(country)) {
+    if (country.isNotEmpty && !RegExp(r"^[A-Za-z]{2}$").hasMatch(country)) {
       return false;
     }
     final years = _experienceYears.text.trim();
