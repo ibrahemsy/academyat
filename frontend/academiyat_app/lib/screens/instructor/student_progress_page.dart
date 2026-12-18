@@ -98,6 +98,12 @@ class _StudentProgressPageState extends State<StudentProgressPage> {
         .toList();
   }
 
+  double? _numberValue(dynamic value) {
+    if (value is num) return value.toDouble();
+    if (value is String) return double.tryParse(value.trim());
+    return null;
+  }
+
   Widget _metric(IconData icon, String label, String value) {
     return SizedBox(
       width: 135,
@@ -257,15 +263,17 @@ class _StudentProgressPageState extends State<StudentProgressPage> {
               itemCount: list.length,
               itemBuilder: (context, i) {
                 final e = list[i];
-                final progress = ((e['averageProgressPercent'] as num?)?.toDouble() ??
-                        (e['progressPercent'] as num?)?.toDouble() ??
+                // Be tolerant of numeric strings from older/imported API data.
+                // A malformed optional metric must not crash the entire learner list.
+                final progress = (_numberValue(e['averageProgressPercent']) ??
+                        _numberValue(e['progressPercent']) ??
                         0)
                     .clamp(0.0, 100.0)
                     .toDouble();
-                final completed = (e['completedLessons'] as num?)?.toInt() ?? 0;
-                final tracked = (e['trackedLessons'] as num?)?.toInt() ?? 0;
-                final attempts = (e['assessmentAttempts'] as num?)?.toInt() ?? 0;
-                final score = (e['averageAssessmentScore'] as num?)?.toDouble();
+                final completed = (_numberValue(e['completedLessons']) ?? 0).toInt();
+                final tracked = (_numberValue(e['trackedLessons']) ?? 0).toInt();
+                final attempts = (_numberValue(e['assessmentAttempts']) ?? 0).toInt();
+                final score = _numberValue(e['averageAssessmentScore']);
                 final lastActivity = DateTime.tryParse(
                   e['lastActivityAt']?.toString() ?? '',
                 );
