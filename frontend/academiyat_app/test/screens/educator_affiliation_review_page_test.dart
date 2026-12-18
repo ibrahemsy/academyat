@@ -42,6 +42,57 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('prevents duplicate review decisions for the same affiliation',
+      (tester) async {
+    final pending = Completer<void>();
+    var queueLoads = 0;
+    var reviewCalls = 0;
+
+    await tester.pumpWidget(MaterialApp(
+      home: EducatorAffiliationReviewPage(
+        loadQueue: () async {
+          queueLoads++;
+          if (queueLoads == 1) {
+            return [
+              {
+                'id': 'affiliation-1',
+                'academyId': 'academy-north',
+                'userId': 'educator-1',
+                'role': 'teacher',
+                'createdAt': '2026-12-19T10:00:00Z',
+              },
+            ];
+          }
+          return [];
+        },
+        reviewAffiliation: (id, decision) {
+          expect(id, 'affiliation-1');
+          expect(decision, 'approve');
+          reviewCalls++;
+          return pending.future;
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('الأكاديمية: academy-north'), findsOneWidget);
+    await tester.tap(find.text('اعتماد الانتساب'));
+    await tester.pump();
+    expect(reviewCalls, 1);
+
+    await tester.tap(find.text('اعتماد الانتساب'));
+    await tester.pump();
+    expect(reviewCalls, 1);
+
+    pending.complete();
+    await tester.pumpAndSettle();
+
+    expect(queueLoads, 2);
+    expect(find.text('الأكاديمية: academy-north'), findsNothing);
+    expect(find.text('تم اعتماد الانتساب.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('recovers from queue loading failure using retry',
       (tester) async {
     var attempts = 0;
