@@ -740,7 +740,8 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
                         ),
                         title: Text(entry['description']?.toString() ?? 'قيد مالي'),
                         subtitle: Text(
-                          '${entry['entryType']} • ${entry['currencyCode']} • ${entry['status'] ?? 'posted'}'
+                          '${entry['accountName'] ?? entry['entryType']} • ${entry['currencyCode']} • ${entry['status'] ?? 'posted'}'
+                          '${entry['entryType']}'
                           '${entry['academyId'] == null ? '' : ' • ${entry['academyId']}'}'
                           '${entry['externalReference'] == null ? '' : ' • مرجع: ${entry['externalReference']}'}',
                         ),
