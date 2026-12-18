@@ -7,6 +7,8 @@ import '../../services/auth_service.dart';
 typedef InstitutionFinanceLoader = Future<Map<String, dynamic>> Function({
   required int page,
   String? currencyCode,
+  DateTime? fromUtc,
+  DateTime? toUtc,
 });
 typedef InstitutionFinanceEntryCreator = Future<void> Function(
   Map<String, dynamic> request,
@@ -47,6 +49,8 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
   late Future<Map<String, dynamic>> _ledger;
   int _page = 1;
   String? _currency;
+  DateTime? _fromDate;
+  DateTime? _toDate;
   bool _busy = false;
 
   bool get _canAccess =>
@@ -83,7 +87,12 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
 
   Future<Map<String, dynamic>> _load() async {
     if (widget.loadLedger != null) {
-      return widget.loadLedger!(page: _page, currencyCode: _currency);
+      return widget.loadLedger!(
+        page: _page,
+        currencyCode: _currency,
+        fromUtc: _fromDate?.toUtc(),
+        toUtc: _toDate?.add(const Duration(days: 1)).toUtc(),
+      );
     }
     final token = await _token();
     final uri = Uri.parse(
@@ -92,6 +101,9 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
       'page': '$_page',
       'pageSize': '25',
       if (_currency != null) 'currencyCode': _currency!,
+      if (_fromDate != null) 'fromUtc': _fromDate!.toUtc().toIso8601String(),
+      if (_toDate != null)
+        'toUtc': _toDate!.add(const Duration(days: 1)).toUtc().toIso8601String(),
     });
     final response = await _request((client) => client.get(
       uri,
@@ -150,11 +162,6 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw Exception('تعذر تسجيل الاسترداد (HTTP ${response.statusCode}).');
     }
-  }
-
-  Future<void> _reload() async {
-    setState(() => _ledger = _load());
-    await _ledger;
   }
 
   String _money(dynamic value, dynamic currency) {
@@ -365,7 +372,6 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
         ],
       ),
     );
-    final orderValue = orderId.text.trim();
     orderId.dispose();
     amount.dispose();
     currency.dispose();
@@ -484,6 +490,99 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
                                 style: Theme.of(context).textTheme.titleMedium,
                               ),
                             ),
+                      ],
+                    ),
+                  ),
+                ),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(12),
+                    child: Wrap(
+                      spacing: 10,
+                      runSpacing: 8,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        SizedBox(
+                          width: 150,
+                          child: DropdownButtonFormField<String?>(
+                            value: _currency,
+                            decoration: const InputDecoration(
+                              labelText: 'العملة',
+                              isDense: true,
+                            ),
+                            items: [
+                              const DropdownMenuItem<String?>(
+                                value: null,
+                                child: Text('كل العملات'),
+                              ),
+                              for (final balance in balances)
+                                DropdownMenuItem<String?>(
+                                  value: balance['currencyCode']?.toString(),
+                                  child: Text(balance['currencyCode']?.toString() ?? ''),
+                                ),
+                            ],
+                            onChanged: _busy ? null : (value) => setState(() {
+                              _currency = value;
+                              _page = 1;
+                              _ledger = _load();
+                            }),
+                          ),
+                        ),
+                        OutlinedButton.icon(
+                          onPressed: _busy ? null : () async {
+                            final selected = await showDatePicker(
+                              context: context,
+                              initialDate: _fromDate ?? DateTime.now(),
+                              firstDate: DateTime(2000),
+                              lastDate: DateTime(2100),
+                              helpText: 'تاريخ بداية السجل',
+                            );
+                            if (selected != null && mounted) {
+                              setState(() {
+                                _fromDate = DateTime(selected.year, selected.month, selected.day);
+                                _page = 1;
+                                _ledger = _load();
+                              });
+                            }
+                          },
+                          icon: const Icon(Icons.calendar_today_outlined),
+                          label: Text(_fromDate == null
+                              ? 'من تاريخ'
+                              : 'من ${_fromDate!.toIso8601String().substring(0, 10)}'),
+                        ),
+                        OutlinedButton.icon(
+                          onPressed: _busy ? null : () async {
+                            final selected = await showDatePicker(
+                              context: context,
+                              initialDate: _toDate ?? _fromDate ?? DateTime.now(),
+                              firstDate: DateTime(2000),
+                              lastDate: DateTime(2100),
+                              helpText: 'تاريخ نهاية السجل',
+                            );
+                            if (selected != null && mounted) {
+                              setState(() {
+                                _toDate = DateTime(selected.year, selected.month, selected.day);
+                                _page = 1;
+                                _ledger = _load();
+                              });
+                            }
+                          },
+                          icon: const Icon(Icons.event_outlined),
+                          label: Text(_toDate == null
+                              ? 'إلى تاريخ'
+                              : 'إلى ${_toDate!.toIso8601String().substring(0, 10)}'),
+                        ),
+                        if (_currency != null || _fromDate != null || _toDate != null)
+                          TextButton(
+                            onPressed: _busy ? null : () => setState(() {
+                              _currency = null;
+                              _fromDate = null;
+                              _toDate = null;
+                              _page = 1;
+                              _ledger = _load();
+                            }),
+                            child: const Text('مسح الفلاتر'),
+                          ),
                       ],
                     ),
                   ),
