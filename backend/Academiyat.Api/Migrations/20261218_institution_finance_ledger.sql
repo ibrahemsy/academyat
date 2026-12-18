@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS public.institution_finance_ledger_entries (
     description text NOT NULL CHECK (length(btrim(description)) BETWEEN 2 AND 500),
     external_reference text NULL CHECK (external_reference IS NULL OR length(btrim(external_reference)) <= 200),
     actor_user_id uuid NULL
-        REFERENCES public.academy_users(id) ON DELETE SET NULL,
+        REFERENCES public.academy_users(id) ON DELETE RESTRICT,
     metadata jsonb NOT NULL DEFAULT '{}'::jsonb
         CHECK (jsonb_typeof(metadata) = 'object'),
     created_at timestamptz NOT NULL DEFAULT now(),
