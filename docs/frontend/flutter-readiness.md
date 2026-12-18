@@ -326,3 +326,4 @@ MediaService now accepts an optional HTTP client for deterministic tests. Both p
 - `CatalogueCache` accepts optional read/write adapters so secure-storage behavior can be tested without platform plugins.
 - Added five service regressions: live-data preservation on cache-write failure, fallback after network failure, respecting `allowCacheFallback: false`, fallback on malformed server payload, and surfacing cache-read failures rather than fabricating an empty catalogue.
 - Tests are committed but **not executed**. Flutter format/analyze/test and platform builds remain outstanding.
+- Additional error-path correction: if reading the offline cache itself fails, `CatalogueService` now preserves and rethrows the original network/decoding error instead of masking it with a storage exception. The corresponding regression now asserts the original HTTP 503 failure is retained. This test is committed but **not executed**.
