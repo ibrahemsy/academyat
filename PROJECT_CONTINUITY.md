@@ -785,3 +785,9 @@ Transfer handover final synchronization: the reviewed PR head before this synchr
 - أضيف `_loadGeneration` إلى `CreatorPayoutRequestsPage` لمنع تحميل قديم أو خطأ قديم من الكتابة فوق نتائج أحدث. تمت إضافة فحوص دورة الحياة بعد جلب رمز الدخول وبعد استجابة التحميل.
 - مراجعة طلب السحب تتحقق من `mounted` بعد انتظار رمز الدخول، وتعالج HTTP 401 بتنظيف رمز الدخول.
 - commit: `a2b6482`. لم تُشغّل اختبارات Flutter أو formatter/analyzer أو بناء المنصات.
+
+## متابعة Flutter — دورة حياة طابور مراجعة الدورات
+
+- `CourseReviewQueuePage` تتوقف عن تحميل البيانات بعد التخلص من الشاشة أثناء انتظار رمز الدخول، وتتحقق من `mounted` بعد نافذة التأكيد وجلب رمز الدخول وتفاصيل الدورة قبل مواصلة المراجعة.
+- استجابة HTTP 401 عند قراءة تفاصيل الدورة تنظف رمز الدخول المنتهي.
+- commit: `49c87ad`. لم تُشغّل اختبارات Flutter أو formatter/analyzer أو بناء المنصات.
