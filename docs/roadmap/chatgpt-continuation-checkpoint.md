@@ -47,5 +47,11 @@ Last reviewed: 2026-12-19
 - Stabilized existing catalog ordering so sorting source filenames does not reorder learner-facing course entries.
 - The learning-intelligence CI job passed after the tokenization correction in workflow run 7112. The curriculum validation job still failed on that run because it was based on the earlier importer revision; the subsequent ordering correction is committed and requires a fresh CI run.
 
+## Additional CI defects corrected on 2026-12-19
+- Corrected the built-in runtime dependency audit so Dart callback type declarations such as `void Function()` are not misclassified as JavaScript's dynamic Function constructor. JavaScript-specific checks remain active for JavaScript/HTML sources.
+- Removed the explicit `Microsoft.Extensions.Identity.Core` package reference from the .NET API project because ASP.NET Core already supplies the framework assembly and NuGet reported the redundant package as vulnerable (moderate and high severity advisories) with warnings treated as errors.
+- These two corrections are committed; they still require a fresh CI run to confirm the Flutter audit and API build pass.
+- Workflow run 7112 confirmed the learning-intelligence tests pass after the Unicode tokenizer fix. The run's Flutter audit and API build exposed the issues above. The curriculum index still had a stable-order difference; a subsequent importer fix now preserves prior catalog ordering and is included in the next queued run.
+
 ## Current session result
 This checkpoint records the verified state from the integration branch README, Flutter package manifest, Flutter entrypoint, and API project files. No build or test execution has been performed in this session yet.
