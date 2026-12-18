@@ -415,12 +415,17 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
         string idempotencyKey, CancellationToken cancellationToken)
     {
         await using var command = new NpgsqlCommand("""
-            SELECT id, academy_id, source_order_id, entry_type, direction, currency_code,
-                   amount_minor, description, external_reference, actor_user_id, created_at,
-                   status, reversal_of_entry_id
-            FROM public.institution_finance_ledger_entries_with_status
-            WHERE institution_id = @institution_id AND idempotency_key = @key
-            FOR UPDATE;
+            SELECT e.id, e.academy_id, e.source_order_id, e.entry_type, e.direction,
+                   e.currency_code, e.amount_minor, e.description, e.external_reference,
+                   e.actor_user_id, e.created_at,
+                   CASE WHEN EXISTS (
+                       SELECT 1 FROM public.institution_finance_ledger_entries reversal
+                       WHERE reversal.reversal_of_entry_id = e.id
+                   ) THEN 'reversed' ELSE 'posted' END AS status,
+                   e.reversal_of_entry_id
+            FROM public.institution_finance_ledger_entries e
+            WHERE e.institution_id = @institution_id AND e.idempotency_key = @key
+            FOR UPDATE OF e;
             """, connection, transaction);
         command.Parameters.AddWithValue("institution_id", institutionId);
         command.Parameters.AddWithValue("key", idempotencyKey);
