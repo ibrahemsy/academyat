@@ -154,9 +154,18 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
   }
 
   List<Widget> _workspaceLinks({required bool popDrawer}) {
-    void go(Widget page) {
+    Future<void> go(Widget page) async {
       if (popDrawer) Navigator.pop(context);
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+      final result = await Navigator.of(context).push<Object?>(
+        MaterialPageRoute<void>(builder: (_) => page),
+      );
+      if (!mounted) return;
+      // Authentication launched from the workspace drawer must refresh the
+      // server-authoritative profile when the user signs in or leaves guest mode.
+      if (page is AuthPage && (result == true || !GuestMode.isEnabled)) {
+        setState(() {});
+        if (!GuestMode.isEnabled) await _loadAccountCapabilities();
+      }
     }
     if (GuestMode.isEnabled) {
       return [
