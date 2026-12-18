@@ -202,8 +202,35 @@ public sealed class SqlMigrationIntegrationTests
             Assert.Equal(email, recipient);
             Assert.False(string.IsNullOrWhiteSpace(rawResetToken));
 
+            var (throttledToken, throttledEmail, throttleError) =
+                await store.CreatePasswordResetTokenAsync(email, CancellationToken.None);
+            Assert.Null(throttleError);
+            Assert.Null(throttledToken);
+            Assert.Null(throttledEmail);
+
+            await using (var ageConnection = await dataSource.OpenConnectionAsync())
+            await using (var ageToken = new NpgsqlCommand("""
+                UPDATE public.auth_password_reset_tokens
+                SET created_at = now() - interval '2 minutes'
+                WHERE user_id = @user;
+                """, ageConnection))
+            {
+                ageToken.Parameters.AddWithValue("user", userId);
+                await ageToken.ExecuteNonQueryAsync();
+            }
+
+            var (rotatedToken, rotatedEmail, rotatedError) =
+                await store.CreatePasswordResetTokenAsync(email, CancellationToken.None);
+            Assert.Null(rotatedError);
+            Assert.Equal(email, rotatedEmail);
+            Assert.False(string.IsNullOrWhiteSpace(rotatedToken));
+
+            var revokedReplay = await store.ResetPasswordAsync(
+                rawResetToken!, "AnotherStrongPassword789!", CancellationToken.None);
+            Assert.Equal("invalid_reset_token", revokedReplay);
+
             var resetError = await store.ResetPasswordAsync(
-                rawResetToken!, "ReplacementStrongPassword456!", CancellationToken.None);
+                rotatedToken!, "ReplacementStrongPassword456!", CancellationToken.None);
             Assert.Null(resetError);
 
             var replayError = await store.ResetPasswordAsync(
@@ -1752,6 +1779,23 @@ public sealed class PostgresFactAttribute : FactAttribute
             Assert.Null(firstError);
             Assert.Equal(email, firstEmail);
             Assert.False(string.IsNullOrWhiteSpace(firstToken));
+
+            var (throttledToken, throttledEmail, throttleError) =
+                await verification.CreateTokenAsync(email, CancellationToken.None);
+            Assert.Null(throttleError);
+            Assert.Null(throttledToken);
+            Assert.Null(throttledEmail);
+
+            await using (var ageConnection = await dataSource.OpenConnectionAsync())
+            await using (var ageToken = new NpgsqlCommand("""
+                UPDATE public.auth_email_verification_tokens
+                SET created_at = now() - interval '2 minutes'
+                WHERE user_id = @user;
+                """, ageConnection))
+            {
+                ageToken.Parameters.AddWithValue("user", userId);
+                await ageToken.ExecuteNonQueryAsync();
+            }
 
             var (secondToken, secondEmail, secondError) =
                 await verification.CreateTokenAsync(email, CancellationToken.None);
