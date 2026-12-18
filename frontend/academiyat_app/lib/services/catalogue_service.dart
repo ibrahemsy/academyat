@@ -38,8 +38,12 @@ class CatalogueService {
       return catalogue;
     } catch (e) {
       if (allowCacheFallback) {
-        final cached = await _cache.read();
-        if (cached != null) return cached;
+        try {
+          final cached = await _cache.read();
+          if (cached != null) return cached;
+        } catch (_) {
+          // Preserve the original network/decoding failure for diagnostics.
+        }
       }
       rethrow;
     }
