@@ -5,11 +5,12 @@ import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
 
 class SubscriptionPlansPage extends StatefulWidget {
-  const SubscriptionPlansPage({this.loadPlans, this.submitAction, super.key});
+  const SubscriptionPlansPage({this.loadPlans, this.submitAction, this.loadAccessToken, super.key});
 
   /// Optional sources keep previews and widget tests independent of a live API.
   final Future<List<Map<String, dynamic>>> Function()? loadPlans;
   final Future<void> Function(String path, Map<String, dynamic> body)? submitAction;
+  final Future<String?> Function()? loadAccessToken;
   @override
   State<SubscriptionPlansPage> createState() => _SubscriptionPlansPageState();
 }
@@ -27,7 +28,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
       widget.loadPlans?.call() ?? _loadFromApi();
 
   Future<String> _token() async {
-    final token = await _auth.ensureAccessToken();
+    final token = await (widget.loadAccessToken?.call() ?? _auth.ensureAccessToken());
     if (token == null || token.isEmpty) throw Exception('سجّل الدخول بصلاحية المدير العام.');
     return token;
   }
