@@ -295,3 +295,10 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 - Centralized the `401 Unauthorized` response handling for the three super-admin creation flows (academy, institution, and course). Each clears the expired access token and reports an explicit re-login message instead of leaving a stale session active.
 - `AcademyWorkspacePage` now excludes active membership records whose `academyId` is absent or blank; such malformed rows cannot open a workspace with an empty tenant identifier.
 - Added a widget regression covering blank and missing academy IDs alongside a valid active membership. The test is committed but **not executed**. Flutter formatting, analysis, full tests, and platform builds remain outstanding.
+
+
+## Authentication transport testability follow-up (2026-12-19)
+
+- `AuthService` now accepts an optional `http.Client` and routes its HTTP GET/POST operations through the injected client when supplied. Existing callers remain source-compatible and production defaults continue to use `package:http` top-level requests.
+- Added `test/services/auth_service_test.dart` regressions for coalesced concurrent refreshes with rotating credentials, server-rejected refresh-token cleanup, logout waiting for an in-flight rotation and revoking the newest refresh token, and avoiding stale refresh-token reuse across account login.
+- These tests are committed but have **not been executed**. Flutter format, analyzer, full test suite, and platform builds remain outstanding; this is testability/source coverage, not a passing validation claim.
