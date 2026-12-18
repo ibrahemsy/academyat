@@ -43,6 +43,13 @@ class OrdersService {
 
   String get _base => baseUrl ?? apiBaseUrl;
 
+  Future<void> _clearExpiredSession(http.Response response) async {
+    if (response.statusCode == 401) {
+      await _auth.clearToken();
+      throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+    }
+  }
+
   Future<String> _token() async {
     // Use the shared auth provider so order requests follow the same
     // session-recovery path as the rest of the application.
@@ -74,6 +81,7 @@ class OrdersService {
       uri,
       headers: {'Authorization': 'Bearer $token'},
     ).timeout(const Duration(seconds: 15));
+    await _clearExpiredSession(response);
     if (response.statusCode != 200) {
       throw Exception('تعذر تحميل الطلبات (HTTP ${response.statusCode})');
     }
@@ -119,6 +127,7 @@ class OrdersService {
         uri,
         headers: {'Authorization': 'Bearer $token'},
       ).timeout(const Duration(seconds: 15));
+      await _clearExpiredSession(response);
       if (response.statusCode == 404 && pageNumber == 0) return const [];
       if (response.statusCode != 200) {
         throw Exception('تعذر تحميل الطلبات (HTTP ${response.statusCode})');
@@ -231,6 +240,7 @@ class OrdersService {
         uri,
         headers: {'Authorization': 'Bearer $token'},
       ).timeout(const Duration(seconds: 20));
+      await _clearExpiredSession(response);
       if (response.statusCode != 200) {
         throw Exception('تعذر تحميل طلبات الأكاديمية (HTTP ${response.statusCode})');
       }
