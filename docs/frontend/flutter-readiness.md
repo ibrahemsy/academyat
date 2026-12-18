@@ -289,3 +289,9 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 - The regression is committed but **not executed**. Flutter formatting, analysis, full tests, and platform builds remain outstanding.
 
 - Follow-up review of the guard ordering: malformed course/academy identifiers are rejected before the dialog lock is acquired, so invalid queue rows cannot leave the review controls permanently disabled.
+
+## Admin creation session handling and academy membership input validation
+
+- Centralized the `401 Unauthorized` response handling for the three super-admin creation flows (academy, institution, and course). Each clears the expired access token and reports an explicit re-login message instead of leaving a stale session active.
+- `AcademyWorkspacePage` now excludes active membership records whose `academyId` is absent or blank; such malformed rows cannot open a workspace with an empty tenant identifier.
+- Added a widget regression covering blank and missing academy IDs alongside a valid active membership. The test is committed but **not executed**. Flutter formatting, analysis, full tests, and platform builds remain outstanding.
