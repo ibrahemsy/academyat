@@ -410,6 +410,133 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
         return (entryId, null);
     }
 
+    public async Task<(Guid? EntryId, string? Error)> ReverseEntryAsync(
+        Guid actorUserId, Guid institutionId, Guid entryId, string idempotencyKey,
+        string description, string? externalReference, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return (null, "database_unavailable");
+        if (entryId == Guid.Empty) return (null, "invalid_entry_id");
+        idempotencyKey = (idempotencyKey ?? string.Empty).Trim();
+        description = (description ?? string.Empty).Trim();
+        externalReference = string.IsNullOrWhiteSpace(externalReference)
+            ? null : externalReference.Trim();
+        if (idempotencyKey.Length is < 8 or > 128) return (null, "invalid_idempotency_key");
+        if (description.Length is < 2 or > 500) return (null, "invalid_description");
+        if (externalReference is { Length: > 200 }) return (null, "invalid_external_reference");
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        if (!await HasFinanceAccessAsync(connection, transaction, actorUserId,
+            institutionId, cancellationToken))
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            return (null, "institution_finance_forbidden");
+        }
+
+        string? academyId;
+        string originalType;
+        string originalDirection;
+        string currencyCode;
+        long amountMinor;
+        Guid? existingReversal;
+        await using (var original = new NpgsqlCommand("""
+            SELECT academy_id, entry_type, direction, currency_code,
+                   amount_minor, reversal_of_entry_id
+            FROM public.institution_finance_ledger_entries
+            WHERE institution_id = @institution_id AND id = @entry_id
+            FOR UPDATE;
+            """, connection, transaction))
+        {
+            original.Parameters.AddWithValue("institution_id", institutionId);
+            original.Parameters.AddWithValue("entry_id", entryId);
+            await using var reader = await original.ExecuteReaderAsync(cancellationToken);
+            if (!await reader.ReadAsync(cancellationToken))
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return (null, "ledger_entry_not_found");
+            }
+            academyId = reader.IsDBNull(0) ? null : reader.GetString(0);
+            originalType = reader.GetString(1);
+            originalDirection = reader.GetString(2);
+            currencyCode = reader.GetString(3).Trim();
+            amountMinor = reader.GetInt64(4);
+            existingReversal = reader.IsDBNull(5) ? null : reader.GetGuid(5);
+        }
+
+        if (originalType is not ("expense" or "payout" or "adjustment")
+            || existingReversal is not null)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            return (null, "ledger_entry_not_reversible");
+        }
+
+        var reversalDirection = originalDirection == "credit" ? "debit" : "credit";
+        var existing = await FindIdempotentEntryAsync(
+            connection, transaction, institutionId, idempotencyKey, cancellationToken);
+        if (existing is not null)
+        {
+            var matches = existing.EntryType == "adjustment"
+                && existing.Direction == reversalDirection
+                && existing.CurrencyCode == currencyCode
+                && existing.AmountMinor == amountMinor
+                && existing.Description == description
+                && existing.ExternalReference == externalReference
+                && existing.AcademyId == academyId
+                && existing.ReversalOfEntryId == entryId;
+            await transaction.RollbackAsync(cancellationToken);
+            return matches ? (existing.Id, null) : (null, "idempotency_key_conflict");
+        }
+
+        await using (var alreadyReversed = new NpgsqlCommand("""
+            SELECT EXISTS (
+                SELECT 1 FROM public.institution_finance_ledger_entries
+                WHERE institution_id = @institution_id AND reversal_of_entry_id = @entry_id
+            );
+            """, connection, transaction))
+        {
+            alreadyReversed.Parameters.AddWithValue("institution_id", institutionId);
+            alreadyReversed.Parameters.AddWithValue("entry_id", entryId);
+            if ((bool)(await alreadyReversed.ExecuteScalarAsync(cancellationToken) ?? false))
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return (null, "ledger_entry_already_reversed");
+            }
+        }
+
+        var reversalId = Guid.NewGuid();
+        await using (var insert = new NpgsqlCommand("""
+            INSERT INTO public.institution_finance_ledger_entries
+                (id, institution_id, academy_id, entry_type, direction, currency_code,
+                 amount_minor, idempotency_key, description, external_reference,
+                 actor_user_id, reversal_of_entry_id, metadata)
+            VALUES (@id, @institution_id, @academy_id, 'adjustment', @direction,
+                    @currency, @amount, @key, @description, @reference, @actor,
+                    @reversal_of, jsonb_build_object('source', 'institution_finance_reversal'));
+            """, connection, transaction))
+        {
+            insert.Parameters.AddWithValue("id", reversalId);
+            insert.Parameters.AddWithValue("institution_id", institutionId);
+            insert.Parameters.AddWithValue("academy_id", (object?)academyId ?? DBNull.Value);
+            insert.Parameters.AddWithValue("direction", reversalDirection);
+            insert.Parameters.AddWithValue("currency", currencyCode);
+            insert.Parameters.AddWithValue("amount", amountMinor);
+            insert.Parameters.AddWithValue("key", idempotencyKey);
+            insert.Parameters.AddWithValue("description", description);
+            insert.Parameters.AddWithValue("reference", (object?)externalReference ?? DBNull.Value);
+            insert.Parameters.AddWithValue("actor", actorUserId);
+            insert.Parameters.AddWithValue("reversal_of", entryId);
+            await insert.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await RecordAuditAsync(connection, transaction, institutionId, actorUserId,
+            "institution.finance.entry_reversed", reversalId, new
+            {
+                originalEntryId = entryId, reversalDirection, currencyCode, amountMinor
+            }, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return (reversalId, null);
+    }
+
     private static async Task<InstitutionFinanceLedgerEntry?> FindIdempotentEntryAsync(
         NpgsqlConnection connection, NpgsqlTransaction transaction, Guid institutionId,
         string idempotencyKey, CancellationToken cancellationToken)
