@@ -1,0 +1,499 @@
+using System.Text.RegularExpressions;
+using Npgsql;
+
+namespace Academiyat.Api;
+
+public sealed record InstitutionFinanceLedgerEntry(
+    Guid Id,
+    string? AcademyId,
+    Guid? SourceOrderId,
+    string EntryType,
+    string Direction,
+    string CurrencyCode,
+    long AmountMinor,
+    string Description,
+    string? ExternalReference,
+    Guid? ActorUserId,
+    DateTimeOffset CreatedAt);
+
+public sealed record InstitutionFinanceLedgerPage(
+    Guid InstitutionId,
+    int Page,
+    int PageSize,
+    long TotalEntries,
+    IReadOnlyList<object> CurrencyBalances,
+    IReadOnlyList<InstitutionFinanceLedgerEntry> Entries);
+
+public sealed class InstitutionFinanceStore : IAsyncDisposable
+{
+    private readonly NpgsqlDataSource? _dataSource;
+
+    public InstitutionFinanceStore(IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("Academiyat")
+            ?? configuration["Database:ConnectionString"];
+        if (!string.IsNullOrWhiteSpace(connectionString))
+            _dataSource = NpgsqlDataSource.Create(connectionString);
+    }
+
+    public bool IsAvailable => _dataSource is not null;
+
+    public async Task<InstitutionFinanceLedgerPage?> GetLedgerAsync(
+        Guid actorUserId, Guid institutionId, string? currencyCode,
+        int page, int pageSize, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return null;
+        if (page < 1 || pageSize is < 1 or > 100) return null;
+        if (!string.IsNullOrWhiteSpace(currencyCode)
+            && !Regex.IsMatch(currencyCode, "^[A-Z]{3}$"))
+            return null;
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        if (!await HasFinanceAccessAsync(connection, actorUserId, institutionId, cancellationToken))
+            return null;
+
+        var balances = new List<object>();
+        await using (var totals = new NpgsqlCommand("""
+            SELECT currency_code,
+                   COALESCE(sum(CASE WHEN direction = 'credit' THEN amount_minor ELSE -amount_minor END), 0)::bigint
+            FROM public.institution_finance_ledger_entries
+            WHERE institution_id = @institution_id
+              AND (@currency IS NULL OR currency_code = @currency)
+            GROUP BY currency_code
+            ORDER BY currency_code;
+            """, connection))
+        {
+            totals.Parameters.AddWithValue("institution_id", institutionId);
+            totals.Parameters.AddWithValue("currency", (object?)currencyCode ?? DBNull.Value);
+            await using var reader = await totals.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+                balances.Add(new { currencyCode = reader.GetString(0).Trim(), balanceMinor = reader.GetInt64(1) });
+        }
+
+        var entries = new List<InstitutionFinanceLedgerEntry>();
+        long totalEntries;
+        await using (var list = new NpgsqlCommand("""
+            SELECT id, academy_id, source_order_id, entry_type, direction,
+                   currency_code, amount_minor, description, external_reference,
+                   actor_user_id, created_at,
+                   count(*) OVER() AS total_count
+            FROM public.institution_finance_ledger_entries
+            WHERE institution_id = @institution_id
+              AND (@currency IS NULL OR currency_code = @currency)
+            ORDER BY created_at DESC, id DESC
+            LIMIT @limit OFFSET @offset;
+            """, connection))
+        {
+            list.Parameters.AddWithValue("institution_id", institutionId);
+            list.Parameters.AddWithValue("currency", (object?)currencyCode ?? DBNull.Value);
+            list.Parameters.AddWithValue("limit", pageSize);
+            list.Parameters.AddWithValue("offset", checked((page - 1) * pageSize));
+            await using var reader = await list.ExecuteReaderAsync(cancellationToken);
+            totalEntries = 0;
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                totalEntries = reader.GetInt64(11);
+                entries.Add(new InstitutionFinanceLedgerEntry(
+                    reader.GetGuid(0),
+                    reader.IsDBNull(1) ? null : reader.GetString(1),
+                    reader.IsDBNull(2) ? null : reader.GetGuid(2),
+                    reader.GetString(3), reader.GetString(4), reader.GetString(5).Trim(),
+                    reader.GetInt64(6), reader.GetString(7),
+                    reader.IsDBNull(8) ? null : reader.GetString(8),
+                    reader.IsDBNull(9) ? null : reader.GetGuid(9),
+                    new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(10), DateTimeKind.Utc))));
+            }
+        }
+
+        if (entries.Count == 0 && page == 1)
+        {
+            await using var count = new NpgsqlCommand("""
+                SELECT count(*) FROM public.institution_finance_ledger_entries
+                WHERE institution_id = @institution_id
+                  AND (@currency IS NULL OR currency_code = @currency);
+                """, connection);
+            count.Parameters.AddWithValue("institution_id", institutionId);
+            count.Parameters.AddWithValue("currency", (object?)currencyCode ?? DBNull.Value);
+            totalEntries = Convert.ToInt64(await count.ExecuteScalarAsync(cancellationToken));
+        }
+
+        return new InstitutionFinanceLedgerPage(
+            institutionId, page, pageSize, totalEntries, balances, entries);
+    }
+
+    public async Task<(Guid? EntryId, string? Error)> CreateManualEntryAsync(
+        Guid actorUserId, Guid institutionId, string entryType, string direction,
+        string currencyCode, long amountMinor, string idempotencyKey,
+        string description, string? externalReference, string? academyId,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return (null, "database_unavailable");
+        entryType = (entryType ?? string.Empty).Trim().ToLowerInvariant();
+        direction = (direction ?? string.Empty).Trim().ToLowerInvariant();
+        currencyCode = (currencyCode ?? string.Empty).Trim().ToUpperInvariant();
+        idempotencyKey = (idempotencyKey ?? string.Empty).Trim();
+        description = (description ?? string.Empty).Trim();
+        externalReference = string.IsNullOrWhiteSpace(externalReference)
+            ? null : externalReference.Trim();
+        academyId = string.IsNullOrWhiteSpace(academyId) ? null : academyId.Trim();
+
+        if (entryType is not ("expense" or "payout" or "adjustment"))
+            return (null, "invalid_finance_entry_type");
+        if (direction is not ("credit" or "debit")
+            || (entryType is "expense" or "payout" && direction != "debit"))
+            return (null, "invalid_finance_entry_direction");
+        if (!Regex.IsMatch(currencyCode, "^[A-Z]{3}$"))
+            return (null, "invalid_currency_code");
+        if (amountMinor <= 0) return (null, "invalid_amount");
+        if (idempotencyKey.Length is < 8 or > 128)
+            return (null, "invalid_idempotency_key");
+        if (description.Length is < 2 or > 500)
+            return (null, "invalid_description");
+        if (externalReference is { Length: > 200 })
+            return (null, "invalid_external_reference");
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        if (!await HasFinanceAccessAsync(connection, transaction, actorUserId,
+            institutionId, cancellationToken))
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            return (null, "institution_finance_forbidden");
+        }
+
+        if (academyId is not null)
+        {
+            await using var academy = new NpgsqlCommand("""
+                SELECT 1 FROM public.institution_academies
+                WHERE institution_id = @institution_id AND academy_id = @academy_id;
+                """, connection, transaction);
+            academy.Parameters.AddWithValue("institution_id", institutionId);
+            academy.Parameters.AddWithValue("academy_id", academyId);
+            if (await academy.ExecuteScalarAsync(cancellationToken) is null)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return (null, "academy_not_linked_to_institution");
+            }
+        }
+
+        var existing = await FindIdempotentEntryAsync(
+            connection, transaction, institutionId, idempotencyKey, cancellationToken);
+        if (existing is not null)
+        {
+            var matches = existing.EntryType == entryType && existing.Direction == direction
+                && existing.CurrencyCode == currencyCode && existing.AmountMinor == amountMinor
+                && existing.Description == description && existing.AcademyId == academyId;
+            await transaction.RollbackAsync(cancellationToken);
+            return matches ? (existing.Id, null) : (null, "idempotency_key_conflict");
+        }
+
+        var entryId = Guid.NewGuid();
+        await using (var insert = new NpgsqlCommand("""
+            INSERT INTO public.institution_finance_ledger_entries
+                (id, institution_id, academy_id, entry_type, direction, currency_code,
+                 amount_minor, idempotency_key, description, external_reference,
+                 actor_user_id, metadata)
+            VALUES (@id, @institution_id, @academy_id, @entry_type, @direction,
+                    @currency, @amount, @key, @description, @reference, @actor,
+                    jsonb_build_object('source', 'institution_finance_api'));
+            """, connection, transaction))
+        {
+            insert.Parameters.AddWithValue("id", entryId);
+            insert.Parameters.AddWithValue("institution_id", institutionId);
+            insert.Parameters.AddWithValue("academy_id", (object?)academyId ?? DBNull.Value);
+            insert.Parameters.AddWithValue("entry_type", entryType);
+            insert.Parameters.AddWithValue("direction", direction);
+            insert.Parameters.AddWithValue("currency", currencyCode);
+            insert.Parameters.AddWithValue("amount", amountMinor);
+            insert.Parameters.AddWithValue("key", idempotencyKey);
+            insert.Parameters.AddWithValue("description", description);
+            insert.Parameters.AddWithValue("reference", (object?)externalReference ?? DBNull.Value);
+            insert.Parameters.AddWithValue("actor", actorUserId);
+            await insert.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await RecordAuditAsync(connection, transaction, institutionId, actorUserId,
+            "institution.finance.entry_created", entryId, new
+            {
+                entryType, direction, currencyCode, amountMinor, academyId, externalReference
+            }, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return (entryId, null);
+    }
+
+    public async Task<(Guid? EntryId, string? Error)> RecordRefundAsync(
+        Guid actorUserId, Guid institutionId, Guid orderId, string currencyCode,
+        long amountMinor, string idempotencyKey, string description,
+        string externalReference, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return (null, "database_unavailable");
+        currencyCode = (currencyCode ?? string.Empty).Trim().ToUpperInvariant();
+        idempotencyKey = (idempotencyKey ?? string.Empty).Trim();
+        description = (description ?? string.Empty).Trim();
+        externalReference = (externalReference ?? string.Empty).Trim();
+        if (orderId == Guid.Empty) return (null, "invalid_order_id");
+        if (!Regex.IsMatch(currencyCode, "^[A-Z]{3}$")) return (null, "invalid_currency_code");
+        if (amountMinor <= 0) return (null, "invalid_amount");
+        if (idempotencyKey.Length is < 8 or > 128) return (null, "invalid_idempotency_key");
+        if (description.Length is < 2 or > 500) return (null, "invalid_description");
+        if (externalReference.Length is < 2 or > 200) return (null, "external_refund_reference_required");
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        if (!await HasFinanceAccessAsync(connection, transaction, actorUserId,
+            institutionId, cancellationToken))
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            return (null, "institution_finance_forbidden");
+        }
+
+        var existing = await FindIdempotentEntryAsync(
+            connection, transaction, institutionId, idempotencyKey, cancellationToken);
+        if (existing is not null)
+        {
+            var matches = existing.EntryType == "refund" && existing.Direction == "debit"
+                && existing.SourceOrderId == orderId && existing.CurrencyCode == currencyCode
+                && existing.AmountMinor == amountMinor && existing.ExternalReference == externalReference;
+            await transaction.RollbackAsync(cancellationToken);
+            return matches ? (existing.Id, null) : (null, "idempotency_key_conflict");
+        }
+
+        string academyId;
+        long orderTotal;
+        string orderCurrency;
+        string orderStatus;
+        await using (var order = new NpgsqlCommand("""
+            SELECT o.academy_id, o.total_minor, o.currency_code, o.status
+            FROM public.marketplace_course_orders o
+            JOIN public.institution_academies ia
+              ON ia.academy_id = o.academy_id AND ia.institution_id = @institution_id
+            WHERE o.id = @order_id
+              AND o.status IN ('paid', 'partially_refunded')
+            FOR UPDATE OF o;
+            """, connection, transaction))
+        {
+            order.Parameters.AddWithValue("institution_id", institutionId);
+            order.Parameters.AddWithValue("order_id", orderId);
+            await using var reader = await order.ExecuteReaderAsync(cancellationToken);
+            if (!await reader.ReadAsync(cancellationToken))
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return (null, "paid_institution_order_not_found");
+            }
+            academyId = reader.GetString(0);
+            orderTotal = reader.GetInt64(1);
+            orderCurrency = reader.GetString(2).Trim();
+            orderStatus = reader.GetString(3);
+        }
+
+        if (orderCurrency != currencyCode)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            return (null, "refund_currency_mismatch");
+        }
+
+        long recognizedRevenue;
+        await using (var revenue = new NpgsqlCommand("""
+            SELECT amount_minor FROM public.institution_finance_ledger_entries
+            WHERE institution_id = @institution_id AND source_order_id = @order_id
+              AND entry_type = 'course_revenue' AND direction = 'credit';
+            """, connection, transaction))
+        {
+            revenue.Parameters.AddWithValue("institution_id", institutionId);
+            revenue.Parameters.AddWithValue("order_id", orderId);
+            var value = await revenue.ExecuteScalarAsync(cancellationToken);
+            if (value is null || value is DBNull)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return (null, "institution_revenue_not_recorded");
+            }
+            recognizedRevenue = Convert.ToInt64(value);
+        }
+
+        long alreadyRefunded;
+        await using (var refunds = new NpgsqlCommand("""
+            SELECT COALESCE(sum(amount_minor), 0)::bigint
+            FROM public.institution_finance_ledger_entries
+            WHERE institution_id = @institution_id AND source_order_id = @order_id
+              AND entry_type = 'refund' AND direction = 'debit';
+            """, connection, transaction))
+        {
+            refunds.Parameters.AddWithValue("institution_id", institutionId);
+            refunds.Parameters.AddWithValue("order_id", orderId);
+            alreadyRefunded = Convert.ToInt64(await refunds.ExecuteScalarAsync(cancellationToken));
+        }
+
+        if (recognizedRevenue != orderTotal || amountMinor > recognizedRevenue - alreadyRefunded)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            return (null, "refund_exceeds_paid_amount");
+        }
+
+        var entryId = Guid.NewGuid();
+        await using (var insert = new NpgsqlCommand("""
+            INSERT INTO public.institution_finance_ledger_entries
+                (id, institution_id, academy_id, source_order_id, entry_type, direction,
+                 currency_code, amount_minor, idempotency_key, description,
+                 external_reference, actor_user_id, metadata)
+            VALUES (@id, @institution_id, @academy_id, @order_id, 'refund', 'debit',
+                    @currency, @amount, @key, @description, @reference, @actor,
+                    jsonb_build_object('source', 'institution_finance_api',
+                                       'externalRefundConfirmed', true));
+            """, connection, transaction))
+        {
+            insert.Parameters.AddWithValue("id", entryId);
+            insert.Parameters.AddWithValue("institution_id", institutionId);
+            insert.Parameters.AddWithValue("academy_id", academyId);
+            insert.Parameters.AddWithValue("order_id", orderId);
+            insert.Parameters.AddWithValue("currency", currencyCode);
+            insert.Parameters.AddWithValue("amount", amountMinor);
+            insert.Parameters.AddWithValue("key", idempotencyKey);
+            insert.Parameters.AddWithValue("description", description);
+            insert.Parameters.AddWithValue("reference", externalReference);
+            insert.Parameters.AddWithValue("actor", actorUserId);
+            await insert.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        var totalRefunded = alreadyRefunded + amountMinor;
+        var nextStatus = totalRefunded == recognizedRevenue ? "refunded" : "partially_refunded";
+        await using (var updateOrder = new NpgsqlCommand("""
+            UPDATE public.marketplace_course_orders
+            SET status = @status, updated_at = now()
+            WHERE id = @order_id AND status IN ('paid', 'partially_refunded');
+            """, connection, transaction))
+        {
+            updateOrder.Parameters.AddWithValue("status", nextStatus);
+            updateOrder.Parameters.AddWithValue("order_id", orderId);
+            if (await updateOrder.ExecuteNonQueryAsync(cancellationToken) != 1)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return (null, "refund_order_state_conflict");
+            }
+        }
+
+        await using (var updateAttempts = new NpgsqlCommand("""
+            UPDATE public.marketplace_course_payment_attempts
+            SET status = @status, updated_at = now()
+            WHERE order_id = @order_id AND status IN ('captured', 'partially_refunded');
+            """, connection, transaction))
+        {
+            updateAttempts.Parameters.AddWithValue("status", nextStatus);
+            updateAttempts.Parameters.AddWithValue("order_id", orderId);
+            await updateAttempts.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await using (var paymentEvent = new NpgsqlCommand("""
+            INSERT INTO public.marketplace_course_payment_events
+                (id, order_id, actor_user_id, event_type, source, details)
+            VALUES (@id, @order_id, @actor, 'refund_recorded', 'finance_admin', @details::jsonb);
+            """, connection, transaction))
+        {
+            paymentEvent.Parameters.AddWithValue("id", Guid.NewGuid());
+            paymentEvent.Parameters.AddWithValue("order_id", orderId);
+            paymentEvent.Parameters.AddWithValue("actor", actorUserId);
+            paymentEvent.Parameters.AddWithValue("details", System.Text.Json.JsonSerializer.Serialize(new
+            {
+                amountMinor, currencyCode, externalReference, totalRefundedMinor = totalRefunded,
+                orderStatus = nextStatus
+            }));
+            await paymentEvent.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await RecordAuditAsync(connection, transaction, institutionId, actorUserId,
+            "institution.finance.refund_recorded", entryId, new
+            {
+                orderId, academyId, amountMinor, currencyCode, externalReference, orderStatus = nextStatus
+            }, cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return (entryId, null);
+    }
+
+    private static async Task<InstitutionFinanceLedgerEntry?> FindIdempotentEntryAsync(
+        NpgsqlConnection connection, NpgsqlTransaction transaction, Guid institutionId,
+        string idempotencyKey, CancellationToken cancellationToken)
+    {
+        await using var command = new NpgsqlCommand("""
+            SELECT id, academy_id, source_order_id, entry_type, direction, currency_code,
+                   amount_minor, description, external_reference, actor_user_id, created_at
+            FROM public.institution_finance_ledger_entries
+            WHERE institution_id = @institution_id AND idempotency_key = @key
+            FOR UPDATE;
+            """, connection, transaction);
+        command.Parameters.AddWithValue("institution_id", institutionId);
+        command.Parameters.AddWithValue("key", idempotencyKey);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken)) return null;
+        return new InstitutionFinanceLedgerEntry(
+            reader.GetGuid(0),
+            reader.IsDBNull(1) ? null : reader.GetString(1),
+            reader.IsDBNull(2) ? null : reader.GetGuid(2),
+            reader.GetString(3), reader.GetString(4), reader.GetString(5).Trim(),
+            reader.GetInt64(6), reader.GetString(7),
+            reader.IsDBNull(8) ? null : reader.GetString(8),
+            reader.IsDBNull(9) ? null : reader.GetGuid(9),
+            new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(10), DateTimeKind.Utc)));
+    }
+
+    private static async Task<bool> HasFinanceAccessAsync(
+        NpgsqlConnection connection, Guid actorUserId, Guid institutionId,
+        CancellationToken cancellationToken)
+    {
+        await using var command = new NpgsqlCommand("""
+            SELECT EXISTS (
+                SELECT 1
+                FROM public.institutions i
+                JOIN public.institution_memberships m ON m.institution_id = i.id
+                JOIN public.academy_users u ON u.id = m.user_id AND u.is_active = true
+                WHERE i.id = @institution_id AND i.status = 'active'
+                  AND m.user_id = @actor_id AND m.status = 'active'
+                  AND m.role IN ('institution_owner', 'institution_admin', 'institution_finance')
+            );
+            """, connection);
+        command.Parameters.AddWithValue("institution_id", institutionId);
+        command.Parameters.AddWithValue("actor_id", actorUserId);
+        return (bool)(await command.ExecuteScalarAsync(cancellationToken) ?? false);
+    }
+
+    private static async Task<bool> HasFinanceAccessAsync(
+        NpgsqlConnection connection, NpgsqlTransaction transaction,
+        Guid actorUserId, Guid institutionId, CancellationToken cancellationToken)
+    {
+        await using var command = new NpgsqlCommand("""
+            SELECT EXISTS (
+                SELECT 1
+                FROM public.institutions i
+                JOIN public.institution_memberships m ON m.institution_id = i.id
+                JOIN public.academy_users u ON u.id = m.user_id AND u.is_active = true
+                WHERE i.id = @institution_id AND i.status = 'active'
+                  AND m.user_id = @actor_id AND m.status = 'active'
+                  AND m.role IN ('institution_owner', 'institution_admin', 'institution_finance')
+                FOR UPDATE OF i
+            );
+            """, connection, transaction);
+        command.Parameters.AddWithValue("institution_id", institutionId);
+        command.Parameters.AddWithValue("actor_id", actorUserId);
+        return (bool)(await command.ExecuteScalarAsync(cancellationToken) ?? false);
+    }
+
+    private static async Task RecordAuditAsync(
+        NpgsqlConnection connection, NpgsqlTransaction transaction,
+        Guid institutionId, Guid actorUserId, string action, Guid resourceId,
+        object metadata, CancellationToken cancellationToken)
+    {
+        await using var command = new NpgsqlCommand("""
+            INSERT INTO public.institution_audit_events
+                (id, institution_id, actor_user_id, action, resource_type, resource_id, metadata)
+            VALUES (@id, @institution_id, @actor, @action, 'finance_ledger_entry',
+                    @resource_id, @metadata::jsonb);
+            """, connection, transaction);
+        command.Parameters.AddWithValue("id", Guid.NewGuid());
+        command.Parameters.AddWithValue("institution_id", institutionId);
+        command.Parameters.AddWithValue("actor", actorUserId);
+        command.Parameters.AddWithValue("action", action);
+        command.Parameters.AddWithValue("resource_id", resourceId.ToString("D"));
+        command.Parameters.AddWithValue("metadata", System.Text.Json.JsonSerializer.Serialize(metadata));
+        await command.ExecuteNonQueryAsync(cancellationToken);
+    }
+
+    public ValueTask DisposeAsync() => _dataSource?.DisposeAsync() ?? ValueTask.CompletedTask;
+}
