@@ -141,3 +141,10 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 - The credential PDF picker now checks `mounted` immediately after the platform picker returns and before any `setState` or upload work. Its picker is injectable so the asynchronous return path can be exercised deterministically.
 - Added a widget regression that opens the educator credentials page, starts a pending picker, navigates away, then returns a selected file and verifies that no disposed-widget exception occurs and no upload flow is started on the closed page.
 - The test is committed but **not executed**. Flutter formatter, analyzer, full tests, and platform builds remain outstanding.
+
+
+## Defensive rendering of instructor learner metrics
+
+- Hardened learner progress rendering against inconsistent numeric fields: numeric JSON values and numeric strings are accepted; malformed or absent optional values fall back safely instead of throwing during list construction. Progress remains clamped to 0–100, and an invalid average score displays as unavailable.
+- Added a widget regression covering numeric strings, out-of-range progress, and malformed optional metric values.
+- The new regression is committed but **not executed**. Flutter formatter, analyzer, full tests, and platform builds remain outstanding.
