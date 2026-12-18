@@ -110,17 +110,17 @@ class _AssessmentPageState extends State<AssessmentPage> {
         if (!mounted) return;
         final submitUri = widget.levelId == null
             ? Uri.parse(
-                '$apiBaseUrl/api/v1/learning/enrollments/\${Uri.encodeComponent(enrollmentId)}'
-                '/academies/\${Uri.encodeComponent(widget.academyId)}'
-                '/courses/\${Uri.encodeComponent(widget.courseId)}'
-                '/assessments/\${Uri.encodeComponent(widget.assessmentId)}/attempts',
+                '$apiBaseUrl/api/v1/learning/enrollments/${Uri.encodeComponent(enrollmentId)}'
+                '/academies/${Uri.encodeComponent(widget.academyId)}'
+                '/courses/${Uri.encodeComponent(widget.courseId)}'
+                '/assessments/${Uri.encodeComponent(widget.assessmentId)}/attempts',
               )
             : Uri.parse(
-                '$apiBaseUrl/api/v1/learning/enrollments/\${Uri.encodeComponent(enrollmentId)}'
-                '/academies/\${Uri.encodeComponent(widget.academyId)}'
-                '/courses/\${Uri.encodeComponent(widget.courseId)}'
-                '/levels/\${Uri.encodeComponent(widget.levelId!)}'
-                '/assessments/\${Uri.encodeComponent(widget.assessmentId)}/attempts',
+                '$apiBaseUrl/api/v1/learning/enrollments/${Uri.encodeComponent(enrollmentId)}'
+                '/academies/${Uri.encodeComponent(widget.academyId)}'
+                '/courses/${Uri.encodeComponent(widget.courseId)}'
+                '/levels/${Uri.encodeComponent(widget.levelId!)}'
+                '/assessments/${Uri.encodeComponent(widget.assessmentId)}/attempts',
               );
         final response = await http.post(
           submitUri,
@@ -135,7 +135,7 @@ class _AssessmentPageState extends State<AssessmentPage> {
             : jsonDecode(utf8.decode(response.bodyBytes));
         if (response.statusCode != 200 && response.statusCode != 201) {
           throw Exception((decoded is Map ? decoded['message'] ?? decoded['code'] : null) ??
-              'تعذر تسليم الاختبار (HTTP \${response.statusCode})');
+              'تعذر تسليم الاختبار (HTTP ${response.statusCode})');
         }
         if (decoded is! Map) throw const FormatException('استجابة تسليم الاختبار غير صحيحة.');
         body = Map<String, dynamic>.from(decoded);
@@ -145,7 +145,7 @@ class _AssessmentPageState extends State<AssessmentPage> {
       final passed = body['passed'];
       final resultText = score != null && maxScore != null
           ? 'تم التسليم. النتيجة: $score من $maxScore. '
-              '\${passed == true ? 'اجتزت الاختبار بنجاح.' : 'لم تجتز الاختبار.'}'
+              '${passed == true ? 'اجتزت الاختبار بنجاح.' : 'لم تجتز الاختبار.'}'
           : score != null
               ? 'تم التسليم. النتيجة: $score'
               : 'تم تسليم الاختبار بنجاح.';
