@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:academiyat_app/screens/admin/course_instructors_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -40,6 +42,40 @@ void main() {
 
     expect(assigned, ['teacher.two@example.com']);
     expect(find.text('teacher.two@example.com'), findsOneWidget);
+    expect(find.text('تم إسناد المدرّس إلى الدورة.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('prevents duplicate instructor assignment while a request is pending',
+      (tester) async {
+    final pending = Completer<void>();
+    var assignmentCalls = 0;
+    await tester.pumpWidget(MaterialApp(
+      home: CourseInstructorsPage(
+        academyId: 'academy-1',
+        courseId: 'course-1',
+        courseTitle: 'دورة تجريبية',
+        loadInstructors: () async => <Map<String, dynamic>>[],
+        assignInstructor: (email) {
+          expect(email, 'teacher@example.com');
+          assignmentCalls++;
+          return pending.future;
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'teacher@example.com');
+    await tester.tap(find.text('إسناد المدرّس'));
+    await tester.pump();
+    expect(assignmentCalls, 1);
+
+    await tester.tap(find.text('إسناد المدرّس'));
+    await tester.pump();
+    expect(assignmentCalls, 1);
+
+    pending.complete();
+    await tester.pumpAndSettle();
     expect(find.text('تم إسناد المدرّس إلى الدورة.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
