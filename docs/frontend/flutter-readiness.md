@@ -273,3 +273,11 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 - Made the subscription-plan screen's access-token loader injectable so its initial-load lifecycle can be tested without relying on a live authentication store.
 - Added a widget regression that holds token retrieval, navigates away, then completes token retrieval and verifies the disposed page does not throw or reappear. This exercises the guard before the initial plan-list GET.
 - The regression is committed but **not executed**. Flutter formatting, analysis, full tests, and platform builds remain outstanding.
+
+
+## Creator payout review lifecycle and settlement reference
+
+- Made the payout-review action and access-token loader injectable while retaining the production HTTP path and existing `SuperAdmin` endpoint contract.
+- Added widget regressions for a review completing after navigation away (including disabled in-flight action controls), and for the `paid` transition requiring and forwarding a non-empty provider payout reference.
+- Cross-checked the Flutter review route/body against `Program.cs`: `POST /api/v1/admin/creator-payout-requests/{requestId:guid}/review`, `ReviewCreatorPayoutRequest(Status, ProviderPayoutReference)`, and `204 No Content` on success. The endpoint requires `SuperAdmin` and an active reviewer.
+- Tests are committed but **not executed**. Flutter formatting, analysis, full tests, backend tests, and platform builds remain outstanding.
