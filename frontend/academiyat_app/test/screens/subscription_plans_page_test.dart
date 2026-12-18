@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:academiyat_app/screens/admin/subscription_plans_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -103,4 +104,55 @@ void main() {
     expect(find.text('تم إنشاء خطة الاشتراك.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('late plan submission completion is ignored after leaving the page',
+      (tester) async {
+    final completion = Completer<void>();
+    var submissions = 0;
+    await tester.pumpWidget(MaterialApp(
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            onPressed: () => Navigator.of(context).push<void>(
+              MaterialPageRoute<void>(
+                builder: (_) => SubscriptionPlansPage(
+                  loadPlans: () async => [],
+                  submitAction: (_, __) {
+                    submissions++;
+                    return completion.future;
+                  },
+                ),
+              ),
+            ),
+            child: const Text('open-subscription-plans'),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('open-subscription-plans'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), 'pro-monthly');
+    await tester.enterText(fields.at(1), 'الخطة الاحترافية');
+    await tester.enterText(fields.at(2), 'Professional');
+    await tester.enterText(fields.at(4), 'USD');
+    await tester.enterText(fields.at(5), '1299');
+    await tester.tap(find.text('إنشاء الخطة'));
+    await tester.pump();
+    expect(submissions, 1);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    completion.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.text('open-subscription-plans'), findsOneWidget);
+    expect(find.text('خطط الاشتراك والأسعار'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+
 }
