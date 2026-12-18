@@ -276,8 +276,6 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
         await using (var order = new NpgsqlCommand("""
             SELECT o.academy_id, o.total_minor, o.currency_code, o.status
             FROM public.marketplace_course_orders o
-            JOIN public.institution_academies ia
-              ON ia.academy_id = o.academy_id AND ia.institution_id = @institution_id
             WHERE o.id = @order_id
               AND o.status IN ('paid', 'partially_refunded')
             FOR UPDATE OF o;
