@@ -32,6 +32,7 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
     final uri = Uri.tryParse(widget.streamUrl);
     if (uri == null ||
         !uri.hasAuthority ||
+        uri.host.isEmpty ||
         (uri.scheme != 'https' && uri.scheme != 'http')) {
       _error = 'رابط الفيديو غير صالح.';
       _initialized = Future<void>.value();
@@ -150,7 +151,7 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
                   icon: Icon(
                     controller.value.isPlaying ? Icons.pause_circle : Icons.play_circle,
                   ),
-                  tooltip: _controller.value.isPlaying ? 'إيقاف مؤقت' : 'متابعة التشغيل',
+                  tooltip: controller.value.isPlaying ? 'إيقاف مؤقت' : 'متابعة التشغيل',
                   onPressed: _togglePlayback,
                 ),
               ],
