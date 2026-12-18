@@ -159,7 +159,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
   }
 
   List<Widget> _workspaceLinks({required bool popDrawer}) {
-    Future<void> go(Widget page) async {
+    Future<void> go(Widget page, {bool refreshAccount = false}) async {
       if (popDrawer) Navigator.pop(context);
       final result = await Navigator.of(context).push<Object?>(
         MaterialPageRoute<Object?>(builder: (_) => page),
@@ -167,7 +167,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
       if (!mounted) return;
       // Authentication launched from the workspace drawer must refresh the
       // server-authoritative profile when the user signs in or leaves guest mode.
-      if (page is AuthPage && (result == true || !GuestMode.isEnabled)) {
+      if (refreshAccount && (result == true || !GuestMode.isEnabled)) {
         setState(() {});
         if (!GuestMode.isEnabled) await _loadAccountCapabilities();
       }
@@ -176,7 +176,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
       return [
         _navTile(Icons.dashboard_customize_outlined, 'معاينة جميع الأدوار والواجهات', () => go(const GuestWorkspacePreviewPage())),
         _navTile(Icons.view_quilt_outlined, 'دليل جميع وحدات الواجهات', () => go(const PlatformUiCatalogPage())),
-        _navTile(Icons.login_outlined, 'تسجيل الدخول أو إنشاء حساب', () => go(_authPage())),
+        _navTile(Icons.login_outlined, 'تسجيل الدخول أو إنشاء حساب', () => go(_authPage(), refreshAccount: true)),
       ];
     }
     final access = _roleAccess;
