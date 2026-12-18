@@ -467,6 +467,10 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
                 .whereType<Map>()
                 .map((value) => Map<String, dynamic>.from(value))
                 .toList();
+            final currencyCodes = <String>{
+              ...balances.map((balance) => balance['currencyCode']?.toString() ?? ''),
+            }..remove('');
+            if (_currency != null) currencyCodes.add(_currency!);
             final entries = (data['entries'] as List? ?? const [])
                 .whereType<Map>()
                 .map((value) => Map<String, dynamic>.from(value))
@@ -525,10 +529,10 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
                                 value: null,
                                 child: Text('كل العملات'),
                               ),
-                              for (final balance in balances)
+                              for (final code in (currencyCodes.toList()..sort()))
                                 DropdownMenuItem<String?>(
-                                  value: balance['currencyCode']?.toString(),
-                                  child: Text(balance['currencyCode']?.toString() ?? ''),
+                                  value: code,
+                                  child: Text(code),
                                 ),
                             ],
                             onChanged: _busy ? null : (value) => setState(() {
