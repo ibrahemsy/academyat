@@ -5,18 +5,20 @@ class EmailVerificationPage extends StatefulWidget {
   const EmailVerificationPage({
     this.initialEmail,
     this.initialToken,
+    this.authService,
     super.key,
   });
 
   final String? initialEmail;
   final String? initialToken;
+  final AuthService? authService;
 
   @override
   State<EmailVerificationPage> createState() => _EmailVerificationPageState();
 }
 
 class _EmailVerificationPageState extends State<EmailVerificationPage> {
-  final _auth = AuthService();
+  late final AuthService _auth;
   late final TextEditingController _email;
   bool _busy = false;
   bool _confirmed = false;
@@ -26,6 +28,7 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
   @override
   void initState() {
     super.initState();
+    _auth = widget.authService ?? AuthService();
     _email = TextEditingController(text: widget.initialEmail ?? '');
     final token = widget.initialToken?.trim() ?? '';
     if (token.isNotEmpty) {
