@@ -150,10 +150,13 @@ class _EducatorAffiliationsPageState extends State<EducatorAffiliationsPage> {
 
   Future<void> _request() async {
     final academyId = _academyId;
-    if (academyId == null || academyId.isEmpty) return;
+    if (!mounted || _submitting || academyId == null || academyId.isEmpty) {
+      return;
+    }
     setState(() => _submitting = true);
     try {
       final token = await _token();
+      if (!mounted) return;
       final response = await _post(
         Uri.parse('$apiBaseUrl/api/v1/educator/affiliations'),
         headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
