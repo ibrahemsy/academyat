@@ -94,3 +94,10 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 - Fixed a video-player lifecycle race: if media initialization completes after the page is disposed, playback is no longer started on the disposed controller.
 - Added an educator-affiliation widget test for HTTP 401 session expiry and token cleanup.
 - These are source changes and contract inspections only; no Flutter test, analyzer, formatter, or platform build has been executed.
+
+## Lesson video player hardening
+
+- The player now rejects empty, malformed, non-HTTP(S), and host-less stream URLs before creating a platform controller; it displays an inline Arabic validation error instead of allowing URI/controller construction to fail during widget initialization.
+- Playback pause/resume now awaits the controller operation and reports platform failures in the player UI. The nullable controller lifecycle is guarded during initialization, playback, rendering, and disposal.
+- Added standalone widget tests for empty URLs, non-HTTP schemes, and HTTP URLs without a host. This closes the previously identified gap: the video player was the only one of the 45 listed screen files without a directly named screen test.
+- Execution status remains unchanged: these widget tests have been authored but not run in a Flutter SDK environment; analyzer, formatter, and platform builds remain outstanding.
