@@ -169,7 +169,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
             if (!RegExp(r'^[A-Z]{3}$').hasMatch(currencyCode) ||
                 (countryCode.isNotEmpty && !RegExp(r'^[A-Z]{2}$').hasMatch(countryCode)) ||
                 amountMinor == null || amountMinor < 0 || reason.text.trim().isEmpty) {
-              setDialogState(() => error = 'أدخل دولة وعملة وسعراً صحيحاً وسبب التغيير.');
+              setDialogState(() => error = 'أدخل رمز عملة صحيحاً ورمز دولة صحيحاً إن وجد وسعراً وسبب التغيير.');
               return;
             }
             Navigator.pop(dialogContext, {
