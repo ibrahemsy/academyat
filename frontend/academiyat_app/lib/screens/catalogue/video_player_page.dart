@@ -57,7 +57,9 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
 
   Future<void> _togglePlayback() async {
     final controller = _controller;
-    if (!mounted || controller == null || !controller.value.isInitialized) return;
+    if (!mounted || controller == null || !controller.value.isInitialized) {
+      return;
+    }
     try {
       if (controller.value.isPlaying) {
         await controller.pause();
@@ -102,7 +104,9 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
               );
             }
             if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator(color: Colors.white));
+              return const Center(
+                child: CircularProgressIndicator(color: Colors.white),
+              );
             }
             final controller = _controller;
             if (controller == null || !controller.value.isInitialized) {
@@ -151,7 +155,9 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
                   icon: Icon(
                     controller.value.isPlaying ? Icons.pause_circle : Icons.play_circle,
                   ),
-                  tooltip: controller.value.isPlaying ? 'إيقاف مؤقت' : 'متابعة التشغيل',
+                  tooltip: controller.value.isPlaying
+                      ? 'إيقاف مؤقت'
+                      : 'متابعة التشغيل',
                   onPressed: _togglePlayback,
                 ),
               ],
