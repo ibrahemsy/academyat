@@ -1,0 +1,100 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:academiyat_app/screens/instructor/educator_affiliations_page.dart';
+
+void main() {
+  testWidgets('loads academy affiliations and submits a teacher request',
+      (tester) async {
+    final requests = <http.Request>[];
+    final client = MockClient((request) async {
+      requests.add(request);
+      if (request.method == 'GET' &&
+          request.url.path == '/api/v1/catalog/academies') {
+        return http.Response(
+          jsonEncode([
+            {
+              'id': 'academy-north',
+              'displayName': {'ar': 'أكاديمية الشمال'},
+            },
+          ]),
+          200,
+        );
+      }
+      if (request.method == 'GET' &&
+          request.url.path == '/api/v1/educator/affiliations') {
+        return http.Response(
+          jsonEncode([
+            {
+              'academyId': 'academy-north',
+              'role': 'teacher',
+              'status': 'active',
+            },
+          ]),
+          200,
+        );
+      }
+      if (request.method == 'POST' &&
+          request.url.path == '/api/v1/educator/affiliations') {
+        return http.Response('{}', 201);
+      }
+      return http.Response('{"code":"not_found"}', 404);
+    });
+
+    await tester.pumpWidget(MaterialApp(
+      home: EducatorAffiliationsPage(
+        httpClient: client,
+        loadAccessToken: () async => 'test-access-token',
+        clearAccessToken: () async {},
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('أكاديمية الشمال'), findsWidgets);
+    expect(find.text('انتساب نشط'), findsOneWidget);
+    expect(find.text('مدرّس'), findsWidgets);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.text('إرسال طلب الانتساب'));
+    await tester.pumpAndSettle();
+
+    final post = requests.singleWhere((request) => request.method == 'POST');
+    expect(post.headers['authorization'], 'Bearer test-access-token');
+    expect(jsonDecode(post.body), {
+      'academyId': 'academy-north',
+      'role': 'teacher',
+    });
+    expect(
+      find.text('تم إرسال طلب الانتساب إلى الأكاديمية.'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+    client.close();
+  });
+
+  testWidgets('shows retry when academy loading fails', (tester) async {
+    final client = MockClient((request) async {
+      if (request.url.path == '/api/v1/catalog/academies') {
+        return http.Response('{}', 503);
+      }
+      return http.Response('[]', 200);
+    });
+
+    await tester.pumpWidget(MaterialApp(
+      home: EducatorAffiliationsPage(
+        httpClient: client,
+        loadAccessToken: () async => 'test-access-token',
+        clearAccessToken: () async {},
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('تعذر تحميل قائمة الأكاديميات'), findsOneWidget);
+    expect(find.text('إعادة المحاولة'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    client.close();
+  });
+}
