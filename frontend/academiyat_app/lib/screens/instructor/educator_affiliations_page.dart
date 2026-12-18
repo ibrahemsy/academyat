@@ -5,7 +5,16 @@ import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
 
 class EducatorAffiliationsPage extends StatefulWidget {
-  const EducatorAffiliationsPage({super.key});
+  const EducatorAffiliationsPage({
+    super.key,
+    this.httpClient,
+    this.loadAccessToken,
+    this.clearAccessToken,
+  });
+
+  final http.Client? httpClient;
+  final Future<String?> Function()? loadAccessToken;
+  final Future<void> Function()? clearAccessToken;
 
   @override
   State<EducatorAffiliationsPage> createState() => _EducatorAffiliationsPageState();
@@ -28,10 +37,28 @@ class _EducatorAffiliationsPageState extends State<EducatorAffiliationsPage> {
   }
 
   Future<String> _token() async {
-    final token = await _auth.ensureAccessToken();
+    final token = await (widget.loadAccessToken?.call() ??
+        _auth.ensureAccessToken());
     if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً.');
     return token;
   }
+
+  Future<http.Response> _get(Uri uri, Map<String, String> headers) =>
+      widget.httpClient == null
+          ? http.get(uri, headers: headers)
+          : widget.httpClient!.get(uri, headers: headers);
+
+  Future<http.Response> _post(
+    Uri uri, {
+    required Map<String, String> headers,
+    required String body,
+  }) =>
+      widget.httpClient == null
+          ? http.post(uri, headers: headers, body: body)
+          : widget.httpClient!.post(uri, headers: headers, body: body);
+
+  Future<void> _clearAccessToken() =>
+      widget.clearAccessToken?.call() ?? _auth.clearToken();
 
   Future<void> _load() async {
     setState(() { _loading = true; _error = null; });
@@ -39,13 +66,13 @@ class _EducatorAffiliationsPageState extends State<EducatorAffiliationsPage> {
       final token = await _token();
       final headers = {'Authorization': 'Bearer $token'};
       final responses = await Future.wait([
-        http.get(Uri.parse('$apiBaseUrl/api/v1/catalog/academies'), headers: headers)
+        _get(Uri.parse('$apiBaseUrl/api/v1/catalog/academies'), headers)
             .timeout(const Duration(seconds: 15)),
-        http.get(Uri.parse('$apiBaseUrl/api/v1/educator/affiliations'), headers: headers)
+        _get(Uri.parse('$apiBaseUrl/api/v1/educator/affiliations'), headers)
             .timeout(const Duration(seconds: 15)),
       ]);
       if (responses.any((r) => r.statusCode == 401)) {
-        await _auth.clearToken();
+        await _clearAccessToken();
         throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
       }
       if (responses[0].statusCode != 200) {
@@ -120,13 +147,13 @@ class _EducatorAffiliationsPageState extends State<EducatorAffiliationsPage> {
     setState(() => _submitting = true);
     try {
       final token = await _token();
-      final response = await http.post(
+      final response = await _post(
         Uri.parse('$apiBaseUrl/api/v1/educator/affiliations'),
         headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
         body: jsonEncode({'academyId': academyId, 'role': _role}),
       ).timeout(const Duration(seconds: 20));
       if (response.statusCode == 401) {
-        await _auth.clearToken();
+        await _clearAccessToken();
         throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
       }
       if (response.statusCode == 201) {
