@@ -156,4 +156,30 @@ void main() {
     expect(find.text('تم تسجيل الاسترداد وتحديث حالة الطلب.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+  testWidgets('currency filter reloads entries without merging currency balances', (tester) async {
+    String? selectedCurrency;
+    await tester.pumpWidget(MaterialApp(
+      home: InstitutionFinancePage(
+        institutionId: 'institution-1',
+        institutionName: 'مؤسسة الشمال',
+        role: 'institution_admin',
+        loadLedger: ({required page, currencyCode, fromUtc, toUtc}) async {
+          selectedCurrency = currencyCode;
+          return sampleLedger(page: page);
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(DropdownButtonFormField<String?>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('GBP').last);
+    await tester.pumpAndSettle();
+
+    expect(selectedCurrency, 'GBP');
+    expect(find.text('12500 USD'), findsOneWidget);
+    expect(find.text('9000 GBP'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
