@@ -186,3 +186,9 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 - Hardened the review action against overlapping requests for the same affiliation, checks that the page is still mounted after access-token retrieval, and URL-encodes the affiliation ID as a single route segment before calling the review endpoint.
 - Added an injectable review operation and a widget regression that holds approval pending, attempts the same decision again, and verifies that only one review action is dispatched before the queue refreshes.
 - The new regression is committed but **not executed**. Flutter formatter, analyzer, full widget tests, and platform builds remain outstanding.
+
+## Course instructor assignment lifecycle
+
+- The course instructor screen now blocks duplicate assignment calls at the method boundary, even if the action is triggered outside the disabled button. It also checks widget mounting after token retrieval before starting catalogue, assignment, or removal HTTP requests, and prevents a removal confirmation opened during another save from starting a concurrent write.
+- Added a widget regression that holds an assignment request pending, attempts a second assignment, and verifies that only one operation is dispatched.
+- The regression is committed but **not executed**. Flutter formatter, analyzer, complete tests, and platform builds remain outstanding.
