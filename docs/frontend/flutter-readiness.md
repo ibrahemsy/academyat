@@ -327,3 +327,10 @@ MediaService now accepts an optional HTTP client for deterministic tests. Both p
 - Added five service regressions: live-data preservation on cache-write failure, fallback after network failure, respecting `allowCacheFallback: false`, fallback on malformed server payload, and surfacing cache-read failures rather than fabricating an empty catalogue.
 - Tests are committed but **not executed**. Flutter format/analyze/test and platform builds remain outstanding.
 - Additional error-path correction: if reading the offline cache itself fails, `CatalogueService` now preserves and rethrows the original network/decoding error instead of masking it with a storage exception. The corresponding regression now asserts the original HTTP 503 failure is retained. This test is committed but **not executed**.
+
+
+## Orders session-expiry handling (2026-12-19)
+
+- Centralized expired-session handling for order GET requests. Learner order pages, full learner history pages, individual order detail, and academy pending-order queues now clear the stored access token on HTTP 401 and return an explicit Arabic expired-session error.
+- Manual order review retains its existing 401 cleanup path.
+- Added three service regressions for unauthorized learner page, order detail, and academy queue reads. Tests are committed but **not executed**.
