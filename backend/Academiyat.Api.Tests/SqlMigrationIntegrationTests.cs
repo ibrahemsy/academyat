@@ -1607,11 +1607,25 @@ public sealed class PostgresFactAttribute : FactAttribute
                 "external-refund-cross", CancellationToken.None);
             Assert.Equal("paid_institution_order_not_found", crossTenantRefund.Error);
 
+            var firstRefundKey = $"finance-refund-{Guid.NewGuid():N}";
             var firstRefund = await finance.RecordRefundAsync(
                 financeId, institutionId, orderId, "USD", 3000,
-                $"finance-refund-{Guid.NewGuid():N}", "First approved refund",
+                firstRefundKey, "First approved refund",
                 "external-refund-001", CancellationToken.None);
             Assert.Null(firstRefund.Error);
+
+            var refundReplay = await finance.RecordRefundAsync(
+                financeId, institutionId, orderId, "USD", 3000,
+                firstRefundKey, "First approved refund",
+                "external-refund-001", CancellationToken.None);
+            Assert.Null(refundReplay.Error);
+            Assert.Equal(firstRefund.EntryId, refundReplay.EntryId);
+
+            var conflictingRefundReplay = await finance.RecordRefundAsync(
+                financeId, institutionId, orderId, "USD", 3100,
+                firstRefundKey, "First approved refund",
+                "external-refund-001", CancellationToken.None);
+            Assert.Equal("idempotency_key_conflict", conflictingRefundReplay.Error);
 
             var excessiveRefund = await finance.RecordRefundAsync(
                 financeId, institutionId, orderId, "USD", 7001,
