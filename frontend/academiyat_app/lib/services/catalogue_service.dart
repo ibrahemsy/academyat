@@ -5,20 +5,22 @@ import '../models/catalogue.dart';
 import 'catalogue_cache.dart';
 
 class CatalogueService {
-  CatalogueService({this.baseUrl, CatalogueCache? cache})
-      : _cache = cache ?? CatalogueCache();
+  CatalogueService({this.baseUrl, CatalogueCache? cache, http.Client? client})
+      : _cache = cache ?? CatalogueCache(),
+        _client = client;
 
   final String? baseUrl;
   final CatalogueCache _cache;
+  final http.Client? _client;
 
   String get _base => baseUrl ?? apiBaseUrl;
 
   /// Loads catalogue from network; on failure returns last offline snapshot if any.
   Future<Catalogue> load({bool allowCacheFallback = true}) async {
     try {
-      final response = await http
-          .get(Uri.parse('$_base/api/v1/catalog/courses'))
-          .timeout(const Duration(seconds: 12));
+      final request = _client?.get(Uri.parse('$_base/api/v1/catalog/courses')) ??
+          http.get(Uri.parse('$_base/api/v1/catalog/courses'));
+      final response = await request.timeout(const Duration(seconds: 12));
       if (response.statusCode != 200) {
         throw Exception('تعذر تحميل الفهرس (HTTP ${response.statusCode})');
       }
@@ -27,7 +29,12 @@ class CatalogueService {
         throw const FormatException('صيغة فهرس الأكاديميات غير صحيحة');
       }
       final catalogue = Catalogue.fromJson(Map<String, dynamic>.from(decoded));
-      await _cache.save(catalogue);
+      // A cache write failure must not discard a valid live catalogue.
+      try {
+        await _cache.save(catalogue);
+      } catch (_) {
+        // The current response remains authoritative for this request.
+      }
       return catalogue;
     } catch (e) {
       if (allowCacheFallback) {
