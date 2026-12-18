@@ -29,6 +29,8 @@ builder.Services.AddHealthChecks();
 builder.Services.AddHttpClient<LearningIntelligenceClient>(client =>
     client.Timeout = TimeSpan.FromSeconds(5));
 builder.Services.AddHttpClient<PasswordResetEmailSender>();
+builder.Services.AddHttpClient<EmailVerificationEmailSender>();
+builder.Services.AddSingleton<EmailVerificationStore>();
 builder.Services.AddSingleton<IdentityStore>();
 builder.Services.AddSingleton<InstitutionStore>();
 builder.Services.AddSingleton<InstitutionFinanceStore>();
@@ -1129,6 +1131,11 @@ app.MapPost("/api/v1/auth/register", async (
             "registration_invite_only" => Results.Problem(title: "This academy requires an invitation", statusCode: 403),
             _ => Results.BadRequest(new { code = error })
         };
+    if (user is { EmailConfirmed: false })
+        return Results.Problem(
+            title: "Email verification is required before sign-in",
+            statusCode: StatusCodes.Status403Forbidden,
+            extensions: new Dictionary<string, object?> { ["code"] = "email_verification_required" });
     var refreshToken = await store.CreateRefreshSessionAsync(user!.Id, ct);
     if (refreshToken is null)
         return Results.Problem(title: "Unable to create an authentication session", statusCode: 503);
@@ -1189,6 +1196,14 @@ app.MapPost("/api/v1/auth/refresh", async (
         return Results.Problem(title: "Identity database is not configured", statusCode: 503);
     if (error is not null || user is null || refreshToken is null)
         return Results.Unauthorized();
+    if (!user.EmailConfirmed)
+    {
+        await store.RevokeRefreshSessionAsync(refreshToken, ct);
+        return Results.Problem(
+            title: "Email verification is required before sign-in",
+            statusCode: StatusCodes.Status403Forbidden,
+            extensions: new Dictionary<string, object?> { ["code"] = "email_verification_required" });
+    }
     return Results.Ok(new
     {
         accessToken = tokens.Create(user),
@@ -1206,6 +1221,63 @@ app.MapPost("/api/v1/auth/logout", async (
 {
     await store.RevokeRefreshSessionAsync(request.RefreshToken, ct);
     return Results.NoContent();
+}).RequireRateLimiting("auth");
+
+app.MapPost("/api/v1/auth/email-verification/request", async (
+    EmailVerificationRequest request,
+    EmailVerificationStore verificationStore,
+    EmailVerificationEmailSender emailSender,
+    ILogger<EmailVerificationEmailSender> logger,
+    CancellationToken ct) =>
+{
+    if (!emailSender.IsConfigured)
+        return Results.Problem(
+            title: "Email verification delivery is not configured",
+            statusCode: StatusCodes.Status503ServiceUnavailable,
+            extensions: new Dictionary<string, object?> { ["code"] = "email_verification_delivery_unavailable" });
+
+    var (rawToken, recipient, error) =
+        await verificationStore.CreateTokenAsync(request.Email ?? string.Empty, ct);
+    if (error == "database_unavailable")
+        return Results.Problem(title: "Identity database is not configured", statusCode: 503);
+
+    if (rawToken is not null && recipient is not null)
+    {
+        var sent = false;
+        try
+        {
+            sent = await emailSender.SendAsync(recipient, rawToken, ct);
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
+        {
+            logger.LogError(exception, "Email verification delivery failed");
+        }
+        if (!sent)
+        {
+            await verificationStore.RevokeTokenAsync(rawToken, ct);
+            logger.LogError("Email verification delivery failed; the verification token was revoked.");
+        }
+    }
+
+    return Results.Accepted(value: new
+    {
+        message = "إذا كان البريد مرتبطاً بحساب غير مفعّل، فستصلك رسالة لتأكيده. تحقق من صندوق الوارد والبريد غير الهام."
+    });
+}).RequireRateLimiting("auth");
+
+app.MapPost("/api/v1/auth/email-verification/confirm", async (
+    EmailVerificationConfirmRequest request,
+    EmailVerificationStore verificationStore,
+    CancellationToken ct) =>
+{
+    var error = await verificationStore.ConfirmTokenAsync(request.Token ?? string.Empty, ct);
+    if (error is null)
+        return Results.Ok(new { message = "تم تأكيد البريد الإلكتروني. يمكنك تسجيل الدخول الآن." });
+    return error switch
+    {
+        "database_unavailable" => Results.Problem(title: "Identity database is not configured", statusCode: 503),
+        _ => Results.BadRequest(new { code = "invalid_or_expired_verification_token" })
+    };
 }).RequireRateLimiting("auth");
 
 app.MapPost("/api/v1/auth/password-reset/request", async (
@@ -3203,6 +3275,8 @@ public sealed record ReverseInstitutionFinanceEntryRequest(
 public sealed record RecordInstitutionRefundRequest(
     string CurrencyCode, long AmountMinor, string IdempotencyKey,
     string Description, string ExternalReference);
+public sealed record EmailVerificationRequest(string? Email);
+public sealed record EmailVerificationConfirmRequest(string? Token);
 public sealed record PasswordResetRequest(string? Email);
 public sealed record PasswordResetConfirmRequest(string? Token, string? NewPassword);
 
