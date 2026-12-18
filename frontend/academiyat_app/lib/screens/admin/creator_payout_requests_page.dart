@@ -5,11 +5,23 @@ import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
 
 typedef CreatorPayoutRequestsLoader = Future<List<Map<String, dynamic>>> Function({required String status});
+typedef CreatorPayoutReviewAction = Future<void> Function(
+  String id,
+  String status,
+  String? providerReference,
+);
 
 class CreatorPayoutRequestsPage extends StatefulWidget {
-  const CreatorPayoutRequestsPage({super.key, this.loadRequests});
+  const CreatorPayoutRequestsPage({
+    super.key,
+    this.loadRequests,
+    this.loadAccessToken,
+    this.reviewAction,
+  });
 
   final CreatorPayoutRequestsLoader? loadRequests;
+  final Future<String?> Function()? loadAccessToken;
+  final CreatorPayoutReviewAction? reviewAction;
   @override
   State<CreatorPayoutRequestsPage> createState() => _CreatorPayoutRequestsPageState();
 }
@@ -24,7 +36,7 @@ class _CreatorPayoutRequestsPageState extends State<CreatorPayoutRequestsPage> {
   int _loadGeneration = 0;
 
   Future<String> _token() async {
-    final token = await _auth.ensureAccessToken();
+    final token = await (widget.loadAccessToken?.call() ?? _auth.ensureAccessToken());
     if (token == null || token.isEmpty) throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
     return token;
   }
@@ -128,28 +140,33 @@ class _CreatorPayoutRequestsPageState extends State<CreatorPayoutRequestsPage> {
     if (accepted != true || !mounted) return;
     setState(() => _saving = id);
     try {
-      final token = await _token();
-      if (!mounted) return;
-      final response = await http.post(
-        Uri.parse('$apiBaseUrl/api/v1/admin/creator-payout-requests/${Uri.encodeComponent(id)}/review'),
-        headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
-        body: jsonEncode({
-          'status': status,
-          'providerPayoutReference': providerReference.isEmpty ? null : providerReference,
-        }),
-      ).timeout(const Duration(seconds: 20));
-      if (response.statusCode == 401) {
-        await _auth.clearToken();
-        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
-      }
-      if (response.statusCode != 204) {
-        final body = response.body.isEmpty ? {} : jsonDecode(utf8.decode(response.bodyBytes));
-        final code = body is Map ? body['code']?.toString() : null;
-        throw Exception(code == 'invalid_payout_transition'
-            ? 'لا يسمح بالانتقال من الحالة الحالية إلى الحالة المطلوبة.'
-            : code == 'payout_balance_no_longer_available'
-                ? 'لم يعد الرصيد كافياً لتأكيد الدفع.'
-                : code ?? 'تعذر تحديث الطلب (HTTP ${response.statusCode}).');
+      final injectedReview = widget.reviewAction;
+      if (injectedReview != null) {
+        await injectedReview(id, status, providerReference.isEmpty ? null : providerReference);
+      } else {
+        final token = await _token();
+        if (!mounted) return;
+        final response = await http.post(
+          Uri.parse('$apiBaseUrl/api/v1/admin/creator-payout-requests/${Uri.encodeComponent(id)}/review'),
+          headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
+          body: jsonEncode({
+            'status': status,
+            'providerPayoutReference': providerReference.isEmpty ? null : providerReference,
+          }),
+        ).timeout(const Duration(seconds: 20));
+        if (response.statusCode == 401) {
+          await _auth.clearToken();
+          throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+        }
+        if (response.statusCode != 204) {
+          final body = response.body.isEmpty ? {} : jsonDecode(utf8.decode(response.bodyBytes));
+          final code = body is Map ? body['code']?.toString() : null;
+          throw Exception(code == 'invalid_payout_transition'
+              ? 'لا يسمح بالانتقال من الحالة الحالية إلى الحالة المطلوبة.'
+              : code == 'payout_balance_no_longer_available'
+                  ? 'لم يعد الرصيد كافياً لتأكيد الدفع.'
+                  : code ?? 'تعذر تحديث الطلب (HTTP ${response.statusCode}).');
+        }
       }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تحديث طلب السحب.')));
