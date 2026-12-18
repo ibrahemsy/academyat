@@ -6,11 +6,19 @@ import '../core/api_config.dart';
 const _tokenStorage = FlutterSecureStorage();
 
 class AuthService {
-  AuthService({this.baseUrl, FlutterSecureStorage? storage})
-      : _storage = storage ?? _tokenStorage;
+  AuthService({this.baseUrl, FlutterSecureStorage? storage, http.Client? client})
+      : _storage = storage ?? _tokenStorage,
+        _client = client;
 
   final String? baseUrl;
   final FlutterSecureStorage _storage;
+  final http.Client? _client;
+
+  Future<http.Response> _post(Uri uri, {Map<String, String>? headers, Object? body}) =>
+      _client?.post(uri, headers: headers, body: body) ?? http.post(uri, headers: headers, body: body);
+
+  Future<http.Response> _get(Uri uri, {Map<String, String>? headers}) =>
+      _client?.get(uri, headers: headers) ?? http.get(uri, headers: headers);
   Future<bool>? _refreshInFlight;
   bool _isLoggingOut = false;
 
@@ -85,8 +93,7 @@ class AuthService {
     final refresh = await readRefreshToken();
     if (refresh == null || refresh.isEmpty) return false;
     try {
-      final response = await http
-          .post(
+      final response = await _post(
             Uri.parse('$_base/api/v1/auth/refresh'),
             headers: {'Content-Type': 'application/json'},
             body: jsonEncode({'refreshToken': refresh}),
@@ -160,8 +167,7 @@ class AuthService {
     required String email,
     required String password,
   }) async {
-    final response = await http
-        .post(
+    final response = await _post(
           Uri.parse('$_base/api/v1/auth/login'),
           headers: {'Content-Type': 'application/json'},
           body: jsonEncode({'email': email.trim(), 'password': password}),
@@ -214,8 +220,7 @@ class AuthService {
     }
     payload['academyId'] = normalizedAcademyId;
 
-    final response = await http
-        .post(
+    final response = await _post(
           Uri.parse('$_base/api/v1/auth/register'),
           headers: {'Content-Type': 'application/json'},
           body: jsonEncode(payload),
@@ -262,8 +267,7 @@ class AuthService {
   Future<Map<String, dynamic>> requestEmailVerification({
     required String email,
   }) async {
-    final response = await http
-        .post(
+    final response = await _post(
           Uri.parse('$_base/api/v1/auth/email-verification/request'),
           headers: {'Content-Type': 'application/json'},
           body: jsonEncode({'email': email.trim()}),
@@ -287,8 +291,7 @@ class AuthService {
   Future<Map<String, dynamic>> confirmEmailVerification({
     required String token,
   }) async {
-    final response = await http
-        .post(
+    final response = await _post(
           Uri.parse('$_base/api/v1/auth/email-verification/confirm'),
           headers: {'Content-Type': 'application/json'},
           body: jsonEncode({'token': token}),
@@ -311,7 +314,7 @@ class AuthService {
   Future<Map<String, dynamic>?> fetchCurrentUser() async {
     final token = await ensureAccessToken();
     if (token == null || token.isEmpty) return null;
-    final response = await http.get(
+    final response = await _get(
       Uri.parse('$_base/api/v1/auth/me'),
       headers: {'Authorization': 'Bearer $token'},
     ).timeout(const Duration(seconds: 15));
@@ -331,7 +334,7 @@ class AuthService {
   Future<bool> hasCreatorWorkspace() async {
     final token = await ensureAccessToken();
     if (token == null || token.isEmpty) return false;
-    final response = await http.get(
+    final response = await _get(
       Uri.parse('$_base/api/v1/creator/workspace'),
       headers: {'Authorization': 'Bearer $token'},
     ).timeout(const Duration(seconds: 15));
@@ -347,7 +350,7 @@ class AuthService {
   }
 
   Future<void> requestPasswordReset({required String email}) async {
-    final response = await http.post(
+    final response = await _post(
       Uri.parse('$_base/api/v1/auth/password-reset/request'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({'email': email.trim()}),
@@ -368,7 +371,7 @@ class AuthService {
     required String token,
     required String newPassword,
   }) async {
-    final response = await http.post(
+    final response = await _post(
       Uri.parse('$_base/api/v1/auth/password-reset/confirm'),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({'token': token.trim(), 'newPassword': newPassword}),
@@ -409,8 +412,7 @@ class AuthService {
       final refresh = await readRefreshToken();
       if (refresh != null && refresh.isNotEmpty) {
         try {
-          await http
-              .post(
+          await _post(
                 Uri.parse('$_base/api/v1/auth/logout'),
                 headers: {'Content-Type': 'application/json'},
                 body: jsonEncode({'refreshToken': refresh}),
