@@ -358,7 +358,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                                   TextButton.icon(
                                     onPressed: () async {
                                       await Navigator.of(context).push(
-                                        MaterialPageRoute<void>(builder: (_) => const AuthPage()),
+                                        MaterialPageRoute<void>(builder: (_) => _authPage()),
                                       );
                                       if (mounted) {
                   setState(() {});
