@@ -265,3 +265,5 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 - `SubscriptionPlansPage` now checks that the page is still mounted after access-token retrieval before starting a plan/price POST. A `401` response clears the expired access token and reports an explicit session-expired message.
 - Added a widget regression that holds plan creation open, navigates away, then completes the injected submission and verifies there is no late UI update or framework exception. The test is committed but **not executed**; Flutter formatting, analysis, full tests, and platform builds remain outstanding.
 - The same page also stops its initial plan-list request after token retrieval if the screen has already been disposed, avoiding an unnecessary post-disposal GET.
+
+- Subscription price dialog validation text now correctly states that country code is optional. Added a widget test that verifies the optional-country path and the exact `AddPlatformPriceRequest` JSON fields/route (`currencyCode`, `provider`, `countryCode`, `providerProductId`, `amountMinor`, `reason`). Test committed, not executed.
