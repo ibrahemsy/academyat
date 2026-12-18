@@ -37,6 +37,21 @@ void main() {
     return MaterialApp(home: InstructorWorkspacePage(loadCourses: loader));
   }
 
+  test('active academy IDs are unique and preserve first-seen order', () {
+    final memberships = [
+      {'academyId': 'academy-1', 'role': 'instructor', 'status': 'active'},
+      {'academyId': ' academy-2 ', 'role': 'academy_admin', 'status': 'active'},
+      {'academyId': 'academy-1', 'role': 'academy_admin', 'status': 'active'},
+      {'academyId': 'academy-3', 'role': 'instructor', 'status': 'suspended'},
+      {'academyId': '   ', 'role': 'instructor', 'status': 'active'},
+    ];
+
+    expect(
+      activeInstructorWorkspaceAcademyIds(memberships),
+      ['academy-1', 'academy-2'],
+    );
+  });
+
   testWidgets('renders assigned courses and opens course tools', (tester) async {
     await tester.pumpWidget(buildPage(() async => [
       {
