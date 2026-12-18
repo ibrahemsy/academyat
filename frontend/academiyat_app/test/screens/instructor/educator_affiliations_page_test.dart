@@ -137,6 +137,58 @@ void main() {
     client.close();
   });
 
+  testWidgets('does not send duplicate affiliation requests while submitting',
+      (tester) async {
+    final postResponse = Completer<http.Response>();
+    var postCount = 0;
+    final client = MockClient((request) async {
+      if (request.method == 'GET' &&
+          request.url.path == '/api/v1/catalog/academies') {
+        return http.Response(
+          jsonEncode([
+            {'id': 'academy-north', 'displayName': {'ar': 'أكاديمية الشمال'}},
+          ]),
+          200,
+        );
+      }
+      if (request.method == 'GET' &&
+          request.url.path == '/api/v1/educator/affiliations') {
+        return http.Response('[]', 200);
+      }
+      if (request.method == 'POST' &&
+          request.url.path == '/api/v1/educator/affiliations') {
+        postCount++;
+        return postResponse.future;
+      }
+      return http.Response('{}', 404);
+    });
+
+    await tester.pumpWidget(MaterialApp(
+      home: EducatorAffiliationsPage(
+        httpClient: client,
+        loadAccessToken: () async => 'test-access-token',
+        clearAccessToken: () async {},
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('إرسال طلب الانتساب'));
+    await tester.pump();
+    expect(postCount, 1);
+    expect(find.text('جارٍ إرسال الطلب...'), findsOneWidget);
+
+    await tester.tap(find.text('جارٍ إرسال الطلب...'));
+    await tester.pump();
+    expect(postCount, 1);
+
+    postResponse.complete(http.Response('{}', 201));
+    await tester.pumpAndSettle();
+    expect(postCount, 1);
+    expect(find.text('تم إرسال طلب الانتساب إلى الأكاديمية.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    client.close();
+  });
+
   testWidgets('clears expired session when affiliation API returns 401',
       (tester) async {
     var clearCount = 0;
