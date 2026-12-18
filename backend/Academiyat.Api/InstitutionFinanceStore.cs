@@ -44,8 +44,9 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
     {
         if (_dataSource is null) return null;
         if (page < 1 || pageSize is < 1 or > 100) return null;
-        if (!string.IsNullOrWhiteSpace(currencyCode)
-            && !Regex.IsMatch(currencyCode, "^[A-Z]{3}$"))
+        currencyCode = string.IsNullOrWhiteSpace(currencyCode)
+            ? null : currencyCode.Trim().ToUpperInvariant();
+        if (currencyCode is not null && !Regex.IsMatch(currencyCode, "^[A-Z]{3}$"))
             return null;
 
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
@@ -75,8 +76,7 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
         await using (var list = new NpgsqlCommand("""
             SELECT id, academy_id, source_order_id, entry_type, direction,
                    currency_code, amount_minor, description, external_reference,
-                   actor_user_id, created_at,
-                   count(*) OVER() AS total_count
+                   actor_user_id, created_at
             FROM public.institution_finance_ledger_entries
             WHERE institution_id = @institution_id
               AND (@currency IS NULL OR currency_code = @currency)
@@ -92,7 +92,6 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
             totalEntries = 0;
             while (await reader.ReadAsync(cancellationToken))
             {
-                totalEntries = reader.GetInt64(11);
                 entries.Add(new InstitutionFinanceLedgerEntry(
                     reader.GetGuid(0),
                     reader.IsDBNull(1) ? null : reader.GetString(1),
@@ -105,13 +104,12 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
             }
         }
 
-        if (entries.Count == 0 && page == 1)
+        await using (var count = new NpgsqlCommand("""
+            SELECT count(*) FROM public.institution_finance_ledger_entries
+            WHERE institution_id = @institution_id
+              AND (@currency IS NULL OR currency_code = @currency);
+            """, connection))
         {
-            await using var count = new NpgsqlCommand("""
-                SELECT count(*) FROM public.institution_finance_ledger_entries
-                WHERE institution_id = @institution_id
-                  AND (@currency IS NULL OR currency_code = @currency);
-                """, connection);
             count.Parameters.AddWithValue("institution_id", institutionId);
             count.Parameters.AddWithValue("currency", (object?)currencyCode ?? DBNull.Value);
             totalEntries = Convert.ToInt64(await count.ExecuteScalarAsync(cancellationToken));
@@ -261,7 +259,6 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
         string academyId;
         long orderTotal;
         string orderCurrency;
-        string orderStatus;
         await using (var order = new NpgsqlCommand("""
             SELECT o.academy_id, o.total_minor, o.currency_code, o.status
             FROM public.marketplace_course_orders o
@@ -283,7 +280,6 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
             academyId = reader.GetString(0);
             orderTotal = reader.GetInt64(1);
             orderCurrency = reader.GetString(2).Trim();
-            orderStatus = reader.GetString(3);
         }
 
         if (orderCurrency != currencyCode)
@@ -459,20 +455,19 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
         Guid actorUserId, Guid institutionId, CancellationToken cancellationToken)
     {
         await using var command = new NpgsqlCommand("""
-            SELECT EXISTS (
-                SELECT 1
-                FROM public.institutions i
-                JOIN public.institution_memberships m ON m.institution_id = i.id
-                JOIN public.academy_users u ON u.id = m.user_id AND u.is_active = true
-                WHERE i.id = @institution_id AND i.status = 'active'
-                  AND m.user_id = @actor_id AND m.status = 'active'
-                  AND m.role IN ('institution_owner', 'institution_admin', 'institution_finance')
-                FOR UPDATE OF i
-            );
+            SELECT i.id
+            FROM public.institutions i
+            JOIN public.institution_memberships m ON m.institution_id = i.id
+            JOIN public.academy_users u ON u.id = m.user_id AND u.is_active = true
+            WHERE i.id = @institution_id AND i.status = 'active'
+              AND m.user_id = @actor_id AND m.status = 'active'
+              AND m.role IN ('institution_owner', 'institution_admin', 'institution_finance')
+            LIMIT 1
+            FOR UPDATE OF i, m, u;
             """, connection, transaction);
         command.Parameters.AddWithValue("institution_id", institutionId);
         command.Parameters.AddWithValue("actor_id", actorUserId);
-        return (bool)(await command.ExecuteScalarAsync(cancellationToken) ?? false);
+        return await command.ExecuteScalarAsync(cancellationToken) is Guid;
     }
 
     private static async Task RecordAuditAsync(
