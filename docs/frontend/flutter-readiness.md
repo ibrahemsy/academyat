@@ -267,3 +267,9 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 - The same page also stops its initial plan-list request after token retrieval if the screen has already been disposed, avoiding an unnecessary post-disposal GET.
 
 - Subscription price dialog validation text now correctly states that country code is optional. Added a widget test that verifies the optional-country path and the exact `AddPlatformPriceRequest` JSON fields/route (`currencyCode`, `provider`, `countryCode`, `providerProductId`, `amountMinor`, `reason`). Test committed, not executed.
+
+## Subscription plan initial-load token lifecycle regression
+
+- Made the subscription-plan screen's access-token loader injectable so its initial-load lifecycle can be tested without relying on a live authentication store.
+- Added a widget regression that holds token retrieval, navigates away, then completes token retrieval and verifies the disposed page does not throw or reappear. This exercises the guard before the initial plan-list GET.
+- The regression is committed but **not executed**. Flutter formatting, analysis, full tests, and platform builds remain outstanding.
