@@ -1,0 +1,637 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "gh_l1",
+  "courseId": "github",
+  "title": {
+    "en": "مبتدئ",
+    "ar": "مبتدئ"
+  },
+  "description": {
+    "en": "مبتدئ",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "gh_l1-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "gh_11",
+          "title": {
+            "en": "add و commit",
+            "ar": "add و commit"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "add و commit",
+                  "ar": "يسجل git add التغييرات المختارة في staging area، ثم يحفظ git commit هذه التغييرات في تاريخ المستودع مع رسالة تشرح سبب التعديل. لا تضف كل الملفات تلقائياً دون مراجعة؛ استخدم git status وgit diff لتعرف ما الذي تغير، ثم أضف الملفات المقصودة فقط.\n\nاكتب رسائل commit قصيرة بصيغة فعلية وتوضح النتيجة، مثل fix: handle empty course list. اجعل كل commit وحدة منطقية صغيرة قدر الإمكان حتى يسهل مراجعتها أو التراجع عنها."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "git add lib/main.dart\ngit commit -m \"fix: improve app startup\""
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_gh_11"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "gh_12",
+          "title": {
+            "en": "push و pull",
+            "ar": "push و pull"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "push و pull",
+                  "ar": "يرفع git push commits المحلية إلى الفرع البعيد، بينما يجلب git pull التغييرات البعيدة ويدمجها في الفرع الحالي. قبل العمل المشترك، افحص git status والفرع الحالي وتأكد من عدم وجود تعديلات غير محفوظة. عند أول رفع لفرع جديد استخدم -u لربطه بالفرع البعيد.\n\nقد ينتج تعارض إذا تغيرت الأسطر نفسها في نسختين. لا تستخدم force push على فرع مشترك دون فهم أثره وموافقة الفريق؛ قد يحذف تاريخاً وصل إلى الآخرين."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "git push -u origin feature/login\ngit pull --rebase origin main"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_gh_12"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "gh_l1_staging",
+          "title": {
+            "en": "اختيار أجزاء من التعديل",
+            "ar": "اختيار أجزاء من التعديل"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "اختيار أجزاء من التعديل",
+                  "ar": "يمكن تجهيز ملف كامل باستخدام git add، أو اختيار أجزاء من الملف تفاعلياً عبر git add -p. هذه الطريقة مفيدة عندما يحتوي الملف على تعديلات تخص أكثر من موضوع وتريد فصلها إلى commits منطقية.\n\nراجع git diff --staged قبل commit للتأكد من أن staging area تحتوي ما تقصده فقط. لا تضف ملفات إعداد محلية أو مخرجات بناء بالخطأ، واستخدم .gitignore للملفات التي لا ينبغي تتبعها مستقبلاً."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "git add -p"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_gh_l1_staging"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "gh_l1_remote",
+          "title": {
+            "en": "إدارة المستودعات البعيدة",
+            "ar": "إدارة المستودعات البعيدة"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "إدارة المستودعات البعيدة",
+                  "ar": "يمثل remote اسماً مختصراً لعنوان مستودع بعيد، وغالباً يسمى origin. استخدم git remote -v لرؤية عناوين الجلب والرفع، وgit remote add لإضافة مستودع، وgit fetch لجلب معلوماته دون دمجها تلقائياً.\n\nقد تستخدم upstream للإشارة إلى المستودع الأصلي عند العمل عبر fork. تحقق من وجهة push قبل رفع commits، خاصة إذا كان لديك أكثر من remote أو نسخ خاصة وعامة من المشروع."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "git remote -v\ngit remote add upstream https://github.com/original/project.git"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_gh_l1_remote"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "gh_l1_fetch",
+          "title": {
+            "en": "جلب التحديثات دون دمج",
+            "ar": "جلب التحديثات دون دمج"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "جلب التحديثات دون دمج",
+                  "ar": "يجلب git fetch commits ومراجع الفروع البعيدة إلى المستودع المحلي دون تعديل ملفات العمل الحالية. يمنحك فرصة لمراجعة ما وصل قبل الدمج أو إعادة ترتيب commits. بعد fetch يمكنك مقارنة HEAD مع origin/main أو فتح سجل الفرع البعيد.\n\nهذه الخطوة أكثر أماناً عندما تريد معرفة ما تغير قبل تحديث فرعك. لا تخلط بين fetch وpull؛ فالأخير يجلب ثم يدمج أو يعيد ترتيب التغييرات وفق الإعداد."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "git fetch origin\ngit log HEAD..origin/main --oneline"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_gh_l1_fetch"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "gh_l1_restore",
+          "title": {
+            "en": "استعادة التغييرات",
+            "ar": "استعادة التغييرات"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "استعادة التغييرات",
+                  "ar": "تستطيع git restore إعادة ملف إلى نسخة من working tree أو staging area بحسب الخيارات. استخدم --staged لإخراج ملف من staging دون حذف تعديلاته المحلية، واستخدمه بحذر لأن استعادة ملف من دون مصدر آخر قد تفقد تغييرات غير محفوظة.\n\nقبل الاستعادة راجع git diff أو أنشئ commit أو stash إذا كانت التغييرات مهمة. لا تستخدم أوامر حذف جماعية دون معرفة الملفات التي ستتأثر."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "git restore --staged lib/main.dart"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_gh_l1_restore"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_gh_11",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "حفظ نسخة؟",
+            "ar": "حفظ نسخة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "commit",
+                "ar": "commit"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "delete",
+                "ar": "delete"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "commit",
+            "ar": "commit"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "gh_11"
+    },
+    {
+      "id": "quiz_gh_12",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "رفع؟",
+            "ar": "رفع؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "push",
+                "ar": "push"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "drop",
+                "ar": "drop"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "push",
+            "ar": "push"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "gh_12"
+    },
+    {
+      "id": "quiz_gh_l1_staging",
+      "title": {
+        "en": "اختبار: اختيار أجزاء من التعديل",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_gh_l1_staging",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما فائدة git add -p؟",
+            "ar": "ما فائدة git add -p؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "اختيار أجزاء من التغييرات بشكل تفاعلي",
+                "ar": "اختيار أجزاء من التغييرات بشكل تفاعلي"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "حذف كل الفروع",
+                "ar": "حذف كل الفروع"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "رفع الملفات مباشرة إلى GitHub",
+                "ar": "رفع الملفات مباشرة إلى GitHub"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "اختيار أجزاء من التغييرات بشكل تفاعلي",
+            "ar": "الإجابة الصحيحة: اختيار أجزاء من التغييرات بشكل تفاعلي"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "gh_l1_staging"
+    },
+    {
+      "id": "quiz_gh_l1_remote",
+      "title": {
+        "en": "اختبار: إدارة المستودعات البعيدة",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_gh_l1_remote",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي أمر يعرض عناوين remotes؟",
+            "ar": "أي أمر يعرض عناوين remotes؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "git remote -v",
+                "ar": "git remote -v"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "git branch -a",
+                "ar": "git branch -a"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "git show --stat",
+                "ar": "git show --stat"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "git remote -v",
+            "ar": "الإجابة الصحيحة: git remote -v"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "gh_l1_remote"
+    },
+    {
+      "id": "quiz_gh_l1_fetch",
+      "title": {
+        "en": "اختبار: جلب التحديثات دون دمج",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_gh_l1_fetch",
+          "type": "single_choice",
+          "prompt": {
+            "en": "هل يغير git fetch ملفات العمل مباشرة؟",
+            "ar": "هل يغير git fetch ملفات العمل مباشرة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "لا، يجلب المراجع والتاريخ فقط",
+                "ar": "لا، يجلب المراجع والتاريخ فقط"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "نعم، يستبدل كل الملفات",
+                "ar": "نعم، يستبدل كل الملفات"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "يحذف الفرع الحالي",
+                "ar": "يحذف الفرع الحالي"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لا، يجلب المراجع والتاريخ فقط",
+            "ar": "الإجابة الصحيحة: لا، يجلب المراجع والتاريخ فقط"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "gh_l1_fetch"
+    },
+    {
+      "id": "quiz_gh_l1_restore",
+      "title": {
+        "en": "اختبار: استعادة التغييرات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_gh_l1_restore",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما أثر git restore --staged؟",
+            "ar": "ما أثر git restore --staged؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "إلغاء تجهيز الملف مع إبقاء تعديلاته",
+                "ar": "إلغاء تجهيز الملف مع إبقاء تعديلاته"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "حذف الملف نهائياً",
+                "ar": "حذف الملف نهائياً"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "رفع الملف إلى remote",
+                "ar": "رفع الملف إلى remote"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "إلغاء تجهيز الملف مع إبقاء تعديلاته",
+            "ar": "الإجابة الصحيحة: إلغاء تجهيز الملف مع إبقاء تعديلاته"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "gh_l1_restore"
+    },
+    {
+      "id": "gh_q2",
+      "title": {
+        "en": "q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 60,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "فرع جديد؟",
+            "ar": "فرع جديد؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "checkout -b",
+                "ar": "checkout -b"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "delete -b",
+                "ar": "delete -b"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "checkout -b",
+            "ar": "checkout -b"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "gh_l1"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/github.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

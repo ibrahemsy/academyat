@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:academiyat_app/screens/admin/creator_review_queue_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -71,4 +72,55 @@ void main() {
     expect(find.text('recovered-creator'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('late creator review completion is ignored after leaving the page',
+      (tester) async {
+    final completion = Completer<void>();
+    var reviewCalls = 0;
+    await tester.pumpWidget(MaterialApp(
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            onPressed: () => Navigator.of(context).push<void>(
+              MaterialPageRoute<void>(
+                builder: (_) => CreatorReviewQueuePage(
+                  loadQueue: () async => [
+                    {
+                      'id': 'creator-late',
+                      'publicSlug': 'late-creator',
+                      'status': 'pending_review',
+                      'createdAt': '2026-12-16',
+                    },
+                  ],
+                  reviewAction: (_, __, ___) {
+                    reviewCalls++;
+                    return completion.future;
+                  },
+                ),
+              ),
+            ),
+            child: const Text('open-review-queue'),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('open-review-queue'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('اعتماد').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('اعتماد').last);
+    await tester.pump();
+    expect(reviewCalls, 1);
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    completion.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.text('open-review-queue'), findsOneWidget);
+    expect(find.text('مراجعة منشئي المحتوى'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
 }

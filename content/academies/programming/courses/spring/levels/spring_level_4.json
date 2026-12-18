@@ -1,0 +1,1112 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "spring_level_4",
+  "courseId": "spring",
+  "title": {
+    "en": "Advanced",
+    "ar": "متقدم"
+  },
+  "description": {
+    "en": "الميزات المتقدمة",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "spring_level_4-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "spring_l4_d1",
+          "title": {
+            "en": "التطبيقات المتقدمة",
+            "ar": "التطبيقات المتقدمة"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "التطبيقات المتقدمة",
+                  "ar": "يتناول هذا الدرس **التطبيقات المتقدمة** ضمن إطار Spring. يوضح دور المكوّن أو المكتبة في التطبيق، وكيفية استخدامها بطريقة منظمة وقابلة للاختبار.\n\n**أهداف التعلم**\n- فهم المصطلحات والوظائف الأساسية.\n- تطبيق مثال عملي صغير.\n- التحقق من النتائج ومعالجة الأخطاء.\n\n**خطوات التنفيذ**\n1. أنشئ مشروعاً تجريبياً بإصدارات متوافقة.\n2. افصل إعدادات البيئة عن منطق التطبيق.\n3. نفّذ المثال ثم اختبر حالات مختلفة.\n4. راجع السجلات والتحذيرات وأداء التطبيق.\n5. أضف اختباراً للحالة الأساسية وحالة الخطأ.\n\n**مثال تطبيقي**\n```\n@RestController\nclass ExampleController {\n    @GetMapping(\"/health\")\n    fun health() = mapOf(\"status\" to \"ok\") // التطبيقات المتقدمة\n}\n```\n\n**ممارسات سليمة**\nاستخدم أقل صلاحية لازمة، وتحقق من البيانات قبل عرضها أو تخزينها، ولا تضع الأسرار في المستودع. افصل المكونات لتسهيل الاختبار والصيانة.\n\n**تمرين**\nطبّق التطبيقات المتقدمة ضمن مشروع صغير، ثم أضف اختباراً يثبت السلوك المتوقع.\n\n**معيار الإتقان**\nتستطيع شرح دور المكون، وتشغيل المثال، واختبار حالة ناجحة وأخرى غير ناجحة، وتوثيق طريقة التشغيل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "@RestController\nclass ExampleController {\n    @GetMapping(\"/health\")\n    fun health() = mapOf(\"status\" to \"ok\") // التطبيقات المتقدمة\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "spring_l4_d1_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "spring_l4_d2",
+          "title": {
+            "en": "Profiles وConfiguration",
+            "ar": "Profiles وConfiguration"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Profiles وConfiguration",
+                  "ar": "يتناول هذا الدرس **Profiles وConfiguration** ضمن إطار Spring. يوضح دور المكوّن أو المكتبة في التطبيق، وكيفية استخدامها بطريقة منظمة وقابلة للاختبار.\n\n**أهداف التعلم**\n- فهم المصطلحات والوظائف الأساسية.\n- تطبيق مثال عملي صغير.\n- التحقق من النتائج ومعالجة الأخطاء.\n\n**خطوات التنفيذ**\n1. أنشئ مشروعاً تجريبياً بإصدارات متوافقة.\n2. افصل إعدادات البيئة عن منطق التطبيق.\n3. نفّذ المثال ثم اختبر حالات مختلفة.\n4. راجع السجلات والتحذيرات وأداء التطبيق.\n5. أضف اختباراً للحالة الأساسية وحالة الخطأ.\n\n**مثال تطبيقي**\n```\n@RestController\nclass ExampleController {\n    @GetMapping(\"/health\")\n    fun health() = mapOf(\"status\" to \"ok\") // Profiles وConfiguration\n}\n```\n\n**ممارسات سليمة**\nاستخدم أقل صلاحية لازمة، وتحقق من البيانات قبل عرضها أو تخزينها، ولا تضع الأسرار في المستودع. افصل المكونات لتسهيل الاختبار والصيانة.\n\n**تمرين**\nطبّق Profiles وConfiguration ضمن مشروع صغير، ثم أضف اختباراً يثبت السلوك المتوقع.\n\n**معيار الإتقان**\nتستطيع شرح دور المكون، وتشغيل المثال، واختبار حالة ناجحة وأخرى غير ناجحة، وتوثيق طريقة التشغيل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "@RestController\nclass ExampleController {\n    @GetMapping(\"/health\")\n    fun health() = mapOf(\"status\" to \"ok\") // Profiles وConfiguration\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "spring_l4_d2_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "spring_l4_d3",
+          "title": {
+            "en": "Caching",
+            "ar": "Caching"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Caching",
+                  "ar": "يتناول هذا الدرس **Caching** ضمن إطار Spring. يوضح دور المكوّن أو المكتبة في التطبيق، وكيفية استخدامها بطريقة منظمة وقابلة للاختبار.\n\n**أهداف التعلم**\n- فهم المصطلحات والوظائف الأساسية.\n- تطبيق مثال عملي صغير.\n- التحقق من النتائج ومعالجة الأخطاء.\n\n**خطوات التنفيذ**\n1. أنشئ مشروعاً تجريبياً بإصدارات متوافقة.\n2. افصل إعدادات البيئة عن منطق التطبيق.\n3. نفّذ المثال ثم اختبر حالات مختلفة.\n4. راجع السجلات والتحذيرات وأداء التطبيق.\n5. أضف اختباراً للحالة الأساسية وحالة الخطأ.\n\n**مثال تطبيقي**\n```\n@RestController\nclass ExampleController {\n    @GetMapping(\"/health\")\n    fun health() = mapOf(\"status\" to \"ok\") // Caching\n}\n```\n\n**ممارسات سليمة**\nاستخدم أقل صلاحية لازمة، وتحقق من البيانات قبل عرضها أو تخزينها، ولا تضع الأسرار في المستودع. افصل المكونات لتسهيل الاختبار والصيانة.\n\n**تمرين**\nطبّق Caching ضمن مشروع صغير، ثم أضف اختباراً يثبت السلوك المتوقع.\n\n**معيار الإتقان**\nتستطيع شرح دور المكون، وتشغيل المثال، واختبار حالة ناجحة وأخرى غير ناجحة، وتوثيق طريقة التشغيل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "@RestController\nclass ExampleController {\n    @GetMapping(\"/health\")\n    fun health() = mapOf(\"status\" to \"ok\") // Caching\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "spring_l4_d3_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "spring_l4_d4",
+          "title": {
+            "en": "Scheduling",
+            "ar": "Scheduling"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Scheduling",
+                  "ar": "يتناول هذا الدرس **Scheduling** ضمن إطار Spring. يوضح دور المكوّن أو المكتبة في التطبيق، وكيفية استخدامها بطريقة منظمة وقابلة للاختبار.\n\n**أهداف التعلم**\n- فهم المصطلحات والوظائف الأساسية.\n- تطبيق مثال عملي صغير.\n- التحقق من النتائج ومعالجة الأخطاء.\n\n**خطوات التنفيذ**\n1. أنشئ مشروعاً تجريبياً بإصدارات متوافقة.\n2. افصل إعدادات البيئة عن منطق التطبيق.\n3. نفّذ المثال ثم اختبر حالات مختلفة.\n4. راجع السجلات والتحذيرات وأداء التطبيق.\n5. أضف اختباراً للحالة الأساسية وحالة الخطأ.\n\n**مثال تطبيقي**\n```\n@RestController\nclass ExampleController {\n    @GetMapping(\"/health\")\n    fun health() = mapOf(\"status\" to \"ok\") // Scheduling\n}\n```\n\n**ممارسات سليمة**\nاستخدم أقل صلاحية لازمة، وتحقق من البيانات قبل عرضها أو تخزينها، ولا تضع الأسرار في المستودع. افصل المكونات لتسهيل الاختبار والصيانة.\n\n**تمرين**\nطبّق Scheduling ضمن مشروع صغير، ثم أضف اختباراً يثبت السلوك المتوقع.\n\n**معيار الإتقان**\nتستطيع شرح دور المكون، وتشغيل المثال، واختبار حالة ناجحة وأخرى غير ناجحة، وتوثيق طريقة التشغيل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "@RestController\nclass ExampleController {\n    @GetMapping(\"/health\")\n    fun health() = mapOf(\"status\" to \"ok\") // Scheduling\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "spring_l4_d4_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "spring_l4_d5",
+          "title": {
+            "en": "Actuator وHealth Checks",
+            "ar": "Actuator وHealth Checks"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Actuator وHealth Checks",
+                  "ar": "يتناول هذا الدرس **Actuator وHealth Checks** ضمن إطار Spring. يوضح دور المكوّن أو المكتبة في التطبيق، وكيفية استخدامها بطريقة منظمة وقابلة للاختبار.\n\n**أهداف التعلم**\n- فهم المصطلحات والوظائف الأساسية.\n- تطبيق مثال عملي صغير.\n- التحقق من النتائج ومعالجة الأخطاء.\n\n**خطوات التنفيذ**\n1. أنشئ مشروعاً تجريبياً بإصدارات متوافقة.\n2. افصل إعدادات البيئة عن منطق التطبيق.\n3. نفّذ المثال ثم اختبر حالات مختلفة.\n4. راجع السجلات والتحذيرات وأداء التطبيق.\n5. أضف اختباراً للحالة الأساسية وحالة الخطأ.\n\n**مثال تطبيقي**\n```\n@RestController\nclass ExampleController {\n    @GetMapping(\"/health\")\n    fun health() = mapOf(\"status\" to \"ok\") // Actuator وHealth Checks\n}\n```\n\n**ممارسات سليمة**\nاستخدم أقل صلاحية لازمة، وتحقق من البيانات قبل عرضها أو تخزينها، ولا تضع الأسرار في المستودع. افصل المكونات لتسهيل الاختبار والصيانة.\n\n**تمرين**\nطبّق Actuator وHealth Checks ضمن مشروع صغير، ثم أضف اختباراً يثبت السلوك المتوقع.\n\n**معيار الإتقان**\nتستطيع شرح دور المكون، وتشغيل المثال، واختبار حالة ناجحة وأخرى غير ناجحة، وتوثيق طريقة التشغيل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "@RestController\nclass ExampleController {\n    @GetMapping(\"/health\")\n    fun health() = mapOf(\"status\" to \"ok\") // Actuator وHealth Checks\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "spring_l4_d5_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "spring_l4_d6",
+          "title": {
+            "en": "اختبارات Spring Boot",
+            "ar": "اختبارات Spring Boot"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "اختبارات Spring Boot",
+                  "ar": "يتناول هذا الدرس **اختبارات Spring Boot** ضمن إطار Spring. يوضح دور المكوّن أو المكتبة في التطبيق، وكيفية استخدامها بطريقة منظمة وقابلة للاختبار.\n\n**أهداف التعلم**\n- فهم المصطلحات والوظائف الأساسية.\n- تطبيق مثال عملي صغير.\n- التحقق من النتائج ومعالجة الأخطاء.\n\n**خطوات التنفيذ**\n1. أنشئ مشروعاً تجريبياً بإصدارات متوافقة.\n2. افصل إعدادات البيئة عن منطق التطبيق.\n3. نفّذ المثال ثم اختبر حالات مختلفة.\n4. راجع السجلات والتحذيرات وأداء التطبيق.\n5. أضف اختباراً للحالة الأساسية وحالة الخطأ.\n\n**مثال تطبيقي**\n```\n@RestController\nclass ExampleController {\n    @GetMapping(\"/health\")\n    fun health() = mapOf(\"status\" to \"ok\") // اختبارات Spring Boot\n}\n```\n\n**ممارسات سليمة**\nاستخدم أقل صلاحية لازمة، وتحقق من البيانات قبل عرضها أو تخزينها، ولا تضع الأسرار في المستودع. افصل المكونات لتسهيل الاختبار والصيانة.\n\n**تمرين**\nطبّق اختبارات Spring Boot ضمن مشروع صغير، ثم أضف اختباراً يثبت السلوك المتوقع.\n\n**معيار الإتقان**\nتستطيع شرح دور المكون، وتشغيل المثال، واختبار حالة ناجحة وأخرى غير ناجحة، وتوثيق طريقة التشغيل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "@RestController\nclass ExampleController {\n    @GetMapping(\"/health\")\n    fun health() = mapOf(\"status\" to \"ok\") // اختبارات Spring Boot\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "spring_l4_d6_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "spring_l4_d7",
+          "title": {
+            "en": "اختبارات التكامل",
+            "ar": "اختبارات التكامل"
+          },
+          "order": 7000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "اختبارات التكامل",
+                  "ar": "يتناول هذا الدرس **اختبارات التكامل** ضمن إطار Spring. يوضح دور المكوّن أو المكتبة في التطبيق، وكيفية استخدامها بطريقة منظمة وقابلة للاختبار.\n\n**أهداف التعلم**\n- فهم المصطلحات والوظائف الأساسية.\n- تطبيق مثال عملي صغير.\n- التحقق من النتائج ومعالجة الأخطاء.\n\n**خطوات التنفيذ**\n1. أنشئ مشروعاً تجريبياً بإصدارات متوافقة.\n2. افصل إعدادات البيئة عن منطق التطبيق.\n3. نفّذ المثال ثم اختبر حالات مختلفة.\n4. راجع السجلات والتحذيرات وأداء التطبيق.\n5. أضف اختباراً للحالة الأساسية وحالة الخطأ.\n\n**مثال تطبيقي**\n```\n@RestController\nclass ExampleController {\n    @GetMapping(\"/health\")\n    fun health() = mapOf(\"status\" to \"ok\") // اختبارات التكامل\n}\n```\n\n**ممارسات سليمة**\nاستخدم أقل صلاحية لازمة، وتحقق من البيانات قبل عرضها أو تخزينها، ولا تضع الأسرار في المستودع. افصل المكونات لتسهيل الاختبار والصيانة.\n\n**تمرين**\nطبّق اختبارات التكامل ضمن مشروع صغير، ثم أضف اختباراً يثبت السلوك المتوقع.\n\n**معيار الإتقان**\nتستطيع شرح دور المكون، وتشغيل المثال، واختبار حالة ناجحة وأخرى غير ناجحة، وتوثيق طريقة التشغيل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "@RestController\nclass ExampleController {\n    @GetMapping(\"/health\")\n    fun health() = mapOf(\"status\" to \"ok\") // اختبارات التكامل\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "spring_l4_d7_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "spring_l4_d1_quiz",
+      "title": {
+        "en": "اختبار التطبيقات المتقدمة",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "spring_l4_d1_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تنفيذ التطبيقات المتقدمة؟",
+            "ar": "ما الممارسة الصحيحة عند تنفيذ التطبيقات المتقدمة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "spring_l4_d1"
+    },
+    {
+      "id": "spring_l4_d2_quiz",
+      "title": {
+        "en": "اختبار Profiles وConfiguration",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "spring_l4_d2_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تنفيذ Profiles وConfiguration؟",
+            "ar": "ما الممارسة الصحيحة عند تنفيذ Profiles وConfiguration؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "spring_l4_d2"
+    },
+    {
+      "id": "spring_l4_d3_quiz",
+      "title": {
+        "en": "اختبار Caching",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "spring_l4_d3_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تنفيذ Caching؟",
+            "ar": "ما الممارسة الصحيحة عند تنفيذ Caching؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "spring_l4_d3"
+    },
+    {
+      "id": "spring_l4_d4_quiz",
+      "title": {
+        "en": "اختبار Scheduling",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "spring_l4_d4_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تنفيذ Scheduling؟",
+            "ar": "ما الممارسة الصحيحة عند تنفيذ Scheduling؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "spring_l4_d4"
+    },
+    {
+      "id": "spring_l4_d5_quiz",
+      "title": {
+        "en": "اختبار Actuator وHealth Checks",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "spring_l4_d5_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تنفيذ Actuator وHealth Checks؟",
+            "ar": "ما الممارسة الصحيحة عند تنفيذ Actuator وHealth Checks؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "spring_l4_d5"
+    },
+    {
+      "id": "spring_l4_d6_quiz",
+      "title": {
+        "en": "اختبار اختبارات Spring Boot",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "spring_l4_d6_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تنفيذ اختبارات Spring Boot؟",
+            "ar": "ما الممارسة الصحيحة عند تنفيذ اختبارات Spring Boot؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "spring_l4_d6"
+    },
+    {
+      "id": "spring_l4_d7_quiz",
+      "title": {
+        "en": "اختبار اختبارات التكامل",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "spring_l4_d7_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تنفيذ اختبارات التكامل؟",
+            "ar": "ما الممارسة الصحيحة عند تنفيذ اختبارات التكامل؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "spring_l4_d7"
+    },
+    {
+      "id": "spring_exam_4",
+      "title": {
+        "en": "Final",
+        "ar": "الاختبار النهائي"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "spring_exam_4_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Spring Data JPA: ما الممارسة الصحيحة عند تنفيذ Spring Data JPA؟",
+            "ar": "Spring Data JPA: ما الممارسة الصحيحة عند تنفيذ Spring Data JPA؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        },
+        {
+          "id": "spring_exam_4_q2",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Entities وRepositories: ما الممارسة الصحيحة عند تنفيذ Entities وRepositories؟",
+            "ar": "Entities وRepositories: ما الممارسة الصحيحة عند تنفيذ Entities وRepositories؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        },
+        {
+          "id": "spring_exam_4_q3",
+          "type": "single_choice",
+          "prompt": {
+            "en": "العلاقات والمعاملات: ما الممارسة الصحيحة عند تنفيذ العلاقات والمعاملات؟",
+            "ar": "العلاقات والمعاملات: ما الممارسة الصحيحة عند تنفيذ العلاقات والمعاملات؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        },
+        {
+          "id": "spring_exam_4_q4",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Spring Security: ما الممارسة الصحيحة عند تنفيذ Spring Security؟",
+            "ar": "Spring Security: ما الممارسة الصحيحة عند تنفيذ Spring Security؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        },
+        {
+          "id": "spring_exam_4_q5",
+          "type": "single_choice",
+          "prompt": {
+            "en": "المصادقة والتفويض: ما الممارسة الصحيحة عند تنفيذ المصادقة والتفويض؟",
+            "ar": "المصادقة والتفويض: ما الممارسة الصحيحة عند تنفيذ المصادقة والتفويض؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        },
+        {
+          "id": "spring_exam_4_q6",
+          "type": "single_choice",
+          "prompt": {
+            "en": "إدارة كلمات المرور: ما الممارسة الصحيحة عند تنفيذ إدارة كلمات المرور؟",
+            "ar": "إدارة كلمات المرور: ما الممارسة الصحيحة عند تنفيذ إدارة كلمات المرور؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        },
+        {
+          "id": "spring_exam_4_q7",
+          "type": "single_choice",
+          "prompt": {
+            "en": "التطبيقات المتقدمة: ما الممارسة الصحيحة عند تنفيذ التطبيقات المتقدمة؟",
+            "ar": "التطبيقات المتقدمة: ما الممارسة الصحيحة عند تنفيذ التطبيقات المتقدمة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        },
+        {
+          "id": "spring_exam_4_q8",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Profiles وConfiguration: ما الممارسة الصحيحة عند تنفيذ Profiles وConfiguration؟",
+            "ar": "Profiles وConfiguration: ما الممارسة الصحيحة عند تنفيذ Profiles وConfiguration؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        },
+        {
+          "id": "spring_exam_4_q9",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Caching: ما الممارسة الصحيحة عند تنفيذ Caching؟",
+            "ar": "Caching: ما الممارسة الصحيحة عند تنفيذ Caching؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        },
+        {
+          "id": "spring_exam_4_q10",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Scheduling: ما الممارسة الصحيحة عند تنفيذ Scheduling؟",
+            "ar": "Scheduling: ما الممارسة الصحيحة عند تنفيذ Scheduling؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "spring_level_4"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/spring.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

@@ -1,3 +1,12 @@
+
+
+## Transfer-readiness snapshot — 2026-12-18
+
+- Current package path is `frontend/academiyat_app`; the repository-root `pubspec.yaml` describes a separate `turkishly` package and is not the MY ACADEMY Flutter app.
+- Source-tree inventory: 43 Dart screen source files and 60 Dart test files in the Flutter package. Counts do not establish complete role coverage or successful execution.
+- Web platform files are committed; Windows/Android/iOS platform folders are not committed in this snapshot and are generated during builds.
+- A transfer guide and source-snapshot PowerShell helper were added. The helper has not yet been executed on Windows.
+- Root legacy HTML and Firebase/Supabase-related assets remain separate from the current Flutter/.NET runtime; preserve pending explicit migration/removal review.
 ## Build-script and test-inventory audit — 2026-12-15
 
 - Corrected the README heading so its line breaks render as actual Markdown lines instead of literal backslash-n text.

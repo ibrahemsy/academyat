@@ -28,6 +28,39 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('opening a review dialog locks other review actions until it closes',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: CourseReviewQueuePage(loadQueue: () async => [
+        {
+          'id': 'flutter-01',
+          'academyId': 'tech',
+          'title': 'دورة Flutter',
+          'status': 'draft',
+          'reviewStatus': 'needs_review',
+        },
+      ]),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(FilledButton, 'اعتماد').first);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(tester.widget<OutlinedButton>(
+      find.widgetWithText(OutlinedButton, 'رفض'),
+    ).onPressed, isNull);
+    expect(tester.widget<IconButton>(find.byTooltip('تحديث')).onPressed, isNull);
+
+    await tester.tap(find.text('إلغاء'));
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<OutlinedButton>(
+      find.widgetWithText(OutlinedButton, 'رفض'),
+    ).onPressed, isNotNull);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('empty course review queue has a dedicated empty state',
       (tester) async {
     await tester.pumpWidget(MaterialApp(

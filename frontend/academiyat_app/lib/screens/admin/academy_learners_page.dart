@@ -133,6 +133,15 @@ class _AcademyLearnersPageState extends State<AcademyLearnersPage> {
     }
   }
 
+  num? _numberValue(dynamic value) {
+    final parsed = value is num
+        ? value
+        : value is String
+            ? num.tryParse(value.trim())
+            : null;
+    return parsed != null && parsed.isFinite ? parsed : null;
+  }
+
   String _date(dynamic value) {
     final parsed = DateTime.tryParse(value?.toString() ?? '');
     if (parsed == null) return '—';
@@ -229,7 +238,7 @@ class _AcademyLearnersPageState extends State<AcademyLearnersPage> {
                         const Card(child: Padding(padding: EdgeInsets.all(20), child: Text('لا توجد نتائج مطابقة للبحث أو حالة التسجيل.'))),
                       for (final learner in _visibleLearners)
                         Card(child: ExpansionTile(
-                          leading: CircleAvatar(child: Text(((learner['averageProgressPercent'] as num?) ?? 0).round().toString() + '%')),
+                          leading: CircleAvatar(child: Text((_numberValue(learner['averageProgressPercent']) ?? 0).round().clamp(0, 100).toString() + '%')),
                           title: Text((learner['email'] ?? learner['studentId'] ?? 'طالب').toString()),
                           subtitle: Text('الدروس: ' + (learner['completedLessons'] ?? 0).toString() + '/' +
                               (learner['trackedLessons'] ?? 0).toString() + ' • ' +
@@ -239,7 +248,7 @@ class _AcademyLearnersPageState extends State<AcademyLearnersPage> {
                             ListTile(title: const Text('تاريخ التسجيل'), trailing: Text(_date(learner['enrolledAt']))),
                             ListTile(title: const Text('آخر نشاط'), trailing: Text(_date(learner['lastActivityAt']))),
                             ListTile(title: const Text('محاولات الاختبارات'), trailing: Text((learner['assessmentAttempts'] ?? 0).toString())),
-                            ListTile(title: const Text('متوسط نتائج الاختبارات'), trailing: Text(learner['averageAssessmentScore'] == null ? '—' : learner['averageAssessmentScore'].toString() + '%')),
+                            ListTile(title: const Text('متوسط نتائج الاختبارات'), trailing: Text(_numberValue(learner['averageAssessmentScore'])?.toString() == null ? '—' : _numberValue(learner['averageAssessmentScore']).toString() + '%')),
                             ListTile(title: const Text('الشهادة'), trailing: Text(learner['hasIssuedCertificate'] == true ? 'صادرة' : 'غير صادرة')),
                           ],
                         )),

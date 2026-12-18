@@ -45,13 +45,22 @@ class _CreatorFinancePageState extends State<CreatorFinancePage> {
     return amount.toString() + ' ' + (currency?.toString() ?? '') + ' (وحدة صغرى)';
   }
 
+  String? _normalizedCurrencyCode(dynamic value) {
+    final currency = value?.toString().trim().toUpperCase() ?? '';
+    return RegExp(r'^[A-Z]{3}$').hasMatch(currency) ? currency : null;
+  }
+
   Future<void> _requestPayout(Map<String, dynamic> data) async {
     final balances = (data['balances'] as List? ?? const []).whereType<Map>()
         .map((item) => Map<String, dynamic>.from(item))
         .where((item) => item['status'] == 'available')
         .toList();
-    final currencies = balances.map((item) => item['currencyCode']?.toString() ?? '')
-        .where((value) => value.isNotEmpty).toSet().toList();
+    final currencies = balances
+        .map((item) => _normalizedCurrencyCode(item['currencyCode']))
+        .whereType<String>()
+        .toSet()
+        .toList()
+      ..sort();
     if (currencies.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('لا يوجد رصيد متاح للسحب حالياً.')),
@@ -212,6 +221,10 @@ class _CreatorFinancePageState extends State<CreatorFinancePage> {
             final balances = (data['balances'] as List? ?? const []).whereType<Map>().toList();
             final commissions = (data['recentCommissions'] as List? ?? const []).whereType<Map>().toList();
             final payouts = (data['payoutRequests'] as List? ?? const []).whereType<Map>().toList();
+            final hasWithdrawableBalance = balances.any((item) {
+              return item['status'] == 'available' &&
+                  _normalizedCurrencyCode(item['currencyCode']) != null;
+            });
             return ListView(padding: const EdgeInsets.all(16), children: [
               Text('ملخص العمولات حسب العملة والحالة', style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 8),
@@ -230,11 +243,18 @@ class _CreatorFinancePageState extends State<CreatorFinancePage> {
               Align(
                 alignment: Alignment.centerLeft,
                 child: FilledButton.icon(
-                  onPressed: _busy ? null : () => _requestPayout(data),
+                  onPressed: _busy || !hasWithdrawableBalance
+                      ? null
+                      : () => _requestPayout(data),
                   icon: const Icon(Icons.payments_outlined),
                   label: const Text('طلب سحب الأرباح'),
                 ),
               ),
+              if (!hasWithdrawableBalance)
+                const Padding(
+                  padding: EdgeInsets.only(top: 8),
+                  child: Text('لا يوجد رصيد متاح للسحب حالياً. يظهر طلب السحب عند توفر رصيد متاح بعملة صالحة.'),
+                ),
               const Divider(height: 32),
               Text('آخر قيود العمولات', style: Theme.of(context).textTheme.titleLarge),
               if (commissions.isEmpty) const Padding(padding: EdgeInsets.all(12), child: Text('لا توجد قيود عمولات.')),

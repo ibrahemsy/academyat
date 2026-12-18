@@ -48,6 +48,24 @@ class _AdminReportsPageState extends State<AdminReportsPage> {
     return (title ?? course['id'] ?? 'دورة').toString();
   }
 
+  String _courseSearchText(
+    Map<String, dynamic> course,
+    Map<String, String> academiesById,
+  ) {
+    final title = course['title'];
+    final titleValues = title is Map
+        ? title.values.map((value) => value?.toString() ?? '')
+        : [title?.toString() ?? ''];
+    final academyId = course['academyId']?.toString() ?? '';
+    final searchable = [
+      ...titleValues,
+      course['id']?.toString() ?? '',
+      academyId,
+      academiesById[academyId] ?? '',
+    ];
+    return searchable.join(' ').toLowerCase();
+  }
+
   String _academyTitle(
     Map<String, dynamic> course,
     Map<String, String> academiesById,
@@ -107,16 +125,18 @@ class _AdminReportsPageState extends State<AdminReportsPage> {
             final academiesById = {
               for (final academy in catalogue.academies) academy.id: academy.arabicTitle,
             };
+            final academySearchById = {
+              for (final academy in catalogue.academies)
+                academy.id: academy.title.values
+                    .map((value) => value?.toString() ?? '')
+                    .where((value) => value.isNotEmpty)
+                    .join(' '),
+            };
             final normalizedQuery = _query.trim().toLowerCase();
             final courses = catalogue.courses.where((course) {
               if (normalizedQuery.isEmpty) return true;
-              final title = _courseTitle(course).toLowerCase();
-              final id = (course['id'] ?? '').toString().toLowerCase();
-              final academy = (academiesById[course['academyId']?.toString()] ?? '')
-                  .toLowerCase();
-              return title.contains(normalizedQuery) ||
-                  id.contains(normalizedQuery) ||
-                  academy.contains(normalizedQuery);
+              return _courseSearchText(course, academySearchById)
+                  .contains(normalizedQuery);
             }).toList();
 
             final stageCounts = <String, int>{};

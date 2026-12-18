@@ -1,0 +1,698 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "nodejs_level_5",
+  "courseId": "nodejs",
+  "title": {
+    "en": "Professional",
+    "ar": "احترافي"
+  },
+  "description": {
+    "en": "مشروع متكامل",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "nodejs_level_5-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "nodejs_l5_d1",
+          "title": {
+            "en": "الإنتاج والأمان",
+            "ar": "الإنتاج والأمان"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الإنتاج والأمان",
+                  "ar": "يقدم هذا الدرس **الإنتاج والأمان** ضمن بيئة Node.js. افهم دور المكون في بنية التطبيق، وحدد علاقته بطبقات البيانات والمنطق وواجهة الاتصال.\n\n**المخرجات التعليمية**\n- شرح المفاهيم والمصطلحات المرتبطة بالموضوع.\n- تطبيق مثال عملي صغير وفهم تدفق التنفيذ.\n- التحقق من المدخلات ومعالجة الأخطاء المتوقعة.\n\n**خطوات التطبيق**\n1. جهّز مشروعاً تجريبياً مع تثبيت الإصدارات المتوافقة.\n2. افصل منطق المثال عن الإعدادات والبيانات الحساسة.\n3. نفّذ المثال الوارد ثم اختبر حالة نجاح وحالة فشل.\n4. راجع السجلات ورسائل الخطأ وتأكد من عدم تسريب معلومات حساسة.\n5. أضف اختباراً آلياً للحالة الأساسية.\n\n**مثال**\n```\nimport { createServer } from 'node:http';\n\nconst server = createServer((req, res) => {\n  // الإنتاج والأمان\n  res.writeHead(200, { 'content-type': 'application/json' });\n  res.end(JSON.stringify({ ok: true }));\n});\nserver.listen(3000);\n```\n\n**اعتبارات الجودة والأمان**\nتحقق من المدخلات، واستخدم أقل صلاحية لازمة، ولا تضع كلمات المرور أو مفاتيح الخدمات في الشيفرة. افصل إعدادات التطوير عن الإنتاج، وحدّث الاعتماديات بعد مراجعة التغييرات.\n\n**تمرين**\nوسّع المثال ليعالج مدخلاً غير صالح، واكتب اختباراً يثبت أن التطبيق يعيد استجابة مناسبة دون كشف تفاصيل داخلية.\n\n**معيار الإتقان**\nتستطيع شرح دور المكون، وتنفيذ المثال، واختبار حالات الخطأ، وتوثيق كيفية تشغيله."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "import { createServer } from 'node:http';\n\nconst server = createServer((req, res) => {\n  // الإنتاج والأمان\n  res.writeHead(200, { 'content-type': 'application/json' });\n  res.end(JSON.stringify({ ok: true }));\n});\nserver.listen(3000);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "nodejs_l5_d1_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "nodejs_l5_d2",
+          "title": {
+            "en": "إدارة الأسرار",
+            "ar": "إدارة الأسرار"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "إدارة الأسرار",
+                  "ar": "يقدم هذا الدرس **إدارة الأسرار** ضمن بيئة Node.js. افهم دور المكون في بنية التطبيق، وحدد علاقته بطبقات البيانات والمنطق وواجهة الاتصال.\n\n**المخرجات التعليمية**\n- شرح المفاهيم والمصطلحات المرتبطة بالموضوع.\n- تطبيق مثال عملي صغير وفهم تدفق التنفيذ.\n- التحقق من المدخلات ومعالجة الأخطاء المتوقعة.\n\n**خطوات التطبيق**\n1. جهّز مشروعاً تجريبياً مع تثبيت الإصدارات المتوافقة.\n2. افصل منطق المثال عن الإعدادات والبيانات الحساسة.\n3. نفّذ المثال الوارد ثم اختبر حالة نجاح وحالة فشل.\n4. راجع السجلات ورسائل الخطأ وتأكد من عدم تسريب معلومات حساسة.\n5. أضف اختباراً آلياً للحالة الأساسية.\n\n**مثال**\n```\nimport { createServer } from 'node:http';\n\nconst server = createServer((req, res) => {\n  // إدارة الأسرار\n  res.writeHead(200, { 'content-type': 'application/json' });\n  res.end(JSON.stringify({ ok: true }));\n});\nserver.listen(3000);\n```\n\n**اعتبارات الجودة والأمان**\nتحقق من المدخلات، واستخدم أقل صلاحية لازمة، ولا تضع كلمات المرور أو مفاتيح الخدمات في الشيفرة. افصل إعدادات التطوير عن الإنتاج، وحدّث الاعتماديات بعد مراجعة التغييرات.\n\n**تمرين**\nوسّع المثال ليعالج مدخلاً غير صالح، واكتب اختباراً يثبت أن التطبيق يعيد استجابة مناسبة دون كشف تفاصيل داخلية.\n\n**معيار الإتقان**\nتستطيع شرح دور المكون، وتنفيذ المثال، واختبار حالات الخطأ، وتوثيق كيفية تشغيله."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "import { createServer } from 'node:http';\n\nconst server = createServer((req, res) => {\n  // إدارة الأسرار\n  res.writeHead(200, { 'content-type': 'application/json' });\n  res.end(JSON.stringify({ ok: true }));\n});\nserver.listen(3000);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "nodejs_l5_d2_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "nodejs_l5_d3",
+          "title": {
+            "en": "حماية واجهات API",
+            "ar": "حماية واجهات API"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "حماية واجهات API",
+                  "ar": "يقدم هذا الدرس **حماية واجهات API** ضمن بيئة Node.js. افهم دور المكون في بنية التطبيق، وحدد علاقته بطبقات البيانات والمنطق وواجهة الاتصال.\n\n**المخرجات التعليمية**\n- شرح المفاهيم والمصطلحات المرتبطة بالموضوع.\n- تطبيق مثال عملي صغير وفهم تدفق التنفيذ.\n- التحقق من المدخلات ومعالجة الأخطاء المتوقعة.\n\n**خطوات التطبيق**\n1. جهّز مشروعاً تجريبياً مع تثبيت الإصدارات المتوافقة.\n2. افصل منطق المثال عن الإعدادات والبيانات الحساسة.\n3. نفّذ المثال الوارد ثم اختبر حالة نجاح وحالة فشل.\n4. راجع السجلات ورسائل الخطأ وتأكد من عدم تسريب معلومات حساسة.\n5. أضف اختباراً آلياً للحالة الأساسية.\n\n**مثال**\n```\nimport { createServer } from 'node:http';\n\nconst server = createServer((req, res) => {\n  // حماية واجهات API\n  res.writeHead(200, { 'content-type': 'application/json' });\n  res.end(JSON.stringify({ ok: true }));\n});\nserver.listen(3000);\n```\n\n**اعتبارات الجودة والأمان**\nتحقق من المدخلات، واستخدم أقل صلاحية لازمة، ولا تضع كلمات المرور أو مفاتيح الخدمات في الشيفرة. افصل إعدادات التطوير عن الإنتاج، وحدّث الاعتماديات بعد مراجعة التغييرات.\n\n**تمرين**\nوسّع المثال ليعالج مدخلاً غير صالح، واكتب اختباراً يثبت أن التطبيق يعيد استجابة مناسبة دون كشف تفاصيل داخلية.\n\n**معيار الإتقان**\nتستطيع شرح دور المكون، وتنفيذ المثال، واختبار حالات الخطأ، وتوثيق كيفية تشغيله."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "import { createServer } from 'node:http';\n\nconst server = createServer((req, res) => {\n  // حماية واجهات API\n  res.writeHead(200, { 'content-type': 'application/json' });\n  res.end(JSON.stringify({ ok: true }));\n});\nserver.listen(3000);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "nodejs_l5_d3_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "nodejs_l5_d4",
+          "title": {
+            "en": "تحديد معدل الطلبات",
+            "ar": "تحديد معدل الطلبات"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تحديد معدل الطلبات",
+                  "ar": "يقدم هذا الدرس **تحديد معدل الطلبات** ضمن بيئة Node.js. افهم دور المكون في بنية التطبيق، وحدد علاقته بطبقات البيانات والمنطق وواجهة الاتصال.\n\n**المخرجات التعليمية**\n- شرح المفاهيم والمصطلحات المرتبطة بالموضوع.\n- تطبيق مثال عملي صغير وفهم تدفق التنفيذ.\n- التحقق من المدخلات ومعالجة الأخطاء المتوقعة.\n\n**خطوات التطبيق**\n1. جهّز مشروعاً تجريبياً مع تثبيت الإصدارات المتوافقة.\n2. افصل منطق المثال عن الإعدادات والبيانات الحساسة.\n3. نفّذ المثال الوارد ثم اختبر حالة نجاح وحالة فشل.\n4. راجع السجلات ورسائل الخطأ وتأكد من عدم تسريب معلومات حساسة.\n5. أضف اختباراً آلياً للحالة الأساسية.\n\n**مثال**\n```\nimport { createServer } from 'node:http';\n\nconst server = createServer((req, res) => {\n  // تحديد معدل الطلبات\n  res.writeHead(200, { 'content-type': 'application/json' });\n  res.end(JSON.stringify({ ok: true }));\n});\nserver.listen(3000);\n```\n\n**اعتبارات الجودة والأمان**\nتحقق من المدخلات، واستخدم أقل صلاحية لازمة، ولا تضع كلمات المرور أو مفاتيح الخدمات في الشيفرة. افصل إعدادات التطوير عن الإنتاج، وحدّث الاعتماديات بعد مراجعة التغييرات.\n\n**تمرين**\nوسّع المثال ليعالج مدخلاً غير صالح، واكتب اختباراً يثبت أن التطبيق يعيد استجابة مناسبة دون كشف تفاصيل داخلية.\n\n**معيار الإتقان**\nتستطيع شرح دور المكون، وتنفيذ المثال، واختبار حالات الخطأ، وتوثيق كيفية تشغيله."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "import { createServer } from 'node:http';\n\nconst server = createServer((req, res) => {\n  // تحديد معدل الطلبات\n  res.writeHead(200, { 'content-type': 'application/json' });\n  res.end(JSON.stringify({ ok: true }));\n});\nserver.listen(3000);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "nodejs_l5_d4_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "nodejs_l5_d5",
+          "title": {
+            "en": "إدارة الاعتماديات والتدقيق",
+            "ar": "إدارة الاعتماديات والتدقيق"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "إدارة الاعتماديات والتدقيق",
+                  "ar": "يقدم هذا الدرس **إدارة الاعتماديات والتدقيق** ضمن بيئة Node.js. افهم دور المكون في بنية التطبيق، وحدد علاقته بطبقات البيانات والمنطق وواجهة الاتصال.\n\n**المخرجات التعليمية**\n- شرح المفاهيم والمصطلحات المرتبطة بالموضوع.\n- تطبيق مثال عملي صغير وفهم تدفق التنفيذ.\n- التحقق من المدخلات ومعالجة الأخطاء المتوقعة.\n\n**خطوات التطبيق**\n1. جهّز مشروعاً تجريبياً مع تثبيت الإصدارات المتوافقة.\n2. افصل منطق المثال عن الإعدادات والبيانات الحساسة.\n3. نفّذ المثال الوارد ثم اختبر حالة نجاح وحالة فشل.\n4. راجع السجلات ورسائل الخطأ وتأكد من عدم تسريب معلومات حساسة.\n5. أضف اختباراً آلياً للحالة الأساسية.\n\n**مثال**\n```\nimport { createServer } from 'node:http';\n\nconst server = createServer((req, res) => {\n  // إدارة الاعتماديات والتدقيق\n  res.writeHead(200, { 'content-type': 'application/json' });\n  res.end(JSON.stringify({ ok: true }));\n});\nserver.listen(3000);\n```\n\n**اعتبارات الجودة والأمان**\nتحقق من المدخلات، واستخدم أقل صلاحية لازمة، ولا تضع كلمات المرور أو مفاتيح الخدمات في الشيفرة. افصل إعدادات التطوير عن الإنتاج، وحدّث الاعتماديات بعد مراجعة التغييرات.\n\n**تمرين**\nوسّع المثال ليعالج مدخلاً غير صالح، واكتب اختباراً يثبت أن التطبيق يعيد استجابة مناسبة دون كشف تفاصيل داخلية.\n\n**معيار الإتقان**\nتستطيع شرح دور المكون، وتنفيذ المثال، واختبار حالات الخطأ، وتوثيق كيفية تشغيله."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "import { createServer } from 'node:http';\n\nconst server = createServer((req, res) => {\n  // إدارة الاعتماديات والتدقيق\n  res.writeHead(200, { 'content-type': 'application/json' });\n  res.end(JSON.stringify({ ok: true }));\n});\nserver.listen(3000);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "nodejs_l5_d5_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "nodejs_l5_d6",
+          "title": {
+            "en": "الأداء والمراقبة",
+            "ar": "الأداء والمراقبة"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الأداء والمراقبة",
+                  "ar": "يقدم هذا الدرس **الأداء والمراقبة** ضمن بيئة Node.js. افهم دور المكون في بنية التطبيق، وحدد علاقته بطبقات البيانات والمنطق وواجهة الاتصال.\n\n**المخرجات التعليمية**\n- شرح المفاهيم والمصطلحات المرتبطة بالموضوع.\n- تطبيق مثال عملي صغير وفهم تدفق التنفيذ.\n- التحقق من المدخلات ومعالجة الأخطاء المتوقعة.\n\n**خطوات التطبيق**\n1. جهّز مشروعاً تجريبياً مع تثبيت الإصدارات المتوافقة.\n2. افصل منطق المثال عن الإعدادات والبيانات الحساسة.\n3. نفّذ المثال الوارد ثم اختبر حالة نجاح وحالة فشل.\n4. راجع السجلات ورسائل الخطأ وتأكد من عدم تسريب معلومات حساسة.\n5. أضف اختباراً آلياً للحالة الأساسية.\n\n**مثال**\n```\nimport { createServer } from 'node:http';\n\nconst server = createServer((req, res) => {\n  // الأداء والمراقبة\n  res.writeHead(200, { 'content-type': 'application/json' });\n  res.end(JSON.stringify({ ok: true }));\n});\nserver.listen(3000);\n```\n\n**اعتبارات الجودة والأمان**\nتحقق من المدخلات، واستخدم أقل صلاحية لازمة، ولا تضع كلمات المرور أو مفاتيح الخدمات في الشيفرة. افصل إعدادات التطوير عن الإنتاج، وحدّث الاعتماديات بعد مراجعة التغييرات.\n\n**تمرين**\nوسّع المثال ليعالج مدخلاً غير صالح، واكتب اختباراً يثبت أن التطبيق يعيد استجابة مناسبة دون كشف تفاصيل داخلية.\n\n**معيار الإتقان**\nتستطيع شرح دور المكون، وتنفيذ المثال، واختبار حالات الخطأ، وتوثيق كيفية تشغيله."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "import { createServer } from 'node:http';\n\nconst server = createServer((req, res) => {\n  // الأداء والمراقبة\n  res.writeHead(200, { 'content-type': 'application/json' });\n  res.end(JSON.stringify({ ok: true }));\n});\nserver.listen(3000);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "nodejs_l5_d6_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "nodejs_l5_d7",
+          "title": {
+            "en": "مشروع API متكامل",
+            "ar": "مشروع API متكامل"
+          },
+          "order": 7000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "مشروع API متكامل",
+                  "ar": "يقدم هذا الدرس **مشروع API متكامل** ضمن بيئة Node.js. افهم دور المكون في بنية التطبيق، وحدد علاقته بطبقات البيانات والمنطق وواجهة الاتصال.\n\n**المخرجات التعليمية**\n- شرح المفاهيم والمصطلحات المرتبطة بالموضوع.\n- تطبيق مثال عملي صغير وفهم تدفق التنفيذ.\n- التحقق من المدخلات ومعالجة الأخطاء المتوقعة.\n\n**خطوات التطبيق**\n1. جهّز مشروعاً تجريبياً مع تثبيت الإصدارات المتوافقة.\n2. افصل منطق المثال عن الإعدادات والبيانات الحساسة.\n3. نفّذ المثال الوارد ثم اختبر حالة نجاح وحالة فشل.\n4. راجع السجلات ورسائل الخطأ وتأكد من عدم تسريب معلومات حساسة.\n5. أضف اختباراً آلياً للحالة الأساسية.\n\n**مثال**\n```\nimport { createServer } from 'node:http';\n\nconst server = createServer((req, res) => {\n  // مشروع API متكامل\n  res.writeHead(200, { 'content-type': 'application/json' });\n  res.end(JSON.stringify({ ok: true }));\n});\nserver.listen(3000);\n```\n\n**اعتبارات الجودة والأمان**\nتحقق من المدخلات، واستخدم أقل صلاحية لازمة، ولا تضع كلمات المرور أو مفاتيح الخدمات في الشيفرة. افصل إعدادات التطوير عن الإنتاج، وحدّث الاعتماديات بعد مراجعة التغييرات.\n\n**تمرين**\nوسّع المثال ليعالج مدخلاً غير صالح، واكتب اختباراً يثبت أن التطبيق يعيد استجابة مناسبة دون كشف تفاصيل داخلية.\n\n**معيار الإتقان**\nتستطيع شرح دور المكون، وتنفيذ المثال، واختبار حالات الخطأ، وتوثيق كيفية تشغيله."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "import { createServer } from 'node:http';\n\nconst server = createServer((req, res) => {\n  // مشروع API متكامل\n  res.writeHead(200, { 'content-type': 'application/json' });\n  res.end(JSON.stringify({ ok: true }));\n});\nserver.listen(3000);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "nodejs_l5_d7_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "nodejs_l5_d1_quiz",
+      "title": {
+        "en": "اختبار الإنتاج والأمان",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "nodejs_l5_d1_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الأفضل عند تنفيذ الإنتاج والأمان؟",
+            "ar": "ما الممارسة الأفضل عند تنفيذ الإنتاج والأمان؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من المدخلات واختبار الأخطاء",
+                "ar": "فصل المسؤوليات والتحقق من المدخلات واختبار الأخطاء"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل الشيفرة",
+                "ar": "تضمين الأسرار داخل الشيفرة"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل السجلات والاختبارات",
+                "ar": "تجاهل السجلات والاختبارات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار يحسن الموثوقية والأمان.",
+            "ar": "الفصل والتحقق والاختبار يحسن الموثوقية والأمان."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "nodejs_l5_d1"
+    },
+    {
+      "id": "nodejs_l5_d2_quiz",
+      "title": {
+        "en": "اختبار إدارة الأسرار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "nodejs_l5_d2_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الأفضل عند تنفيذ إدارة الأسرار؟",
+            "ar": "ما الممارسة الأفضل عند تنفيذ إدارة الأسرار؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من المدخلات واختبار الأخطاء",
+                "ar": "فصل المسؤوليات والتحقق من المدخلات واختبار الأخطاء"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل الشيفرة",
+                "ar": "تضمين الأسرار داخل الشيفرة"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل السجلات والاختبارات",
+                "ar": "تجاهل السجلات والاختبارات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار يحسن الموثوقية والأمان.",
+            "ar": "الفصل والتحقق والاختبار يحسن الموثوقية والأمان."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "nodejs_l5_d2"
+    },
+    {
+      "id": "nodejs_l5_d3_quiz",
+      "title": {
+        "en": "اختبار حماية واجهات API",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "nodejs_l5_d3_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الأفضل عند تنفيذ حماية واجهات API؟",
+            "ar": "ما الممارسة الأفضل عند تنفيذ حماية واجهات API؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من المدخلات واختبار الأخطاء",
+                "ar": "فصل المسؤوليات والتحقق من المدخلات واختبار الأخطاء"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل الشيفرة",
+                "ar": "تضمين الأسرار داخل الشيفرة"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل السجلات والاختبارات",
+                "ar": "تجاهل السجلات والاختبارات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار يحسن الموثوقية والأمان.",
+            "ar": "الفصل والتحقق والاختبار يحسن الموثوقية والأمان."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "nodejs_l5_d3"
+    },
+    {
+      "id": "nodejs_l5_d4_quiz",
+      "title": {
+        "en": "اختبار تحديد معدل الطلبات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "nodejs_l5_d4_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الأفضل عند تنفيذ تحديد معدل الطلبات؟",
+            "ar": "ما الممارسة الأفضل عند تنفيذ تحديد معدل الطلبات؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من المدخلات واختبار الأخطاء",
+                "ar": "فصل المسؤوليات والتحقق من المدخلات واختبار الأخطاء"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل الشيفرة",
+                "ar": "تضمين الأسرار داخل الشيفرة"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل السجلات والاختبارات",
+                "ar": "تجاهل السجلات والاختبارات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار يحسن الموثوقية والأمان.",
+            "ar": "الفصل والتحقق والاختبار يحسن الموثوقية والأمان."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "nodejs_l5_d4"
+    },
+    {
+      "id": "nodejs_l5_d5_quiz",
+      "title": {
+        "en": "اختبار إدارة الاعتماديات والتدقيق",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "nodejs_l5_d5_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الأفضل عند تنفيذ إدارة الاعتماديات والتدقيق؟",
+            "ar": "ما الممارسة الأفضل عند تنفيذ إدارة الاعتماديات والتدقيق؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من المدخلات واختبار الأخطاء",
+                "ar": "فصل المسؤوليات والتحقق من المدخلات واختبار الأخطاء"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل الشيفرة",
+                "ar": "تضمين الأسرار داخل الشيفرة"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل السجلات والاختبارات",
+                "ar": "تجاهل السجلات والاختبارات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار يحسن الموثوقية والأمان.",
+            "ar": "الفصل والتحقق والاختبار يحسن الموثوقية والأمان."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "nodejs_l5_d5"
+    },
+    {
+      "id": "nodejs_l5_d6_quiz",
+      "title": {
+        "en": "اختبار الأداء والمراقبة",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "nodejs_l5_d6_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الأفضل عند تنفيذ الأداء والمراقبة؟",
+            "ar": "ما الممارسة الأفضل عند تنفيذ الأداء والمراقبة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من المدخلات واختبار الأخطاء",
+                "ar": "فصل المسؤوليات والتحقق من المدخلات واختبار الأخطاء"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل الشيفرة",
+                "ar": "تضمين الأسرار داخل الشيفرة"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل السجلات والاختبارات",
+                "ar": "تجاهل السجلات والاختبارات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار يحسن الموثوقية والأمان.",
+            "ar": "الفصل والتحقق والاختبار يحسن الموثوقية والأمان."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "nodejs_l5_d6"
+    },
+    {
+      "id": "nodejs_l5_d7_quiz",
+      "title": {
+        "en": "اختبار مشروع API متكامل",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "nodejs_l5_d7_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الأفضل عند تنفيذ مشروع API متكامل؟",
+            "ar": "ما الممارسة الأفضل عند تنفيذ مشروع API متكامل؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من المدخلات واختبار الأخطاء",
+                "ar": "فصل المسؤوليات والتحقق من المدخلات واختبار الأخطاء"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل الشيفرة",
+                "ar": "تضمين الأسرار داخل الشيفرة"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل السجلات والاختبارات",
+                "ar": "تجاهل السجلات والاختبارات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار يحسن الموثوقية والأمان.",
+            "ar": "الفصل والتحقق والاختبار يحسن الموثوقية والأمان."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "nodejs_l5_d7"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/nodejs.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

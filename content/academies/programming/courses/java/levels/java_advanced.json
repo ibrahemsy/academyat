@@ -1,0 +1,644 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "java_advanced",
+  "courseId": "java",
+  "title": {
+    "en": "Advanced",
+    "ar": "متقدم"
+  },
+  "description": {
+    "en": "Generics",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "java_advanced-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "java_a1",
+          "title": {
+            "en": "Generics",
+            "ar": "Generics"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Generics",
+                  "ar": "تسمح Generics بكتابة أصناف ودوال تعمل مع أنواع مختلفة مع الحفاظ على فحص الأنواع وقت الترجمة. استخدم List<String> بدلاً من قائمة خام حتى يمنع المترجم إدخال نوع غير متوقع. يمكن تعريف type parameters في الصنف أو الدالة، واستخدام bounds لتقييد الأنواع المقبولة.\n\nلا تستخدم raw types في الشيفرة الجديدة لأنها تفقد جزءاً من الأمان وتؤدي إلى تحذيرات أو أخطاء تحويل وقت التشغيل. افهم wildcards مثل ? extends و? super عند تصميم واجهات تقرأ أو تكتب أنواعاً فرعية."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "List<String> names = new ArrayList<>();\nnames.add(\"Sara\");"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "qjv_a1"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_advanced_lambdas",
+          "title": {
+            "en": "التعبيرات Lambda",
+            "ar": "التعبيرات Lambda"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "التعبيرات Lambda",
+                  "ar": "تسمح Lambda بتمرير سلوك كقيمة، وتستخدم غالباً مع الواجهات الوظيفية مثل Predicate وFunction وConsumer. اختصر الشيفرة عندما تكون الدالة صغيرة وواضحة، لكن لا تضع منطقاً طويلاً داخل تعبير lambda يصعب قراءته.\n\nافهم أن المتغير المحلي المستخدم داخل lambda يجب أن يكون final أو effectively final. استخدم method references عندما تجعل التعبير أقصر وأكثر وضوحاً، مثل String::trim."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "Predicate<String> nonEmpty = text -> !text.isBlank();"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_java_advanced_lambdas"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_advanced_streams",
+          "title": {
+            "en": "عمليات Stream",
+            "ar": "عمليات Stream"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "عمليات Stream",
+                  "ar": "تتكون Stream pipeline من مصدر وعمليات وسيطة وعملية نهائية. من العمليات الوسيطة filter وmap وdistinct وsorted، ومن النهائية collect وcount وforEach. لا تعيد Stream استخدامه بعد تنفيذ العملية النهائية، فهو مصمم للاستهلاك مرة واحدة.\n\nتجنب تغيير الحالة الخارجية داخل pipeline، لأن ذلك قد ينتج أخطاء خاصة مع التنفيذ المتوازي. استخدم Collectors لتجميع النتائج إلى List أو Map، وراعِ null والقيم المكررة عند التجميع."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "List<String> names = users.stream()\n  .map(User::getName)\n  .filter(Objects::nonNull)\n  .toList();"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_java_advanced_streams"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_advanced_concurrency",
+          "title": {
+            "en": "أساسيات التزامن",
+            "ar": "أساسيات التزامن"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "أساسيات التزامن",
+                  "ar": "تسمح Threads بتنفيذ مهام متزامنة، لكنها تتطلب حماية الحالة المشتركة. قد تظهر race conditions عندما تقرأ عدة خيوط وتكتب القيمة نفسها دون تنسيق. استخدم ExecutorService لإدارة مجموعة خيوط بدلاً من إنشاء Thread لكل مهمة، واستعمل أدوات التزامن المناسبة مثل synchronized أو Locks أو Atomic types.\n\nلا تستخدم parallelism دون قياس، ولا تنتظر مهمة داخل خيط يحتجز قفلاً تحتاجه المهمة نفسها. اختبر الإغلاق السليم للمنفذ وإلغاء المهام ومعالجة الاستثناءات."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "ExecutorService pool = Executors.newFixedThreadPool(4);\npool.submit(() -> process());\npool.shutdown();"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_java_advanced_concurrency"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_advanced_testing",
+          "title": {
+            "en": "اختبارات JUnit",
+            "ar": "اختبارات JUnit"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "اختبارات JUnit",
+                  "ar": "تستخدم JUnit لكتابة اختبارات آلية تتحقق من سلوك الأصناف والدوال. عزل الاختبار يجعل الفشل مرتبطاً بالجزء الجاري فحصه، بينما تساعد assertions على مقارنة النتيجة الفعلية والمتوقعة. اكتب أسماء اختبارات تصف السيناريو والنتيجة، ولا تعتمد على قاعدة بيانات أو شبكة حقيقية في اختبار وحدة بسيط.\n\nاختبر الحالات الطبيعية والحدية والأخطاء، واستخدم test doubles عندما تحتاج استبدال خدمة خارجية. اجعل الاختبارات قابلة للتكرار ولا تعتمد على ترتيب التنفيذ أو الوقت الحالي دون تثبيت القيم."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "@Test\nvoid addsNumbers() {\n  assertEquals(5, Calculator.add(2, 3));\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_java_advanced_testing"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_advanced_annotations",
+          "title": {
+            "en": "التعليقات التوضيحية Annotations",
+            "ar": "التعليقات التوضيحية Annotations"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "التعليقات التوضيحية Annotations",
+                  "ar": "تضيف Annotations بيانات وصفية إلى الأصناف والدوال والحقول، ويمكن للمترجم أو أدوات التشغيل أو أطر العمل قراءتها. من أمثلتها Override وDeprecated وTest. لا تنفذ annotation السلوك وحدها؛ بل تعتمد فائدتها على الأداة أو الإطار الذي يفسرها.\n\nاستخدم التعليقات التوضيحية المعروفة لتوضيح النية والاستفادة من فحوصات المترجم. عند تصميم annotation مخصصة، حدد مكان استخدامها ومدة الاحتفاظ بها وما إذا كانت متاحة وقت التشغيل أو وقت الترجمة فقط."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "@Override\npublic String toString() {\n  return \"Student: \" + name;\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_java_advanced_annotations"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "qjv_a1",
+      "title": {
+        "en": "اختبار: Generics",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Generics؟",
+            "ar": "Generics؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "أنواع عامة",
+                "ar": "أنواع عامة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "أسلوب",
+                "ar": "أسلوب"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "أنواع عامة",
+            "ar": "أنواع عامة"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "java_a1"
+    },
+    {
+      "id": "quiz_java_advanced_lambdas",
+      "title": {
+        "en": "اختبار: التعبيرات Lambda",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_java_advanced_lambdas",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الواجهة الوظيفية التي تمثل شرطاً يعيد boolean؟",
+            "ar": "ما الواجهة الوظيفية التي تمثل شرطاً يعيد boolean؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Predicate",
+                "ar": "Predicate"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "Consumer",
+                "ar": "Consumer"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "Supplier",
+                "ar": "Supplier"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Predicate",
+            "ar": "الإجابة الصحيحة: Predicate"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "java_advanced_lambdas"
+    },
+    {
+      "id": "quiz_java_advanced_streams",
+      "title": {
+        "en": "اختبار: عمليات Stream",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_java_advanced_streams",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي عملية نهائية تحول Stream إلى قائمة في Java الحديثة؟",
+            "ar": "أي عملية نهائية تحول Stream إلى قائمة في Java الحديثة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "toList أو collect",
+                "ar": "toList أو collect"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "filter",
+                "ar": "filter"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "map",
+                "ar": "map"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "toList أو collect",
+            "ar": "الإجابة الصحيحة: toList أو collect"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "java_advanced_streams"
+    },
+    {
+      "id": "quiz_java_advanced_concurrency",
+      "title": {
+        "en": "اختبار: أساسيات التزامن",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_java_advanced_concurrency",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما فائدة ExecutorService؟",
+            "ar": "ما فائدة ExecutorService؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "إدارة تنفيذ المهام والخيوط",
+                "ar": "إدارة تنفيذ المهام والخيوط"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تحويل JSON",
+                "ar": "تحويل JSON"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إنشاء واجهة رسومية",
+                "ar": "إنشاء واجهة رسومية"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "إدارة تنفيذ المهام والخيوط",
+            "ar": "الإجابة الصحيحة: إدارة تنفيذ المهام والخيوط"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "java_advanced_concurrency"
+    },
+    {
+      "id": "quiz_java_advanced_testing",
+      "title": {
+        "en": "اختبار: اختبارات JUnit",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_java_advanced_testing",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما دور assertEquals في JUnit؟",
+            "ar": "ما دور assertEquals في JUnit؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "مقارنة المتوقع بالفعلي",
+                "ar": "مقارنة المتوقع بالفعلي"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تشغيل الخادم",
+                "ar": "تشغيل الخادم"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إنشاء جدول SQL",
+                "ar": "إنشاء جدول SQL"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "مقارنة المتوقع بالفعلي",
+            "ar": "الإجابة الصحيحة: مقارنة المتوقع بالفعلي"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "java_advanced_testing"
+    },
+    {
+      "id": "quiz_java_advanced_annotations",
+      "title": {
+        "en": "اختبار: التعليقات التوضيحية Annotations",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_java_advanced_annotations",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما فائدة @Override؟",
+            "ar": "ما فائدة @Override؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "التحقق من إعادة تعريف method موروثة",
+                "ar": "التحقق من إعادة تعريف method موروثة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تشغيل JVM",
+                "ar": "تشغيل JVM"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إنشاء package",
+                "ar": "إنشاء package"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "التحقق من إعادة تعريف method موروثة",
+            "ar": "الإجابة الصحيحة: التحقق من إعادة تعريف method موروثة"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "java_advanced_annotations"
+    },
+    {
+      "id": "java_q3",
+      "title": {
+        "en": "Q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 65,
+      "questions": [
+        {
+          "id": "e1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Generics؟",
+            "ar": "Generics؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "أنواع عامة",
+                "ar": "أنواع عامة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "أسلوب",
+                "ar": "أسلوب"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "أنواع عامة",
+            "ar": "أنواع عامة"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "java_advanced"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/java.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

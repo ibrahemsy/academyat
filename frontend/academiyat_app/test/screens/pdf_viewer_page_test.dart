@@ -45,4 +45,35 @@ void main() {
     expect(find.textContaining('platform unavailable'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('rejects non-HTTPS PDF URLs without invoking the external opener',
+      (tester) async {
+    final opened = <Uri>[];
+    await tester.pumpWidget(MaterialApp(home: PdfViewerPage(
+      title: 'ملف غير آمن',
+      pdfUrl: 'http://cdn.example.test/document.pdf',
+      openPdf: (uri) async { opened.add(uri); return true; },
+    )));
+    await tester.pump();
+    await tester.pumpAndSettle();
+
+    expect(opened, isEmpty);
+    expect(find.text('رابط ملف PDF غير صالح أو غير آمن.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('rejects malformed PDF URLs without throwing', (tester) async {
+    final opened = <Uri>[];
+    await tester.pumpWidget(MaterialApp(home: PdfViewerPage(
+      title: 'ملف تالف',
+      pdfUrl: 'https:///missing-host.pdf',
+      openPdf: (uri) async { opened.add(uri); return true; },
+    )));
+    await tester.pump();
+    await tester.pumpAndSettle();
+
+    expect(opened, isEmpty);
+    expect(find.text('رابط ملف PDF غير صالح أو غير آمن.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

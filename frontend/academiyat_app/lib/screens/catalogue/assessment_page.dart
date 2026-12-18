@@ -5,6 +5,7 @@ import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
 
 typedef AssessmentLoader = Future<Map<String, dynamic>> Function();
+typedef AssessmentSubmitter = Future<Map<String, dynamic>> Function(Map<String, List<String>> answers);
 
 class AssessmentPage extends StatefulWidget {
   const AssessmentPage({
@@ -14,6 +15,7 @@ class AssessmentPage extends StatefulWidget {
     this.enrollmentId,
     this.levelId,
     this.loadAssessment,
+    this.submitAssessment,
     super.key,
   });
 
@@ -23,6 +25,7 @@ class AssessmentPage extends StatefulWidget {
   final String? enrollmentId;
   final String? levelId;
   final AssessmentLoader? loadAssessment;
+  final AssessmentSubmitter? submitAssessment;
 
   @override
   State<AssessmentPage> createState() => _AssessmentPageState();
@@ -91,50 +94,66 @@ class _AssessmentPageState extends State<AssessmentPage> {
       _resultMessage = null;
     });
     try {
-      final token = await _auth.ensureAccessToken();
-      if (token == null || token.isEmpty) {
-        throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+      final normalizedAnswers = _answers.map((key, value) => MapEntry(
+        key,
+        value is List ? value.map((item) => item.toString()).toList() : [value.toString()],
+      ));
+      Map<String, dynamic> body;
+      final injectedSubmitter = widget.submitAssessment;
+      if (injectedSubmitter != null) {
+        body = await injectedSubmitter(normalizedAnswers);
+      } else {
+        final token = await _auth.ensureAccessToken();
+        if (token == null || token.isEmpty) {
+          throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+        }
+        if (!mounted) return;
+        final submitUri = widget.levelId == null
+            ? Uri.parse(
+                '$apiBaseUrl/api/v1/learning/enrollments/${Uri.encodeComponent(enrollmentId)}'
+                '/academies/${Uri.encodeComponent(widget.academyId)}'
+                '/courses/${Uri.encodeComponent(widget.courseId)}'
+                '/assessments/${Uri.encodeComponent(widget.assessmentId)}/attempts',
+              )
+            : Uri.parse(
+                '$apiBaseUrl/api/v1/learning/enrollments/${Uri.encodeComponent(enrollmentId)}'
+                '/academies/${Uri.encodeComponent(widget.academyId)}'
+                '/courses/${Uri.encodeComponent(widget.courseId)}'
+                '/levels/${Uri.encodeComponent(widget.levelId!)}'
+                '/assessments/${Uri.encodeComponent(widget.assessmentId)}/attempts',
+              );
+        final response = await http.post(
+          submitUri,
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer $token',
+          },
+          body: jsonEncode({'answers': normalizedAnswers}),
+        ).timeout(const Duration(seconds: 20));
+        final decoded = response.body.isEmpty
+            ? <String, dynamic>{}
+            : jsonDecode(utf8.decode(response.bodyBytes));
+        if (response.statusCode != 200 && response.statusCode != 201) {
+          throw Exception((decoded is Map ? decoded['message'] ?? decoded['code'] : null) ??
+              'تعذر تسليم الاختبار (HTTP ${response.statusCode})');
+        }
+        if (decoded is! Map) throw const FormatException('استجابة تسليم الاختبار غير صحيحة.');
+        body = Map<String, dynamic>.from(decoded);
       }
-      if (!mounted) return;
-      final submitUri = widget.levelId == null
-          ? Uri.parse(
-              '$apiBaseUrl/api/v1/learning/enrollments/${Uri.encodeComponent(enrollmentId)}'
-              '/academies/${Uri.encodeComponent(widget.academyId)}'
-              '/courses/${Uri.encodeComponent(widget.courseId)}'
-              '/assessments/${Uri.encodeComponent(widget.assessmentId)}/attempts',
-            )
-          : Uri.parse(
-              '$apiBaseUrl/api/v1/learning/enrollments/${Uri.encodeComponent(enrollmentId)}'
-              '/academies/${Uri.encodeComponent(widget.academyId)}'
-              '/courses/${Uri.encodeComponent(widget.courseId)}'
-              '/levels/${Uri.encodeComponent(widget.levelId!)}'
-              '/assessments/${Uri.encodeComponent(widget.assessmentId)}/attempts',
-            );
-      final response = await http.post(
-        submitUri,
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode({
-          'academyId': widget.academyId,
-          'courseId': widget.courseId,
-          'levelId': widget.levelId,
-          'answers': _answers.map((key, value) => MapEntry(
-            key,
-            value is List ? value.map((item) => item.toString()).toList() : [value.toString()],
-          )),
-        }),
-      ).timeout(const Duration(seconds: 20));
-      final body = response.body.isEmpty ? {} : jsonDecode(utf8.decode(response.bodyBytes));
-      if (response.statusCode != 200 && response.statusCode != 201) {
-        throw Exception((body is Map ? body['message'] ?? body['code'] : null) ??
-            'تعذر تسليم الاختبار (HTTP ${response.statusCode})');
-      }
-      final score = body is Map ? body['score'] ?? body['percent'] : null;
+      final score = body['score'];
+      final maxScore = body['maxScore'];
+      final passed = body['passed'];
+      final resultText = score != null && maxScore != null && passed is bool
+          ? 'تم التسليم. النتيجة: $score من $maxScore. '
+              '${passed ? 'اجتزت الاختبار بنجاح.' : 'لم تجتز الاختبار.'}'
+          : score != null && maxScore != null
+              ? 'تم التسليم. النتيجة: $score من $maxScore'
+              : score != null
+                  ? 'تم التسليم. النتيجة: $score'
+                  : 'تم تسليم الاختبار بنجاح.';
       if (mounted) {
         setState(() {
-          _resultMessage = score != null ? 'تم التسليم. النتيجة: $score' : 'تم تسليم الاختبار بنجاح.';
+          _resultMessage = resultText;
           _resultIsError = false;
         });
       }

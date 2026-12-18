@@ -1,0 +1,644 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "cyber_l2",
+  "courseId": "cybersecurity",
+  "title": {
+    "en": "متوسط",
+    "ar": "متوسط"
+  },
+  "description": {
+    "en": "متوسط",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "cyber_l2-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "cyber_ls2",
+          "title": {
+            "en": "مبادئ التشفير",
+            "ar": "مبادئ التشفير"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 18,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "مبادئ التشفير",
+                  "ar": "يحمي التشفير البيانات عبر تحويلها إلى صيغة لا تقرأ دون مفتاح مناسب. يستخدم التشفير المتماثل مفتاحاً واحداً للتشفير وفك التشفير، بينما يستخدم غير المتماثل زوج مفاتيح عامة وخاصة. تستخدم دوال التجزئة للتحقق من السلامة أو تخزين كلمات المرور وفق خوارزميات مخصصة.\n\nلا تصمم خوارزمية تشفير بنفسك؛ استخدم مكتبات وبروتوكولات موثوقة ومحدثة. احمِ المفاتيح ودوّرها عند الاشتباه بالتسرب، وتأكد من التحقق من الشهادات عند استخدام TLS."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# use established cryptographic libraries"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cyber_ls2"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cyber_l2_hashing",
+          "title": {
+            "en": "التجزئة وتخزين كلمات المرور",
+            "ar": "التجزئة وتخزين كلمات المرور"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "التجزئة وتخزين كلمات المرور",
+                  "ar": "تحول دوال التجزئة البيانات إلى بصمة ثابتة الطول، وتستخدم للتحقق من سلامة الملفات. تختلف عن التشفير لأنها ليست مصممة لاستعادة النص الأصلي. لتخزين كلمات المرور استخدم خوارزميات مخصصة بطيئة ومملحة مثل Argon2id أو bcrypt أو scrypt عبر مكتبة موثوقة.\n\nلا تخزن كلمة المرور كنص صريح ولا تستخدم SHA-256 وحدها لتخزين كلمات المرور؛ فهي سريعة جداً أمام التخمين واسع النطاق. أضف سياسة لإعادة التعيين والتحقق من التسريبات."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# use Argon2id or bcrypt for password hashing"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cyber_l2_hashing"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cyber_l2_tls",
+          "title": {
+            "en": "TLS والاتصال الآمن",
+            "ar": "TLS والاتصال الآمن"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "TLS والاتصال الآمن",
+                  "ar": "يحمي TLS الاتصال بين العميل والخادم عبر التشفير والتحقق من هوية الخادم وسلامة البيانات أثناء النقل. استخدم HTTPS بشهادات صحيحة وسلسلة ثقة سليمة، ولا تتجاوز التحقق من الشهادة عند حدوث خطأ لأن ذلك يفتح الباب لاعتراض الاتصال.\n\nحدّث إعدادات البروتوكول والمكتبات، وأوقف الإصدارات والخوارزميات الضعيفة. تذكر أن TLS يحمي النقل ولا يحل محل التحكم بالوصول أو تشفير البيانات المخزنة أو التحقق من مدخلات المستخدم."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# enforce HTTPS and validate certificates"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cyber_l2_tls"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cyber_l2_keys",
+          "title": {
+            "en": "إدارة المفاتيح",
+            "ar": "إدارة المفاتيح"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "إدارة المفاتيح",
+                  "ar": "تتطلب إدارة المفاتيح إنشاءها وتخزينها وتوزيعها وتدويرها وإبطالها بطريقة آمنة. افصل المفاتيح عن البيانات التي تحميها، واستخدم خدمة إدارة مفاتيح أو مخزن أسرار موثوقاً مع صلاحيات وتدقيق. لا تضع مفاتيح خاصة أو كلمات مرور في مستودع الشيفرة.\n\nحدد خطة استعادة وفقدان المفتاح، ودوّر المفاتيح عند الاشتباه بالتسرب. قلل عدد الأنظمة والأشخاص القادرين على قراءة المفتاح، وسجل استخدامه دون تسجيل قيمته."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# store keys in a managed secrets or KMS service"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cyber_l2_keys"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cyber_l2_certificates",
+          "title": {
+            "en": "الشهادات الرقمية",
+            "ar": "الشهادات الرقمية"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الشهادات الرقمية",
+                  "ar": "تربط الشهادة الرقمية هوية جهة بمفتاح عام وتوقعها جهة إصدار موثوقة. تتحقق الأنظمة من سلسلة الثقة واسم النطاق وتاريخ الصلاحية وحالة الإلغاء. لا تكفي رؤية رمز القفل وحده إذا كان المستخدم يتجاهل تحذيرات الشهادة.\n\nراقب تواريخ انتهاء الشهادات وجدّدها قبل الموعد، واحمِ المفاتيح الخاصة المرتبطة بها. استخدم شهادات صحيحة للنطاقات المطلوبة، ولا تشارك المفتاح الخاص مع جهة لا تحتاج إليه."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# verify hostname, chain and expiry"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cyber_l2_certificates"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cyber_l2_data_classification",
+          "title": {
+            "en": "تصنيف البيانات",
+            "ar": "تصنيف البيانات"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تصنيف البيانات",
+                  "ar": "يساعد تصنيف البيانات إلى عامة وداخلية وسرية وحساسة على تحديد ضوابط التخزين والمشاركة والاحتفاظ. لا تحتاج كل البيانات إلى الحماية نفسها؛ فالسجلات العامة تختلف عن معلومات الهوية أو السجلات المالية أو أسرار العمل.\n\nحدد مالكاً لكل فئة، وقيّد الوصول حسب الحاجة، واستخدم التشفير والإخفاء أو الحذف الآمن عندما يلزم. لا تحتفظ بالبيانات إلى أجل غير محدد إذا لم تعد هناك حاجة أو أساس مشروع للاحتفاظ بها."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# classify data before choosing controls"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cyber_l2_data_classification"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_cyber_ls2",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "تشفير شائع؟",
+            "ar": "تشفير شائع؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "AES",
+                "ar": "AES"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "HTML",
+                "ar": "HTML"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "AES",
+            "ar": "AES"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cyber_ls2"
+    },
+    {
+      "id": "quiz_cyber_l2_hashing",
+      "title": {
+        "en": "اختبار: التجزئة وتخزين كلمات المرور",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cyber_l2_hashing",
+          "type": "single_choice",
+          "prompt": {
+            "en": "هل يمكن فك دالة hash عادية إلى النص الأصلي بمفتاح؟",
+            "ar": "هل يمكن فك دالة hash عادية إلى النص الأصلي بمفتاح؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "لا، التجزئة ليست تشفيراً قابلاً للعكس",
+                "ar": "لا، التجزئة ليست تشفيراً قابلاً للعكس"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "نعم دائماً",
+                "ar": "نعم دائماً"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "فقط باستخدام HTTPS",
+                "ar": "فقط باستخدام HTTPS"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لا، التجزئة ليست تشفيراً قابلاً للعكس",
+            "ar": "الإجابة الصحيحة: لا، التجزئة ليست تشفيراً قابلاً للعكس"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cyber_l2_hashing"
+    },
+    {
+      "id": "quiz_cyber_l2_tls",
+      "title": {
+        "en": "اختبار: TLS والاتصال الآمن",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cyber_l2_tls",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الذي يتحقق منه العميل في TLS؟",
+            "ar": "ما الذي يتحقق منه العميل في TLS؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "هوية الخادم وسلامة الاتصال",
+                "ar": "هوية الخادم وسلامة الاتصال"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "صلاحيات المستخدم داخل قاعدة البيانات",
+                "ar": "صلاحيات المستخدم داخل قاعدة البيانات"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "صحة محتوى كل ملف",
+                "ar": "صحة محتوى كل ملف"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "هوية الخادم وسلامة الاتصال",
+            "ar": "الإجابة الصحيحة: هوية الخادم وسلامة الاتصال"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cyber_l2_tls"
+    },
+    {
+      "id": "quiz_cyber_l2_keys",
+      "title": {
+        "en": "اختبار: إدارة المفاتيح",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cyber_l2_keys",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أين تحفظ مفاتيح التشفير الحساسة؟",
+            "ar": "أين تحفظ مفاتيح التشفير الحساسة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "في مخزن مفاتيح آمن بصلاحيات دقيقة",
+                "ar": "في مخزن مفاتيح آمن بصلاحيات دقيقة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "في ملف README عام",
+                "ar": "في ملف README عام"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "داخل رسالة بريد غير مشفرة",
+                "ar": "داخل رسالة بريد غير مشفرة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "في مخزن مفاتيح آمن بصلاحيات دقيقة",
+            "ar": "الإجابة الصحيحة: في مخزن مفاتيح آمن بصلاحيات دقيقة"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cyber_l2_keys"
+    },
+    {
+      "id": "quiz_cyber_l2_certificates",
+      "title": {
+        "en": "اختبار: الشهادات الرقمية",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cyber_l2_certificates",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الذي تربطه الشهادة الرقمية عادةً؟",
+            "ar": "ما الذي تربطه الشهادة الرقمية عادةً؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "هوية جهة بمفتاح عام",
+                "ar": "هوية جهة بمفتاح عام"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "كلمة مرور بملف نصي",
+                "ar": "كلمة مرور بملف نصي"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "عنوان IP بحجم الشاشة",
+                "ar": "عنوان IP بحجم الشاشة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "هوية جهة بمفتاح عام",
+            "ar": "الإجابة الصحيحة: هوية جهة بمفتاح عام"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cyber_l2_certificates"
+    },
+    {
+      "id": "quiz_cyber_l2_data_classification",
+      "title": {
+        "en": "اختبار: تصنيف البيانات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cyber_l2_data_classification",
+          "type": "single_choice",
+          "prompt": {
+            "en": "لماذا نصنف البيانات؟",
+            "ar": "لماذا نصنف البيانات؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "لاختيار ضوابط حماية مناسبة لحساسيتها",
+                "ar": "لاختيار ضوابط حماية مناسبة لحساسيتها"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "لزيادة عدد المجلدات",
+                "ar": "لزيادة عدد المجلدات"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "لجعل كل البيانات عامة",
+                "ar": "لجعل كل البيانات عامة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لاختيار ضوابط حماية مناسبة لحساسيتها",
+            "ar": "الإجابة الصحيحة: لاختيار ضوابط حماية مناسبة لحساسيتها"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cyber_l2_data_classification"
+    },
+    {
+      "id": "cyber_q2",
+      "title": {
+        "en": "q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 60,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "تشفير شائع؟",
+            "ar": "تشفير شائع؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "AES",
+                "ar": "AES"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "HTML",
+                "ar": "HTML"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "AES",
+            "ar": "AES"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "cyber_l2"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/cybersecurity.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

@@ -19,6 +19,7 @@ class _CourseReviewQueuePageState extends State<CourseReviewQueuePage> {
   final _auth = AuthService();
   late Future<List<Map<String, dynamic>>> _future;
   bool _busy = false;
+  bool _reviewDialogOpen = false;
   String? _message;
   bool _error = false;
 
@@ -40,6 +41,7 @@ class _CourseReviewQueuePageState extends State<CourseReviewQueuePage> {
 
   Future<List<Map<String, dynamic>>> _loadFromApi() async {
     final token = await _auth.ensureAccessToken();
+    if (!mounted) return const <Map<String, dynamic>>[];
     if (token == null || token.isEmpty) throw Exception('سجّل الدخول بحساب المدير العام.');
     final response = await http.get(
       Uri.parse('$apiBaseUrl/api/v1/admin/catalog/courses'),
@@ -70,10 +72,11 @@ class _CourseReviewQueuePageState extends State<CourseReviewQueuePage> {
   }
 
   Future<void> _review(Map<String, dynamic> course, String decision) async {
-    if (_busy || !mounted) return;
+    if (_busy || _reviewDialogOpen || !mounted) return;
     final academyId = course['academyId']?.toString() ?? '';
     final courseId = course['id']?.toString() ?? '';
     if (academyId.isEmpty || courseId.isEmpty) return;
+    setState(() => _reviewDialogOpen = true);
     final notes = TextEditingController();
     final confirmed = await showDialog<bool>(
       context: context,
@@ -110,7 +113,12 @@ class _CourseReviewQueuePageState extends State<CourseReviewQueuePage> {
         ),
       ),
     );
-    if (confirmed != true) {
+    if (!mounted) {
+      notes.dispose();
+      return;
+    }
+    setState(() => _reviewDialogOpen = false);
+    if (confirmed != true || _busy) {
       notes.dispose();
       return;
     }
@@ -121,6 +129,7 @@ class _CourseReviewQueuePageState extends State<CourseReviewQueuePage> {
     setState(() { _busy = true; _message = null; });
     try {
       final token = await _auth.ensureAccessToken();
+      if (!mounted) return;
       if (token == null || token.isEmpty) throw Exception('سجّل الدخول مجدداً.');
       final detailUri = Uri.parse(
         '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(academyId)}'
@@ -130,9 +139,14 @@ class _CourseReviewQueuePageState extends State<CourseReviewQueuePage> {
         detailUri,
         headers: {'Authorization': 'Bearer $token'},
       ).timeout(const Duration(seconds: 15));
+      if (detailResponse.statusCode == 401) {
+        await _auth.clearToken();
+        throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+      }
       if (detailResponse.statusCode != 200) {
         throw Exception('تعذر قراءة النسخة الحالية للدورة (HTTP ${detailResponse.statusCode}).');
       }
+      if (!mounted) return;
       final detail = jsonDecode(utf8.decode(detailResponse.bodyBytes));
       if (detail is! Map) throw const FormatException('تفاصيل الدورة غير صحيحة.');
       final versionValue = detail['contentVersion'] ?? detail['version'];
@@ -191,7 +205,7 @@ class _CourseReviewQueuePageState extends State<CourseReviewQueuePage> {
           actions: [
             IconButton(
               tooltip: 'تحديث',
-              onPressed: _busy ? null : () => setState(() => _future = _load()),
+              onPressed: (_busy || _reviewDialogOpen) ? null : () => setState(() => _future = _load()),
               icon: const Icon(Icons.refresh),
             ),
           ],
@@ -265,12 +279,12 @@ class _CourseReviewQueuePageState extends State<CourseReviewQueuePage> {
                                       spacing: 8,
                                       children: [
                                         FilledButton.icon(
-                                          onPressed: _busy ? null : () => _review(course, 'approve'),
+                                          onPressed: (_busy || _reviewDialogOpen) ? null : () => _review(course, 'approve'),
                                           icon: const Icon(Icons.check),
                                           label: const Text('اعتماد'),
                                         ),
                                         OutlinedButton.icon(
-                                          onPressed: _busy ? null : () => _review(course, 'reject'),
+                                          onPressed: (_busy || _reviewDialogOpen) ? null : () => _review(course, 'reject'),
                                           icon: const Icon(Icons.close),
                                           label: const Text('رفض'),
                                         ),

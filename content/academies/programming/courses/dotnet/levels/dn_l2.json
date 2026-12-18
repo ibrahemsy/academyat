@@ -1,0 +1,637 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "dn_l2",
+  "courseId": "dotnet",
+  "title": {
+    "en": "متوسط",
+    "ar": "متوسط"
+  },
+  "description": {
+    "en": "متوسط",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "dn_l2-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "dn_21",
+          "title": {
+            "en": "ASP.NET Core",
+            "ar": "ASP.NET Core"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 17,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "ASP.NET Core",
+                  "ar": "يوفر ASP.NET Core إطاراً لبناء تطبيقات الويب وواجهات HTTP APIs. يبدأ التطبيق بإعداد الخدمات والـ middleware ثم تعريف endpoints أو controllers. افصل منطق الأعمال عن طبقة النقل، واستخدم نماذج طلب واستجابة واضحة مع التحقق من المدخلات.\n\nتعامل مع رموز HTTP بشكل صحيح، وأعد 400 للمدخلات غير الصالحة و404 للمورد غير الموجود و500 للأخطاء غير المتوقعة مع عدم كشف تفاصيل داخلية. استخدم HTTPS وسجلات منظمة وحدوداً للطلبات وفق طبيعة الخدمة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "var builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\napp.MapGet(\"/health\", () => Results.Ok(\"ok\"));\napp.Run();"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dn_21"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_22",
+          "title": {
+            "en": "حقن الاعتماديات DI",
+            "ar": "حقن الاعتماديات DI"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 17,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "حقن الاعتماديات DI",
+                  "ar": "يسمح Dependency Injection بتوفير الخدمات للكلاسات بدلاً من أن تنشئها بنفسها. يسجل ASP.NET Core الخدمات عبر AddTransient وAddScoped وAddSingleton، ويحقنها عادةً في constructor. اختيار العمر مهم؛ فخدمة Singleton لا ينبغي أن تحتفظ باعتماد Scoped بطريقة غير صحيحة.\n\nاستخدم واجهات لتسهيل استبدال التنفيذ في الاختبارات، ولا تسجل كل شيء Singleton لتقليل الإنشاء. افهم عمر الطلب ونطاقه، واختبر أن الخدمات لا تشارك حالة غير آمنة بين المستخدمين."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "builder.Services.AddScoped<IOrderService, OrderService>();"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dn_22"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l2_middleware",
+          "title": {
+            "en": "خط أنابيب Middleware",
+            "ar": "خط أنابيب Middleware"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "خط أنابيب Middleware",
+                  "ar": "تعالج Middleware طلبات HTTP بالترتيب الذي تسجل به في ASP.NET Core. يمكنها تنفيذ المصادقة والتفويض ومعالجة الأخطاء والملفات الثابتة والتوجيه. ترتيب UseAuthentication وUseAuthorization مهم حتى تعمل السياسات كما هو متوقع.\n\nلا تضع كل منطق التطبيق في Middleware؛ استخدمها للمهام العابرة للطلبات. راجع الاستجابة والطلب في كل مرحلة، ولا تسجل أجسام الطلبات الحساسة دون ضرورة وضوابط."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "app.UseAuthentication();\napp.UseAuthorization();"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dn_l2_middleware"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l2_validation",
+          "title": {
+            "en": "التحقق من نماذج API",
+            "ar": "التحقق من نماذج API"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "التحقق من نماذج API",
+                  "ar": "تحقق من نماذج الطلبات عند حدود API قبل تنفيذ منطق الأعمال. استخدم DataAnnotations أو مكتبة تحقق مناسبة، وأعد رسائل خطأ واضحة مع status code مناسب. لا تفترض أن الواجهة الأمامية سترسل بيانات صحيحة؛ يمكن استدعاء API مباشرة.\n\nاجعل قواعد المجال في طبقة الأعمال عندما تكون أعقد من تحقق الحقول. اختبر المدخلات الفارغة والقيم خارج النطاق والتكرار والحالات التي تتعارض مع حالة النظام الحالية."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "public record CreateCourseRequest(\n  [Required] string Name,\n  [Range(1, 10)] int LevelCount);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dn_l2_validation"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l2_configuration",
+          "title": {
+            "en": "الإعدادات والبيئات",
+            "ar": "الإعدادات والبيئات"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الإعدادات والبيئات",
+                  "ar": "توفر IConfiguration قراءة الإعدادات من ملفات JSON ومتغيرات البيئة ومصادر أخرى. افصل إعدادات التطوير والاختبار والإنتاج، ولا تخزن كلمات المرور أو مفاتيح الاتصال في appsettings.json المرفوع إلى المستودع.\n\nاستخدم User Secrets محلياً أثناء التطوير ومخزن أسرار مناسباً في الإنتاج. تحقق من صحة الإعدادات عند بدء التشغيل حتى تفشل الخدمة مبكراً برسالة واضحة بدلاً من ظهور أخطاء متأخرة أثناء الطلبات."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "var connection = builder.Configuration.GetConnectionString(\"Main\");"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dn_l2_configuration"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l2_logging",
+          "title": {
+            "en": "التسجيل والمراقبة",
+            "ar": "التسجيل والمراقبة"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "التسجيل والمراقبة",
+                  "ar": "يوفر ILogger تسجيل أحداث بمستويات مثل Trace وDebug وInformation وWarning وError وCritical. استخدم رسائل منظمة مع placeholders بدلاً من دمج النصوص يدوياً، وأضف معرفات الطلب عند الحاجة لتتبع العمليات عبر الخدمات.\n\nلا تسجل كلمات مرور أو tokens أو بيانات شخصية كاملة. اضبط مستوى التسجيل ومدة الاحتفاظ بحسب البيئة، وراقب معدل الأخطاء وزمن الاستجابة لاكتشاف المشكلات قبل تصاعدها."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "logger.LogInformation(\"Course {CourseId} created\", courseId);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dn_l2_logging"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_dn_21",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "إطار ويب؟",
+            "ar": "إطار ويب؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "ASP.NET",
+                "ar": "ASP.NET"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "Django only",
+                "ar": "Django only"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "ASP.NET",
+            "ar": "ASP.NET"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dn_21"
+    },
+    {
+      "id": "quiz_dn_22",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "DI؟",
+            "ar": "DI؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "حقن اعتماديات",
+                "ar": "حقن اعتماديات"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تصميم CSS",
+                "ar": "تصميم CSS"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "حقن اعتماديات",
+            "ar": "حقن اعتماديات"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dn_22"
+    },
+    {
+      "id": "quiz_dn_l2_middleware",
+      "title": {
+        "en": "اختبار: خط أنابيب Middleware",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dn_l2_middleware",
+          "type": "single_choice",
+          "prompt": {
+            "en": "لماذا يهم ترتيب Middleware؟",
+            "ar": "لماذا يهم ترتيب Middleware؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "لأن كل مرحلة تؤثر في المراحل التالية",
+                "ar": "لأن كل مرحلة تؤثر في المراحل التالية"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "لأنه يغير اسم المشروع",
+                "ar": "لأنه يغير اسم المشروع"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "لأنه يمنع بناء التطبيق",
+                "ar": "لأنه يمنع بناء التطبيق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لأن كل مرحلة تؤثر في المراحل التالية",
+            "ar": "الإجابة الصحيحة: لأن كل مرحلة تؤثر في المراحل التالية"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dn_l2_middleware"
+    },
+    {
+      "id": "quiz_dn_l2_validation",
+      "title": {
+        "en": "اختبار: التحقق من نماذج API",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dn_l2_validation",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أين يجب التحقق من صحة بيانات API؟",
+            "ar": "أين يجب التحقق من صحة بيانات API؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "على الخادم قبل تنفيذ العملية",
+                "ar": "على الخادم قبل تنفيذ العملية"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "في الواجهة فقط",
+                "ar": "في الواجهة فقط"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "في CSS",
+                "ar": "في CSS"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "على الخادم قبل تنفيذ العملية",
+            "ar": "الإجابة الصحيحة: على الخادم قبل تنفيذ العملية"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dn_l2_validation"
+    },
+    {
+      "id": "quiz_dn_l2_configuration",
+      "title": {
+        "en": "اختبار: الإعدادات والبيئات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dn_l2_configuration",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أين تحفظ أسرار الإنتاج؟",
+            "ar": "أين تحفظ أسرار الإنتاج؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "في مخزن أسرار آمن أو متغيرات بيئة محمية",
+                "ar": "في مخزن أسرار آمن أو متغيرات بيئة محمية"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "في GitHub README",
+                "ar": "في GitHub README"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "في كود C# ثابت",
+                "ar": "في كود C# ثابت"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "في مخزن أسرار آمن أو متغيرات بيئة محمية",
+            "ar": "الإجابة الصحيحة: في مخزن أسرار آمن أو متغيرات بيئة محمية"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dn_l2_configuration"
+    },
+    {
+      "id": "quiz_dn_l2_logging",
+      "title": {
+        "en": "اختبار: التسجيل والمراقبة",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dn_l2_logging",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي واجهة توفرها .NET للتسجيل المنظم؟",
+            "ar": "أي واجهة توفرها .NET للتسجيل المنظم؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "ILogger",
+                "ar": "ILogger"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "ConsoleColor",
+                "ar": "ConsoleColor"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "HttpClient فقط",
+                "ar": "HttpClient فقط"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "ILogger",
+            "ar": "الإجابة الصحيحة: ILogger"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dn_l2_logging"
+    },
+    {
+      "id": "dn_q2",
+      "title": {
+        "en": "q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 60,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ASP.NET؟",
+            "ar": "ASP.NET؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "إطار ويب",
+                "ar": "إطار ويب"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "لعبة",
+                "ar": "لعبة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "إطار ويب",
+            "ar": "إطار ويب"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "dn_l2"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/dotnet.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

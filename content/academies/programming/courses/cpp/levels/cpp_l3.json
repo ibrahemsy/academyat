@@ -1,0 +1,637 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "cpp_l3",
+  "courseId": "cpp",
+  "title": {
+    "en": "متقدم",
+    "ar": "متقدم"
+  },
+  "description": {
+    "en": "متقدم",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "cpp_l3-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "cpp_ls3a",
+          "title": {
+            "en": "OOP في C++",
+            "ar": "OOP في C++"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 18,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "OOP في C++",
+                  "ar": "تجمع class البيانات والدوال، وتدعم C++ التغليف والوراثة وتعدد الأشكال عبر الدوال الافتراضية. استخدم virtual عندما تحتاج إلى استدعاء التنفيذ وفق النوع الفعلي للكائن، واجعل destructor افتراضياً عند حذف كائن مشتق عبر مؤشر إلى الأساس.\n\nلا تستخدم الوراثة لمشاركة بضعة أسطر فقط؛ التركيب Composition قد يكون أبسط. حافظ على قاعدة الثلاثة أو الخمسة عندما تدير موارد يدوياً، والأفضل تصميم أنواع تعتمد على RAII حتى تتحرر الموارد تلقائياً."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "class Shape {\npublic:\n  virtual double area() const = 0;\n  virtual ~Shape() = default;\n};"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cpp_ls3a"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_ls3b",
+          "title": {
+            "en": "تمرين متقدم",
+            "ar": "تمرين متقدم"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 18,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تمرين متقدم",
+                  "ar": "صمم صنفاً يمثل حساباً أو شكلاً هندسياً، واجعل بياناته الداخلية خاصة. وفر دوالاً تحافظ على صحة الحالة، ثم أنشئ صنفاً مشتقاً يطبق واجهة افتراضية إذا كان هناك سلوك مشترك حقيقي.\n\nاختبر استخدام الكائن عبر مرجع أو مؤشر إلى الصنف الأساسي، وتأكد من أن destructor الافتراضي يسمح بالتنظيف الصحيح. لا تجعل الحقول العامة وسيلة لتعديل الحالة دون تحقق، ولا تضف وراثة لا تعبر عن علاقة is-a."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "class Circle : public Shape {\npublic:\n  explicit Circle(double r) : radius(r) {}\n  double area() const override;\nprivate:\n  double radius;\n};"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cpp_ls3b"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l3_virtual",
+          "title": {
+            "en": "الدوال الافتراضية",
+            "ar": "الدوال الافتراضية"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الدوال الافتراضية",
+                  "ar": "تتيح virtual dispatch استدعاء التنفيذ المناسب وفق النوع الفعلي للكائن عبر مرجع أو مؤشر إلى صنف أساسي. استخدم override في الصنف المشتق حتى يتحقق المترجم من تطابق التوقيع، واجعل destructor افتراضياً إذا كان الصنف سيستخدم كواجهة أساسية.\n\nلا تستخدم virtual لكل دالة دون حاجة؛ هناك تكلفة وتعقيد في التصميم. قارن ذلك بالتركيب والقوالب عندما يكون تعدد الأشكال وقت الترجمة كافياً."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "struct Base {\n  virtual void run() = 0;\n  virtual ~Base() = default;\n};"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cpp_l3_virtual"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l3_const_correctness",
+          "title": {
+            "en": "Const Correctness",
+            "ar": "Const Correctness"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Const Correctness",
+                  "ar": "توضح const أن دالة أو مرجعاً لا يعدل الكائن من خلاله. ضع const بعد دالة عضو عندما لا تغير حالة الكائن، واستخدم const reference للمعاملات التي تقرأ فقط. تساعد const correctness على اكتشاف التعديلات غير المقصودة وتحسين واجهة الصنف.\n\nلا تخلط بين const pointer وpointer to const؛ الأول يمنع تغيير العنوان والثاني يمنع تعديل القيمة المشار إليها من خلال المؤشر. استخدم الصيغة التي تعبر عن القيد المطلوب بوضوح."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "int size() const { return count; }"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cpp_l3_const_correctness"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l3_headers",
+          "title": {
+            "en": "الرؤوس والترجمة",
+            "ar": "الرؤوس والترجمة"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الرؤوس والترجمة",
+                  "ar": "تعلن ملفات headers الواجهات والتصريحات التي تحتاجها وحدات أخرى، بينما تحتوي ملفات source على التعريفات. استخدم include guards أو #pragma once لمنع تضمين الملف أكثر من مرة، وقلل الاعتماديات في header لتقليل زمن البناء.\n\nلا تضع using namespace std في headers عامة لأنه قد يلوث نطاق الملفات التي تتضمنها. افصل التصريح عن التنفيذ عند الحاجة، وافهم أن templates تحتاج غالباً إلى تعريفاتها في موضع الترجمة الذي يستخدمها."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "#pragma once\n#include <string>\nclass User;\n"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cpp_l3_headers"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l3_testing",
+          "title": {
+            "en": "اختبار C++",
+            "ar": "اختبار C++"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "اختبار C++",
+                  "ar": "تساعد اختبارات الوحدة على التحقق من سلوك الدوال والأصناف بصورة مستقلة. يمكن استخدام أطر مثل GoogleTest، واختبار الحالات الطبيعية والحدية والأخطاء. اجعل الاختبار سريعاً ولا يعتمد على شبكة أو ملفات خارجية إلا عندما يكون ذلك جزءاً من اختبار تكامل مقصود.\n\nاستخدم sanitizers مثل AddressSanitizer وUndefinedBehaviorSanitizer أثناء التطوير لاكتشاف أخطاء الذاكرة والسلوك غير المحدد. لا تعتبر نجاح الترجمة دليلاً على صحة البرنامج؛ اختبر السلوك الفعلي."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "EXPECT_EQ(add(2, 3), 5);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cpp_l3_testing"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_cpp_ls3a",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "وراثة؟",
+            "ar": "وراثة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "public Animal",
+                "ar": "public Animal"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "import",
+                "ar": "import"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "public Animal",
+            "ar": "public Animal"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cpp_ls3a"
+    },
+    {
+      "id": "quiz_cpp_ls3b",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "t",
+          "type": "single_choice",
+          "prompt": {
+            "en": "هدف؟",
+            "ar": "هدف؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تطبيق عملي",
+                "ar": "تطبيق عملي"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل",
+                "ar": "تجاهل"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تطبيق عملي",
+            "ar": "تطبيق عملي"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cpp_ls3b"
+    },
+    {
+      "id": "quiz_cpp_l3_virtual",
+      "title": {
+        "en": "اختبار: الدوال الافتراضية",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cpp_l3_virtual",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما فائدة override؟",
+            "ar": "ما فائدة override؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "التحقق من إعادة تعريف دالة افتراضية",
+                "ar": "التحقق من إعادة تعريف دالة افتراضية"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "حجز الذاكرة",
+                "ar": "حجز الذاكرة"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تغيير نوع المتغير",
+                "ar": "تغيير نوع المتغير"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "التحقق من إعادة تعريف دالة افتراضية",
+            "ar": "الإجابة الصحيحة: التحقق من إعادة تعريف دالة افتراضية"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cpp_l3_virtual"
+    },
+    {
+      "id": "quiz_cpp_l3_const_correctness",
+      "title": {
+        "en": "اختبار: Const Correctness",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cpp_l3_const_correctness",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ماذا تعني const بعد دالة عضو؟",
+            "ar": "ماذا تعني const بعد دالة عضو؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "أنها لا تعدل الحالة المرئية للكائن",
+                "ar": "أنها لا تعدل الحالة المرئية للكائن"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "أنها لا تعيد قيمة",
+                "ar": "أنها لا تعيد قيمة"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "أنها تعمل على GPU",
+                "ar": "أنها تعمل على GPU"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "أنها لا تعدل الحالة المرئية للكائن",
+            "ar": "الإجابة الصحيحة: أنها لا تعدل الحالة المرئية للكائن"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cpp_l3_const_correctness"
+    },
+    {
+      "id": "quiz_cpp_l3_headers",
+      "title": {
+        "en": "اختبار: الرؤوس والترجمة",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cpp_l3_headers",
+          "type": "single_choice",
+          "prompt": {
+            "en": "لماذا نستخدم include guards؟",
+            "ar": "لماذا نستخدم include guards؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "منع تضمين الرأس أكثر من مرة",
+                "ar": "منع تضمين الرأس أكثر من مرة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تسريع الإنترنت",
+                "ar": "تسريع الإنترنت"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "حماية الملف بكلمة مرور",
+                "ar": "حماية الملف بكلمة مرور"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "منع تضمين الرأس أكثر من مرة",
+            "ar": "الإجابة الصحيحة: منع تضمين الرأس أكثر من مرة"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cpp_l3_headers"
+    },
+    {
+      "id": "quiz_cpp_l3_testing",
+      "title": {
+        "en": "اختبار: اختبار C++",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cpp_l3_testing",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الذي يكشفه AddressSanitizer غالباً؟",
+            "ar": "ما الذي يكشفه AddressSanitizer غالباً؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "أخطاء الوصول إلى الذاكرة",
+                "ar": "أخطاء الوصول إلى الذاكرة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "أخطاء تنسيق النصوص فقط",
+                "ar": "أخطاء تنسيق النصوص فقط"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "مشاكل DNS",
+                "ar": "مشاكل DNS"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "أخطاء الوصول إلى الذاكرة",
+            "ar": "الإجابة الصحيحة: أخطاء الوصول إلى الذاكرة"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cpp_l3_testing"
+    },
+    {
+      "id": "cpp_q3",
+      "title": {
+        "en": "q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 65,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "وراثة؟",
+            "ar": "وراثة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "extends/public",
+                "ar": "extends/public"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "css",
+                "ar": "css"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "extends/public",
+            "ar": "extends/public"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "cpp_l3"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/cpp.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

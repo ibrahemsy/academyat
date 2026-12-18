@@ -137,6 +137,38 @@ void main() {
     expect(find.text('تسجيل الدخول'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+  testWidgets('uses the API studentId when the email is unavailable', (tester) async {
+    await tester.pumpWidget(buildPage(() async => [
+      {'studentId': 'student-api-id-42', 'averageProgressPercent': 20},
+    ]));
+    await tester.pumpAndSettle();
+
+    expect(find.text('student-api-id-42'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('tolerates numeric strings and malformed optional metrics', (tester) async {
+    await tester.pumpWidget(buildPage(() async => [
+      {
+        'email': 'legacy-learner@example.test',
+        'averageProgressPercent': '125',
+        'completedLessons': '7',
+        'trackedLessons': 'bad-value',
+        'assessmentAttempts': '3',
+        'averageAssessmentScore': 'not-a-score',
+      },
+    ]));
+    await tester.pumpAndSettle();
+
+    expect(find.text('legacy-learner@example.test'), findsOneWidget);
+    expect(find.text('100%'), findsOneWidget);
+    expect(find.text('إنجاز الدروس: 7 من 0'), findsOneWidget);
+    expect(find.text('3'), findsOneWidget);
+    expect(find.text('متوسط العلامة'), findsOneWidget);
+    expect(find.text('—'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('renders learner progress, assessment and certificate metrics', (tester) async {
     await tester.pumpWidget(buildPage(() async => [
       {

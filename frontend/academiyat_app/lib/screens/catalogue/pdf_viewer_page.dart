@@ -22,12 +22,23 @@ class _PdfViewerPageState extends State<PdfViewerPage> {
   String? _error;
 
   Future<void> _openExternal() async {
+    if (!mounted || _opening) return;
     setState(() {
       _opening = true;
       _error = null;
     });
     try {
-      final uri = Uri.parse(widget.pdfUrl);
+      final uri = Uri.tryParse(widget.pdfUrl.trim());
+      if (uri == null ||
+          uri.scheme.toLowerCase() != 'https' ||
+          uri.host.isEmpty ||
+          uri.userInfo.isNotEmpty) {
+        if (mounted) {
+          setState(() => _error = 'رابط ملف PDF غير صالح أو غير آمن.');
+        }
+        return;
+      }
+
       final opened = await (widget.openPdf?.call(uri) ??
           launchUrl(uri, mode: LaunchMode.externalApplication));
       if (!opened && mounted) {
@@ -43,7 +54,9 @@ class _PdfViewerPageState extends State<PdfViewerPage> {
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _openExternal());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _openExternal();
+    });
   }
 
   @override

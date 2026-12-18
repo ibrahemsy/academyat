@@ -1,0 +1,670 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "dart_foundation",
+  "courseId": "dart",
+  "title": {
+    "en": "Foundation",
+    "ar": "أساسيات"
+  },
+  "description": {
+    "en": "مفاهيم البرمجة الأولى",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "dart_foundation-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "dart_f1",
+          "title": {
+            "en": "ما هي البرمجة؟",
+            "ar": "ما هي البرمجة؟"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "ما هي البرمجة؟",
+                  "ar": "البرمجة هي وصف خطوات دقيقة ينفذها الحاسوب لحل مشكلة. في Dart تكتب التعليمات داخل دوال وأصناف، ويبدأ البرنامج التقليدي من main. تستخدم print لإظهار نتيجة بسيطة أثناء التعلم، ثم تنتقل إلى قراءة المدخلات وتنظيم البيانات وبناء تطبيقات أكبر.\n\nلا تبدأ بحفظ الأوامر فقط؛ حدد المشكلة، وقسمها إلى خطوات صغيرة، ثم اختبر النتيجة بحالات مختلفة. Dart لغة ذات أنواع ثابتة مع استدلال للأنواع، وتستخدمها Flutter لبناء واجهات متعددة المنصات."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "void main() {\n  print('مرحباً بالعالم!');\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "qdf1"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dart_f2",
+          "title": {
+            "en": "أول برنامج",
+            "ar": "أول برنامج"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "أول برنامج",
+                  "ar": "الدالة main هي نقطة الدخول في تطبيق Dart بسيط. تكتب الأوامر داخل الأقواس المعقوفة، وتنتهي معظم التعليمات بفاصلة منقوطة. يمكن استخدام التعليقات لشرح سبب الكود، ويفضل أن تكون أسماء المتغيرات والدوال واضحة وتعبر عن الغرض منها.\n\nشغّل الملف باستخدام dart run، ثم عدّل النص وشغّله مرة أخرى. عندما يظهر خطأ، اقرأ رقم السطر ورسالة المترجم وحدد نوع المشكلة قبل تغيير عدة أسطر عشوائياً. التعلم الجيد يبدأ بتجربة صغيرة قابلة للفهم."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "void main() {\n  final message = 'أول تطبيق Dart';\n  print(message);\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "qdf2"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dart_foundation_types",
+          "title": {
+            "en": "أنواع البيانات",
+            "ar": "أنواع البيانات"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "أنواع البيانات",
+                  "ar": "تقدم Dart أنواعاً مثل int وdouble وnum وString وbool وList وMap. يساعد نظام الأنواع على اكتشاف أخطاء كثيرة أثناء التحليل، ويمكن للمترجم استنتاج النوع من القيمة الابتدائية. استخدم dynamic فقط عندما تحتاج فعلاً إلى تجاوز الفحص الساكن، وفضّل Object? أو نوعاً محدداً عندما يكون ذلك ممكناً.\n\nتحقق من التحويلات القادمة من نص أو JSON قبل استخدامها. استخدم int.tryParse بدلاً من int.parse عندما قد تكون القيمة غير صالحة، حتى تتعامل مع الفشل دون استثناء غير متوقع."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "final count = int.tryParse('42') ?? 0;"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dart_foundation_types"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dart_foundation_null_safety",
+          "title": {
+            "en": "السلامة من null",
+            "ar": "السلامة من null"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "السلامة من null",
+                  "ar": "تجعل Null Safety نوع المتغير يوضح هل يمكن أن يحمل null أم لا. النوع String لا يقبل null، بينما String? يسمح بذلك. استخدم ? للوصول الآمن و?? لتوفير قيمة بديلة، وتجنب ! إلا عندما تكون متأكداً من عدم وجود null.\n\nلا تستخدم force unwrap لإسكات التحليل دون تحقق؛ قد يؤدي ذلك إلى crash وقت التشغيل. صمم الدوال بحيث تعبر أنواعها عن الحالات الممكنة، وتعامل مع البيانات الخارجية على أنها قد تكون ناقصة أو غير صالحة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "String? nickname;\nfinal label = nickname ?? 'زائر';"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dart_foundation_null_safety"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dart_foundation_operators",
+          "title": {
+            "en": "العوامل والشروط",
+            "ar": "العوامل والشروط"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "العوامل والشروط",
+                  "ar": "تستخدم Dart العوامل الحسابية والمقارنة والمنطقية، وتوفر if وswitch وfor وwhile للتحكم في التنفيذ. استخدم عامل ?? لتوفير قيمة عند null، و??= لإسناد قيمة فقط إذا كان المتغير null. تجعل هذه الأدوات التعامل مع البيانات الاختيارية أوضح.\n\nقسّم الشروط المعقدة إلى متغيرات منطقية ذات أسماء مفهومة. اختبر القيم الحدية مثل الصفر والنص الفارغ وnull، ولا تعتمد على ترتيب العمليات عندما يكون وضع الأقواس يجعل المقصود أوضح."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "final canOpen = isLoggedIn && hasPermission;"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dart_foundation_operators"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dart_foundation_functions",
+          "title": {
+            "en": "الدوال والمعاملات",
+            "ar": "الدوال والمعاملات"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الدوال والمعاملات",
+                  "ar": "تجمع الدوال تعليمات قابلة لإعادة الاستخدام وتعيد نتيجة محددة بنوع الإرجاع. تدعم Dart معاملات موضعية ومسمّاة واختيارية، وتساعد المعاملات المسمّاة على جعل الاستدعاء مقروءاً. استخدم arrow syntax للدوال ذات التعبير الواحد عندما تكون واضحة.\n\nتجنب الدوال الطويلة ذات المسؤوليات المتعددة، واكتب اختبارات لمدخلات عادية وحدية. يمكن تمرير الدوال كقيم، وهذا مفيد في callbacks والتعامل مع القوائم والأحداث."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "int add(int a, int b) => a + b;\nvoid greet({required String name}) => print(name);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dart_foundation_functions"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "qdf1",
+      "title": {
+        "en": "اختبار: ما هي البرمجة؟",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "What is programming?",
+            "ar": "ما هي البرمجة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Instructions for computers",
+                "ar": "تعليمات للحاسوب"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "Only UI design",
+                "ar": "تصميم واجهات فقط"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Writing instructions",
+            "ar": "كتابة تعليمات للحاسوب"
+          },
+          "points": 1.0
+        },
+        {
+          "id": "q2",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Who made Dart?",
+            "ar": "من طور دارت؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Google",
+                "ar": "جوجل"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "Apple",
+                "ar": "آبل"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Google",
+            "ar": "جوجل"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dart_f1"
+    },
+    {
+      "id": "qdf2",
+      "title": {
+        "en": "اختبار: أول برنامج",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Entry point?",
+            "ar": "نقطة الدخول؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "main()",
+                "ar": "main()"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "start()",
+                "ar": "start()"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "main()",
+            "ar": "main()"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dart_f2"
+    },
+    {
+      "id": "quiz_dart_foundation_types",
+      "title": {
+        "en": "اختبار: أنواع البيانات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dart_foundation_types",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي دالة تحول النص إلى int دون رمي استثناء عند الفشل؟",
+            "ar": "أي دالة تحول النص إلى int دون رمي استثناء عند الفشل؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "int.tryParse",
+                "ar": "int.tryParse"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "int.parse فقط",
+                "ar": "int.parse فقط"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "toString",
+                "ar": "toString"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "int.tryParse",
+            "ar": "الإجابة الصحيحة: int.tryParse"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dart_foundation_types"
+    },
+    {
+      "id": "quiz_dart_foundation_null_safety",
+      "title": {
+        "en": "اختبار: السلامة من null",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dart_foundation_null_safety",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ماذا يعني String? في Dart؟",
+            "ar": "ماذا يعني String? في Dart؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "نص أو null",
+                "ar": "نص أو null"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "نص فقط",
+                "ar": "نص فقط"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "عدد صحيح",
+                "ar": "عدد صحيح"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "نص أو null",
+            "ar": "الإجابة الصحيحة: نص أو null"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dart_foundation_null_safety"
+    },
+    {
+      "id": "quiz_dart_foundation_operators",
+      "title": {
+        "en": "اختبار: العوامل والشروط",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dart_foundation_operators",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي عامل يوفر قيمة بديلة عندما يكون الطرف الأيسر null؟",
+            "ar": "أي عامل يوفر قيمة بديلة عندما يكون الطرف الأيسر null؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "??",
+                "ar": "??"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "&&",
+                "ar": "&&"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "%",
+                "ar": "%"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "??",
+            "ar": "الإجابة الصحيحة: ??"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dart_foundation_operators"
+    },
+    {
+      "id": "quiz_dart_foundation_functions",
+      "title": {
+        "en": "اختبار: الدوال والمعاملات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dart_foundation_functions",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الذي يميز named parameters؟",
+            "ar": "ما الذي يميز named parameters؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تُمرر باسم المعامل في الاستدعاء",
+                "ar": "تُمرر باسم المعامل في الاستدعاء"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "يجب أن تأتي دائماً أولاً",
+                "ar": "يجب أن تأتي دائماً أولاً"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "لا يمكن أن تكون مطلوبة",
+                "ar": "لا يمكن أن تكون مطلوبة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تُمرر باسم المعامل في الاستدعاء",
+            "ar": "الإجابة الصحيحة: تُمرر باسم المعامل في الاستدعاء"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dart_foundation_functions"
+    },
+    {
+      "id": "dart_q1",
+      "title": {
+        "en": "Quarter 1",
+        "ar": "اختبار الربع الأول"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 60,
+      "questions": [
+        {
+          "id": "e1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Entry point?",
+            "ar": "نقطة الدخول؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "main()",
+                "ar": "main()"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "start()",
+                "ar": "start()"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "main()",
+            "ar": "main()"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "dart_foundation"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/dart.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

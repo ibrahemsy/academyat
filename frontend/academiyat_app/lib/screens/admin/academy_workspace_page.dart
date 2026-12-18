@@ -39,6 +39,7 @@ class _AcademyWorkspacePageState extends State<AcademyWorkspacePage> {
     if (token == null || token.isEmpty) {
       throw Exception('سجّل الدخول أولاً.');
     }
+    if (!mounted) return <Map<String, dynamic>>[];
     final response = await http.get(
       Uri.parse('$apiBaseUrl/api/v1/auth/me'),
       headers: {'Authorization': 'Bearer $token'},
@@ -58,6 +59,7 @@ class _AcademyWorkspacePageState extends State<AcademyWorkspacePage> {
         .whereType<Map>()
         .map((e) => Map<String, dynamic>.from(e))
         .where((m) => m['status'] == 'active')
+        .where((m) => m['academyId']?.toString().trim().isNotEmpty == true)
         .toList();
   }
 

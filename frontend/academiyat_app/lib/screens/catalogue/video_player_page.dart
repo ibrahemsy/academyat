@@ -18,7 +18,7 @@ class VideoPlayerPage extends StatefulWidget {
 }
 
 class _VideoPlayerPageState extends State<VideoPlayerPage> {
-  late final VideoPlayerController _controller;
+  VideoPlayerController? _controller;
   late final Future<void> _initialized;
   String? _error;
 
@@ -29,21 +29,52 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
     if (widget.accessToken != null && widget.accessToken!.isNotEmpty) {
       headers['Authorization'] = 'Bearer ${widget.accessToken}';
     }
-    _controller = VideoPlayerController.networkUrl(
-      Uri.parse(widget.streamUrl),
+    final uri = Uri.tryParse(widget.streamUrl);
+    if (uri == null ||
+        !uri.hasAuthority ||
+        uri.host.isEmpty ||
+        (uri.scheme != 'https' && uri.scheme != 'http')) {
+      _error = 'رابط الفيديو غير صالح.';
+      _initialized = Future<void>.value();
+      return;
+    }
+
+    final controller = VideoPlayerController.networkUrl(
+      uri,
       httpHeaders: headers,
     );
-    _initialized = _controller.initialize().then((_) {
-      if (mounted) setState(() {});
-      _controller.play();
+    _controller = controller;
+    _initialized = controller.initialize().then((_) {
+      // The user may leave the player while the platform is still preparing
+      // the media. Never issue play() against a disposed controller.
+      if (!mounted) return Future<void>.value();
+      setState(() {});
+      return controller.play();
     }).catchError((Object e) {
       if (mounted) setState(() => _error = e.toString());
     });
   }
 
+  Future<void> _togglePlayback() async {
+    final controller = _controller;
+    if (!mounted || controller == null || !controller.value.isInitialized) {
+      return;
+    }
+    try {
+      if (controller.value.isPlaying) {
+        await controller.pause();
+      } else {
+        await controller.play();
+      }
+      if (mounted) setState(() {});
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString());
+    }
+  }
+
   @override
   void dispose() {
-    _controller.dispose();
+    _controller?.dispose();
     super.dispose();
   }
 
@@ -73,23 +104,34 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
               );
             }
             if (snapshot.connectionState != ConnectionState.done) {
-              return const Center(child: CircularProgressIndicator(color: Colors.white));
+              return const Center(
+                child: CircularProgressIndicator(color: Colors.white),
+              );
+            }
+            final controller = _controller;
+            if (controller == null || !controller.value.isInitialized) {
+              return const Center(
+                child: Text(
+                  'تعذر تهيئة مشغل الفيديو.',
+                  style: TextStyle(color: Colors.white),
+                ),
+              );
             }
             return Stack(
               alignment: Alignment.center,
               children: [
                 AspectRatio(
-                  aspectRatio: _controller.value.aspectRatio == 0
+                  aspectRatio: controller.value.aspectRatio == 0
                       ? 16 / 9
-                      : _controller.value.aspectRatio,
-                  child: VideoPlayer(_controller),
+                      : controller.value.aspectRatio,
+                  child: VideoPlayer(controller),
                 ),
                 Positioned(
                   bottom: 48,
                   left: 16,
                   right: 16,
                   child: VideoProgressIndicator(
-                    _controller,
+                    controller,
                     allowScrubbing: true,
                     colors: const VideoProgressColors(
                       playedColor: Color(0xFF2457A7),
@@ -111,17 +153,12 @@ class _VideoPlayerPageState extends State<VideoPlayerPage> {
                   iconSize: 64,
                   color: Colors.white70,
                   icon: Icon(
-                    _controller.value.isPlaying ? Icons.pause_circle : Icons.play_circle,
+                    controller.value.isPlaying ? Icons.pause_circle : Icons.play_circle,
                   ),
-                  onPressed: () {
-                    setState(() {
-                      if (_controller.value.isPlaying) {
-                        _controller.pause();
-                      } else {
-                        _controller.play();
-                      }
-                    });
-                  },
+                  tooltip: controller.value.isPlaying
+                      ? 'إيقاف مؤقت'
+                      : 'متابعة التشغيل',
+                  onPressed: _togglePlayback,
                 ),
               ],
             );

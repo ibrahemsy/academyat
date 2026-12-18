@@ -1,0 +1,1020 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "py_foundation",
+  "courseId": "python",
+  "title": {
+    "en": "Foundation",
+    "ar": "أساسيات"
+  },
+  "description": {
+    "en": "البداية مع بايثون",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "py_foundation-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "py_f1",
+          "title": {
+            "en": "Intro",
+            "ar": "مقدمة"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 10,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Python",
+                  "ar": "بايثون لغة مفسّرة سهلة.\n\n```python\nprint(\"مرحباً\")\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "print(\"Hello\")"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "qpf1"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_foundation_l2",
+          "title": {
+            "en": "Variables",
+            "ar": "المتغيرات"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 12,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "المتغير اسم يشير إلى قيمة ويمكن إعادة إسناد قيمة جديدة إليه.",
+                  "ar": "المتغير اسم يشير إلى قيمة ويمكن إعادة إسناد قيمة جديدة إليه.\n\nمثال:\n```python\nname = \"Sara\"\nage = 20\nage = age + 1\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "name = \"Sara\"\nage = 20\nage = age + 1"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "q_py_foundation_l2"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_foundation_l3",
+          "title": {
+            "en": "Data Types",
+            "ar": "أنواع البيانات"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 14,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تعرّف على الأنواع الأساسية: النصوص والأعداد الصحيحة والعشرية والقيم المنطقية.",
+                  "ar": "تعرّف على الأنواع الأساسية: النصوص والأعداد الصحيحة والعشرية والقيم المنطقية.\n\nمثال:\n```python\nname = \"Ali\"     # str\nage = 18          # int\nheight = 1.75     # float\nactive = True     # bool\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "name = \"Ali\"     # str\nage = 18          # int\nheight = 1.75     # float\nactive = True     # bool"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "q_py_foundation_l3"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_foundation_l4",
+          "title": {
+            "en": "Input and Output",
+            "ar": "الإدخال والإخراج"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تقرأ input مدخلات المستخدم كنص، وتعرض print النتائج على الشاشة.",
+                  "ar": "تقرأ input مدخلات المستخدم كنص، وتعرض print النتائج على الشاشة.\n\nمثال:\n```python\nname = input(\"اسمك: \")\nprint(\"مرحباً\", name)\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "name = input(\"اسمك: \")\nprint(\"مرحباً\", name)"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "q_py_foundation_l4"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_foundation_l5",
+          "title": {
+            "en": "Comments",
+            "ar": "التعليقات"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 18,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تبدأ التعليقات في Python بالرمز # ولا ينفذها المفسر؛ استخدمها لشرح سبب الكود.",
+                  "ar": "تبدأ التعليقات في Python بالرمز # ولا ينفذها المفسر؛ استخدمها لشرح سبب الكود.\n\nمثال:\n```python\n# حساب مساحة المستطيل\nwidth = 4\nheight = 3\narea = width * height\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# حساب مساحة المستطيل\nwidth = 4\nheight = 3\narea = width * height"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "q_py_foundation_l5"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_foundation_l6",
+          "title": {
+            "en": "Arithmetic Operators",
+            "ar": "العوامل الحسابية"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 12,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تستخدم + و- و* و/ للحساب، و// للقسمة الصحيحة، و% للباقي، و** للأس.",
+                  "ar": "تستخدم + و- و* و/ للحساب، و// للقسمة الصحيحة، و% للباقي، و** للأس.\n\nمثال:\n```python\na = 7\nb = 2\nprint(a // b)  # 3\nprint(a % b)   # 1\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "a = 7\nb = 2\nprint(a // b)  # 3\nprint(a % b)   # 1"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "q_py_foundation_l6"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_foundation_l7",
+          "title": {
+            "en": "Strings",
+            "ar": "النصوص"
+          },
+          "order": 7000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 14,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "النصوص سلاسل من المحارف. يمكن دمجها، وقياس طولها، والوصول إلى محرف بواسطة الفهرس.",
+                  "ar": "النصوص سلاسل من المحارف. يمكن دمجها، وقياس طولها، والوصول إلى محرف بواسطة الفهرس.\n\nمثال:\n```python\nlanguage = \"Python\"\nprint(language[0])\nprint(len(language))\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "language = \"Python\"\nprint(language[0])\nprint(len(language))"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "q_py_foundation_l7"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_foundation_l8",
+          "title": {
+            "en": "Numbers",
+            "ar": "الأعداد"
+          },
+          "order": 8000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تدعم Python الأعداد الصحيحة int والعشرية float، ويمكن التحويل بينها عند الحاجة.",
+                  "ar": "تدعم Python الأعداد الصحيحة int والعشرية float، ويمكن التحويل بينها عند الحاجة.\n\nمثال:\n```python\ncount = 5\nprice = 2.5\ntotal = count * price\nprint(total)\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "count = 5\nprice = 2.5\ntotal = count * price\nprint(total)"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "q_py_foundation_l8"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_foundation_l9",
+          "title": {
+            "en": "Type Conversion",
+            "ar": "تحويل الأنواع"
+          },
+          "order": 9000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 18,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "استخدم int وfloat وstr لتحويل القيم. تحقق من المدخلات قبل تحويلها لتجنب ValueError.",
+                  "ar": "استخدم int وfloat وstr لتحويل القيم. تحقق من المدخلات قبل تحويلها لتجنب ValueError.\n\nمثال:\n```python\nage_text = \"21\"\nage = int(age_text)\nprint(age + 1)\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "age_text = \"21\"\nage = int(age_text)\nprint(age + 1)"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "q_py_foundation_l9"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_foundation_l10",
+          "title": {
+            "en": "Boolean Values",
+            "ar": "القيم المنطقية"
+          },
+          "order": 10000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 12,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "القيم المنطقية True وFalse تنتج غالباً من المقارنات وتتحكم في مسارات التنفيذ.",
+                  "ar": "القيم المنطقية True وFalse تنتج غالباً من المقارنات وتتحكم في مسارات التنفيذ.\n\nمثال:\n```python\ntemperature = 30\nis_hot = temperature > 25\nprint(is_hot)\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "temperature = 30\nis_hot = temperature > 25\nprint(is_hot)"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "q_py_foundation_l10"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "qpf1",
+      "title": {
+        "en": "اختبار مقدمة",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Interpreted?",
+            "ar": "مفسّرة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Yes",
+                "ar": "نعم"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "No",
+                "ar": "لا"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Yes",
+            "ar": "نعم"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_f1"
+    },
+    {
+      "id": "q_py_foundation_l2",
+      "title": {
+        "en": "اختبار المتغيرات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_py_foundation_l2_1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الذي يفعله إسناد قيمة إلى متغير؟",
+            "ar": "ما الذي يفعله إسناد قيمة إلى متغير؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "يحفظ قيمة تحت اسم",
+                "ar": "يحفظ قيمة تحت اسم"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "يحذف البرنامج",
+                "ar": "يحذف البرنامج"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "ينشئ ملفاً",
+                "ar": "ينشئ ملفاً"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "يحفظ قيمة تحت اسم",
+            "ar": "الإجابة الصحيحة: يحفظ قيمة تحت اسم"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_foundation_l2"
+    },
+    {
+      "id": "q_py_foundation_l3",
+      "title": {
+        "en": "اختبار أنواع البيانات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_py_foundation_l3_1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما نوع القيمة 3.14؟",
+            "ar": "ما نوع القيمة 3.14؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "float",
+                "ar": "float"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "str",
+                "ar": "str"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "bool",
+                "ar": "bool"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "float",
+            "ar": "الإجابة الصحيحة: float"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_foundation_l3"
+    },
+    {
+      "id": "q_py_foundation_l4",
+      "title": {
+        "en": "اختبار الإدخال والإخراج",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_py_foundation_l4_1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما نوع القيمة التي تعيدها input افتراضياً؟",
+            "ar": "ما نوع القيمة التي تعيدها input افتراضياً؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "str",
+                "ar": "str"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "int",
+                "ar": "int"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "bool",
+                "ar": "bool"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "str",
+            "ar": "الإجابة الصحيحة: str"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_foundation_l4"
+    },
+    {
+      "id": "q_py_foundation_l5",
+      "title": {
+        "en": "اختبار التعليقات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_py_foundation_l5_1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي رمز يبدأ تعليقاً أحادي السطر؟",
+            "ar": "أي رمز يبدأ تعليقاً أحادي السطر؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "#",
+                "ar": "#"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "//",
+                "ar": "//"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "<!--",
+                "ar": "<!--"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "#",
+            "ar": "الإجابة الصحيحة: #"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_foundation_l5"
+    },
+    {
+      "id": "q_py_foundation_l6",
+      "title": {
+        "en": "اختبار العوامل الحسابية",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_py_foundation_l6_1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما ناتج 7 % 2؟",
+            "ar": "ما ناتج 7 % 2؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "1",
+                "ar": "1"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "3.5",
+                "ar": "3.5"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "0",
+                "ar": "0"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "1",
+            "ar": "الإجابة الصحيحة: 1"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_foundation_l6"
+    },
+    {
+      "id": "q_py_foundation_l7",
+      "title": {
+        "en": "اختبار النصوص",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_py_foundation_l7_1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما فهرس أول محرف في السلسلة؟",
+            "ar": "ما فهرس أول محرف في السلسلة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "0",
+                "ar": "0"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "1",
+                "ar": "1"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "-1",
+                "ar": "-1"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "0",
+            "ar": "الإجابة الصحيحة: 0"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_foundation_l7"
+    },
+    {
+      "id": "q_py_foundation_l8",
+      "title": {
+        "en": "اختبار الأعداد",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_py_foundation_l8_1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي نوع يمثل عدداً صحيحاً؟",
+            "ar": "أي نوع يمثل عدداً صحيحاً؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "int",
+                "ar": "int"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "float",
+                "ar": "float"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "str",
+                "ar": "str"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "int",
+            "ar": "الإجابة الصحيحة: int"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_foundation_l8"
+    },
+    {
+      "id": "q_py_foundation_l9",
+      "title": {
+        "en": "اختبار تحويل الأنواع",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_py_foundation_l9_1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما وظيفة int(\"12\")؟",
+            "ar": "ما وظيفة int(\"12\")؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تحويل النص إلى عدد صحيح",
+                "ar": "تحويل النص إلى عدد صحيح"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تحويل العدد إلى نص",
+                "ar": "تحويل العدد إلى نص"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تقريب العدد",
+                "ar": "تقريب العدد"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تحويل النص إلى عدد صحيح",
+            "ar": "الإجابة الصحيحة: تحويل النص إلى عدد صحيح"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_foundation_l9"
+    },
+    {
+      "id": "q_py_foundation_l10",
+      "title": {
+        "en": "اختبار القيم المنطقية",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_py_foundation_l10_1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما نوع نتيجة المقارنة 5 > 2؟",
+            "ar": "ما نوع نتيجة المقارنة 5 > 2؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "bool",
+                "ar": "bool"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "str",
+                "ar": "str"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "list",
+                "ar": "list"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "bool",
+            "ar": "الإجابة الصحيحة: bool"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_foundation_l10"
+    },
+    {
+      "id": "py_q1",
+      "title": {
+        "en": "Q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 60,
+      "questions": [
+        {
+          "id": "e1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "print?",
+            "ar": "طباعة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "print()",
+                "ar": "print()"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "echo()",
+                "ar": "echo()"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "print",
+            "ar": "print"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "py_foundation"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/python.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

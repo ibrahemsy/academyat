@@ -269,12 +269,16 @@ class _AcademyPaymentOrdersPageState extends State<AcademyPaymentOrdersPage> {
 
     setState(() => _savingOrderId = orderId);
     try {
+      final token = await _accessToken();
+      if (!mounted) return;
       await _ordersService.reviewOrder(
         academyId: widget.academyId,
         orderId: orderId,
         decision: decision,
         note: note,
+        accessToken: token,
       );
+      if (!mounted) return;
       await _loadOrders(requestedOffset: _offset);
     } catch (e) {
       if (mounted) {

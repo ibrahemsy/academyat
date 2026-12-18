@@ -1,6 +1,8 @@
 import 'package:academiyat_app/screens/institution/institution_workspace_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 
 void main() {
   Widget buildPage(Future<List<Map<String, dynamic>>> Function() loader) {
@@ -27,6 +29,56 @@ void main() {
     expect(find.text('المؤسسات التي تنتمي إليها'), findsOneWidget);
     expect(find.text('مجموعة أكاديميات الشمال'), findsOneWidget);
     expect(find.text('North Academy Group Ltd • institution_owner • active'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+
+  testWidgets('opening a listed institution passes its required profile fields', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: InstitutionWorkspacePage(
+        loadInstitutions: () async => [
+          {
+            'institutionId': '7b5e37f0-83e7-4d73-9b72-5f7e9dbb38e4',
+            'legalName': 'North Academy Group Ltd',
+            'displayName': {'ar': 'مجموعة أكاديميات الشمال', 'en': 'North Academies Group'},
+            'countryCode': 'GB',
+            'role': 'institution_owner',
+            'institutionStatus': 'active',
+            'membershipStatus': 'active',
+          },
+        ],
+        loadInvitations: () async => <Map<String, dynamic>>[],
+        buildInstitutionDetail: (institution) => InstitutionDetailPage(
+          institutionId: institution['institutionId'] as String,
+          institutionName: 'مجموعة أكاديميات الشمال',
+          role: institution['role'] as String,
+          legalName: institution['legalName'] as String,
+          displayName: Map<String, dynamic>.from(institution['displayName'] as Map),
+          countryCode: institution['countryCode'] as String,
+          loadOverviewReport: () async => {
+            'academyCount': 1,
+            'activeLearnerCount': 0,
+            'activeInstructorCount': 0,
+            'activeEnrollmentCount': 0,
+            'completedEnrollmentCount': 0,
+          },
+          loadCourseReport: () async => <Map<String, dynamic>>[],
+          loadCourseProgressReport: () async => <Map<String, dynamic>>[],
+          loadAssessmentPerformanceReport: () async => <Map<String, dynamic>>[],
+          loadEnrollmentTrendReport: () async => <Map<String, dynamic>>[],
+          loadMembers: () async => <Map<String, dynamic>>[],
+          loadAcademies: () async => <Map<String, dynamic>>[],
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('مجموعة أكاديميات الشمال').first);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(InstitutionDetailPage), findsOneWidget);
+    expect(find.text('مؤشرات المؤسسة'), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -227,7 +279,11 @@ void main() {
 
   testWidgets('institution admin can resend a pending invitation', (tester) async {
     var loads = 0;
-    String? resentMemberId;
+    http.Request? resentRequest;
+    final client = MockClient((request) async {
+      resentRequest = request;
+      return http.Response('{}', 200);
+    });
     await tester.pumpWidget(MaterialApp(
       home: InstitutionDetailPage(
         institutionId: '7b5e37f0-83e7-4d73-9b72-5f7e9dbb38e4',
@@ -255,7 +311,8 @@ void main() {
           ];
         },
         loadAcademies: () async => <Map<String, dynamic>>[],
-        resendInvitation: (id) async { resentMemberId = id; },
+        httpClient: client,
+        loadAccessToken: () async => 'test-access-token',
       ),
     ));
     await tester.pumpAndSettle();
@@ -267,10 +324,16 @@ void main() {
     await tester.tap(find.text('إعادة الإرسال'));
     await tester.pumpAndSettle();
 
-    expect(resentMemberId, 'c30b87f8-15e9-4f9a-a3de-6d43f3e5c77e');
+    expect(resentRequest?.method, 'POST');
+    expect(
+      resentRequest?.url.path,
+      '/api/v1/institutions/7b5e37f0-83e7-4d73-9b72-5f7e9dbb38e4/members/c30b87f8-15e9-4f9a-a3de-6d43f3e5c77e/resend-invitation',
+    );
+    expect(resentRequest?.headers['authorization'], 'Bearer test-access-token');
     expect(loads, greaterThanOrEqualTo(2));
     expect(find.text('تم إصدار دعوة جديدة بصلاحية 30 يوماً.'), findsOneWidget);
     expect(tester.takeException(), isNull);
+    client.close();
   });
 
   testWidgets('server failures offer retry but do not force login', (tester) async {
@@ -324,4 +387,164 @@ void main() {
     expect(find.text('مؤسسة رقم 1'), findsNothing);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('institution detail actions follow the complete institution role matrix',
+      (tester) async {
+    Widget pageFor(String role) => MaterialApp(
+      home: InstitutionDetailPage(
+        institutionId: '7b5e37f0-83e7-4d73-9b72-5f7e9dbb38e4',
+        institutionName: 'مجموعة أكاديميات الشمال',
+        role: role,
+        legalName: 'North Academy Group Ltd',
+        displayName: {'ar': 'مجموعة أكاديميات الشمال'},
+        loadOverviewReport: () async => {
+          'academyCount': 1,
+          'activeLearnerCount': 3,
+          'activeInstructorCount': 1,
+          'activeEnrollmentCount': 2,
+          'completedEnrollmentCount': 1,
+        },
+        loadCourseReport: () async => <Map<String, dynamic>>[],
+        loadCourseProgressReport: () async => <Map<String, dynamic>>[],
+        loadAssessmentPerformanceReport: () async => <Map<String, dynamic>>[],
+        loadEnrollmentTrendReport: () async => <Map<String, dynamic>>[],
+        loadMembers: () async => [
+          {
+            'userId': 'member-1',
+            'email': 'member@example.invalid',
+            'role': 'institution_admin',
+            'status': 'active',
+          },
+          {
+            'userId': 'member-2',
+            'email': 'viewer@example.invalid',
+            'role': 'institution_viewer',
+            'status': 'active',
+          },
+        ],
+        loadAcademies: () async => [
+          {
+            'academyId': 'academy-1',
+            'displayName': {'ar': 'أكاديمية الشمال'},
+            'stage': 'active',
+            'status': 'active',
+          },
+        ],
+      ),
+    );
+
+    for (final role in ['institution_owner', 'institution_admin']) {
+      await tester.pumpWidget(pageFor(role));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('تعديل بيانات المؤسسة'), findsOneWidget,
+          reason: 'role=$role');
+      expect(find.byTooltip('دعوة عضو'), findsOneWidget, reason: 'role=$role');
+      expect(find.byTooltip('ربط أكاديمية'), findsOneWidget, reason: 'role=$role');
+      expect(find.byTooltip('فك ارتباط الأكاديمية'), findsOneWidget,
+          reason: 'role=$role');
+      expect(tester.takeException(), isNull);
+    }
+
+    await tester.pumpWidget(pageFor('institution_owner'));
+    await tester.pumpAndSettle();
+    // The active institution_admin is eligible; the active institution_viewer is not.
+    expect(find.byTooltip('نقل الملكية إلى هذا العضو'), findsOneWidget);
+
+    await tester.pumpWidget(pageFor('institution_admin'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('نقل الملكية إلى هذا العضو'), findsNothing);
+
+    await tester.pumpWidget(pageFor('institution_academic_manager'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('تعديل بيانات المؤسسة'), findsNothing);
+    expect(find.byTooltip('دعوة عضو'), findsNothing);
+    expect(find.byTooltip('ربط أكاديمية'), findsOneWidget);
+    expect(find.byTooltip('فك ارتباط الأكاديمية'), findsOneWidget);
+    expect(find.text('مؤشرات المؤسسة'), findsOneWidget);
+    expect(find.text('member@example.invalid'), findsOneWidget);
+    expect(find.text('أكاديمية الشمال'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    for (final role in ['institution_finance', 'institution_viewer']) {
+      await tester.pumpWidget(pageFor(role));
+      await tester.pumpAndSettle();
+      expect(find.byTooltip('تعديل بيانات المؤسسة'), findsNothing,
+          reason: 'role=$role');
+      expect(find.byTooltip('دعوة عضو'), findsNothing, reason: 'role=$role');
+      expect(find.byTooltip('ربط أكاديمية'), findsNothing, reason: 'role=$role');
+      expect(find.byTooltip('فك ارتباط الأكاديمية'), findsNothing,
+          reason: 'role=$role');
+      expect(find.text('مؤشرات المؤسسة'), findsOneWidget, reason: 'role=$role');
+      expect(find.text('member@example.invalid'), findsOneWidget,
+          reason: 'read-only member directory for role=$role');
+      expect(find.text('أكاديمية الشمال'), findsOneWidget,
+          reason: 'read-only academy directory for role=$role');
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets('finance role can open the institution ledger workspace', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: InstitutionDetailPage(
+        institutionId: '7b5e37f0-83e7-4d73-9b72-5f7e9dbb38e4',
+        institutionName: 'مؤسسة الشمال',
+        role: 'institution_finance',
+        legalName: 'North Academy Group Ltd',
+        displayName: {'ar': 'مؤسسة الشمال'},
+        loadOverviewReport: () async => {
+          'academyCount': 0,
+          'activeLearnerCount': 0,
+          'activeInstructorCount': 0,
+          'activeEnrollmentCount': 0,
+          'completedEnrollmentCount': 0,
+        },
+        loadCourseReport: () async => <Map<String, dynamic>>[],
+        loadCourseProgressReport: () async => <Map<String, dynamic>>[],
+        loadAssessmentPerformanceReport: () async => <Map<String, dynamic>>[],
+        loadEnrollmentTrendReport: () async => <Map<String, dynamic>>[],
+        loadMembers: () async => <Map<String, dynamic>>[],
+        loadAcademies: () async => <Map<String, dynamic>>[],
+        buildFinanceWorkspace: () => const Scaffold(
+          body: Center(child: Text('Finance test workspace')),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('السجل المالي للمؤسسة'), findsOneWidget);
+    await tester.tap(find.text('السجل المالي للمؤسسة'));
+    await tester.pumpAndSettle();
+    expect(find.text('Finance test workspace'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('academic manager does not see the institution finance entry point', (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: InstitutionDetailPage(
+        institutionId: '7b5e37f0-83e7-4d73-9b72-5f7e9dbb38e4',
+        institutionName: 'مؤسسة الشمال',
+        role: 'institution_academic_manager',
+        legalName: 'North Academy Group Ltd',
+        displayName: {'ar': 'مؤسسة الشمال'},
+        loadOverviewReport: () async => {
+          'academyCount': 0,
+          'activeLearnerCount': 0,
+          'activeInstructorCount': 0,
+          'activeEnrollmentCount': 0,
+          'completedEnrollmentCount': 0,
+        },
+        loadCourseReport: () async => <Map<String, dynamic>>[],
+        loadCourseProgressReport: () async => <Map<String, dynamic>>[],
+        loadAssessmentPerformanceReport: () async => <Map<String, dynamic>>[],
+        loadEnrollmentTrendReport: () async => <Map<String, dynamic>>[],
+        loadMembers: () async => <Map<String, dynamic>>[],
+        loadAcademies: () async => <Map<String, dynamic>>[],
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('السجل المالي للمؤسسة'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
 }

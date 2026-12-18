@@ -1,0 +1,1020 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "py_pro",
+  "courseId": "python",
+  "title": {
+    "en": "Professional",
+    "ar": "احترافي"
+  },
+  "description": {
+    "en": "مولدات",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "py_pro-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "py_p1",
+          "title": {
+            "en": "Generators",
+            "ar": "المولدات"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 14,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "yield",
+                  "ar": "```python\ndef count(n):\n    yield from range(1, n+1)\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "for x in count(5): print(x)"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "qpp1"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_pro_l2",
+          "title": {
+            "en": "Async Basics",
+            "ar": "مبادئ البرمجة غير المتزامنة"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 12,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تتيح async وawait كتابة مهام تنتظر عمليات الإدخال والإخراج دون حجب حلقة الأحداث.",
+                  "ar": "تتيح async وawait كتابة مهام تنتظر عمليات الإدخال والإخراج دون حجب حلقة الأحداث.\n\nمثال:\n```python\nimport asyncio\nasync def main():\n    await asyncio.sleep(1)\n    print(\"Done\")\nasyncio.run(main())\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "import asyncio\nasync def main():\n    await asyncio.sleep(1)\n    print(\"Done\")\nasyncio.run(main())"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "q_py_pro_l2"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_pro_l3",
+          "title": {
+            "en": "Type Hints",
+            "ar": "تلميحات الأنواع"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 14,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "توضح تلميحات الأنواع شكل البيانات المتوقع وتحسن القراءة وأدوات الفحص، لكنها لا تفرض الأنواع وقت التشغيل وحدها.",
+                  "ar": "توضح تلميحات الأنواع شكل البيانات المتوقع وتحسن القراءة وأدوات الفحص، لكنها لا تفرض الأنواع وقت التشغيل وحدها.\n\nمثال:\n```python\ndef greet(name: str) -> str:\n    return f\"Hello {name}\"\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "def greet(name: str) -> str:\n    return f\"Hello {name}\""
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "q_py_pro_l3"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_pro_l4",
+          "title": {
+            "en": "HTTP APIs",
+            "ar": "التعامل مع واجهات HTTP"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تتعامل التطبيقات مع APIs عبر طلبات HTTP. افحص رمز الحالة وتحقق من البيانات قبل استخدامها.",
+                  "ar": "تتعامل التطبيقات مع APIs عبر طلبات HTTP. افحص رمز الحالة وتحقق من البيانات قبل استخدامها.\n\nمثال:\n```python\nimport urllib.request\nwith urllib.request.urlopen(\"https://example.com\") as response:\n    print(response.status)\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "import urllib.request\nwith urllib.request.urlopen(\"https://example.com\") as response:\n    print(response.status)"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "q_py_pro_l4"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_pro_l5",
+          "title": {
+            "en": "SQLite",
+            "ar": "قواعد بيانات SQLite"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 18,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "توفر sqlite3 قاعدة بيانات محلية خفيفة. استخدم معاملات parameterized queries لتجنب حقن SQL.",
+                  "ar": "توفر sqlite3 قاعدة بيانات محلية خفيفة. استخدم معاملات parameterized queries لتجنب حقن SQL.\n\nمثال:\n```python\nimport sqlite3\nwith sqlite3.connect(\"app.db\") as db:\n    db.execute(\"CREATE TABLE IF NOT EXISTS items (id INTEGER)\")\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "import sqlite3\nwith sqlite3.connect(\"app.db\") as db:\n    db.execute(\"CREATE TABLE IF NOT EXISTS items (id INTEGER)\")"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "q_py_pro_l5"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_pro_l6",
+          "title": {
+            "en": "Logging",
+            "ar": "تسجيل الأحداث"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 12,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تسجل logging رسائل بمستويات مثل DEBUG وINFO وWARNING وERROR، وهي أفضل من print للتطبيقات.",
+                  "ar": "تسجل logging رسائل بمستويات مثل DEBUG وINFO وWARNING وERROR، وهي أفضل من print للتطبيقات.\n\nمثال:\n```python\nimport logging\nlogging.basicConfig(level=logging.INFO)\nlogging.info(\"Application started\")\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "import logging\nlogging.basicConfig(level=logging.INFO)\nlogging.info(\"Application started\")"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "q_py_pro_l6"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_pro_l7",
+          "title": {
+            "en": "Environment Variables",
+            "ar": "متغيرات البيئة"
+          },
+          "order": 7000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 14,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تخزن متغيرات البيئة إعدادات التشغيل خارج الشيفرة. لا تضع كلمات المرور أو المفاتيح السرية في المستودع.",
+                  "ar": "تخزن متغيرات البيئة إعدادات التشغيل خارج الشيفرة. لا تضع كلمات المرور أو المفاتيح السرية في المستودع.\n\nمثال:\n```python\nimport os\nmode = os.getenv(\"APP_MODE\", \"development\")\nprint(mode)\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "import os\nmode = os.getenv(\"APP_MODE\", \"development\")\nprint(mode)"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "q_py_pro_l7"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_pro_l8",
+          "title": {
+            "en": "Packaging",
+            "ar": "تغليف المشاريع"
+          },
+          "order": 8000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "يساعد pyproject.toml على تعريف بيانات المشروع واعتمادياته وأدوات بنائه وفق معايير Python الحديثة.",
+                  "ar": "يساعد pyproject.toml على تعريف بيانات المشروع واعتمادياته وأدوات بنائه وفق معايير Python الحديثة.\n\nمثال:\n```python\n# مثال من pyproject.toml\n[project]\nname = \"sample-app\"\nversion = \"1.0.0\"\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# مثال من pyproject.toml\n[project]\nname = \"sample-app\"\nversion = \"1.0.0\""
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "q_py_pro_l8"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_pro_l9",
+          "title": {
+            "en": "Performance",
+            "ar": "تحسين الأداء"
+          },
+          "order": 9000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 18,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "ابدأ بقياس الأداء قبل التحسين. استخدم timeit للمقاطع الصغيرة وcProfile لتحليل البرنامج كاملاً.",
+                  "ar": "ابدأ بقياس الأداء قبل التحسين. استخدم timeit للمقاطع الصغيرة وcProfile لتحليل البرنامج كاملاً.\n\nمثال:\n```python\nimport timeit\nseconds = timeit.timeit(\"sum(range(100))\", number=1000)\nprint(seconds)\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "import timeit\nseconds = timeit.timeit(\"sum(range(100))\", number=1000)\nprint(seconds)"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "q_py_pro_l9"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_pro_l10",
+          "title": {
+            "en": "Security Practices",
+            "ar": "ممارسات الأمان"
+          },
+          "order": 10000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 12,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تحقق من المدخلات، حدّث الاعتماديات، تجنب eval للمدخلات غير الموثوقة، واحمِ الأسرار خارج المستودع.",
+                  "ar": "تحقق من المدخلات، حدّث الاعتماديات، تجنب eval للمدخلات غير الموثوقة، واحمِ الأسرار خارج المستودع.\n\nمثال:\n```python\nimport hashlib\nmessage = b\"example\"\ndigest = hashlib.sha256(message).hexdigest()\nprint(digest)\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "import hashlib\nmessage = b\"example\"\ndigest = hashlib.sha256(message).hexdigest()\nprint(digest)"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "q_py_pro_l10"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "qpp1",
+      "title": {
+        "en": "اختبار المولدات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Generator?",
+            "ar": "مولد؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "yield",
+                "ar": "yield"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "return",
+                "ar": "return"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "yield",
+            "ar": "yield"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_p1"
+    },
+    {
+      "id": "q_py_pro_l2",
+      "title": {
+        "en": "اختبار مبادئ البرمجة غير المتزامنة",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_py_pro_l2_1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الكلمة التي تنتظر نتيجة عملية غير متزامنة؟",
+            "ar": "ما الكلمة التي تنتظر نتيجة عملية غير متزامنة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "await",
+                "ar": "await"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "yield from",
+                "ar": "yield from"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "global",
+                "ar": "global"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "await",
+            "ar": "الإجابة الصحيحة: await"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_pro_l2"
+    },
+    {
+      "id": "q_py_pro_l3",
+      "title": {
+        "en": "اختبار تلميحات الأنواع",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_py_pro_l3_1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ماذا يوضح -> str؟",
+            "ar": "ماذا يوضح -> str؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "أن الدالة تعيد نصاً",
+                "ar": "أن الدالة تعيد نصاً"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "أن الدالة تستقبل رقماً",
+                "ar": "أن الدالة تستقبل رقماً"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "أن الدالة غير متزامنة",
+                "ar": "أن الدالة غير متزامنة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "أن الدالة تعيد نصاً",
+            "ar": "الإجابة الصحيحة: أن الدالة تعيد نصاً"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_pro_l3"
+    },
+    {
+      "id": "q_py_pro_l4",
+      "title": {
+        "en": "اختبار التعامل مع واجهات HTTP",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_py_pro_l4_1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ماذا يعبّر عنه رمز HTTP 200 عادة؟",
+            "ar": "ماذا يعبّر عنه رمز HTTP 200 عادة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "نجاح الطلب",
+                "ar": "نجاح الطلب"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "عدم العثور على المورد",
+                "ar": "عدم العثور على المورد"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "خطأ خادم",
+                "ar": "خطأ خادم"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "نجاح الطلب",
+            "ar": "الإجابة الصحيحة: نجاح الطلب"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_pro_l4"
+    },
+    {
+      "id": "q_py_pro_l5",
+      "title": {
+        "en": "اختبار قواعد بيانات SQLite",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_py_pro_l5_1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "لماذا نستخدم معاملات الاستعلام؟",
+            "ar": "لماذا نستخدم معاملات الاستعلام؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "لتجنب حقن SQL",
+                "ar": "لتجنب حقن SQL"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "لتغيير لون الجدول",
+                "ar": "لتغيير لون الجدول"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "لتسريع الطباعة فقط",
+                "ar": "لتسريع الطباعة فقط"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لتجنب حقن SQL",
+            "ar": "الإجابة الصحيحة: لتجنب حقن SQL"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_pro_l5"
+    },
+    {
+      "id": "q_py_pro_l6",
+      "title": {
+        "en": "اختبار تسجيل الأحداث",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_py_pro_l6_1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي مستوى يناسب رسالة تشغيل اعتيادية؟",
+            "ar": "أي مستوى يناسب رسالة تشغيل اعتيادية؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "INFO",
+                "ar": "INFO"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "CRITICAL دائماً",
+                "ar": "CRITICAL دائماً"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "NOTSET فقط",
+                "ar": "NOTSET فقط"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "INFO",
+            "ar": "الإجابة الصحيحة: INFO"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_pro_l6"
+    },
+    {
+      "id": "q_py_pro_l7",
+      "title": {
+        "en": "اختبار متغيرات البيئة",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_py_pro_l7_1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الطريقة المناسبة لقراءة متغير بيئة؟",
+            "ar": "ما الطريقة المناسبة لقراءة متغير بيئة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "os.getenv()",
+                "ar": "os.getenv()"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "input_file()",
+                "ar": "input_file()"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "sys.write()",
+                "ar": "sys.write()"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "os.getenv()",
+            "ar": "الإجابة الصحيحة: os.getenv()"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_pro_l7"
+    },
+    {
+      "id": "q_py_pro_l8",
+      "title": {
+        "en": "اختبار تغليف المشاريع",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_py_pro_l8_1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الملف الشائع لتعريف إعدادات المشروع الحديثة؟",
+            "ar": "ما الملف الشائع لتعريف إعدادات المشروع الحديثة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "pyproject.toml",
+                "ar": "pyproject.toml"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "picture.png",
+                "ar": "picture.png"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "main.exe",
+                "ar": "main.exe"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "pyproject.toml",
+            "ar": "الإجابة الصحيحة: pyproject.toml"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_pro_l8"
+    },
+    {
+      "id": "q_py_pro_l9",
+      "title": {
+        "en": "اختبار تحسين الأداء",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_py_pro_l9_1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "لماذا نقيس قبل تحسين الأداء؟",
+            "ar": "لماذا نقيس قبل تحسين الأداء؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "لتحديد مواضع البطء الفعلية",
+                "ar": "لتحديد مواضع البطء الفعلية"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "لزيادة عدد الأسطر",
+                "ar": "لزيادة عدد الأسطر"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "لتغيير أسماء المتغيرات",
+                "ar": "لتغيير أسماء المتغيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لتحديد مواضع البطء الفعلية",
+            "ar": "الإجابة الصحيحة: لتحديد مواضع البطء الفعلية"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_pro_l9"
+    },
+    {
+      "id": "q_py_pro_l10",
+      "title": {
+        "en": "اختبار ممارسات الأمان",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_py_pro_l10_1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أين يجب حفظ مفاتيح API السرية؟",
+            "ar": "أين يجب حفظ مفاتيح API السرية؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "في متغيرات بيئة أو مخزن أسرار آمن",
+                "ar": "في متغيرات بيئة أو مخزن أسرار آمن"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "داخل ملف عام بالمستودع",
+                "ar": "داخل ملف عام بالمستودع"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "داخل رسالة الخطأ",
+                "ar": "داخل رسالة الخطأ"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "في متغيرات بيئة أو مخزن أسرار آمن",
+            "ar": "الإجابة الصحيحة: في متغيرات بيئة أو مخزن أسرار آمن"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_pro_l10"
+    },
+    {
+      "id": "py_final",
+      "title": {
+        "en": "Final",
+        "ar": "الاختبار النهائي"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "e1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "yield?",
+            "ar": "yield؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Generator",
+                "ar": "مولد"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "List",
+                "ar": "قائمة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Generator",
+            "ar": "مولد"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "py_pro"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/python.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:typed_data';
+import 'package:file_picker/file_picker.dart';
 import 'package:academiyat_app/screens/instructor/educator_credentials_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -7,6 +10,7 @@ void main() {
     required Future<Map<String, dynamic>?> Function() profile,
     Future<List<Map<String, dynamic>>> Function()? credentials,
     Future<List<Map<String, dynamic>>> Function()? categories,
+    Future<void> Function(String credentialId)? submitCredential,
   }) => MaterialApp(
         home: EducatorCredentialsPage(
           loadProfile: profile,
@@ -15,6 +19,7 @@ void main() {
             {'code': 'school_teacher', 'displayName': {'ar': 'مدرس مدرسي'}},
             {'code': 'professional_trainer', 'displayName': {'ar': 'مدرب مهني'}},
           ],
+          submitCredential: submitCredential,
         ),
       );
 
@@ -113,5 +118,85 @@ void main() {
     expect(attempts, 2);
     expect(find.text('لا توجد اعتمادات مسجلة حتى الآن.'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('prevents duplicate submissions for the same credential', (tester) async {
+    final pending = Completer<void>();
+    var submissions = 0;
+    await tester.pumpWidget(page(
+      profile: () async => {'displayName': 'مدرس تجريبي'},
+      credentials: () async => [
+        {
+          'id': 'credential-1',
+          'title': 'بكالوريوس هندسة',
+          'issuingOrganization': 'جامعة دمشق',
+          'verificationStatus': 'unsubmitted',
+        },
+      ],
+      submitCredential: (id) {
+        expect(id, 'credential-1');
+        submissions++;
+        return pending.future;
+      },
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('إرسال للمراجعة'));
+    await tester.pump();
+    expect(submissions, 1);
+
+    await tester.tap(find.text('إرسال للمراجعة'));
+    await tester.pump();
+    expect(submissions, 1);
+
+    pending.complete();
+    await tester.pumpAndSettle();
+    expect(find.text('تم إرسال الاعتماد للمراجعة.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('ignores a credential file picker result after leaving the page',
+      (tester) async {
+    final pending = Completer<FilePickerResult?>();
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Builder(
+          builder: (context) => ElevatedButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => EducatorCredentialsPage(
+                  loadProfile: () async => {'displayName': 'مدرس تجريبي'},
+                  loadCredentials: () async => [],
+                  loadCategories: () async => [],
+                  pickCredentialFile: () => pending.future,
+                ),
+              ),
+            ),
+            child: const Text('فتح الملف المهني'),
+          ),
+        ),
+      ),
+    ));
+
+    await tester.tap(find.text('فتح الملف المهني'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('اختيار مستند PDF ورفعه'));
+    await tester.pump();
+
+    await tester.pageBack();
+    await tester.pump();
+
+    pending.complete(FilePickerResult(files: [
+      PlatformFile(
+        name: 'proof.pdf',
+        size: 1,
+        bytes: Uint8List.fromList([1]),
+      ),
+    ]));
+    await tester.pump();
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('مدرس تجريبي'), findsNothing);
   });
 }

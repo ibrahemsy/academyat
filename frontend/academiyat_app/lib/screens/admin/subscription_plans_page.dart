@@ -5,11 +5,12 @@ import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
 
 class SubscriptionPlansPage extends StatefulWidget {
-  const SubscriptionPlansPage({this.loadPlans, this.submitAction, super.key});
+  const SubscriptionPlansPage({this.loadPlans, this.submitAction, this.loadAccessToken, super.key});
 
   /// Optional sources keep previews and widget tests independent of a live API.
   final Future<List<Map<String, dynamic>>> Function()? loadPlans;
   final Future<void> Function(String path, Map<String, dynamic> body)? submitAction;
+  final Future<String?> Function()? loadAccessToken;
   @override
   State<SubscriptionPlansPage> createState() => _SubscriptionPlansPageState();
 }
@@ -27,13 +28,14 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
       widget.loadPlans?.call() ?? _loadFromApi();
 
   Future<String> _token() async {
-    final token = await _auth.ensureAccessToken();
+    final token = await (widget.loadAccessToken?.call() ?? _auth.ensureAccessToken());
     if (token == null || token.isEmpty) throw Exception('سجّل الدخول بصلاحية المدير العام.');
     return token;
   }
 
   Future<List<Map<String, dynamic>>> _loadFromApi() async {
     final token = await _token();
+    if (!mounted) return const [];
     final response = await http.get(
       Uri.parse('$apiBaseUrl/api/v1/admin/subscription-plans'),
       headers: {'Authorization': 'Bearer $token'},
@@ -120,7 +122,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
             });
           }, child: const Text('إنشاء الخطة')),
         ],
-      )),
+      ))),
     );
     key.dispose(); ar.dispose(); en.dispose(); country.dispose(); currency.dispose(); amount.dispose(); product.dispose();
     if (draft == null || !mounted) return;
@@ -168,7 +170,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
             if (!RegExp(r'^[A-Z]{3}$').hasMatch(currencyCode) ||
                 (countryCode.isNotEmpty && !RegExp(r'^[A-Z]{2}$').hasMatch(countryCode)) ||
                 amountMinor == null || amountMinor < 0 || reason.text.trim().isEmpty) {
-              setDialogState(() => error = 'أدخل دولة وعملة وسعراً صحيحاً وسبب التغيير.');
+              setDialogState(() => error = 'أدخل رمز عملة صحيحاً ورمز دولة صحيحاً إن وجد وسعراً وسبب التغيير.');
               return;
             }
             Navigator.pop(dialogContext, {
@@ -181,7 +183,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
             });
           }, child: const Text('حفظ السعر')),
         ],
-      )),
+      ))),
     );
     country.dispose(); currency.dispose(); amount.dispose(); product.dispose(); reason.dispose();
     if (draft == null || !mounted) return;
@@ -201,9 +203,14 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
         return;
       }
       final token = await _token();
+      if (!mounted) return;
       final response = await http.post(Uri.parse('$apiBaseUrl' + path),
         headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
         body: jsonEncode(body)).timeout(const Duration(seconds: 20));
+      if (response.statusCode == 401) {
+        await _auth.clearToken();
+        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+      }
       if (response.statusCode != 200 && response.statusCode != 201 && response.statusCode != 204) {
         final decoded = response.body.isEmpty ? {} : jsonDecode(utf8.decode(response.bodyBytes));
         final code = decoded is Map ? decoded['code']?.toString() : null;

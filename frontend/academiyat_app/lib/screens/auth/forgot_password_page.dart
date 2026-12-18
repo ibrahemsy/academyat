@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
-/// UI-first recovery journey. Submission remains local until a secure
-/// password-reset endpoint and email delivery provider are available.
+import '../../services/auth_service.dart';
+
 class ForgotPasswordPage extends StatefulWidget {
-  const ForgotPasswordPage({super.key});
+  const ForgotPasswordPage({super.key, this.initialToken, this.authService});
+
+  final String? initialToken;
+  final AuthService? authService;
 
   @override
   State<ForgotPasswordPage> createState() => _ForgotPasswordPageState();
@@ -12,276 +15,221 @@ class ForgotPasswordPage extends StatefulWidget {
 class _ForgotPasswordPageState extends State<ForgotPasswordPage> {
   final _formKey = GlobalKey<FormState>();
   final _email = TextEditingController();
-  final _code = TextEditingController();
+  final _token = TextEditingController();
   final _password = TextEditingController();
-  final _confirmPassword = TextEditingController();
-  int _step = 0;
-  bool _completed = false;
-  bool _obscurePassword = true;
-  bool _obscureConfirmation = true;
+  late final AuthService _auth;
+  bool _busy = false;
+  bool _requestSent = false;
+  bool _resetComplete = false;
+  bool _showPassword = false;
+  String? _error;
+
+  bool get _hasResetToken => _token.text.trim().isNotEmpty;
+
+  @override
+  void initState() {
+    super.initState();
+    _auth = widget.authService ?? AuthService();
+    final queryToken = Uri.base.queryParameters['token'];
+    _token.text = widget.initialToken ?? queryToken ?? '';
+  }
 
   @override
   void dispose() {
     _email.dispose();
-    _code.dispose();
+    _token.dispose();
     _password.dispose();
-    _confirmPassword.dispose();
     super.dispose();
   }
 
-  String? _validateEmail(String? value) {
-    final email = value?.trim() ?? '';
-    if (email.isEmpty) return 'أدخل البريد الإلكتروني.';
-    final match = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+').firstMatch(email);
-    if (match == null || match.end != email.length) return 'أدخل بريداً إلكترونياً صحيحاً.';
-    return null;
-  }
-
-  void _continue() {
+  Future<void> _requestReset() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() {
-      if (_step < 2) {
-        _step++;
-      } else {
-        _completed = true;
-      }
+      _busy = true;
+      _error = null;
     });
-  }
-
-  Widget _stepHeader(BuildContext context) {
-    const labels = ['البريد الإلكتروني', 'رمز التحقق', 'كلمة المرور الجديدة'];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            for (var index = 0; index < labels.length; index++) ...[
-              Expanded(
-                child: Column(
-                  children: [
-                    CircleAvatar(
-                      radius: 16,
-                      backgroundColor: index <= _step
-                          ? Theme.of(context).colorScheme.primary
-                          : Theme.of(context).colorScheme.surfaceContainerHighest,
-                      foregroundColor: index <= _step
-                          ? Theme.of(context).colorScheme.onPrimary
-                          : Theme.of(context).colorScheme.onSurfaceVariant,
-                      child: Text((index + 1).toString()),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(labels[index], textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.labelSmall),
-                  ],
-                ),
-              ),
-              if (index != labels.length - 1)
-                Expanded(child: Divider(
-                  color: index < _step ? Theme.of(context).colorScheme.primary : null,
-                  thickness: 2,
-                )),
-            ],
-          ],
-        ),
-        const SizedBox(height: 20),
-      ],
-    );
-  }
-
-  Widget _currentStep() {
-    switch (_step) {
-      case 0:
-        return TextFormField(
-          key: const ValueKey('forgot-password-email'),
-          controller: _email,
-          keyboardType: TextInputType.emailAddress,
-          autofillHints: const [AutofillHints.email],
-          textInputAction: TextInputAction.done,
-          decoration: const InputDecoration(
-            labelText: 'البريد الإلكتروني',
-            prefixIcon: Icon(Icons.email_outlined),
-            border: OutlineInputBorder(),
-          ),
-          validator: _validateEmail,
-        );
-      case 1:
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const Text('أدخل رمز التحقق المكوّن من 6 أرقام.'),
-            const SizedBox(height: 12),
-            TextFormField(
-              key: const ValueKey('forgot-password-code'),
-              controller: _code,
-              keyboardType: TextInputType.number,
-              maxLength: 6,
-              textInputAction: TextInputAction.done,
-              decoration: const InputDecoration(
-                labelText: 'رمز التحقق',
-                prefixIcon: Icon(Icons.password_outlined),
-                border: OutlineInputBorder(),
-                counterText: '',
-              ),
-              validator: (value) {
-                final code = value?.trim() ?? '';
-                final match = RegExp(r'^\d{6}').firstMatch(code);
-                if (match == null || match.end != code.length) {
-                  return 'أدخل رمزاً مكوّناً من 6 أرقام.';
-                }
-                return null;
-              },
-            ),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('إعادة الإرسال غير مفعّلة قبل ربط خدمة البريد.')),
-                ),
-                icon: const Icon(Icons.refresh),
-                label: const Text('إعادة إرسال الرمز'),
-              ),
-            ),
-          ],
-        );
-      default:
-        return Column(
-          children: [
-            TextFormField(
-              key: const ValueKey('forgot-password-new'),
-              controller: _password,
-              obscureText: _obscurePassword,
-              autofillHints: const [AutofillHints.newPassword],
-              textInputAction: TextInputAction.next,
-              decoration: InputDecoration(
-                labelText: 'كلمة المرور الجديدة',
-                prefixIcon: const Icon(Icons.lock_outline),
-                border: const OutlineInputBorder(),
-                suffixIcon: IconButton(
-                  onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
-                  icon: Icon(_obscurePassword ? Icons.visibility_outlined : Icons.visibility_off_outlined),
-                ),
-              ),
-              validator: (value) {
-                if ((value ?? '').length < 12) return 'استخدم 12 محرفاً على الأقل.';
-                return null;
-              },
-            ),
-            const SizedBox(height: 14),
-            TextFormField(
-              key: const ValueKey('forgot-password-confirm'),
-              controller: _confirmPassword,
-              obscureText: _obscureConfirmation,
-              textInputAction: TextInputAction.done,
-              decoration: InputDecoration(
-                labelText: 'تأكيد كلمة المرور الجديدة',
-                prefixIcon: const Icon(Icons.lock_reset_outlined),
-                border: const OutlineInputBorder(),
-                suffixIcon: IconButton(
-                  onPressed: () => setState(() => _obscureConfirmation = !_obscureConfirmation),
-                  icon: Icon(_obscureConfirmation ? Icons.visibility_outlined : Icons.visibility_off_outlined),
-                ),
-              ),
-              validator: (value) => value != _password.text
-                  ? 'كلمتا المرور غير متطابقتين.'
-                  : null,
-            ),
-          ],
-        );
+    try {
+      await _auth.requestPasswordReset(email: _email.text);
+      if (!mounted) return;
+      setState(() => _requestSent = true);
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
-  String get _buttonLabel => switch (_step) {
-    0 => 'متابعة وإرسال طلب الاستعادة',
-    1 => 'التحقق من الرمز',
-    _ => 'تأكيد كلمة المرور الجديدة',
-  };
+  Future<void> _confirmReset() async {
+    if (!_formKey.currentState!.validate()) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await _auth.confirmPasswordReset(
+        token: _token.text,
+        newPassword: _password.text,
+      );
+      if (!mounted) return;
+      setState(() => _resetComplete = true);
+    } catch (error) {
+      if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final hasToken = _hasResetToken;
     return Directionality(
       textDirection: TextDirection.rtl,
       child: Scaffold(
         appBar: AppBar(title: const Text('استعادة كلمة المرور')),
-        body: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: ListView(
-              shrinkWrap: true,
+        body: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.all(24),
-              children: [
-                const CircleAvatar(
-                  radius: 34,
-                  child: Icon(Icons.lock_reset_outlined, size: 34),
-                ),
-                const SizedBox(height: 18),
-                Text(
-                  _completed ? 'اكتملت معاينة الاستعادة' : 'استعد الوصول إلى حسابك',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.headlineSmall,
-                ),
-                const SizedBox(height: 8),
-                const Text(
-                  'مسار الاستعادة يتكون من ثلاث خطوات: البريد الإلكتروني، رمز التحقق، ثم تعيين كلمة مرور جديدة.',
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 16),
-                Card(
-                  color: Theme.of(context).colorScheme.tertiaryContainer,
-                  child: const Padding(
-                    padding: EdgeInsets.all(12),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(Icons.info_outline),
-                        SizedBox(width: 8),
-                        Expanded(child: Text(
-                          'هذه معاينة واجهة فقط. لا يتم إرسال بريد أو إصدار رمز أو تغيير كلمة المرور قبل ربط خدمة الاستعادة الآمنة بالخادم.',
-                        )),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 22),
-                if (!_completed) ...[
-                  _stepHeader(context),
-                  Form(
-                    key: _formKey,
-                    child: _currentStep(),
-                  ),
-                  const SizedBox(height: 18),
-                  FilledButton(
-                    key: const ValueKey('forgot-password-submit'),
-                    onPressed: _continue,
-                    child: Text(_buttonLabel),
-                  ),
-                  if (_step > 0)
-                    TextButton(
-                      onPressed: () => setState(() => _step--),
-                      child: const Text('العودة إلى الخطوة السابقة'),
-                    ),
-                ] else
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(18),
-                      child: Column(
-                        children: [
-                          const Icon(Icons.check_circle_outline, size: 44),
-                          const SizedBox(height: 10),
-                          const Text('اكتملت معاينة خطوات الاستعادة محلياً.'),
-                          const SizedBox(height: 8),
-                          Text('الحساب: ' + _email.text.trim()),
-                          const SizedBox(height: 8),
-                          const Text('لم يتم تغيير كلمة المرور الفعلية.'),
-                          const SizedBox(height: 12),
-                          OutlinedButton(
-                            onPressed: () => Navigator.of(context).maybePop(),
-                            child: const Text('العودة إلى تسجيل الدخول'),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 520),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Icon(
+                        Icons.lock_reset_outlined,
+                        size: 56,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
+                      const SizedBox(height: 20),
+                      Text(
+                        hasToken ? 'تعيين كلمة مرور جديدة' : 'استعادة الوصول إلى حسابك',
+                        textAlign: TextAlign.center,
+                        style: Theme.of(context).textTheme.headlineSmall,
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        hasToken
+                            ? 'أدخل كلمة مرور جديدة. رابط الاستعادة صالح لمدة 30 دقيقة ويُستخدم مرة واحدة.'
+                            : 'أدخل البريد الإلكتروني المرتبط بحسابك. إذا كان الحساب نشطاً فستصلك رسالة تحتوي على رابط آمن.',
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 24),
+                      if (_resetComplete) ...[
+                        const Card(
+                          child: Padding(
+                            padding: EdgeInsets.all(16),
+                            child: Text(
+                              'تم تغيير كلمة المرور بنجاح. يمكنك الآن تسجيل الدخول باستخدام كلمة المرور الجديدة. تم إنهاء الجلسات السابقة.',
+                              textAlign: TextAlign.center,
+                            ),
+                          ),
+                        ),
+                      ] else if (hasToken) ...[
+                        TextFormField(
+                          controller: _token,
+                          decoration: const InputDecoration(
+                            labelText: 'رمز الاستعادة',
+                            border: OutlineInputBorder(),
+                          ),
+                          validator: (value) => (value == null || value.trim().isEmpty)
+                              ? 'رمز الاستعادة مطلوب'
+                              : null,
+                        ),
+                        const SizedBox(height: 16),
+                        TextFormField(
+                          controller: _password,
+                          obscureText: !_showPassword,
+                          decoration: InputDecoration(
+                            labelText: 'كلمة المرور الجديدة',
+                            helperText: '12 محرفاً على الأقل',
+                            border: const OutlineInputBorder(),
+                            suffixIcon: IconButton(
+                              onPressed: () => setState(() => _showPassword = !_showPassword),
+                              icon: Icon(_showPassword ? Icons.visibility_off : Icons.visibility),
+                            ),
+                          ),
+                          validator: (value) => (value == null || value.length < 12)
+                              ? 'كلمة المرور يجب أن تتكون من 12 محرفاً على الأقل'
+                              : null,
+                        ),
+                        const SizedBox(height: 20),
+                        FilledButton(
+                          onPressed: _busy ? null : _confirmReset,
+                          child: _busy
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                )
+                              : const Text('تأكيد كلمة المرور الجديدة'),
+                        ),
+                      ] else ...[
+                        TextFormField(
+                          controller: _email,
+                          keyboardType: TextInputType.emailAddress,
+                          autofillHints: const [AutofillHints.email],
+                          decoration: const InputDecoration(
+                            labelText: 'البريد الإلكتروني',
+                            border: OutlineInputBorder(),
+                            prefixIcon: Icon(Icons.email_outlined),
+                          ),
+                          validator: (value) {
+                            final email = value?.trim() ?? '';
+                            if (email.isEmpty || !email.contains('@') || !email.contains('.')) {
+                              return 'أدخل بريداً إلكترونياً صحيحاً';
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 20),
+                        FilledButton.icon(
+                          onPressed: (_busy || _requestSent) ? null : _requestReset,
+                          icon: const Icon(Icons.send_outlined),
+                          label: _busy
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                )
+                              : const Text('إرسال رابط الاستعادة'),
+                        ),
+                        if (_requestSent) ...[
+                          const SizedBox(height: 16),
+                          const Card(
+                            child: Padding(
+                              padding: EdgeInsets.all(16),
+                              child: Text(
+                                'إذا كان البريد مرتبطاً بحساب نشط، فستصلك رسالة برابط صالح لمدة 30 دقيقة. تحقق أيضاً من مجلد البريد غير المرغوب فيه.',
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                          ),
+                          TextButton(
+                            onPressed: () => setState(() => _requestSent = false),
+                            child: const Text('إعادة المحاولة'),
                           ),
                         ],
+                      ],
+                      if (!_resetComplete && _error != null) ...[
+                        const SizedBox(height: 16),
+                        Text(
+                          _error!,
+                          style: TextStyle(color: Theme.of(context).colorScheme.error),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                      const SizedBox(height: 20),
+                      TextButton.icon(
+                        onPressed: _busy ? null : () => Navigator.of(context).maybePop(),
+                        icon: const Icon(Icons.arrow_forward),
+                        label: const Text('العودة إلى تسجيل الدخول'),
                       ),
-                    ),
+                    ],
                   ),
-              ],
+                ),
+              ),
             ),
           ),
         ),

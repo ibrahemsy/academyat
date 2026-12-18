@@ -1,0 +1,698 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "vue_level_5",
+  "courseId": "vue",
+  "title": {
+    "en": "Professional",
+    "ar": "احترافي"
+  },
+  "description": {
+    "en": "مشروع متكامل",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "vue_level_5-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "vue_l5_d1",
+          "title": {
+            "en": "الإنتاج والتكامل",
+            "ar": "الإنتاج والتكامل"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الإنتاج والتكامل",
+                  "ar": "يتناول هذا الدرس **الإنتاج والتكامل** ضمن إطار Vue.js. يوضح دور المكوّن أو المكتبة في التطبيق، وكيفية استخدامها بطريقة منظمة وقابلة للاختبار.\n\n**أهداف التعلم**\n- فهم المصطلحات والوظائف الأساسية.\n- تطبيق مثال عملي صغير.\n- التحقق من النتائج ومعالجة الأخطاء.\n\n**خطوات التنفيذ**\n1. أنشئ مشروعاً تجريبياً بإصدارات متوافقة.\n2. افصل إعدادات البيئة عن منطق التطبيق.\n3. نفّذ المثال ثم اختبر حالات مختلفة.\n4. راجع السجلات والتحذيرات وأداء التطبيق.\n5. أضف اختباراً للحالة الأساسية وحالة الخطأ.\n\n**مثال تطبيقي**\n```\n<script setup>\nimport { ref, computed } from 'vue'\nconst topic = ref('الإنتاج والتكامل')\nconst label = computed(() => topic.value.trim())\n</script>\n<template><p>{{ label }}</p></template>\n```\n\n**ممارسات سليمة**\nاستخدم أقل صلاحية لازمة، وتحقق من البيانات قبل عرضها أو تخزينها، ولا تضع الأسرار في المستودع. افصل المكونات لتسهيل الاختبار والصيانة.\n\n**تمرين**\nطبّق الإنتاج والتكامل ضمن مشروع صغير، ثم أضف اختباراً يثبت السلوك المتوقع.\n\n**معيار الإتقان**\nتستطيع شرح دور المكون، وتشغيل المثال، واختبار حالة ناجحة وأخرى غير ناجحة، وتوثيق طريقة التشغيل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "<script setup>\nimport { ref, computed } from 'vue'\nconst topic = ref('الإنتاج والتكامل')\nconst label = computed(() => topic.value.trim())\n</script>\n<template><p>{{ label }}</p></template>"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "vue_l5_d1_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "vue_l5_d2",
+          "title": {
+            "en": "إعداد Vite",
+            "ar": "إعداد Vite"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "إعداد Vite",
+                  "ar": "يتناول هذا الدرس **إعداد Vite** ضمن إطار Vue.js. يوضح دور المكوّن أو المكتبة في التطبيق، وكيفية استخدامها بطريقة منظمة وقابلة للاختبار.\n\n**أهداف التعلم**\n- فهم المصطلحات والوظائف الأساسية.\n- تطبيق مثال عملي صغير.\n- التحقق من النتائج ومعالجة الأخطاء.\n\n**خطوات التنفيذ**\n1. أنشئ مشروعاً تجريبياً بإصدارات متوافقة.\n2. افصل إعدادات البيئة عن منطق التطبيق.\n3. نفّذ المثال ثم اختبر حالات مختلفة.\n4. راجع السجلات والتحذيرات وأداء التطبيق.\n5. أضف اختباراً للحالة الأساسية وحالة الخطأ.\n\n**مثال تطبيقي**\n```\n<script setup>\nimport { ref, computed } from 'vue'\nconst topic = ref('إعداد Vite')\nconst label = computed(() => topic.value.trim())\n</script>\n<template><p>{{ label }}</p></template>\n```\n\n**ممارسات سليمة**\nاستخدم أقل صلاحية لازمة، وتحقق من البيانات قبل عرضها أو تخزينها، ولا تضع الأسرار في المستودع. افصل المكونات لتسهيل الاختبار والصيانة.\n\n**تمرين**\nطبّق إعداد Vite ضمن مشروع صغير، ثم أضف اختباراً يثبت السلوك المتوقع.\n\n**معيار الإتقان**\nتستطيع شرح دور المكون، وتشغيل المثال، واختبار حالة ناجحة وأخرى غير ناجحة، وتوثيق طريقة التشغيل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "<script setup>\nimport { ref, computed } from 'vue'\nconst topic = ref('إعداد Vite')\nconst label = computed(() => topic.value.trim())\n</script>\n<template><p>{{ label }}</p></template>"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "vue_l5_d2_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "vue_l5_d3",
+          "title": {
+            "en": "TypeScript مع Vue",
+            "ar": "TypeScript مع Vue"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "TypeScript مع Vue",
+                  "ar": "يتناول هذا الدرس **TypeScript مع Vue** ضمن إطار Vue.js. يوضح دور المكوّن أو المكتبة في التطبيق، وكيفية استخدامها بطريقة منظمة وقابلة للاختبار.\n\n**أهداف التعلم**\n- فهم المصطلحات والوظائف الأساسية.\n- تطبيق مثال عملي صغير.\n- التحقق من النتائج ومعالجة الأخطاء.\n\n**خطوات التنفيذ**\n1. أنشئ مشروعاً تجريبياً بإصدارات متوافقة.\n2. افصل إعدادات البيئة عن منطق التطبيق.\n3. نفّذ المثال ثم اختبر حالات مختلفة.\n4. راجع السجلات والتحذيرات وأداء التطبيق.\n5. أضف اختباراً للحالة الأساسية وحالة الخطأ.\n\n**مثال تطبيقي**\n```\n<script setup>\nimport { ref, computed } from 'vue'\nconst topic = ref('TypeScript مع Vue')\nconst label = computed(() => topic.value.trim())\n</script>\n<template><p>{{ label }}</p></template>\n```\n\n**ممارسات سليمة**\nاستخدم أقل صلاحية لازمة، وتحقق من البيانات قبل عرضها أو تخزينها، ولا تضع الأسرار في المستودع. افصل المكونات لتسهيل الاختبار والصيانة.\n\n**تمرين**\nطبّق TypeScript مع Vue ضمن مشروع صغير، ثم أضف اختباراً يثبت السلوك المتوقع.\n\n**معيار الإتقان**\nتستطيع شرح دور المكون، وتشغيل المثال، واختبار حالة ناجحة وأخرى غير ناجحة، وتوثيق طريقة التشغيل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "<script setup>\nimport { ref, computed } from 'vue'\nconst topic = ref('TypeScript مع Vue')\nconst label = computed(() => topic.value.trim())\n</script>\n<template><p>{{ label }}</p></template>"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "vue_l5_d3_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "vue_l5_d4",
+          "title": {
+            "en": "الأمان والتحقق من المدخلات",
+            "ar": "الأمان والتحقق من المدخلات"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الأمان والتحقق من المدخلات",
+                  "ar": "يتناول هذا الدرس **الأمان والتحقق من المدخلات** ضمن إطار Vue.js. يوضح دور المكوّن أو المكتبة في التطبيق، وكيفية استخدامها بطريقة منظمة وقابلة للاختبار.\n\n**أهداف التعلم**\n- فهم المصطلحات والوظائف الأساسية.\n- تطبيق مثال عملي صغير.\n- التحقق من النتائج ومعالجة الأخطاء.\n\n**خطوات التنفيذ**\n1. أنشئ مشروعاً تجريبياً بإصدارات متوافقة.\n2. افصل إعدادات البيئة عن منطق التطبيق.\n3. نفّذ المثال ثم اختبر حالات مختلفة.\n4. راجع السجلات والتحذيرات وأداء التطبيق.\n5. أضف اختباراً للحالة الأساسية وحالة الخطأ.\n\n**مثال تطبيقي**\n```\n<script setup>\nimport { ref, computed } from 'vue'\nconst topic = ref('الأمان والتحقق من المدخلات')\nconst label = computed(() => topic.value.trim())\n</script>\n<template><p>{{ label }}</p></template>\n```\n\n**ممارسات سليمة**\nاستخدم أقل صلاحية لازمة، وتحقق من البيانات قبل عرضها أو تخزينها، ولا تضع الأسرار في المستودع. افصل المكونات لتسهيل الاختبار والصيانة.\n\n**تمرين**\nطبّق الأمان والتحقق من المدخلات ضمن مشروع صغير، ثم أضف اختباراً يثبت السلوك المتوقع.\n\n**معيار الإتقان**\nتستطيع شرح دور المكون، وتشغيل المثال، واختبار حالة ناجحة وأخرى غير ناجحة، وتوثيق طريقة التشغيل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "<script setup>\nimport { ref, computed } from 'vue'\nconst topic = ref('الأمان والتحقق من المدخلات')\nconst label = computed(() => topic.value.trim())\n</script>\n<template><p>{{ label }}</p></template>"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "vue_l5_d4_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "vue_l5_d5",
+          "title": {
+            "en": "إدارة الإعدادات",
+            "ar": "إدارة الإعدادات"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "إدارة الإعدادات",
+                  "ar": "يتناول هذا الدرس **إدارة الإعدادات** ضمن إطار Vue.js. يوضح دور المكوّن أو المكتبة في التطبيق، وكيفية استخدامها بطريقة منظمة وقابلة للاختبار.\n\n**أهداف التعلم**\n- فهم المصطلحات والوظائف الأساسية.\n- تطبيق مثال عملي صغير.\n- التحقق من النتائج ومعالجة الأخطاء.\n\n**خطوات التنفيذ**\n1. أنشئ مشروعاً تجريبياً بإصدارات متوافقة.\n2. افصل إعدادات البيئة عن منطق التطبيق.\n3. نفّذ المثال ثم اختبر حالات مختلفة.\n4. راجع السجلات والتحذيرات وأداء التطبيق.\n5. أضف اختباراً للحالة الأساسية وحالة الخطأ.\n\n**مثال تطبيقي**\n```\n<script setup>\nimport { ref, computed } from 'vue'\nconst topic = ref('إدارة الإعدادات')\nconst label = computed(() => topic.value.trim())\n</script>\n<template><p>{{ label }}</p></template>\n```\n\n**ممارسات سليمة**\nاستخدم أقل صلاحية لازمة، وتحقق من البيانات قبل عرضها أو تخزينها، ولا تضع الأسرار في المستودع. افصل المكونات لتسهيل الاختبار والصيانة.\n\n**تمرين**\nطبّق إدارة الإعدادات ضمن مشروع صغير، ثم أضف اختباراً يثبت السلوك المتوقع.\n\n**معيار الإتقان**\nتستطيع شرح دور المكون، وتشغيل المثال، واختبار حالة ناجحة وأخرى غير ناجحة، وتوثيق طريقة التشغيل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "<script setup>\nimport { ref, computed } from 'vue'\nconst topic = ref('إدارة الإعدادات')\nconst label = computed(() => topic.value.trim())\n</script>\n<template><p>{{ label }}</p></template>"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "vue_l5_d5_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "vue_l5_d6",
+          "title": {
+            "en": "البناء والنشر",
+            "ar": "البناء والنشر"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "البناء والنشر",
+                  "ar": "يتناول هذا الدرس **البناء والنشر** ضمن إطار Vue.js. يوضح دور المكوّن أو المكتبة في التطبيق، وكيفية استخدامها بطريقة منظمة وقابلة للاختبار.\n\n**أهداف التعلم**\n- فهم المصطلحات والوظائف الأساسية.\n- تطبيق مثال عملي صغير.\n- التحقق من النتائج ومعالجة الأخطاء.\n\n**خطوات التنفيذ**\n1. أنشئ مشروعاً تجريبياً بإصدارات متوافقة.\n2. افصل إعدادات البيئة عن منطق التطبيق.\n3. نفّذ المثال ثم اختبر حالات مختلفة.\n4. راجع السجلات والتحذيرات وأداء التطبيق.\n5. أضف اختباراً للحالة الأساسية وحالة الخطأ.\n\n**مثال تطبيقي**\n```\n<script setup>\nimport { ref, computed } from 'vue'\nconst topic = ref('البناء والنشر')\nconst label = computed(() => topic.value.trim())\n</script>\n<template><p>{{ label }}</p></template>\n```\n\n**ممارسات سليمة**\nاستخدم أقل صلاحية لازمة، وتحقق من البيانات قبل عرضها أو تخزينها، ولا تضع الأسرار في المستودع. افصل المكونات لتسهيل الاختبار والصيانة.\n\n**تمرين**\nطبّق البناء والنشر ضمن مشروع صغير، ثم أضف اختباراً يثبت السلوك المتوقع.\n\n**معيار الإتقان**\nتستطيع شرح دور المكون، وتشغيل المثال، واختبار حالة ناجحة وأخرى غير ناجحة، وتوثيق طريقة التشغيل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "<script setup>\nimport { ref, computed } from 'vue'\nconst topic = ref('البناء والنشر')\nconst label = computed(() => topic.value.trim())\n</script>\n<template><p>{{ label }}</p></template>"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "vue_l5_d6_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "vue_l5_d7",
+          "title": {
+            "en": "مشروع لوحة تحكم",
+            "ar": "مشروع لوحة تحكم"
+          },
+          "order": 7000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "مشروع لوحة تحكم",
+                  "ar": "يتناول هذا الدرس **مشروع لوحة تحكم** ضمن إطار Vue.js. يوضح دور المكوّن أو المكتبة في التطبيق، وكيفية استخدامها بطريقة منظمة وقابلة للاختبار.\n\n**أهداف التعلم**\n- فهم المصطلحات والوظائف الأساسية.\n- تطبيق مثال عملي صغير.\n- التحقق من النتائج ومعالجة الأخطاء.\n\n**خطوات التنفيذ**\n1. أنشئ مشروعاً تجريبياً بإصدارات متوافقة.\n2. افصل إعدادات البيئة عن منطق التطبيق.\n3. نفّذ المثال ثم اختبر حالات مختلفة.\n4. راجع السجلات والتحذيرات وأداء التطبيق.\n5. أضف اختباراً للحالة الأساسية وحالة الخطأ.\n\n**مثال تطبيقي**\n```\n<script setup>\nimport { ref, computed } from 'vue'\nconst topic = ref('مشروع لوحة تحكم')\nconst label = computed(() => topic.value.trim())\n</script>\n<template><p>{{ label }}</p></template>\n```\n\n**ممارسات سليمة**\nاستخدم أقل صلاحية لازمة، وتحقق من البيانات قبل عرضها أو تخزينها، ولا تضع الأسرار في المستودع. افصل المكونات لتسهيل الاختبار والصيانة.\n\n**تمرين**\nطبّق مشروع لوحة تحكم ضمن مشروع صغير، ثم أضف اختباراً يثبت السلوك المتوقع.\n\n**معيار الإتقان**\nتستطيع شرح دور المكون، وتشغيل المثال، واختبار حالة ناجحة وأخرى غير ناجحة، وتوثيق طريقة التشغيل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "<script setup>\nimport { ref, computed } from 'vue'\nconst topic = ref('مشروع لوحة تحكم')\nconst label = computed(() => topic.value.trim())\n</script>\n<template><p>{{ label }}</p></template>"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "vue_l5_d7_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "vue_l5_d1_quiz",
+      "title": {
+        "en": "اختبار الإنتاج والتكامل",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "vue_l5_d1_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تنفيذ الإنتاج والتكامل؟",
+            "ar": "ما الممارسة الصحيحة عند تنفيذ الإنتاج والتكامل؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "vue_l5_d1"
+    },
+    {
+      "id": "vue_l5_d2_quiz",
+      "title": {
+        "en": "اختبار إعداد Vite",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "vue_l5_d2_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تنفيذ إعداد Vite؟",
+            "ar": "ما الممارسة الصحيحة عند تنفيذ إعداد Vite؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "vue_l5_d2"
+    },
+    {
+      "id": "vue_l5_d3_quiz",
+      "title": {
+        "en": "اختبار TypeScript مع Vue",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "vue_l5_d3_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تنفيذ TypeScript مع Vue؟",
+            "ar": "ما الممارسة الصحيحة عند تنفيذ TypeScript مع Vue؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "vue_l5_d3"
+    },
+    {
+      "id": "vue_l5_d4_quiz",
+      "title": {
+        "en": "اختبار الأمان والتحقق من المدخلات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "vue_l5_d4_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تنفيذ الأمان والتحقق من المدخلات؟",
+            "ar": "ما الممارسة الصحيحة عند تنفيذ الأمان والتحقق من المدخلات؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "vue_l5_d4"
+    },
+    {
+      "id": "vue_l5_d5_quiz",
+      "title": {
+        "en": "اختبار إدارة الإعدادات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "vue_l5_d5_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تنفيذ إدارة الإعدادات؟",
+            "ar": "ما الممارسة الصحيحة عند تنفيذ إدارة الإعدادات؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "vue_l5_d5"
+    },
+    {
+      "id": "vue_l5_d6_quiz",
+      "title": {
+        "en": "اختبار البناء والنشر",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "vue_l5_d6_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تنفيذ البناء والنشر؟",
+            "ar": "ما الممارسة الصحيحة عند تنفيذ البناء والنشر؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "vue_l5_d6"
+    },
+    {
+      "id": "vue_l5_d7_quiz",
+      "title": {
+        "en": "اختبار مشروع لوحة تحكم",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "vue_l5_d7_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الممارسة الصحيحة عند تنفيذ مشروع لوحة تحكم؟",
+            "ar": "ما الممارسة الصحيحة عند تنفيذ مشروع لوحة تحكم؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك",
+                "ar": "فصل المسؤوليات والتحقق من البيانات واختبار السلوك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تضمين الأسرار داخل التطبيق",
+                "ar": "تضمين الأسرار داخل التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تجاهل الأخطاء والتحذيرات",
+                "ar": "تجاهل الأخطاء والتحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الفصل والتحقق والاختبار أساس جودة التطبيقات.",
+            "ar": "الفصل والتحقق والاختبار أساس جودة التطبيقات."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "vue_l5_d7"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/vue.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

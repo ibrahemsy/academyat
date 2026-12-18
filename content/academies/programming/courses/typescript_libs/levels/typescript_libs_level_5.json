@@ -1,0 +1,698 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "typescript_libs_level_5",
+  "courseId": "typescript_libs",
+  "title": {
+    "en": "Professional",
+    "ar": "احترافي"
+  },
+  "description": {
+    "en": "مشروع متكامل",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "typescript_libs_level_5-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "typescript_libs_l5_d1",
+          "title": {
+            "en": "الهندسة المتقدمة",
+            "ar": "الهندسة المتقدمة"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الهندسة المتقدمة",
+                  "ar": "يشرح هذا الدرس **الهندسة المتقدمة** ضمن typescript_libs. تعرّف على دور الواجهة أو المكتبة، والمدخلات التي تقبلها، والقيم التي تعيدها، والاستثناءات التي قد تنتج عنها.\n\n**مفاهيم أساسية**\nافهم العقد البرمجي (API contract) قبل الاستخدام: نوع البيانات، السلوك المتوقع، إدارة الموارد، وحدود التوافق بين الإصدارات. راجع التوثيق الرسمي للمكتبة في بيئة التطوير التي تستخدمها.\n\n**خطوات التطبيق**\n1. أنشئ مثالاً صغيراً مستقلاً.\n2. أضف الاستيراد أو الاعتماد المطلوب فقط.\n3. نفّذ العملية مع مدخلات طبيعية وحدّية.\n4. اختبر فشل العملية وتعامل مع الخطأ صراحة.\n5. اكتب اختباراً يثبت السلوك المتوقع.\n\n**مثال**\n```text\ntype CourseTopic = { title: string; completed: boolean };\nconst lesson: CourseTopic = { title: \"الهندسة المتقدمة\", completed: false };\nconsole.log(lesson);\n```\n\n**ممارسات مهمة**\nتجنب إضافة حزم غير ضرورية، وثبّت الإصدارات المتوافقة، ولا تضع الأسرار داخل الشيفرة. افحص التوثيق وسجل التغييرات عند ترقية المكتبات.\n\n**تمرين**\nطبّق الهندسة المتقدمة في مثال صغير، ثم اكتب اختباراً لحالة نجاح وحالة فشل، واشرح اختيارك.\n\n**معيار الإتقان**\nيمكنك شرح الواجهة المستخدمة، والتحقق من النتيجة، ومعالجة الأخطاء، وتحديد أثر تحديث الاعتمادية."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "type CourseTopic = { title: string; completed: boolean };\nconst lesson: CourseTopic = { title: \"الهندسة المتقدمة\", completed: false };\nconsole.log(lesson);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "typescript_libs_l5_d1_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "typescript_libs_l5_d2",
+          "title": {
+            "en": "تصميم واجهة مكتبة عامة",
+            "ar": "تصميم واجهة مكتبة عامة"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تصميم واجهة مكتبة عامة",
+                  "ar": "يشرح هذا الدرس **تصميم واجهة مكتبة عامة** ضمن typescript_libs. تعرّف على دور الواجهة أو المكتبة، والمدخلات التي تقبلها، والقيم التي تعيدها، والاستثناءات التي قد تنتج عنها.\n\n**مفاهيم أساسية**\nافهم العقد البرمجي (API contract) قبل الاستخدام: نوع البيانات، السلوك المتوقع، إدارة الموارد، وحدود التوافق بين الإصدارات. راجع التوثيق الرسمي للمكتبة في بيئة التطوير التي تستخدمها.\n\n**خطوات التطبيق**\n1. أنشئ مثالاً صغيراً مستقلاً.\n2. أضف الاستيراد أو الاعتماد المطلوب فقط.\n3. نفّذ العملية مع مدخلات طبيعية وحدّية.\n4. اختبر فشل العملية وتعامل مع الخطأ صراحة.\n5. اكتب اختباراً يثبت السلوك المتوقع.\n\n**مثال**\n```text\ntype CourseTopic = { title: string; completed: boolean };\nconst lesson: CourseTopic = { title: \"تصميم واجهة مكتبة عامة\", completed: false };\nconsole.log(lesson);\n```\n\n**ممارسات مهمة**\nتجنب إضافة حزم غير ضرورية، وثبّت الإصدارات المتوافقة، ولا تضع الأسرار داخل الشيفرة. افحص التوثيق وسجل التغييرات عند ترقية المكتبات.\n\n**تمرين**\nطبّق تصميم واجهة مكتبة عامة في مثال صغير، ثم اكتب اختباراً لحالة نجاح وحالة فشل، واشرح اختيارك.\n\n**معيار الإتقان**\nيمكنك شرح الواجهة المستخدمة، والتحقق من النتيجة، ومعالجة الأخطاء، وتحديد أثر تحديث الاعتمادية."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "type CourseTopic = { title: string; completed: boolean };\nconst lesson: CourseTopic = { title: \"تصميم واجهة مكتبة عامة\", completed: false };\nconsole.log(lesson);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "typescript_libs_l5_d2_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "typescript_libs_l5_d3",
+          "title": {
+            "en": "توليد الأنواع",
+            "ar": "توليد الأنواع"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "توليد الأنواع",
+                  "ar": "يشرح هذا الدرس **توليد الأنواع** ضمن typescript_libs. تعرّف على دور الواجهة أو المكتبة، والمدخلات التي تقبلها، والقيم التي تعيدها، والاستثناءات التي قد تنتج عنها.\n\n**مفاهيم أساسية**\nافهم العقد البرمجي (API contract) قبل الاستخدام: نوع البيانات، السلوك المتوقع، إدارة الموارد، وحدود التوافق بين الإصدارات. راجع التوثيق الرسمي للمكتبة في بيئة التطوير التي تستخدمها.\n\n**خطوات التطبيق**\n1. أنشئ مثالاً صغيراً مستقلاً.\n2. أضف الاستيراد أو الاعتماد المطلوب فقط.\n3. نفّذ العملية مع مدخلات طبيعية وحدّية.\n4. اختبر فشل العملية وتعامل مع الخطأ صراحة.\n5. اكتب اختباراً يثبت السلوك المتوقع.\n\n**مثال**\n```text\ntype CourseTopic = { title: string; completed: boolean };\nconst lesson: CourseTopic = { title: \"توليد الأنواع\", completed: false };\nconsole.log(lesson);\n```\n\n**ممارسات مهمة**\nتجنب إضافة حزم غير ضرورية، وثبّت الإصدارات المتوافقة، ولا تضع الأسرار داخل الشيفرة. افحص التوثيق وسجل التغييرات عند ترقية المكتبات.\n\n**تمرين**\nطبّق توليد الأنواع في مثال صغير، ثم اكتب اختباراً لحالة نجاح وحالة فشل، واشرح اختيارك.\n\n**معيار الإتقان**\nيمكنك شرح الواجهة المستخدمة، والتحقق من النتيجة، ومعالجة الأخطاء، وتحديد أثر تحديث الاعتمادية."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "type CourseTopic = { title: string; completed: boolean };\nconst lesson: CourseTopic = { title: \"توليد الأنواع\", completed: false };\nconsole.log(lesson);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "typescript_libs_l5_d3_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "typescript_libs_l5_d4",
+          "title": {
+            "en": "التوافق العكسي",
+            "ar": "التوافق العكسي"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "التوافق العكسي",
+                  "ar": "يشرح هذا الدرس **التوافق العكسي** ضمن typescript_libs. تعرّف على دور الواجهة أو المكتبة، والمدخلات التي تقبلها، والقيم التي تعيدها، والاستثناءات التي قد تنتج عنها.\n\n**مفاهيم أساسية**\nافهم العقد البرمجي (API contract) قبل الاستخدام: نوع البيانات، السلوك المتوقع، إدارة الموارد، وحدود التوافق بين الإصدارات. راجع التوثيق الرسمي للمكتبة في بيئة التطوير التي تستخدمها.\n\n**خطوات التطبيق**\n1. أنشئ مثالاً صغيراً مستقلاً.\n2. أضف الاستيراد أو الاعتماد المطلوب فقط.\n3. نفّذ العملية مع مدخلات طبيعية وحدّية.\n4. اختبر فشل العملية وتعامل مع الخطأ صراحة.\n5. اكتب اختباراً يثبت السلوك المتوقع.\n\n**مثال**\n```text\ntype CourseTopic = { title: string; completed: boolean };\nconst lesson: CourseTopic = { title: \"التوافق العكسي\", completed: false };\nconsole.log(lesson);\n```\n\n**ممارسات مهمة**\nتجنب إضافة حزم غير ضرورية، وثبّت الإصدارات المتوافقة، ولا تضع الأسرار داخل الشيفرة. افحص التوثيق وسجل التغييرات عند ترقية المكتبات.\n\n**تمرين**\nطبّق التوافق العكسي في مثال صغير، ثم اكتب اختباراً لحالة نجاح وحالة فشل، واشرح اختيارك.\n\n**معيار الإتقان**\nيمكنك شرح الواجهة المستخدمة، والتحقق من النتيجة، ومعالجة الأخطاء، وتحديد أثر تحديث الاعتمادية."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "type CourseTopic = { title: string; completed: boolean };\nconst lesson: CourseTopic = { title: \"التوافق العكسي\", completed: false };\nconsole.log(lesson);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "typescript_libs_l5_d4_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "typescript_libs_l5_d5",
+          "title": {
+            "en": "توثيق API",
+            "ar": "توثيق API"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "توثيق API",
+                  "ar": "يشرح هذا الدرس **توثيق API** ضمن typescript_libs. تعرّف على دور الواجهة أو المكتبة، والمدخلات التي تقبلها، والقيم التي تعيدها، والاستثناءات التي قد تنتج عنها.\n\n**مفاهيم أساسية**\nافهم العقد البرمجي (API contract) قبل الاستخدام: نوع البيانات، السلوك المتوقع، إدارة الموارد، وحدود التوافق بين الإصدارات. راجع التوثيق الرسمي للمكتبة في بيئة التطوير التي تستخدمها.\n\n**خطوات التطبيق**\n1. أنشئ مثالاً صغيراً مستقلاً.\n2. أضف الاستيراد أو الاعتماد المطلوب فقط.\n3. نفّذ العملية مع مدخلات طبيعية وحدّية.\n4. اختبر فشل العملية وتعامل مع الخطأ صراحة.\n5. اكتب اختباراً يثبت السلوك المتوقع.\n\n**مثال**\n```text\ntype CourseTopic = { title: string; completed: boolean };\nconst lesson: CourseTopic = { title: \"توثيق API\", completed: false };\nconsole.log(lesson);\n```\n\n**ممارسات مهمة**\nتجنب إضافة حزم غير ضرورية، وثبّت الإصدارات المتوافقة، ولا تضع الأسرار داخل الشيفرة. افحص التوثيق وسجل التغييرات عند ترقية المكتبات.\n\n**تمرين**\nطبّق توثيق API في مثال صغير، ثم اكتب اختباراً لحالة نجاح وحالة فشل، واشرح اختيارك.\n\n**معيار الإتقان**\nيمكنك شرح الواجهة المستخدمة، والتحقق من النتيجة، ومعالجة الأخطاء، وتحديد أثر تحديث الاعتمادية."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "type CourseTopic = { title: string; completed: boolean };\nconst lesson: CourseTopic = { title: \"توثيق API\", completed: false };\nconsole.log(lesson);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "typescript_libs_l5_d5_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "typescript_libs_l5_d6",
+          "title": {
+            "en": "تحسين تجربة المطور",
+            "ar": "تحسين تجربة المطور"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تحسين تجربة المطور",
+                  "ar": "يشرح هذا الدرس **تحسين تجربة المطور** ضمن typescript_libs. تعرّف على دور الواجهة أو المكتبة، والمدخلات التي تقبلها، والقيم التي تعيدها، والاستثناءات التي قد تنتج عنها.\n\n**مفاهيم أساسية**\nافهم العقد البرمجي (API contract) قبل الاستخدام: نوع البيانات، السلوك المتوقع، إدارة الموارد، وحدود التوافق بين الإصدارات. راجع التوثيق الرسمي للمكتبة في بيئة التطوير التي تستخدمها.\n\n**خطوات التطبيق**\n1. أنشئ مثالاً صغيراً مستقلاً.\n2. أضف الاستيراد أو الاعتماد المطلوب فقط.\n3. نفّذ العملية مع مدخلات طبيعية وحدّية.\n4. اختبر فشل العملية وتعامل مع الخطأ صراحة.\n5. اكتب اختباراً يثبت السلوك المتوقع.\n\n**مثال**\n```text\ntype CourseTopic = { title: string; completed: boolean };\nconst lesson: CourseTopic = { title: \"تحسين تجربة المطور\", completed: false };\nconsole.log(lesson);\n```\n\n**ممارسات مهمة**\nتجنب إضافة حزم غير ضرورية، وثبّت الإصدارات المتوافقة، ولا تضع الأسرار داخل الشيفرة. افحص التوثيق وسجل التغييرات عند ترقية المكتبات.\n\n**تمرين**\nطبّق تحسين تجربة المطور في مثال صغير، ثم اكتب اختباراً لحالة نجاح وحالة فشل، واشرح اختيارك.\n\n**معيار الإتقان**\nيمكنك شرح الواجهة المستخدمة، والتحقق من النتيجة، ومعالجة الأخطاء، وتحديد أثر تحديث الاعتمادية."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "type CourseTopic = { title: string; completed: boolean };\nconst lesson: CourseTopic = { title: \"تحسين تجربة المطور\", completed: false };\nconsole.log(lesson);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "typescript_libs_l5_d6_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "typescript_libs_l5_d7",
+          "title": {
+            "en": "مشروع مكتبة TypeScript",
+            "ar": "مشروع مكتبة TypeScript"
+          },
+          "order": 7000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "مشروع مكتبة TypeScript",
+                  "ar": "يشرح هذا الدرس **مشروع مكتبة TypeScript** ضمن typescript_libs. تعرّف على دور الواجهة أو المكتبة، والمدخلات التي تقبلها، والقيم التي تعيدها، والاستثناءات التي قد تنتج عنها.\n\n**مفاهيم أساسية**\nافهم العقد البرمجي (API contract) قبل الاستخدام: نوع البيانات، السلوك المتوقع، إدارة الموارد، وحدود التوافق بين الإصدارات. راجع التوثيق الرسمي للمكتبة في بيئة التطوير التي تستخدمها.\n\n**خطوات التطبيق**\n1. أنشئ مثالاً صغيراً مستقلاً.\n2. أضف الاستيراد أو الاعتماد المطلوب فقط.\n3. نفّذ العملية مع مدخلات طبيعية وحدّية.\n4. اختبر فشل العملية وتعامل مع الخطأ صراحة.\n5. اكتب اختباراً يثبت السلوك المتوقع.\n\n**مثال**\n```text\ntype CourseTopic = { title: string; completed: boolean };\nconst lesson: CourseTopic = { title: \"مشروع مكتبة TypeScript\", completed: false };\nconsole.log(lesson);\n```\n\n**ممارسات مهمة**\nتجنب إضافة حزم غير ضرورية، وثبّت الإصدارات المتوافقة، ولا تضع الأسرار داخل الشيفرة. افحص التوثيق وسجل التغييرات عند ترقية المكتبات.\n\n**تمرين**\nطبّق مشروع مكتبة TypeScript في مثال صغير، ثم اكتب اختباراً لحالة نجاح وحالة فشل، واشرح اختيارك.\n\n**معيار الإتقان**\nيمكنك شرح الواجهة المستخدمة، والتحقق من النتيجة، ومعالجة الأخطاء، وتحديد أثر تحديث الاعتمادية."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "type CourseTopic = { title: string; completed: boolean };\nconst lesson: CourseTopic = { title: \"مشروع مكتبة TypeScript\", completed: false };\nconsole.log(lesson);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "typescript_libs_l5_d7_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "typescript_libs_l5_d1_quiz",
+      "title": {
+        "en": "اختبار الهندسة المتقدمة",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "typescript_libs_l5_d1_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما أفضل ممارسة عند استخدام الهندسة المتقدمة؟",
+            "ar": "ما أفضل ممارسة عند استخدام الهندسة المتقدمة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "قراءة العقد والتوثيق واختبار حالات النجاح والفشل",
+                "ar": "قراءة العقد والتوثيق واختبار حالات النجاح والفشل"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل أنواع البيانات والأخطاء",
+                "ar": "تجاهل أنواع البيانات والأخطاء"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إضافة اعتمادية دون فحص التوافق",
+                "ar": "إضافة اعتمادية دون فحص التوافق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "فهم الواجهة والاختبار وإدارة الإصدارات أساس الاستخدام الآمن.",
+            "ar": "فهم الواجهة والاختبار وإدارة الإصدارات أساس الاستخدام الآمن."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "typescript_libs_l5_d1"
+    },
+    {
+      "id": "typescript_libs_l5_d2_quiz",
+      "title": {
+        "en": "اختبار تصميم واجهة مكتبة عامة",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "typescript_libs_l5_d2_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما أفضل ممارسة عند استخدام تصميم واجهة مكتبة عامة؟",
+            "ar": "ما أفضل ممارسة عند استخدام تصميم واجهة مكتبة عامة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "قراءة العقد والتوثيق واختبار حالات النجاح والفشل",
+                "ar": "قراءة العقد والتوثيق واختبار حالات النجاح والفشل"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل أنواع البيانات والأخطاء",
+                "ar": "تجاهل أنواع البيانات والأخطاء"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إضافة اعتمادية دون فحص التوافق",
+                "ar": "إضافة اعتمادية دون فحص التوافق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "فهم الواجهة والاختبار وإدارة الإصدارات أساس الاستخدام الآمن.",
+            "ar": "فهم الواجهة والاختبار وإدارة الإصدارات أساس الاستخدام الآمن."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "typescript_libs_l5_d2"
+    },
+    {
+      "id": "typescript_libs_l5_d3_quiz",
+      "title": {
+        "en": "اختبار توليد الأنواع",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "typescript_libs_l5_d3_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما أفضل ممارسة عند استخدام توليد الأنواع؟",
+            "ar": "ما أفضل ممارسة عند استخدام توليد الأنواع؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "قراءة العقد والتوثيق واختبار حالات النجاح والفشل",
+                "ar": "قراءة العقد والتوثيق واختبار حالات النجاح والفشل"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل أنواع البيانات والأخطاء",
+                "ar": "تجاهل أنواع البيانات والأخطاء"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إضافة اعتمادية دون فحص التوافق",
+                "ar": "إضافة اعتمادية دون فحص التوافق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "فهم الواجهة والاختبار وإدارة الإصدارات أساس الاستخدام الآمن.",
+            "ar": "فهم الواجهة والاختبار وإدارة الإصدارات أساس الاستخدام الآمن."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "typescript_libs_l5_d3"
+    },
+    {
+      "id": "typescript_libs_l5_d4_quiz",
+      "title": {
+        "en": "اختبار التوافق العكسي",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "typescript_libs_l5_d4_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما أفضل ممارسة عند استخدام التوافق العكسي؟",
+            "ar": "ما أفضل ممارسة عند استخدام التوافق العكسي؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "قراءة العقد والتوثيق واختبار حالات النجاح والفشل",
+                "ar": "قراءة العقد والتوثيق واختبار حالات النجاح والفشل"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل أنواع البيانات والأخطاء",
+                "ar": "تجاهل أنواع البيانات والأخطاء"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إضافة اعتمادية دون فحص التوافق",
+                "ar": "إضافة اعتمادية دون فحص التوافق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "فهم الواجهة والاختبار وإدارة الإصدارات أساس الاستخدام الآمن.",
+            "ar": "فهم الواجهة والاختبار وإدارة الإصدارات أساس الاستخدام الآمن."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "typescript_libs_l5_d4"
+    },
+    {
+      "id": "typescript_libs_l5_d5_quiz",
+      "title": {
+        "en": "اختبار توثيق API",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "typescript_libs_l5_d5_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما أفضل ممارسة عند استخدام توثيق API؟",
+            "ar": "ما أفضل ممارسة عند استخدام توثيق API؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "قراءة العقد والتوثيق واختبار حالات النجاح والفشل",
+                "ar": "قراءة العقد والتوثيق واختبار حالات النجاح والفشل"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل أنواع البيانات والأخطاء",
+                "ar": "تجاهل أنواع البيانات والأخطاء"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إضافة اعتمادية دون فحص التوافق",
+                "ar": "إضافة اعتمادية دون فحص التوافق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "فهم الواجهة والاختبار وإدارة الإصدارات أساس الاستخدام الآمن.",
+            "ar": "فهم الواجهة والاختبار وإدارة الإصدارات أساس الاستخدام الآمن."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "typescript_libs_l5_d5"
+    },
+    {
+      "id": "typescript_libs_l5_d6_quiz",
+      "title": {
+        "en": "اختبار تحسين تجربة المطور",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "typescript_libs_l5_d6_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما أفضل ممارسة عند استخدام تحسين تجربة المطور؟",
+            "ar": "ما أفضل ممارسة عند استخدام تحسين تجربة المطور؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "قراءة العقد والتوثيق واختبار حالات النجاح والفشل",
+                "ar": "قراءة العقد والتوثيق واختبار حالات النجاح والفشل"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل أنواع البيانات والأخطاء",
+                "ar": "تجاهل أنواع البيانات والأخطاء"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إضافة اعتمادية دون فحص التوافق",
+                "ar": "إضافة اعتمادية دون فحص التوافق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "فهم الواجهة والاختبار وإدارة الإصدارات أساس الاستخدام الآمن.",
+            "ar": "فهم الواجهة والاختبار وإدارة الإصدارات أساس الاستخدام الآمن."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "typescript_libs_l5_d6"
+    },
+    {
+      "id": "typescript_libs_l5_d7_quiz",
+      "title": {
+        "en": "اختبار مشروع مكتبة TypeScript",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "typescript_libs_l5_d7_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما أفضل ممارسة عند استخدام مشروع مكتبة TypeScript؟",
+            "ar": "ما أفضل ممارسة عند استخدام مشروع مكتبة TypeScript؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "قراءة العقد والتوثيق واختبار حالات النجاح والفشل",
+                "ar": "قراءة العقد والتوثيق واختبار حالات النجاح والفشل"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل أنواع البيانات والأخطاء",
+                "ar": "تجاهل أنواع البيانات والأخطاء"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إضافة اعتمادية دون فحص التوافق",
+                "ar": "إضافة اعتمادية دون فحص التوافق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "فهم الواجهة والاختبار وإدارة الإصدارات أساس الاستخدام الآمن.",
+            "ar": "فهم الواجهة والاختبار وإدارة الإصدارات أساس الاستخدام الآمن."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "typescript_libs_l5_d7"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/typescript_libs.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

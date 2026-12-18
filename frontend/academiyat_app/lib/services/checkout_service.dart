@@ -9,13 +9,47 @@ import '../models/pricing.dart';
 import 'auth_service.dart';
 
 class CheckoutService {
-  CheckoutService({this.baseUrl, FlutterSecureStorage? storage, AuthService? auth})
-      : _storage = storage ?? const FlutterSecureStorage(),
-        _auth = auth ?? AuthService();
+  CheckoutService({
+    this.baseUrl,
+    FlutterSecureStorage? storage,
+    AuthService? auth,
+    http.Client? client,
+    Future<String?> Function(String key)? readStoredValue,
+    Future<void> Function(String key, String value)? writeStoredValue,
+    Future<void> Function(String key)? deleteStoredValue,
+  })  : _storage = storage ?? const FlutterSecureStorage(),
+        _auth = auth ?? AuthService(),
+        _client = client,
+        _readStoredValue = readStoredValue,
+        _writeStoredValue = writeStoredValue,
+        _deleteStoredValue = deleteStoredValue;
 
   final String? baseUrl;
   final FlutterSecureStorage _storage;
   final AuthService _auth;
+  final http.Client? _client;
+  final Future<String?> Function(String key)? _readStoredValue;
+  final Future<void> Function(String key, String value)? _writeStoredValue;
+  final Future<void> Function(String key)? _deleteStoredValue;
+  final Map<String, Future<Map<String, dynamic>>> _manualPaymentInFlight = {};
+  final Map<String, String> _manualPaymentSignatures = {};
+
+  Future<String?> _read(String key) =>
+      _readStoredValue?.call(key) ?? _storage.read(key: key);
+
+  Future<void> _write(String key, String value) =>
+      _writeStoredValue?.call(key, value) ?? _storage.write(key: key, value: value);
+
+  Future<void> _delete(String key) =>
+      _deleteStoredValue?.call(key) ?? _storage.delete(key: key);
+
+  Future<http.Response> _post(
+    Uri uri, {
+    Map<String, String>? headers,
+    Object? body,
+  }) =>
+      _client?.post(uri, headers: headers, body: body) ??
+      http.post(uri, headers: headers, body: body);
 
   String get _base => baseUrl ?? apiBaseUrl;
 
@@ -25,6 +59,43 @@ class CheckoutService {
   Future<String?> _token() => _auth.ensureAccessToken();
 
   Future<Map<String, dynamic>> requestManualPayment({
+    required String academyId,
+    required String courseId,
+    required String method,
+    required String evidence,
+  }) {
+    final normalizedAcademyId = academyId.trim();
+    final normalizedCourseId = courseId.trim();
+    final key = _requestKey(normalizedAcademyId, normalizedCourseId);
+    final signature = jsonEncode([method.trim(), evidence.trim()]);
+    final active = _manualPaymentInFlight[key];
+    if (active != null) {
+      if (_manualPaymentSignatures[key] != signature) {
+        return Future<Map<String, dynamic>>.error(
+          Exception('يوجد طلب دفع جارٍ لهذه الدورة ببيانات مختلفة. انتظر اكتماله قبل تغيير طريقة الدفع أو المرجع.'),
+        );
+      }
+      return active;
+    }
+
+    late final Future<Map<String, dynamic>> operation;
+    operation = _requestManualPayment(
+      academyId: academyId,
+      courseId: courseId,
+      method: method,
+      evidence: evidence,
+    ).whenComplete(() {
+      if (identical(_manualPaymentInFlight[key], operation)) {
+        _manualPaymentInFlight.remove(key);
+        _manualPaymentSignatures.remove(key);
+      }
+    });
+    _manualPaymentSignatures[key] = signature;
+    _manualPaymentInFlight[key] = operation;
+    return operation;
+  }
+
+  Future<Map<String, dynamic>> _requestManualPayment({
     required String academyId,
     required String courseId,
     required String method,
@@ -58,7 +129,7 @@ class CheckoutService {
     }
 
     final storageKey = _requestKey(normalizedAcademyId, normalizedCourseId);
-    final previousJson = await _storage.read(key: storageKey);
+    final previousJson = await _read(storageKey);
     Map<String, dynamic>? previous;
     if (previousJson != null) {
       try {
@@ -83,17 +154,16 @@ class CheckoutService {
         ? previous!['idempotencyKey'].toString()
         : List.generate(32, (_) => random.nextInt(16).toRadixString(16)).join();
 
-    await _storage.write(
-      key: storageKey,
-      value: jsonEncode({
+    await _write(
+      storageKey,
+      jsonEncode({
         'method': normalizedMethod,
         'evidence': normalizedEvidence,
         'idempotencyKey': idempotencyKey,
       }),
     );
 
-    final response = await http
-        .post(
+    final response = await _post(
           Uri.parse('$_base/api/v1/learning/checkout/manual'),
           headers: {
             'Content-Type': 'application/json',
@@ -108,6 +178,10 @@ class CheckoutService {
           }),
         )
         .timeout(const Duration(seconds: 20));
+
+    if (response.statusCode == 401) {
+      await _auth.clearToken();
+    }
 
     dynamic body;
     try {
@@ -171,7 +245,7 @@ class CheckoutService {
     }
 
     // Keep the idempotency key until the server's success contract is verified.
-    await _storage.delete(key: storageKey);
+    await _delete(storageKey);
     return Map<String, dynamic>.from(body);
   }
 
@@ -195,146 +269,7 @@ class CheckoutService {
       throw Exception('سجّل الدخول أولاً للتسجيل في الدورة.');
     }
 
-    final response = await http
-        .post(
-          Uri.parse('$_base/api/v1/learning/enrollments'),
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer $token',
-          },
-          body: jsonEncode({
-            'academyId': normalizedAcademyId,
-            'courseId': normalizedCourseId,
-          }),
-        )
-        .timeout(const Duration(seconds: 15));
-
-    dynamic body;
-    try {
-      body = response.body.isEmpty
-          ? <String, dynamic>{}
-          : jsonDecode(utf8.decode(response.bodyBytes));
-    } on FormatException {
-      throw const FormatException('تعذر قراءة استجابة التسجيل من الخادم.');
-    }
-
-    if (response.statusCode != 200 && response.statusCode != 201) {
-      final code = body is Map ? body['code']?.toString() : null;
-      final message = switch (code) {
-        'course_checkout_required' =>
-          'هذه دورة مدفوعة؛ يجب إكمال طلب الدفع وانتظار اعتماد الأكاديمية قبل فتح المحتوى.',
-        'enrollment_state_conflict' =>
-          'حالة تسجيلك السابقة لا تسمح بإعادة التسجيل تلقائياً. تواصل مع إدارة الأكاديمية.',
-        'published_course_not_found' => 'الدورة غير منشورة أو لم تعد متاحة.',
-        _ => response.statusCode == 402
-            ? 'هذه الدورة تتطلب إتمام الدفع أولاً.'
-            : response.statusCode == 403
-                ? 'يجب أن تكون عضواً فعالاً بصفة طالب في الأكاديمية للتسجيل.'
-                : response.statusCode == 503
-                    ? 'خدمة التسجيل غير متاحة حالياً. حاول لاحقاً.'
-                    : (body is Map
-                            ? (body['message'] ??
-                                body['title'] ??
-                                body['detail'] ??
-                                code)
-                            : null)
-                        ?.toString() ??
-                        'تعذر التسجيل في الدورة (HTTP ${response.statusCode})',
-      };
-      throw Exception(message);
-    }
-
-    if (body is! Map) {
-      throw const FormatException('استجابة التسجيل لا تحتوي بيانات صالحة.');
-    }
-
-    final enrollmentId = body['enrollmentId']?.toString().trim() ?? '';
-    final uuidPattern = RegExp(
-      r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
-    );
-    if (!uuidPattern.hasMatch(enrollmentId) ||
-        body['academyId']?.toString() != normalizedAcademyId ||
-        body['courseId']?.toString() != normalizedCourseId ||
-        body['status']?.toString() != 'active') {
-      throw const FormatException(
-        'استجابة التسجيل ناقصة أو لا تطابق الأكاديمية والدورة المطلوبة.',
-      );
-    }
-
-    await _storage.write(
-      key: 'enrollment:$normalizedAcademyId:$normalizedCourseId',
-      value: enrollmentId,
-    );
-    return enrollmentId;
-  }
-
-  Future<Map<String, dynamic>> startEnrollmentOrCheckout({
-    required String academyId,
-    required String courseId,
-    required Map<String, dynamic> course,
-    required String method,
-    required String evidence,
-  }) async {
-    if (isExplicitlyFreeCoursePricing(course)) {
-      final enrollmentId = await enroll(
-        academyId: academyId,
-        courseId: courseId,
-      );
-      return {'type': 'enrollment', 'enrollmentId': enrollmentId};
-    }
-    if (!hasValidPaidCoursePricing(course)) {
-      throw Exception('تسعير هذه الدورة غير صالح أو غير مكتمل.');
-    }
-    final order = await requestManualPayment(
-      academyId: academyId,
-      courseId: courseId,
-      method: method,
-      evidence: evidence,
-    );
-    return {'type': 'checkout_order', ...order};
-  }
-}
-,
-    );
-    final status = body['status'];
-    if (!orderIdPattern.hasMatch(normalizedOrderId) ||
-        status is! String ||
-        !const {
-          'pending_payment',
-          'pending_manual_review',
-          'paid',
-        }.contains(status) ||
-        body['paymentMethod']?.toString() != normalizedMethod) {
-      throw const FormatException(
-        'استجابة طلب الدفع ناقصة أو لا تطابق الطلب؛ احتفظنا بمفتاح إعادة المحاولة لتجنب إنشاء طلب مكرر.',
-      );
-    }
-
-    // Keep the idempotency key until the server's success contract is verified.
-    await _storage.delete(key: storageKey);
-    return Map<String, dynamic>.from(body);
-  }
-
-  Future<String> enroll({
-    required String academyId,
-    required String courseId,
-  }) async {
-    final normalizedAcademyId = academyId.trim();
-    final normalizedCourseId = courseId.trim();
-    if (normalizedAcademyId.isEmpty ||
-        normalizedAcademyId.length > 128 ||
-        normalizedCourseId.isEmpty ||
-        normalizedCourseId.length > 128) {
-      throw ArgumentError('رمز الأكاديمية أو الدورة غير صالح.');
-    }
-
-    final token = await _token();
-    if (token == null) {
-      throw Exception('سجّل الدخول أولاً للتسجيل في الدورة.');
-    }
-
-    final response = await http
-        .post(
+    final response = await _post(
           Uri.parse('$_base/api/v1/learning/enrollments'),
           headers: {
             'Content-Type': 'application/json',

@@ -13,6 +13,31 @@ import 'educator_affiliations_page.dart';
 
 typedef InstructorCoursesLoader = Future<List<Map<String, dynamic>>> Function();
 
+/// Collects academy-admin capabilities independently of membership ordering.
+List<String> activeInstructorWorkspaceAcademyIds(
+  Iterable<Map<String, dynamic>> memberships,
+) =>
+    memberships
+        .where((membership) =>
+            membership['status'] == 'active' &&
+            (membership['role'] == 'instructor' ||
+                membership['role'] == 'academy_admin'))
+        .map((membership) => membership['academyId']?.toString().trim() ?? '')
+        .where((academyId) => academyId.isNotEmpty)
+        .toSet()
+        .toList();
+
+Set<String> activeInstructorWorkspaceAcademyAdminIds(
+  Iterable<Map<String, dynamic>> memberships,
+) =>
+    memberships
+        .where((membership) =>
+            membership['status'] == 'active' &&
+            membership['role'] == 'academy_admin')
+        .map((membership) => membership['academyId']?.toString().trim() ?? '')
+        .where((academyId) => academyId.isNotEmpty)
+        .toSet();
+
 class InstructorWorkspacePage extends StatefulWidget {
   const InstructorWorkspacePage({this.loadCourses, super.key});
 
@@ -70,11 +95,10 @@ class _InstructorWorkspacePageState extends State<InstructorWorkspacePage> {
         })
         .toList();
 
+    final academyAdminIds = activeInstructorWorkspaceAcademyAdminIds(memberships);
     final courses = <Map<String, dynamic>>[];
     final seen = <String>{};
-    for (final membership in memberships) {
-      final academyId = membership['academyId']?.toString() ?? '';
-      if (academyId.isEmpty) continue;
+    for (final academyId in activeInstructorWorkspaceAcademyIds(memberships)) {
 
       final response = await http.get(
         Uri.parse(
@@ -104,7 +128,7 @@ class _InstructorWorkspacePageState extends State<InstructorWorkspacePage> {
         if (item is! Map) continue;
         final course = Map<String, dynamic>.from(item);
         course['academyId'] ??= academyId;
-        course['canCreateLevel'] = membership['role'] == 'academy_admin';
+        course['canCreateLevel'] = academyAdminIds.contains(academyId);
         final courseId = course['id']?.toString() ?? '';
         if (courseId.isEmpty) continue;
         final key = '$academyId/$courseId';

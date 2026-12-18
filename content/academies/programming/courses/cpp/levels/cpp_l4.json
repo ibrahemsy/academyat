@@ -1,0 +1,637 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "cpp_l4",
+  "courseId": "cpp",
+  "title": {
+    "en": "احترافي",
+    "ar": "احترافي"
+  },
+  "description": {
+    "en": "احترافي",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "cpp_l4-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "cpp_ls4a",
+          "title": {
+            "en": "STL",
+            "ar": "STL"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 18,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "STL",
+                  "ar": "توفر Standard Template Library حاويات وخوارزميات ومكررات جاهزة. استخدم vector للقائمة المتغيرة، map أو unordered_map للربط بين المفاتيح والقيم، وalgorithm للفرز والبحث والتحويل. اختيار الحاوية يؤثر في الأداء وخصائص الإدراج والوصول.\n\nفضّل range-based for وواجهات المكتبة القياسية على كتابة خوارزميات يدوية عندما يكون ذلك مناسباً. افهم صلاحية iterators بعد تعديل الحاوية، لأن بعض العمليات قد تبطل المراجع أو المكررات."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "std::vector<int> values{3, 1, 2};\nstd::sort(values.begin(), values.end());"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cpp_ls4a"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_ls4b",
+          "title": {
+            "en": "تمرين احترافي",
+            "ar": "تمرين احترافي"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 18,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تمرين احترافي",
+                  "ar": "ابنِ برنامجاً صغيراً يخزن سجلات في vector، ويبحث عن عنصر ويصنف النتائج باستخدام خوارزميات STL. افصل نموذج البيانات عن منطق البحث والعرض، واستخدم lambda قصيرة عندما تحتاج إلى تحديد معيار الفرز أو التصفية.\n\nاختبر القائمة الفارغة والعنصر غير الموجود والقيم المكررة. قارن التعقيد التقريبي للعمليات قبل اختيار الحاوية؛ لا تستخدم map أو vector لمجرد أنها مألوفة إذا كانت متطلبات الوصول مختلفة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "std::sort(items.begin(), items.end(),\n  [](const Item& a, const Item& b) { return a.name < b.name; });"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cpp_ls4b"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l4_concurrency",
+          "title": {
+            "en": "التزامن والخيوط",
+            "ar": "التزامن والخيوط"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "التزامن والخيوط",
+                  "ar": "توفر C++ خيوطاً عبر std::thread وأدوات تزامن مثل mutex وlock_guard وatomic. عند مشاركة بيانات بين خيوط، احمِ الوصول لتجنب race conditions. استخدم RAII لإدارة الأقفال حتى تتحرر عند الخروج من النطاق.\n\nانتبه إلى deadlocks عند أخذ عدة أقفال بترتيب مختلف. لا تستخدم thread لكل مهمة صغيرة دون قياس، وحدد طريقة إيقاف الخيوط وانتظارها عبر join أو jthread في الإصدارات الحديثة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "std::mutex mutex;\n{\n  std::lock_guard<std::mutex> lock(mutex);\n  ++counter;\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cpp_l4_concurrency"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l4_performance",
+          "title": {
+            "en": "قياس الأداء",
+            "ar": "قياس الأداء"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "قياس الأداء",
+                  "ar": "ابدأ بقياس الأداء قبل التحسين باستخدام profiler أو benchmark مناسب. راقب تخصيص الذاكرة والنسخ غير الضروري والوصول إلى البيانات، واستفد من move semantics وreserve عندما يثبت القياس فائدتهما. التحسين المبكر قد يزيد التعقيد دون أثر ملموس.\n\nقارن بناء Debug وRelease لأن إعدادات التحسين تغير النتائج. استخدم compiler warnings وsanitizers إلى جانب القياس، ولا تضحِ بصحة البرنامج أو وضوحه مقابل مكسب صغير غير مثبت."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "values.reserve(expectedCount);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cpp_l4_performance"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l4_modern_cpp",
+          "title": {
+            "en": "ممارسات C++ الحديثة",
+            "ar": "ممارسات C++ الحديثة"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "ممارسات C++ الحديثة",
+                  "ar": "تستفيد C++ الحديثة من auto وrange-based for وsmart pointers وmove semantics وRAII وواجهات STL. استخدم الميزات التي تجعل الملكية والعمر والأنواع واضحة، وابتعد عن إدارة الذاكرة اليدوية ما لم يكن هناك سبب قوي.\n\nفعّل التحذيرات في المترجم، واستخدم معيار لغة معروفاً مثل C++20 عند توافق بيئة المشروع. راجع Core Guidelines عند تصميم واجهات عامة، واختبر التوافق مع المترجمات والمنصات المستهدفة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "for (const auto& value : values) {\n  std::cout << value << '\\\\n';\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cpp_l4_modern_cpp"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l4_build",
+          "title": {
+            "en": "البناء وإدارة المشاريع",
+            "ar": "البناء وإدارة المشاريع"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "البناء وإدارة المشاريع",
+                  "ar": "تساعد CMake على وصف أهداف البناء والاعتماديات بطريقة قابلة للنقل بين المترجمات والمنصات. عرّف executable أو library وأضف مصادر المشروع والاعتماديات صراحةً. افصل مجلد build عن ملفات المصدر، واستخدم إعدادات Debug وRelease المناسبة.\n\nلا تعتمد على مسارات محلية ثابتة أو إعدادات محرر واحد. ثبّت نسخ الأدوات والاعتماديات في بيئة CI، وشغّل الاختبارات بعد البناء حتى تكون النتيجة قابلة لإعادة الإنتاج."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "cmake -S . -B build\ncmake --build build"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cpp_l4_build"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_cpp_ls4a",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "مصفوفة ديناميكية؟",
+            "ar": "مصفوفة ديناميكية؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "vector",
+                "ar": "vector"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "int فقط",
+                "ar": "int فقط"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "vector",
+            "ar": "vector"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cpp_ls4a"
+    },
+    {
+      "id": "quiz_cpp_ls4b",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "t",
+          "type": "single_choice",
+          "prompt": {
+            "en": "هدف؟",
+            "ar": "هدف؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تطبيق عملي",
+                "ar": "تطبيق عملي"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل",
+                "ar": "تجاهل"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تطبيق عملي",
+            "ar": "تطبيق عملي"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cpp_ls4b"
+    },
+    {
+      "id": "quiz_cpp_l4_concurrency",
+      "title": {
+        "en": "اختبار: التزامن والخيوط",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cpp_l4_concurrency",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الغرض من mutex؟",
+            "ar": "ما الغرض من mutex؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تنظيم الوصول المتزامن إلى مورد مشترك",
+                "ar": "تنظيم الوصول المتزامن إلى مورد مشترك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تخزين النصوص",
+                "ar": "تخزين النصوص"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "فرز المصفوفات",
+                "ar": "فرز المصفوفات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تنظيم الوصول المتزامن إلى مورد مشترك",
+            "ar": "الإجابة الصحيحة: تنظيم الوصول المتزامن إلى مورد مشترك"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cpp_l4_concurrency"
+    },
+    {
+      "id": "quiz_cpp_l4_performance",
+      "title": {
+        "en": "اختبار: قياس الأداء",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cpp_l4_performance",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الخطوة الأولى الصحيحة لتحسين الأداء؟",
+            "ar": "ما الخطوة الأولى الصحيحة لتحسين الأداء؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "قياس وتحديد عنق الزجاجة",
+                "ar": "قياس وتحديد عنق الزجاجة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "إضافة مؤشرات خام في كل مكان",
+                "ar": "إضافة مؤشرات خام في كل مكان"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تعطيل التحذيرات",
+                "ar": "تعطيل التحذيرات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "قياس وتحديد عنق الزجاجة",
+            "ar": "الإجابة الصحيحة: قياس وتحديد عنق الزجاجة"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cpp_l4_performance"
+    },
+    {
+      "id": "quiz_cpp_l4_modern_cpp",
+      "title": {
+        "en": "اختبار: ممارسات C++ الحديثة",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cpp_l4_modern_cpp",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما المبدأ الذي يساعد على إدارة الموارد تلقائياً؟",
+            "ar": "ما المبدأ الذي يساعد على إدارة الموارد تلقائياً؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "RAII",
+                "ar": "RAII"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "global variables",
+                "ar": "global variables"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "goto",
+                "ar": "goto"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "RAII",
+            "ar": "الإجابة الصحيحة: RAII"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cpp_l4_modern_cpp"
+    },
+    {
+      "id": "quiz_cpp_l4_build",
+      "title": {
+        "en": "اختبار: البناء وإدارة المشاريع",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cpp_l4_build",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الغرض من CMake؟",
+            "ar": "ما الغرض من CMake؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "إدارة إعدادات بناء المشروع",
+                "ar": "إدارة إعدادات بناء المشروع"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تنفيذ SQL",
+                "ar": "تنفيذ SQL"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تصميم واجهات المستخدم",
+                "ar": "تصميم واجهات المستخدم"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "إدارة إعدادات بناء المشروع",
+            "ar": "الإجابة الصحيحة: إدارة إعدادات بناء المشروع"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cpp_l4_build"
+    },
+    {
+      "id": "cpp_final",
+      "title": {
+        "en": "final",
+        "ar": "الاختبار النهائي"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "vector؟",
+            "ar": "vector؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "مصفوفة ديناميكية",
+                "ar": "مصفوفة ديناميكية"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "نص فقط",
+                "ar": "نص فقط"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "مصفوفة ديناميكية",
+            "ar": "مصفوفة ديناميكية"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "cpp_l4"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/cpp.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

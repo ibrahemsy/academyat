@@ -382,7 +382,7 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
         return "workspace_not_awaiting_review";
     }
 
-    public async Task<(string? Error)> UpdateStatusAsync(
+    public async Task<string?> UpdateStatusAsync(
         Guid workspaceId,
         Guid actorUserId,
         string newStatus,
@@ -496,12 +496,11 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
         if (host is not ("youtube.com" or "www.youtube.com" or "m.youtube.com"))
             return false;
 
-        // This endpoint links creator channels, not arbitrary YouTube videos.
-        var path = uri.AbsolutePath.Trim('/');
-        if (path.StartsWith("@", StringComparison.Ordinal))
-            return path.Length > 1;
+        // This endpoint links creator channels, not videos or nested channel pages.
+        var segments = uri.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
+        if (segments.Length == 1 && segments[0].StartsWith("@", StringComparison.Ordinal))
+            return segments[0].Length > 1;
 
-        var segments = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
         return segments.Length == 2
             && segments[1].Length > 0
             && segments[0] is "channel" or "c" or "user";
@@ -746,14 +745,7 @@ public sealed class CreatorWorkspaceStore : IAsyncDisposable
             amount = reader.GetInt64(3);
         }
 
-        var permitted = current switch
-        {
-            "requested" => newStatus is "under_review" or "rejected",
-            "under_review" => newStatus is "approved" or "rejected",
-            "approved" => newStatus is "processing" or "rejected",
-            "processing" => newStatus is "paid" or "failed",
-            _ => false
-        };
+        var permitted = CreatorPayoutTransitionPolicy.CanTransition(current, newStatus);
         if (!permitted)
         {
             await transaction.RollbackAsync(CancellationToken.None);

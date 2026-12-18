@@ -1,0 +1,698 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "java_libs_level_5",
+  "courseId": "java_libs",
+  "title": {
+    "en": "Professional",
+    "ar": "احترافي"
+  },
+  "description": {
+    "en": "مشروع متكامل",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "java_libs_level_5-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "java_libs_l5_d1",
+          "title": {
+            "en": "التطبيق والجودة",
+            "ar": "التطبيق والجودة"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "التطبيق والجودة",
+                  "ar": "يشرح هذا الدرس **التطبيق والجودة** ضمن java_libs. تعرّف على دور الواجهة أو المكتبة، والمدخلات التي تقبلها، والقيم التي تعيدها، والاستثناءات التي قد تنتج عنها.\n\n**مفاهيم أساسية**\nافهم العقد البرمجي (API contract) قبل الاستخدام: نوع البيانات، السلوك المتوقع، إدارة الموارد، وحدود التوافق بين الإصدارات. راجع التوثيق الرسمي للمكتبة في بيئة التطوير التي تستخدمها.\n\n**خطوات التطبيق**\n1. أنشئ مثالاً صغيراً مستقلاً.\n2. أضف الاستيراد أو الاعتماد المطلوب فقط.\n3. نفّذ العملية مع مدخلات طبيعية وحدّية.\n4. اختبر فشل العملية وتعامل مع الخطأ صراحة.\n5. اكتب اختباراً يثبت السلوك المتوقع.\n\n**مثال**\n```text\nimport java.util.*;\n\nclass Example {\n  public static void main(String[] args) {\n    List<String> topics = List.of(\"التطبيق والجودة\");\n    topics.forEach(System.out::println);\n  }\n}\n```\n\n**ممارسات مهمة**\nتجنب إضافة حزم غير ضرورية، وثبّت الإصدارات المتوافقة، ولا تضع الأسرار داخل الشيفرة. افحص التوثيق وسجل التغييرات عند ترقية المكتبات.\n\n**تمرين**\nطبّق التطبيق والجودة في مثال صغير، ثم اكتب اختباراً لحالة نجاح وحالة فشل، واشرح اختيارك.\n\n**معيار الإتقان**\nيمكنك شرح الواجهة المستخدمة، والتحقق من النتيجة، ومعالجة الأخطاء، وتحديد أثر تحديث الاعتمادية."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "import java.util.*;\n\nclass Example {\n  public static void main(String[] args) {\n    List<String> topics = List.of(\"التطبيق والجودة\");\n    topics.forEach(System.out::println);\n  }\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "java_libs_l5_d1_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_libs_l5_d2",
+          "title": {
+            "en": "JDBC ومبادئ الاتصال",
+            "ar": "JDBC ومبادئ الاتصال"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "JDBC ومبادئ الاتصال",
+                  "ar": "يشرح هذا الدرس **JDBC ومبادئ الاتصال** ضمن java_libs. تعرّف على دور الواجهة أو المكتبة، والمدخلات التي تقبلها، والقيم التي تعيدها، والاستثناءات التي قد تنتج عنها.\n\n**مفاهيم أساسية**\nافهم العقد البرمجي (API contract) قبل الاستخدام: نوع البيانات، السلوك المتوقع، إدارة الموارد، وحدود التوافق بين الإصدارات. راجع التوثيق الرسمي للمكتبة في بيئة التطوير التي تستخدمها.\n\n**خطوات التطبيق**\n1. أنشئ مثالاً صغيراً مستقلاً.\n2. أضف الاستيراد أو الاعتماد المطلوب فقط.\n3. نفّذ العملية مع مدخلات طبيعية وحدّية.\n4. اختبر فشل العملية وتعامل مع الخطأ صراحة.\n5. اكتب اختباراً يثبت السلوك المتوقع.\n\n**مثال**\n```text\nimport java.util.*;\n\nclass Example {\n  public static void main(String[] args) {\n    List<String> topics = List.of(\"JDBC ومبادئ الاتصال\");\n    topics.forEach(System.out::println);\n  }\n}\n```\n\n**ممارسات مهمة**\nتجنب إضافة حزم غير ضرورية، وثبّت الإصدارات المتوافقة، ولا تضع الأسرار داخل الشيفرة. افحص التوثيق وسجل التغييرات عند ترقية المكتبات.\n\n**تمرين**\nطبّق JDBC ومبادئ الاتصال في مثال صغير، ثم اكتب اختباراً لحالة نجاح وحالة فشل، واشرح اختيارك.\n\n**معيار الإتقان**\nيمكنك شرح الواجهة المستخدمة، والتحقق من النتيجة، ومعالجة الأخطاء، وتحديد أثر تحديث الاعتمادية."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "import java.util.*;\n\nclass Example {\n  public static void main(String[] args) {\n    List<String> topics = List.of(\"JDBC ومبادئ الاتصال\");\n    topics.forEach(System.out::println);\n  }\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "java_libs_l5_d2_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_libs_l5_d3",
+          "title": {
+            "en": "اختبار المكتبات",
+            "ar": "اختبار المكتبات"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "اختبار المكتبات",
+                  "ar": "يشرح هذا الدرس **اختبار المكتبات** ضمن java_libs. تعرّف على دور الواجهة أو المكتبة، والمدخلات التي تقبلها، والقيم التي تعيدها، والاستثناءات التي قد تنتج عنها.\n\n**مفاهيم أساسية**\nافهم العقد البرمجي (API contract) قبل الاستخدام: نوع البيانات، السلوك المتوقع، إدارة الموارد، وحدود التوافق بين الإصدارات. راجع التوثيق الرسمي للمكتبة في بيئة التطوير التي تستخدمها.\n\n**خطوات التطبيق**\n1. أنشئ مثالاً صغيراً مستقلاً.\n2. أضف الاستيراد أو الاعتماد المطلوب فقط.\n3. نفّذ العملية مع مدخلات طبيعية وحدّية.\n4. اختبر فشل العملية وتعامل مع الخطأ صراحة.\n5. اكتب اختباراً يثبت السلوك المتوقع.\n\n**مثال**\n```text\nimport java.util.*;\n\nclass Example {\n  public static void main(String[] args) {\n    List<String> topics = List.of(\"اختبار المكتبات\");\n    topics.forEach(System.out::println);\n  }\n}\n```\n\n**ممارسات مهمة**\nتجنب إضافة حزم غير ضرورية، وثبّت الإصدارات المتوافقة، ولا تضع الأسرار داخل الشيفرة. افحص التوثيق وسجل التغييرات عند ترقية المكتبات.\n\n**تمرين**\nطبّق اختبار المكتبات في مثال صغير، ثم اكتب اختباراً لحالة نجاح وحالة فشل، واشرح اختيارك.\n\n**معيار الإتقان**\nيمكنك شرح الواجهة المستخدمة، والتحقق من النتيجة، ومعالجة الأخطاء، وتحديد أثر تحديث الاعتمادية."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "import java.util.*;\n\nclass Example {\n  public static void main(String[] args) {\n    List<String> topics = List.of(\"اختبار المكتبات\");\n    topics.forEach(System.out::println);\n  }\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "java_libs_l5_d3_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_libs_l5_d4",
+          "title": {
+            "en": "إدارة الموارد try-with-resources",
+            "ar": "إدارة الموارد try-with-resources"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "إدارة الموارد try-with-resources",
+                  "ar": "يشرح هذا الدرس **إدارة الموارد try-with-resources** ضمن java_libs. تعرّف على دور الواجهة أو المكتبة، والمدخلات التي تقبلها، والقيم التي تعيدها، والاستثناءات التي قد تنتج عنها.\n\n**مفاهيم أساسية**\nافهم العقد البرمجي (API contract) قبل الاستخدام: نوع البيانات، السلوك المتوقع، إدارة الموارد، وحدود التوافق بين الإصدارات. راجع التوثيق الرسمي للمكتبة في بيئة التطوير التي تستخدمها.\n\n**خطوات التطبيق**\n1. أنشئ مثالاً صغيراً مستقلاً.\n2. أضف الاستيراد أو الاعتماد المطلوب فقط.\n3. نفّذ العملية مع مدخلات طبيعية وحدّية.\n4. اختبر فشل العملية وتعامل مع الخطأ صراحة.\n5. اكتب اختباراً يثبت السلوك المتوقع.\n\n**مثال**\n```text\nimport java.util.*;\n\nclass Example {\n  public static void main(String[] args) {\n    List<String> topics = List.of(\"إدارة الموارد try-with-resources\");\n    topics.forEach(System.out::println);\n  }\n}\n```\n\n**ممارسات مهمة**\nتجنب إضافة حزم غير ضرورية، وثبّت الإصدارات المتوافقة، ولا تضع الأسرار داخل الشيفرة. افحص التوثيق وسجل التغييرات عند ترقية المكتبات.\n\n**تمرين**\nطبّق إدارة الموارد try-with-resources في مثال صغير، ثم اكتب اختباراً لحالة نجاح وحالة فشل، واشرح اختيارك.\n\n**معيار الإتقان**\nيمكنك شرح الواجهة المستخدمة، والتحقق من النتيجة، ومعالجة الأخطاء، وتحديد أثر تحديث الاعتمادية."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "import java.util.*;\n\nclass Example {\n  public static void main(String[] args) {\n    List<String> topics = List.of(\"إدارة الموارد try-with-resources\");\n    topics.forEach(System.out::println);\n  }\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "java_libs_l5_d4_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_libs_l5_d5",
+          "title": {
+            "en": "الأداء والذاكرة",
+            "ar": "الأداء والذاكرة"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الأداء والذاكرة",
+                  "ar": "يشرح هذا الدرس **الأداء والذاكرة** ضمن java_libs. تعرّف على دور الواجهة أو المكتبة، والمدخلات التي تقبلها، والقيم التي تعيدها، والاستثناءات التي قد تنتج عنها.\n\n**مفاهيم أساسية**\nافهم العقد البرمجي (API contract) قبل الاستخدام: نوع البيانات، السلوك المتوقع، إدارة الموارد، وحدود التوافق بين الإصدارات. راجع التوثيق الرسمي للمكتبة في بيئة التطوير التي تستخدمها.\n\n**خطوات التطبيق**\n1. أنشئ مثالاً صغيراً مستقلاً.\n2. أضف الاستيراد أو الاعتماد المطلوب فقط.\n3. نفّذ العملية مع مدخلات طبيعية وحدّية.\n4. اختبر فشل العملية وتعامل مع الخطأ صراحة.\n5. اكتب اختباراً يثبت السلوك المتوقع.\n\n**مثال**\n```text\nimport java.util.*;\n\nclass Example {\n  public static void main(String[] args) {\n    List<String> topics = List.of(\"الأداء والذاكرة\");\n    topics.forEach(System.out::println);\n  }\n}\n```\n\n**ممارسات مهمة**\nتجنب إضافة حزم غير ضرورية، وثبّت الإصدارات المتوافقة، ولا تضع الأسرار داخل الشيفرة. افحص التوثيق وسجل التغييرات عند ترقية المكتبات.\n\n**تمرين**\nطبّق الأداء والذاكرة في مثال صغير، ثم اكتب اختباراً لحالة نجاح وحالة فشل، واشرح اختيارك.\n\n**معيار الإتقان**\nيمكنك شرح الواجهة المستخدمة، والتحقق من النتيجة، ومعالجة الأخطاء، وتحديد أثر تحديث الاعتمادية."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "import java.util.*;\n\nclass Example {\n  public static void main(String[] args) {\n    List<String> topics = List.of(\"الأداء والذاكرة\");\n    topics.forEach(System.out::println);\n  }\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "java_libs_l5_d5_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_libs_l5_d6",
+          "title": {
+            "en": "توثيق API",
+            "ar": "توثيق API"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "توثيق API",
+                  "ar": "يشرح هذا الدرس **توثيق API** ضمن java_libs. تعرّف على دور الواجهة أو المكتبة، والمدخلات التي تقبلها، والقيم التي تعيدها، والاستثناءات التي قد تنتج عنها.\n\n**مفاهيم أساسية**\nافهم العقد البرمجي (API contract) قبل الاستخدام: نوع البيانات، السلوك المتوقع، إدارة الموارد، وحدود التوافق بين الإصدارات. راجع التوثيق الرسمي للمكتبة في بيئة التطوير التي تستخدمها.\n\n**خطوات التطبيق**\n1. أنشئ مثالاً صغيراً مستقلاً.\n2. أضف الاستيراد أو الاعتماد المطلوب فقط.\n3. نفّذ العملية مع مدخلات طبيعية وحدّية.\n4. اختبر فشل العملية وتعامل مع الخطأ صراحة.\n5. اكتب اختباراً يثبت السلوك المتوقع.\n\n**مثال**\n```text\nimport java.util.*;\n\nclass Example {\n  public static void main(String[] args) {\n    List<String> topics = List.of(\"توثيق API\");\n    topics.forEach(System.out::println);\n  }\n}\n```\n\n**ممارسات مهمة**\nتجنب إضافة حزم غير ضرورية، وثبّت الإصدارات المتوافقة، ولا تضع الأسرار داخل الشيفرة. افحص التوثيق وسجل التغييرات عند ترقية المكتبات.\n\n**تمرين**\nطبّق توثيق API في مثال صغير، ثم اكتب اختباراً لحالة نجاح وحالة فشل، واشرح اختيارك.\n\n**معيار الإتقان**\nيمكنك شرح الواجهة المستخدمة، والتحقق من النتيجة، ومعالجة الأخطاء، وتحديد أثر تحديث الاعتمادية."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "import java.util.*;\n\nclass Example {\n  public static void main(String[] args) {\n    List<String> topics = List.of(\"توثيق API\");\n    topics.forEach(System.out::println);\n  }\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "java_libs_l5_d6_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_libs_l5_d7",
+          "title": {
+            "en": "مشروع تطبيق خدمات",
+            "ar": "مشروع تطبيق خدمات"
+          },
+          "order": 7000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "مشروع تطبيق خدمات",
+                  "ar": "يشرح هذا الدرس **مشروع تطبيق خدمات** ضمن java_libs. تعرّف على دور الواجهة أو المكتبة، والمدخلات التي تقبلها، والقيم التي تعيدها، والاستثناءات التي قد تنتج عنها.\n\n**مفاهيم أساسية**\nافهم العقد البرمجي (API contract) قبل الاستخدام: نوع البيانات، السلوك المتوقع، إدارة الموارد، وحدود التوافق بين الإصدارات. راجع التوثيق الرسمي للمكتبة في بيئة التطوير التي تستخدمها.\n\n**خطوات التطبيق**\n1. أنشئ مثالاً صغيراً مستقلاً.\n2. أضف الاستيراد أو الاعتماد المطلوب فقط.\n3. نفّذ العملية مع مدخلات طبيعية وحدّية.\n4. اختبر فشل العملية وتعامل مع الخطأ صراحة.\n5. اكتب اختباراً يثبت السلوك المتوقع.\n\n**مثال**\n```text\nimport java.util.*;\n\nclass Example {\n  public static void main(String[] args) {\n    List<String> topics = List.of(\"مشروع تطبيق خدمات\");\n    topics.forEach(System.out::println);\n  }\n}\n```\n\n**ممارسات مهمة**\nتجنب إضافة حزم غير ضرورية، وثبّت الإصدارات المتوافقة، ولا تضع الأسرار داخل الشيفرة. افحص التوثيق وسجل التغييرات عند ترقية المكتبات.\n\n**تمرين**\nطبّق مشروع تطبيق خدمات في مثال صغير، ثم اكتب اختباراً لحالة نجاح وحالة فشل، واشرح اختيارك.\n\n**معيار الإتقان**\nيمكنك شرح الواجهة المستخدمة، والتحقق من النتيجة، ومعالجة الأخطاء، وتحديد أثر تحديث الاعتمادية."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "import java.util.*;\n\nclass Example {\n  public static void main(String[] args) {\n    List<String> topics = List.of(\"مشروع تطبيق خدمات\");\n    topics.forEach(System.out::println);\n  }\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "java_libs_l5_d7_quiz"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "java_libs_l5_d1_quiz",
+      "title": {
+        "en": "اختبار التطبيق والجودة",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "java_libs_l5_d1_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما أفضل ممارسة عند استخدام التطبيق والجودة؟",
+            "ar": "ما أفضل ممارسة عند استخدام التطبيق والجودة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "قراءة العقد والتوثيق واختبار حالات النجاح والفشل",
+                "ar": "قراءة العقد والتوثيق واختبار حالات النجاح والفشل"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل أنواع البيانات والأخطاء",
+                "ar": "تجاهل أنواع البيانات والأخطاء"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إضافة اعتمادية دون فحص التوافق",
+                "ar": "إضافة اعتمادية دون فحص التوافق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "فهم الواجهة والاختبار وإدارة الإصدارات أساس الاستخدام الآمن.",
+            "ar": "فهم الواجهة والاختبار وإدارة الإصدارات أساس الاستخدام الآمن."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "java_libs_l5_d1"
+    },
+    {
+      "id": "java_libs_l5_d2_quiz",
+      "title": {
+        "en": "اختبار JDBC ومبادئ الاتصال",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "java_libs_l5_d2_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما أفضل ممارسة عند استخدام JDBC ومبادئ الاتصال؟",
+            "ar": "ما أفضل ممارسة عند استخدام JDBC ومبادئ الاتصال؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "قراءة العقد والتوثيق واختبار حالات النجاح والفشل",
+                "ar": "قراءة العقد والتوثيق واختبار حالات النجاح والفشل"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل أنواع البيانات والأخطاء",
+                "ar": "تجاهل أنواع البيانات والأخطاء"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إضافة اعتمادية دون فحص التوافق",
+                "ar": "إضافة اعتمادية دون فحص التوافق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "فهم الواجهة والاختبار وإدارة الإصدارات أساس الاستخدام الآمن.",
+            "ar": "فهم الواجهة والاختبار وإدارة الإصدارات أساس الاستخدام الآمن."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "java_libs_l5_d2"
+    },
+    {
+      "id": "java_libs_l5_d3_quiz",
+      "title": {
+        "en": "اختبار اختبار المكتبات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "java_libs_l5_d3_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما أفضل ممارسة عند استخدام اختبار المكتبات؟",
+            "ar": "ما أفضل ممارسة عند استخدام اختبار المكتبات؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "قراءة العقد والتوثيق واختبار حالات النجاح والفشل",
+                "ar": "قراءة العقد والتوثيق واختبار حالات النجاح والفشل"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل أنواع البيانات والأخطاء",
+                "ar": "تجاهل أنواع البيانات والأخطاء"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إضافة اعتمادية دون فحص التوافق",
+                "ar": "إضافة اعتمادية دون فحص التوافق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "فهم الواجهة والاختبار وإدارة الإصدارات أساس الاستخدام الآمن.",
+            "ar": "فهم الواجهة والاختبار وإدارة الإصدارات أساس الاستخدام الآمن."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "java_libs_l5_d3"
+    },
+    {
+      "id": "java_libs_l5_d4_quiz",
+      "title": {
+        "en": "اختبار إدارة الموارد try-with-resources",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "java_libs_l5_d4_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما أفضل ممارسة عند استخدام إدارة الموارد try-with-resources؟",
+            "ar": "ما أفضل ممارسة عند استخدام إدارة الموارد try-with-resources؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "قراءة العقد والتوثيق واختبار حالات النجاح والفشل",
+                "ar": "قراءة العقد والتوثيق واختبار حالات النجاح والفشل"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل أنواع البيانات والأخطاء",
+                "ar": "تجاهل أنواع البيانات والأخطاء"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إضافة اعتمادية دون فحص التوافق",
+                "ar": "إضافة اعتمادية دون فحص التوافق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "فهم الواجهة والاختبار وإدارة الإصدارات أساس الاستخدام الآمن.",
+            "ar": "فهم الواجهة والاختبار وإدارة الإصدارات أساس الاستخدام الآمن."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "java_libs_l5_d4"
+    },
+    {
+      "id": "java_libs_l5_d5_quiz",
+      "title": {
+        "en": "اختبار الأداء والذاكرة",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "java_libs_l5_d5_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما أفضل ممارسة عند استخدام الأداء والذاكرة؟",
+            "ar": "ما أفضل ممارسة عند استخدام الأداء والذاكرة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "قراءة العقد والتوثيق واختبار حالات النجاح والفشل",
+                "ar": "قراءة العقد والتوثيق واختبار حالات النجاح والفشل"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل أنواع البيانات والأخطاء",
+                "ar": "تجاهل أنواع البيانات والأخطاء"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إضافة اعتمادية دون فحص التوافق",
+                "ar": "إضافة اعتمادية دون فحص التوافق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "فهم الواجهة والاختبار وإدارة الإصدارات أساس الاستخدام الآمن.",
+            "ar": "فهم الواجهة والاختبار وإدارة الإصدارات أساس الاستخدام الآمن."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "java_libs_l5_d5"
+    },
+    {
+      "id": "java_libs_l5_d6_quiz",
+      "title": {
+        "en": "اختبار توثيق API",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "java_libs_l5_d6_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما أفضل ممارسة عند استخدام توثيق API؟",
+            "ar": "ما أفضل ممارسة عند استخدام توثيق API؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "قراءة العقد والتوثيق واختبار حالات النجاح والفشل",
+                "ar": "قراءة العقد والتوثيق واختبار حالات النجاح والفشل"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل أنواع البيانات والأخطاء",
+                "ar": "تجاهل أنواع البيانات والأخطاء"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إضافة اعتمادية دون فحص التوافق",
+                "ar": "إضافة اعتمادية دون فحص التوافق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "فهم الواجهة والاختبار وإدارة الإصدارات أساس الاستخدام الآمن.",
+            "ar": "فهم الواجهة والاختبار وإدارة الإصدارات أساس الاستخدام الآمن."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "java_libs_l5_d6"
+    },
+    {
+      "id": "java_libs_l5_d7_quiz",
+      "title": {
+        "en": "اختبار مشروع تطبيق خدمات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "java_libs_l5_d7_q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما أفضل ممارسة عند استخدام مشروع تطبيق خدمات؟",
+            "ar": "ما أفضل ممارسة عند استخدام مشروع تطبيق خدمات؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "قراءة العقد والتوثيق واختبار حالات النجاح والفشل",
+                "ar": "قراءة العقد والتوثيق واختبار حالات النجاح والفشل"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل أنواع البيانات والأخطاء",
+                "ar": "تجاهل أنواع البيانات والأخطاء"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إضافة اعتمادية دون فحص التوافق",
+                "ar": "إضافة اعتمادية دون فحص التوافق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "فهم الواجهة والاختبار وإدارة الإصدارات أساس الاستخدام الآمن.",
+            "ar": "فهم الواجهة والاختبار وإدارة الإصدارات أساس الاستخدام الآمن."
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "java_libs_l5_d7"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/java_libs.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

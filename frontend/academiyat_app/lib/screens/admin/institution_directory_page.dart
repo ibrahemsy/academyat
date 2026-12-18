@@ -97,6 +97,7 @@ class _InstitutionDirectoryPageState extends State<InstitutionDirectoryPage> {
         candidates = decoded.whereType<Map>()
             .map((value) => Map<String, dynamic>.from(value)).toList();
       }
+      if (!mounted) return;
       if (candidates.isEmpty) {
         throw Exception('لا يوجد عضو نشط مؤهل لتولي الملكية. أضف عضواً وفعّل عضويته أولاً.');
       }
@@ -164,12 +165,16 @@ class _InstitutionDirectoryPageState extends State<InstitutionDirectoryPage> {
           ),
         ),
       );
+      if (!mounted) {
+        reasonController.dispose();
+        return;
+      }
       final reason = reasonController.text.trim();
       reasonController.dispose();
       if (confirmed != true || selectedUserId == null) return;
 
       if (widget.recoverOwnership != null && widget.loadRecoveryCandidates != null) {
-        await widget.recoverOwnership!(id, selectedUserId, reason);
+        await widget.recoverOwnership!(id, selectedUserId!, reason);
       } else {
         final recovery = await http.post(
           Uri.parse('$apiBaseUrl/api/v1/admin/institutions/${Uri.encodeComponent(id)}/ownership/recover'),
@@ -229,9 +234,10 @@ class _InstitutionDirectoryPageState extends State<InstitutionDirectoryPage> {
         ],
       ),
     );
-    if (confirmed != true) return;
+    if (confirmed != true || !mounted) return;
     try {
       final token = await _token();
+      if (!mounted) return;
       final response = await http.patch(
         Uri.parse('$apiBaseUrl/api/v1/admin/institutions/${Uri.encodeComponent(id)}/status'),
         headers: {

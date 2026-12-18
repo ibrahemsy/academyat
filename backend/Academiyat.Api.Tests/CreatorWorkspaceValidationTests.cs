@@ -34,6 +34,15 @@ public sealed class CreatorWorkspaceValidationTests
         Assert.False(CreatorWorkspaceStore.IsValidYouTubeChannelUrl(value));
     }
 
+    [Theory]
+    [InlineData("https://youtube.com/@academy/videos")]
+    [InlineData("https://youtube.com/@academy/about")]
+    [InlineData("https://youtube.com/@academy/anything/else")]
+    public void YouTube_channel_url_rejects_nested_handle_paths(string value)
+    {
+        Assert.False(CreatorWorkspaceStore.IsValidYouTubeChannelUrl(value));
+    }
+
     [Fact]
     public void YouTube_channel_url_rejects_values_longer_than_2048_characters()
     {

@@ -144,6 +144,15 @@ def validate(root: Path, expected_courses: int | None = None,
 
     academy_ids = validate_academy_ids(academies)
 
+    # The imported curriculum is a subset of the programming academy. Count
+    # only source-backed course IDs for the import-specific expected totals.
+    imported_source_dir = root / "catalog" / "imported" / "develop-unified-curriculum"
+    imported_programming_ids = {
+        str(source.get("id") or path.stem)
+        for path in imported_source_dir.glob("*.json")
+        for source in [read_json(path)]
+    }
+
     seen_courses: set[tuple[str, str]] = set()
     course_count = level_count = lesson_count = 0
     programming_course_count = programming_level_count = 0
@@ -169,7 +178,7 @@ def validate(root: Path, expected_courses: int | None = None,
             raise ValueError(f"Catalogue academic stage mismatch for course {course_id}")
         if not isinstance(course.get("levelRefs"), list):
             raise ValueError(f"Course {course_id} levelRefs must be an array")
-        if academy_id == "programming":
+        if academy_id == "programming" and course_id in imported_programming_ids:
             programming_course_count += 1
         validate_assessments(course.get("assessments", []), f"Course {course_id}")
         seen_level_ids: set[str] = set()
@@ -215,7 +224,7 @@ def validate(root: Path, expected_courses: int | None = None,
                         raise ValueError(f"Lesson {lesson_id} references a missing assessment")
             lesson_count += len(lesson_ids)
             level_count += 1
-            if academy_id == "programming":
+            if academy_id == "programming" and course_id in imported_programming_ids:
                 programming_level_count += 1
         course_count += 1
 

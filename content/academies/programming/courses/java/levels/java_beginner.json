@@ -1,0 +1,644 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "java_beginner",
+  "courseId": "java",
+  "title": {
+    "en": "Beginner",
+    "ar": "مبتدئ"
+  },
+  "description": {
+    "en": "كلاسات",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "java_beginner-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "java_b1",
+          "title": {
+            "en": "الكلاسات والكائنات",
+            "ar": "الكلاسات والكائنات"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الكلاسات والكائنات",
+                  "ar": "يمثل class قالباً يحدد البيانات والسلوك، بينما object نسخة فعلية من ذلك القالب. يحتوي الصنف على حقول وmethods وconstructors. استخدم private لحماية الحالة، ووفّر دوالاً واضحة للتعامل معها بدلاً من جعل كل الحقول عامة.\n\nقسّم مسؤوليات الصنف واجعل أسماءه ودواله تصف المعنى. لا تنشئ صنفاً واحداً ينفذ التخزين والشبكة والعرض معاً؛ افصل المسؤوليات حتى يصبح الكود قابلاً للاختبار والتطوير."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "class Person {\n  private String name;\n  Person(String name) { this.name = name; }\n  String getName() { return name; }\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "qjv_b1"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_beginner_constructors",
+          "title": {
+            "en": "المنشئات والتغليف",
+            "ar": "المنشئات والتغليف"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "المنشئات والتغليف",
+                  "ar": "يهيئ constructor حالة الكائن عند إنشائه، ويمكن تحميله بأكثر من توقيع وفق المعاملات. استخدم this للتمييز بين الحقول والمعاملات أو لاستدعاء منشئ آخر. اجعل الحقول غالباً private ووفّر عمليات تحقق عند تعيين القيم حتى لا يدخل الكائن في حالة غير صالحة.\n\nالتغليف Encapsulation لا يعني إضافة getters وsetters لكل حقل دون تفكير؛ بل يعني حماية قواعد الكائن وتقديم واجهة مناسبة. اجعل التغيير يمر عبر دوال تحافظ على invariants."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "class Account {\n  private double balance;\n  Account(double opening) { balance = Math.max(0, opening); }\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_java_beginner_constructors"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_beginner_interfaces",
+          "title": {
+            "en": "الواجهات",
+            "ar": "الواجهات"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الواجهات",
+                  "ar": "تحدد interface عقداً للسلوك الذي يجب أن توفره الأصناف المنفذة. يستخدم implements لتطبيق الواجهة، ويمكن للصنف تنفيذ أكثر من interface. تساعد الواجهات على فصل المستهلك عن التنفيذ، وتسمح باستبدال خدمة حقيقية بخدمة وهمية في الاختبارات.\n\nصمم الواجهة حول السلوك الذي يحتاجه المستهلك، لا حول تفاصيل قاعدة البيانات أو إطار العمل. تجنب الواجهات الضخمة التي تجمع عمليات غير مترابطة، وفضّل عقوداً صغيرة واضحة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "interface Payable {\n  double amountDue();\n}\nclass Invoice implements Payable {\n  public double amountDue() { return 100; }\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_java_beginner_interfaces"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_beginner_collections",
+          "title": {
+            "en": "مجموعات Java",
+            "ar": "مجموعات Java"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "مجموعات Java",
+                  "ar": "توفر Collections واجهات مثل List وSet وMap لتنظيم البيانات. تحافظ List على الترتيب وتسمح بالتكرار، بينما تمنع Set العناصر المكررة، وتربط Map المفاتيح بالقيم. اختر التنفيذ المناسب مثل ArrayList أو HashSet أو HashMap بحسب نمط القراءة والكتابة.\n\nاستخدم الأنواع العامة Generics لتحديد نوع العناصر، ولا تعتمد على ترتيب HashMap. إذا كان الترتيب مهماً استخدم LinkedHashMap أو TreeMap وفق الحاجة، واختبر سلوك التكرار والمقارنة للمفاتيح."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "Map<String, Integer> stock = new HashMap<>();\nstock.put(\"book\", 12);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_java_beginner_collections"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_beginner_exceptions",
+          "title": {
+            "en": "الاستثناءات",
+            "ar": "الاستثناءات"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الاستثناءات",
+                  "ar": "تستخدم try/catch لمعالجة الاستثناءات، وfinally لتنفيذ التنظيف، ويمكن استخدام try-with-resources لإغلاق الموارد تلقائياً. تختلف checked exceptions التي يفرض المترجم التعامل معها عن unchecked exceptions التي ترث من RuntimeException.\n\nلا تستخدم الاستثناءات للتحكم في التدفق الطبيعي للبرنامج. التقط النوع الذي تستطيع معالجته فقط، وأضف سياقاً عند إعادة الرمي. لا تبتلع الخطأ أو تعرض stack trace للمستخدم النهائي."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "try (var reader = Files.newBufferedReader(path)) {\n  return reader.readLine();\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_java_beginner_exceptions"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_beginner_packages",
+          "title": {
+            "en": "الحزم وتنظيم الملفات",
+            "ar": "الحزم وتنظيم الملفات"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الحزم وتنظيم الملفات",
+                  "ar": "تنظم packages الأصناف ضمن نطاقات أسماء وتمنع تصادم أسماء الأصناف. اكتب package في بداية الملف، ثم استخدم import لاستيراد الأنواع المطلوبة. ضع الملفات في بنية مجلدات تطابق اسم الحزمة، واجعل أسماء الحزم صغيرة الأحرف وفق الاصطلاح الشائع.\n\nافصل طبقات التطبيق إلى حزم واضحة مثل model وservice وrepository عند الحاجة. لا تنشئ حزمة لكل صنف دون فائدة؛ التنظيم يجب أن يعكس حدود المسؤوليات ويجعل الاعتماديات مفهومة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "package com.example.academy;\n\nimport java.util.List;"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_java_beginner_packages"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "qjv_b1",
+      "title": {
+        "en": "اختبار: الكلاسات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "new؟",
+            "ar": "new؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "ينشئ كائن",
+                "ar": "ينشئ كائن"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "يحذف",
+                "ar": "يحذف"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "ينشئ كائن",
+            "ar": "ينشئ كائن"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "java_b1"
+    },
+    {
+      "id": "quiz_java_beginner_constructors",
+      "title": {
+        "en": "اختبار: المنشئات والتغليف",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_java_beginner_constructors",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما وظيفة constructor؟",
+            "ar": "ما وظيفة constructor؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تهيئة الكائن عند إنشائه",
+                "ar": "تهيئة الكائن عند إنشائه"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "حذف الصنف",
+                "ar": "حذف الصنف"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تشغيل JVM",
+                "ar": "تشغيل JVM"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تهيئة الكائن عند إنشائه",
+            "ar": "الإجابة الصحيحة: تهيئة الكائن عند إنشائه"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "java_beginner_constructors"
+    },
+    {
+      "id": "quiz_java_beginner_interfaces",
+      "title": {
+        "en": "اختبار: الواجهات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_java_beginner_interfaces",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الكلمة المستخدمة لتطبيق interface؟",
+            "ar": "ما الكلمة المستخدمة لتطبيق interface؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "implements",
+                "ar": "implements"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "extends فقط",
+                "ar": "extends فقط"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "interfaceOf",
+                "ar": "interfaceOf"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "implements",
+            "ar": "الإجابة الصحيحة: implements"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "java_beginner_interfaces"
+    },
+    {
+      "id": "quiz_java_beginner_collections",
+      "title": {
+        "en": "اختبار: مجموعات Java",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_java_beginner_collections",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي مجموعة تربط مفتاحاً بقيمة؟",
+            "ar": "أي مجموعة تربط مفتاحاً بقيمة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Map",
+                "ar": "Map"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "Set",
+                "ar": "Set"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "Queue فقط",
+                "ar": "Queue فقط"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Map",
+            "ar": "الإجابة الصحيحة: Map"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "java_beginner_collections"
+    },
+    {
+      "id": "quiz_java_beginner_exceptions",
+      "title": {
+        "en": "اختبار: الاستثناءات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_java_beginner_exceptions",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما ميزة try-with-resources؟",
+            "ar": "ما ميزة try-with-resources؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "إغلاق الموارد تلقائياً",
+                "ar": "إغلاق الموارد تلقائياً"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تشغيل كل الاستثناءات",
+                "ar": "تشغيل كل الاستثناءات"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إلغاء فحص الأنواع",
+                "ar": "إلغاء فحص الأنواع"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "إغلاق الموارد تلقائياً",
+            "ar": "الإجابة الصحيحة: إغلاق الموارد تلقائياً"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "java_beginner_exceptions"
+    },
+    {
+      "id": "quiz_java_beginner_packages",
+      "title": {
+        "en": "اختبار: الحزم وتنظيم الملفات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_java_beginner_packages",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أين يكتب تصريح package؟",
+            "ar": "أين يكتب تصريح package؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "في بداية ملف Java قبل تعريف الصنف",
+                "ar": "في بداية ملف Java قبل تعريف الصنف"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "بعد كل method",
+                "ar": "بعد كل method"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "داخل constructor",
+                "ar": "داخل constructor"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "في بداية ملف Java قبل تعريف الصنف",
+            "ar": "الإجابة الصحيحة: في بداية ملف Java قبل تعريف الصنف"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "java_beginner_packages"
+    },
+    {
+      "id": "java_q2",
+      "title": {
+        "en": "Q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 60,
+      "questions": [
+        {
+          "id": "e1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "extends؟",
+            "ar": "extends؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "وراثة",
+                "ar": "وراثة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "استيراد",
+                "ar": "استيراد"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "وراثة",
+            "ar": "وراثة"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "java_beginner"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/java.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

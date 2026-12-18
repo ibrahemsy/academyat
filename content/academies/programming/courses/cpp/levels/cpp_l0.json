@@ -1,0 +1,637 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "cpp_l0",
+  "courseId": "cpp",
+  "title": {
+    "en": "أساسيات",
+    "ar": "أساسيات"
+  },
+  "description": {
+    "en": "أساسيات",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "cpp_l0-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "cpp_ls0a",
+          "title": {
+            "en": "مقدمة C++",
+            "ar": "مقدمة C++"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 18,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "مقدمة C++",
+                  "ar": "C++ لغة متعددة النماذج تجمع البرمجة الإجرائية والكائنية والعامة، وتوفر تحكماً دقيقاً بالذاكرة والأداء. تُترجم الشيفرة إلى برنامج تنفيذي، لذلك تحتاج إلى مترجم مثل GCC أو Clang أو MSVC. تستخدم اللغة في الأنظمة والألعاب والبرامج عالية الأداء.\n\nابدأ بكتابة main واطبع نتيجة بسيطة، ثم افهم مراحل preprocessing وcompilation وlinking. لا تنتقل إلى المؤشرات قبل إتقان المتغيرات والدوال والمصفوفات، لأن فهم الذاكرة يعتمد على أساسيات الأنواع ونطاق المتغيرات."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "#include <iostream>\nint main() { std::cout << \"Hello C++\\n\"; }"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cpp_ls0a"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_ls0b",
+          "title": {
+            "en": "تمرين أساسيات",
+            "ar": "تمرين أساسيات"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 18,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تمرين أساسيات",
+                  "ar": "طبّق ما تعلمته ببرنامج يقرأ قيمة من المستخدم ويحسب نتيجة واضحة. استخدم cin للقراءة وcout للعرض، وتحقق من نجاح الإدخال قبل الاعتماد على القيمة. جرّب إدخال قيمة صحيحة ثم نصاً بدلاً من رقم لتلاحظ كيف تختلف حالة stream.\n\nقسّم الحل إلى خطوات: اقرأ البيانات، تحقق من صلاحيتها، نفذ الحساب، ثم اطبع النتيجة. اختبر أكثر من قيمة وحدية، مثل الصفر والأعداد السالبة والقيم الكبيرة. لا تجعل كل المنطق داخل main عندما يمكن نقله إلى دالة صغيرة قابلة للاختبار."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "int value{};\nif (std::cin >> value) std::cout << value * 2;"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cpp_ls0b"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l0_types",
+          "title": {
+            "en": "الأنواع والمتغيرات",
+            "ar": "الأنواع والمتغيرات"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الأنواع والمتغيرات",
+                  "ar": "تحدد الأنواع مثل int وlong وdouble وchar وbool كيفية تمثيل البيانات والعمليات المتاحة عليها. استخدم auto عندما يكون النوع واضحاً من التعبير، وconst عندما لا ينبغي تغيير القيمة. انتبه إلى التحويلات الضمنية وفقدان الدقة عند تحويل عدد عشري إلى صحيح.\n\nتهيئة المتغيرات مباشرةً تقلل خطر استخدام قيمة غير محددة. استخدم الأقواس المعقوفة للتهيئة عندما يكون ذلك مناسباً، وتحقق من حدود الأعداد عند التعامل مع بيانات خارجية."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "int count{10};\ndouble price{12.5};\nconst bool active{true};"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cpp_l0_types"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l0_functions",
+          "title": {
+            "en": "الدوال والنطاق",
+            "ar": "الدوال والنطاق"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الدوال والنطاق",
+                  "ar": "تجمع الدالة تعليمات في وحدة قابلة لإعادة الاستخدام. حدد نوع الإرجاع والمعاملات، واستخدم const reference عند تمرير كائن كبير للقراءة فقط. افصل التصريح عن التعريف عند تنظيم المشروع إلى headers وsource files.\n\nلا تضع دوالاً ضخمة تنفذ كل شيء؛ اجعل لكل دالة مسؤولية واحدة واضحة. افهم نطاق المتغير المحلي وعمره، ولا تعِد مرجعاً أو مؤشراً إلى متغير محلي ينتهي عمره عند خروج الدالة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "int add(int a, int b) { return a + b; }"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cpp_l0_functions"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l0_control",
+          "title": {
+            "en": "الشروط والحلقات",
+            "ar": "الشروط والحلقات"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الشروط والحلقات",
+                  "ar": "تستخدم if وswitch لاختيار مسار التنفيذ، وfor وwhile وdo-while للتكرار. اختر الحلقة التي تجعل شرط التوقف واضحاً، واستخدم break وcontinue باعتدال حتى لا يصبح التدفق صعب التتبع.\n\nتجنب الاعتماد على تحويلات منطقية غير مقصودة، واستخدم أقواساً حول الكتل حتى لو كانت تعليمة واحدة عندما يحسن ذلك القراءة. اختبر حالات الصفر والقيم السالبة وحدود النطاق."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "for (int i = 0; i < 5; ++i) {\n  std::cout << i << '\\\\n';\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cpp_l0_control"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cpp_l0_strings",
+          "title": {
+            "en": "النصوص",
+            "ar": "النصوص"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "النصوص",
+                  "ar": "توفر std::string إدارة نصوص ديناميكية دون التعامل اليدوي مع مصفوفة محارف ثابتة. يمكن دمج النصوص والوصول إلى الأحرف واستخدام find وsubstr. عند التعامل مع إدخال المستخدم، فضّل getline عندما تحتاج إلى قراءة سطر كامل يحتوي مسافات.\n\nلا تفترض أن كل محرف يمثل حرفاً مرئياً واحداً في UTF-8؛ قد يتكون الرمز المرئي من عدة bytes. حدد ترميز البيانات عند تبادل النصوص مع ملفات أو خدمات خارجية."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "std::string name;\nstd::getline(std::cin, name);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cpp_l0_strings"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_cpp_ls0a",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "طباعة؟",
+            "ar": "طباعة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "cout",
+                "ar": "cout"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "print only",
+                "ar": "print only"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "cout",
+            "ar": "cout"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cpp_ls0a"
+    },
+    {
+      "id": "quiz_cpp_ls0b",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "t",
+          "type": "single_choice",
+          "prompt": {
+            "en": "هدف؟",
+            "ar": "هدف؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تطبيق عملي",
+                "ar": "تطبيق عملي"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تجاهل",
+                "ar": "تجاهل"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تطبيق عملي",
+            "ar": "تطبيق عملي"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cpp_ls0b"
+    },
+    {
+      "id": "quiz_cpp_l0_types",
+      "title": {
+        "en": "اختبار: الأنواع والمتغيرات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cpp_l0_types",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما فائدة const؟",
+            "ar": "ما فائدة const؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "منع إعادة إسناد المتغير",
+                "ar": "منع إعادة إسناد المتغير"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تسريع كل برنامج تلقائياً",
+                "ar": "تسريع كل برنامج تلقائياً"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "حذف الذاكرة",
+                "ar": "حذف الذاكرة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "منع إعادة إسناد المتغير",
+            "ar": "الإجابة الصحيحة: منع إعادة إسناد المتغير"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cpp_l0_types"
+    },
+    {
+      "id": "quiz_cpp_l0_functions",
+      "title": {
+        "en": "اختبار: الدوال والنطاق",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cpp_l0_functions",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الذي تعيده الدالة ذات نوع الإرجاع int؟",
+            "ar": "ما الذي تعيده الدالة ذات نوع الإرجاع int؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "قيمة صحيحة",
+                "ar": "قيمة صحيحة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "عنوان ملف",
+                "ar": "عنوان ملف"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "نوع نصي دائماً",
+                "ar": "نوع نصي دائماً"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "قيمة صحيحة",
+            "ar": "الإجابة الصحيحة: قيمة صحيحة"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cpp_l0_functions"
+    },
+    {
+      "id": "quiz_cpp_l0_control",
+      "title": {
+        "en": "اختبار: الشروط والحلقات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cpp_l0_control",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي حلقة تنفذ جسمها مرة واحدة على الأقل؟",
+            "ar": "أي حلقة تنفذ جسمها مرة واحدة على الأقل؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "do-while",
+                "ar": "do-while"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "while",
+                "ar": "while"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "for",
+                "ar": "for"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "do-while",
+            "ar": "الإجابة الصحيحة: do-while"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cpp_l0_control"
+    },
+    {
+      "id": "quiz_cpp_l0_strings",
+      "title": {
+        "en": "اختبار: النصوص",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cpp_l0_strings",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما النوع القياسي الشائع للنصوص في C++؟",
+            "ar": "ما النوع القياسي الشائع للنصوص في C++؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "std::string",
+                "ar": "std::string"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "char فقط",
+                "ar": "char فقط"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "int",
+                "ar": "int"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "std::string",
+            "ar": "الإجابة الصحيحة: std::string"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cpp_l0_strings"
+    },
+    {
+      "id": "cpp_q1",
+      "title": {
+        "en": "q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 60,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "cout؟",
+            "ar": "cout؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "طباعة",
+                "ar": "طباعة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "حذف",
+                "ar": "حذف"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "طباعة",
+            "ar": "طباعة"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "cpp_l0"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/cpp.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

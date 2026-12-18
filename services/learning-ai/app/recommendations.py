@@ -7,7 +7,7 @@ from app.contracts import (
 )
 
 
-TOKEN_PATTERN = re.compile(r"[^\\W_]+", re.UNICODE)
+TOKEN_PATTERN = re.compile(r"[^\W_]+", re.UNICODE)
 ARABIC_TRANSLATION = str.maketrans({
     "أ": "ا",
     "إ": "ا",

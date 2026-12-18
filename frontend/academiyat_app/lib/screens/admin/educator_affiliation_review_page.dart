@@ -6,11 +6,18 @@ import '../../services/auth_service.dart';
 
 typedef EducatorAffiliationQueueLoader =
     Future<List<Map<String, dynamic>>> Function();
+typedef EducatorAffiliationReviewer =
+    Future<void> Function(String affiliationId, String decision);
 
 class EducatorAffiliationReviewPage extends StatefulWidget {
-  const EducatorAffiliationReviewPage({this.loadQueue, super.key});
+  const EducatorAffiliationReviewPage({
+    this.loadQueue,
+    this.reviewAffiliation,
+    super.key,
+  });
 
   final EducatorAffiliationQueueLoader? loadQueue;
+  final EducatorAffiliationReviewer? reviewAffiliation;
 
   @override
   State<EducatorAffiliationReviewPage> createState() =>
@@ -60,27 +67,34 @@ class _EducatorAffiliationReviewPageState
     if (id.isEmpty || _busyIds.contains(id)) return;
     setState(() => _busyIds.add(id));
     try {
-      final token = await _token();
-      final response = await http.post(
-        Uri.parse('$apiBaseUrl/api/v1/admin/educators/affiliations/$id/review'),
-        headers: {
-          'Authorization': 'Bearer $token',
-          'Content-Type': 'application/json; charset=utf-8',
-        },
-        body: jsonEncode({'decision': decision}),
-      ).timeout(const Duration(seconds: 20));
-      if (response.statusCode == 401) {
-        await _auth.clearToken();
-        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
-      }
-      if (response.statusCode == 403) throw Exception('لا تملك صلاحية مراجعة طلبات الانتساب.');
-      if (response.statusCode != 200) {
-        var code = 'HTTP ${response.statusCode}';
-        try {
-          final body = jsonDecode(utf8.decode(response.bodyBytes));
-          if (body is Map && body['code'] != null) code = body['code'].toString();
-        } catch (_) {}
-        throw Exception('تعذر تنفيذ القرار: $code');
+      if (widget.reviewAffiliation != null) {
+        await widget.reviewAffiliation!(id, decision);
+      } else {
+        final token = await _token();
+        if (!mounted) return;
+        final response = await http.post(
+          Uri.parse('$apiBaseUrl/api/v1/admin/educators/affiliations/${Uri.encodeComponent(id)}/review'),
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json; charset=utf-8',
+          },
+          body: jsonEncode({'decision': decision}),
+        ).timeout(const Duration(seconds: 20));
+        if (response.statusCode == 401) {
+          await _auth.clearToken();
+          throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+        }
+        if (response.statusCode == 403) {
+          throw Exception('لا تملك صلاحية مراجعة طلبات الانتساب.');
+        }
+        if (response.statusCode != 200) {
+          var code = 'HTTP ${response.statusCode}';
+          try {
+            final body = jsonDecode(utf8.decode(response.bodyBytes));
+            if (body is Map && body['code'] != null) code = body['code'].toString();
+          } catch (_) {}
+          throw Exception('تعذر تنفيذ القرار: $code');
+        }
       }
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(

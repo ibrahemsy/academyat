@@ -28,8 +28,12 @@ builder.Services.AddProblemDetails();
 builder.Services.AddHealthChecks();
 builder.Services.AddHttpClient<LearningIntelligenceClient>(client =>
     client.Timeout = TimeSpan.FromSeconds(5));
+builder.Services.AddHttpClient<PasswordResetEmailSender>();
+builder.Services.AddHttpClient<EmailVerificationEmailSender>();
+builder.Services.AddSingleton<EmailVerificationStore>();
 builder.Services.AddSingleton<IdentityStore>();
 builder.Services.AddSingleton<InstitutionStore>();
+builder.Services.AddSingleton<InstitutionFinanceStore>();
 builder.Services.AddSingleton<CreatorWorkspaceStore>();
 builder.Services.AddSingleton<PlatformBillingStore>();
 builder.Services.AddSingleton<EducatorStore>();
@@ -376,6 +380,164 @@ app.MapPost("/api/v1/institutions/{institutionId:guid}/members/{memberUserId:gui
     return Results.Ok(new { institutionId, memberUserId, status = "pending", expiresInDays = 30 });
 }).RequireAuthorization();
 
+app.MapGet("/api/v1/institutions/{institutionId:guid}/finance/ledger", async (
+    Guid institutionId, string? currencyCode, DateTimeOffset? fromUtc, DateTimeOffset? toUtc,
+    int? page, int? pageSize, ClaimsPrincipal principal,
+    InstitutionFinanceStore finance, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!finance.IsAvailable)
+        return Results.Problem(title: "Institution finance database is unavailable", statusCode: 503);
+    var requestedPage = page ?? 1;
+    var requestedPageSize = pageSize ?? 25;
+    if (requestedPage < 1 || requestedPageSize is < 1 or > 100
+        || requestedPage > int.MaxValue / requestedPageSize)
+        return Results.BadRequest(new { code = "invalid_pagination" });
+    if (fromUtc.HasValue && toUtc.HasValue && toUtc.Value <= fromUtc.Value)
+        return Results.BadRequest(new { code = "invalid_date_range" });
+    if (!string.IsNullOrWhiteSpace(currencyCode)
+        && !System.Text.RegularExpressions.Regex.IsMatch(currencyCode.Trim(), "^[A-Za-z]{3}$"))
+        return Results.BadRequest(new { code = "invalid_currency_code" });
+
+    var ledger = await finance.GetLedgerAsync(
+        userId.Value, institutionId, currencyCode?.Trim().ToUpperInvariant(),
+        fromUtc, toUtc, requestedPage, requestedPageSize, ct);
+    return ledger is null ? Results.Forbid() : Results.Ok(ledger);
+}).RequireAuthorization();
+
+app.MapGet("/api/v1/institutions/{institutionId:guid}/finance/ledger/export", async (
+    Guid institutionId, string? currencyCode, DateTimeOffset? fromUtc, DateTimeOffset? toUtc,
+    ClaimsPrincipal principal, InstitutionFinanceStore finance, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!finance.IsAvailable)
+        return Results.Problem(title: "Institution finance database is unavailable", statusCode: 503);
+    var result = await finance.ExportLedgerAsync(
+        userId.Value, institutionId, currencyCode, fromUtc, toUtc, ct);
+    if (result.Error is not null)
+        return result.Error switch
+        {
+            "institution_finance_forbidden" => Results.Forbid(),
+            "export_limit_exceeded" => Results.Problem(
+                title: "The selected statement exceeds the 10,000-entry export limit",
+                statusCode: StatusCodes.Status413PayloadTooLarge),
+            _ => Results.BadRequest(new { code = result.Error })
+        };
+
+    static string Csv(string? value)
+    {
+        var safe = value ?? string.Empty;
+        var formulaCandidate = safe.TrimStart();
+        if (formulaCandidate.Length > 0 && "+-=@".Contains(formulaCandidate[0]))
+            safe = "'" + safe;
+        return "\"" + safe.Replace("\"", "\"\"") + "\"";
+    }
+    var csv = new System.Text.StringBuilder();
+    csv.AppendLine("entry_id,created_at_utc,account_key,account_name,entry_type,direction,currency_code,amount_minor,description,academy_id,source_order_id,external_reference,status,reversal_of_entry_id");
+    foreach (var entry in result.Entries!)
+    {
+        var fields = new[]
+        {
+            entry.Id.ToString("D"),
+            entry.CreatedAt.ToUniversalTime().ToString("O"),
+            entry.AccountKey,
+            entry.AccountName,
+            entry.EntryType,
+            entry.Direction,
+            entry.CurrencyCode,
+            entry.AmountMinor.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            entry.Description,
+            entry.AcademyId ?? string.Empty,
+            entry.SourceOrderId?.ToString("D") ?? string.Empty,
+            entry.ExternalReference ?? string.Empty,
+            entry.Status,
+            entry.ReversalOfEntryId?.ToString("D") ?? string.Empty
+        };
+        csv.AppendLine(string.Join(",", fields.Select(Csv)));
+    }
+    var encoding = new System.Text.UTF8Encoding(true);
+    var bytes = encoding.GetPreamble().Concat(encoding.GetBytes(csv.ToString())).ToArray();
+    return Results.File(bytes, "text/csv; charset=utf-8",
+        $"institution-finance-{institutionId:N}.csv");
+}).RequireAuthorization();
+
+app.MapPost("/api/v1/institutions/{institutionId:guid}/finance/entries", async (
+    Guid institutionId, CreateInstitutionFinanceEntryRequest request,
+    ClaimsPrincipal principal, InstitutionFinanceStore finance, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!finance.IsAvailable)
+        return Results.Problem(title: "Institution finance database is unavailable", statusCode: 503);
+    var result = await finance.CreateManualEntryAsync(
+        userId.Value, institutionId, request.EntryType, request.Direction,
+        request.CurrencyCode, request.AmountMinor, request.IdempotencyKey,
+        request.Description, request.ExternalReference, request.AcademyId, ct);
+    if (result.Error is not null)
+        return result.Error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Institution finance database is unavailable", statusCode: 503),
+            "institution_finance_forbidden" => Results.Forbid(),
+            "academy_not_linked_to_institution" => Results.BadRequest(new { code = result.Error }),
+            "idempotency_key_conflict" => Results.Conflict(new { code = result.Error }),
+            _ => Results.BadRequest(new { code = result.Error })
+        };
+    return Results.Ok(new { entryId = result.EntryId, status = "posted" });
+}).RequireAuthorization();
+
+app.MapPost("/api/v1/institutions/{institutionId:guid}/finance/entries/{entryId:guid}/reverse", async (
+    Guid institutionId, Guid entryId, ReverseInstitutionFinanceEntryRequest request,
+    ClaimsPrincipal principal, InstitutionFinanceStore finance, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!finance.IsAvailable)
+        return Results.Problem(title: "Institution finance database is unavailable", statusCode: 503);
+    var result = await finance.ReverseEntryAsync(
+        userId.Value, institutionId, entryId, request.IdempotencyKey,
+        request.Description, request.ExternalReference, ct);
+    if (result.Error is not null)
+        return result.Error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Institution finance database is unavailable", statusCode: 503),
+            "institution_finance_forbidden" => Results.Forbid(),
+            "ledger_entry_not_found" => Results.NotFound(new { code = result.Error }),
+            "ledger_entry_already_reversed" or "idempotency_key_conflict"
+                => Results.Conflict(new { code = result.Error }),
+            _ => Results.BadRequest(new { code = result.Error })
+        };
+    return Results.Ok(new { entryId = result.EntryId, reversedEntryId = entryId, status = "reversed" });
+}).RequireAuthorization();
+
+app.MapPost("/api/v1/institutions/{institutionId:guid}/finance/orders/{orderId:guid}/refunds", async (
+    Guid institutionId, Guid orderId, RecordInstitutionRefundRequest request,
+    ClaimsPrincipal principal, InstitutionFinanceStore finance, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!finance.IsAvailable)
+        return Results.Problem(title: "Institution finance database is unavailable", statusCode: 503);
+    var result = await finance.RecordRefundAsync(
+        userId.Value, institutionId, orderId, request.CurrencyCode,
+        request.AmountMinor, request.IdempotencyKey, request.Description,
+        request.ExternalReference, ct);
+    if (result.Error is not null)
+        return result.Error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Institution finance database is unavailable", statusCode: 503),
+            "institution_finance_forbidden" => Results.Forbid(),
+            "paid_institution_order_not_found" => Results.NotFound(new { code = result.Error }),
+            "institution_revenue_not_recorded" => Results.Conflict(new { code = result.Error }),
+            "refund_exceeds_paid_amount" or "refund_currency_mismatch"
+                or "refund_order_state_conflict" or "idempotency_key_conflict"
+                => Results.Conflict(new { code = result.Error }),
+            _ => Results.BadRequest(new { code = result.Error })
+        };
+    return Results.Ok(new { entryId = result.EntryId, orderId, status = "refund_recorded" });
+}).RequireAuthorization();
+
 app.MapGet("/api/v1/institutions/{institutionId:guid}/reports/courses", async (
     Guid institutionId, ClaimsPrincipal principal, InstitutionStore institutions, CancellationToken ct) =>
 {
@@ -690,7 +852,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/media", asyn
         sha256 = stored.Sha256,
         attachedDocumentVersion = attached.Document?["contentVersion"]?.GetValue<int>()
     });
-}).RequireAuthorization().RequireRateLimiting("media-upload").WithRequestSizeLimit(maxMediaUploadBytes).DisableAntiforgery();
+}).RequireAuthorization().RequireRateLimiting("media-upload").WithMetadata(new RequestSizeLimitAttribute(maxMediaUploadBytes)).DisableAntiforgery();
 
 app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/live-sessions", async (
     string academyId, string courseId, string levelId, AddLiveSessionRequest request,
@@ -939,6 +1101,9 @@ app.MapPost("/api/v1/auth/register", async (
     RegisterRequest request,
     IdentityStore store,
     AuthTokenService tokens,
+    EmailVerificationStore verificationStore,
+    EmailVerificationEmailSender emailSender,
+    ILogger<EmailVerificationEmailSender> logger,
     IConfiguration configuration,
     CancellationToken ct) =>
 {
@@ -969,11 +1134,56 @@ app.MapPost("/api/v1/auth/register", async (
             "registration_invite_only" => Results.Problem(title: "This academy requires an invitation", statusCode: 403),
             _ => Results.BadRequest(new { code = error })
         };
+    if (user is null)
+        return Results.Problem(title: "Registration did not return an account", statusCode: 503);
+    await store.RecordAuditEventAsync(user.Id, request.AcademyId, "student.registered",
+        "membership", user.Id.ToString(),
+        new JsonObject
+        {
+            ["status"] = membershipStatus,
+            ["emailVerificationRequired"] = !user.EmailConfirmed
+        }, ct);
+    if (user is { EmailConfirmed: false })
+    {
+        if (!emailSender.IsConfigured)
+            return Results.Problem(
+                title: "Email verification delivery is not configured",
+                statusCode: StatusCodes.Status503ServiceUnavailable,
+                extensions: new Dictionary<string, object?> { ["code"] = "email_verification_delivery_unavailable" });
+
+        var (rawToken, recipient, tokenError) =
+            await verificationStore.CreateTokenAsync(request.Email, ct);
+        if (tokenError == "database_unavailable" || rawToken is null || recipient is null)
+            return Results.Problem(title: "Unable to create an email verification token", statusCode: 503);
+
+        var sent = false;
+        try
+        {
+            sent = await emailSender.SendAsync(recipient, rawToken, ct);
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
+        {
+            logger.LogError(exception, "Registration email verification delivery failed");
+        }
+        if (!sent)
+        {
+            await verificationStore.RevokeTokenAsync(rawToken, CancellationToken.None);
+            return Results.Problem(
+                title: "Email verification message could not be delivered",
+                statusCode: StatusCodes.Status503ServiceUnavailable,
+                extensions: new Dictionary<string, object?> { ["code"] = "email_verification_delivery_failed" });
+        }
+
+        return Results.Accepted(value: new
+        {
+            emailVerificationRequired = true,
+            membershipStatus,
+            message = "تم إنشاء الحساب. أرسلنا رابط تأكيد إلى بريدك الإلكتروني؛ أكّد البريد ثم سجّل الدخول."
+        });
+    }
     var refreshToken = await store.CreateRefreshSessionAsync(user!.Id, ct);
     if (refreshToken is null)
         return Results.Problem(title: "Unable to create an authentication session", statusCode: 503);
-    await store.RecordAuditEventAsync(user.Id, request.AcademyId, "student.registered", "membership",
-        user.Id.ToString(), new JsonObject { ["status"] = membershipStatus }, ct);
     return Results.Ok(new
     {
         accessToken = tokens.Create(user),
@@ -1004,6 +1214,11 @@ app.MapPost("/api/v1/auth/login", async (
             // Invalid password, unknown account, disabled account and lockout intentionally share one response.
             _ => Results.Unauthorized()
         };
+    if (user is { EmailConfirmed: false })
+        return Results.Problem(
+            title: "Email verification is required before sign-in",
+            statusCode: StatusCodes.Status403Forbidden,
+            extensions: new Dictionary<string, object?> { ["code"] = "email_verification_required" });
     var refreshToken = await store.CreateRefreshSessionAsync(user!.Id, ct);
     if (refreshToken is null)
         return Results.Problem(title: "Unable to create an authentication session", statusCode: 503);
@@ -1029,6 +1244,14 @@ app.MapPost("/api/v1/auth/refresh", async (
         return Results.Problem(title: "Identity database is not configured", statusCode: 503);
     if (error is not null || user is null || refreshToken is null)
         return Results.Unauthorized();
+    if (!user.EmailConfirmed)
+    {
+        await store.RevokeRefreshSessionAsync(refreshToken, ct);
+        return Results.Problem(
+            title: "Email verification is required before sign-in",
+            statusCode: StatusCodes.Status403Forbidden,
+            extensions: new Dictionary<string, object?> { ["code"] = "email_verification_required" });
+    }
     return Results.Ok(new
     {
         accessToken = tokens.Create(user),
@@ -1046,6 +1269,125 @@ app.MapPost("/api/v1/auth/logout", async (
 {
     await store.RevokeRefreshSessionAsync(request.RefreshToken, ct);
     return Results.NoContent();
+}).RequireRateLimiting("auth");
+
+app.MapPost("/api/v1/auth/email-verification/request", async (
+    EmailVerificationRequest request,
+    EmailVerificationStore verificationStore,
+    EmailVerificationEmailSender emailSender,
+    ILogger<EmailVerificationEmailSender> logger,
+    CancellationToken ct) =>
+{
+    if (!emailSender.IsConfigured)
+        return Results.Problem(
+            title: "Email verification delivery is not configured",
+            statusCode: StatusCodes.Status503ServiceUnavailable,
+            extensions: new Dictionary<string, object?> { ["code"] = "email_verification_delivery_unavailable" });
+
+    var (rawToken, recipient, error) =
+        await verificationStore.CreateTokenAsync(request.Email ?? string.Empty, ct);
+    if (error == "database_unavailable")
+        return Results.Problem(title: "Identity database is not configured", statusCode: 503);
+
+    if (rawToken is not null && recipient is not null)
+    {
+        var sent = false;
+        try
+        {
+            sent = await emailSender.SendAsync(recipient, rawToken, ct);
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
+        {
+            logger.LogError(exception, "Email verification delivery failed");
+        }
+        if (!sent)
+        {
+            await verificationStore.RevokeTokenAsync(rawToken, CancellationToken.None);
+            logger.LogError("Email verification delivery failed; the verification token was revoked.");
+        }
+    }
+
+    return Results.Accepted(value: new
+    {
+        message = "إذا كان البريد مرتبطاً بحساب غير مفعّل، فستصلك رسالة لتأكيده. تحقق من صندوق الوارد والبريد غير الهام."
+    });
+}).RequireRateLimiting("auth");
+
+app.MapPost("/api/v1/auth/email-verification/confirm", async (
+    EmailVerificationConfirmRequest request,
+    EmailVerificationStore verificationStore,
+    CancellationToken ct) =>
+{
+    var error = await verificationStore.ConfirmTokenAsync(request.Token ?? string.Empty, ct);
+    if (error is null)
+        return Results.Ok(new { message = "تم تأكيد البريد الإلكتروني. يمكنك تسجيل الدخول الآن." });
+    return error switch
+    {
+        "database_unavailable" => Results.Problem(title: "Identity database is not configured", statusCode: 503),
+        _ => Results.BadRequest(new { code = "invalid_or_expired_verification_token" })
+    };
+}).RequireRateLimiting("auth");
+
+app.MapPost("/api/v1/auth/password-reset/request", async (
+    PasswordResetRequest request,
+    IdentityStore store,
+    PasswordResetEmailSender emailSender,
+    ILogger<PasswordResetEmailSender> logger,
+    CancellationToken ct) =>
+{
+    // Fail closed when delivery is not configured; never create an undisclosed reset token.
+    if (!emailSender.IsConfigured)
+        return Results.Problem(
+            title: "Password reset email delivery is not configured",
+            statusCode: StatusCodes.Status503ServiceUnavailable,
+            extensions: new Dictionary<string, object?> { ["code"] = "password_reset_delivery_unavailable" });
+
+    var (rawToken, recipient, error) =
+        await store.CreatePasswordResetTokenAsync(request.Email ?? string.Empty, ct);
+    if (error == "database_unavailable")
+        return Results.Problem(title: "Identity database is not configured", statusCode: 503);
+
+    if (rawToken is not null && recipient is not null)
+    {
+        var sent = false;
+        try
+        {
+            sent = await emailSender.SendAsync(recipient, rawToken, ct);
+        }
+        catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
+        {
+            logger.LogError(exception, "Password reset email delivery failed");
+        }
+
+        if (!sent)
+        {
+            await store.RevokePasswordResetTokenAsync(rawToken, CancellationToken.None);
+            logger.LogError("Password reset email could not be delivered; the reset token was revoked.");
+        }
+    }
+
+    // The same response is returned whether or not the email belongs to an account.
+    return Results.Accepted(value: new
+    {
+        message = "إذا كان البريد مرتبطاً بحساب نشط، فستصلك رسالة تتضمن رابط استعادة صالحاً لمدة 30 دقيقة."
+    });
+}).RequireRateLimiting("auth");
+
+app.MapPost("/api/v1/auth/password-reset/confirm", async (
+    PasswordResetConfirmRequest request,
+    IdentityStore store,
+    CancellationToken ct) =>
+{
+    var error = await store.ResetPasswordAsync(
+        request.Token ?? string.Empty, request.NewPassword ?? string.Empty, ct);
+    if (error is null)
+        return Results.Ok(new { message = "تم تغيير كلمة المرور. سجّل الدخول مجدداً." });
+    return error switch
+    {
+        "database_unavailable" => Results.Problem(title: "Identity database is not configured", statusCode: 503),
+        "password_policy" => Results.BadRequest(new { code = error, minimumLength = 12 }),
+        _ => Results.BadRequest(new { code = "invalid_or_expired_reset_token" })
+    };
 }).RequireRateLimiting("auth");
 
 
@@ -1498,7 +1840,7 @@ app.MapGet("/api/v1/learning/orders", async (
     var page = await identity.ListLearnerCourseOrdersAsync(
         learnerId.Value, pageSize + 1, pageOffset, ct);
     var hasMore = page.Count > pageSize;
-    var orders = hasMore ? page.Take(pageSize).ToArray() : page;
+    var orders = hasMore ? page.Take(pageSize).ToArray() : page.ToArray();
     return Results.Ok(new { count = orders.Length, limit = pageSize, offset = pageOffset, hasMore, orders });
 }).RequireAuthorization().RequireRateLimiting("course-orders");
 
@@ -1537,7 +1879,9 @@ app.MapGet("/api/v1/admin/academies/{academyId}/orders", async (
     };
     if (status is not null && !allowedStatuses.Contains(status, StringComparer.Ordinal))
         return Results.BadRequest(new { code = "invalid_order_status" });
-    if (!await identity.HasAcademyRoleAsync(
+    var globalRole = await identity.GetActiveUserRoleAsync(reviewerId.Value, ct);
+    if (globalRole != "super_admin" &&
+        !await identity.HasAcademyRoleAsync(
             reviewerId.Value, academyId, ["academy_admin"], ct))
         return Results.Forbid();
     var page = await identity.ListAcademyCourseOrdersAsync(
@@ -1555,7 +1899,9 @@ app.MapPost("/api/v1/admin/academies/{academyId}/orders/{orderId:guid}/manual-re
     if (reviewerId is null) return Results.Unauthorized();
     if (!ManualCourseOrderReviewPolicy.IsValid(request.Decision, request.Note))
         return Results.BadRequest(new { code = "invalid_manual_review" });
-    if (!await identity.HasAcademyRoleAsync(
+    var globalRole = await identity.GetActiveUserRoleAsync(reviewerId.Value, ct);
+    if (globalRole != "super_admin" &&
+        !await identity.HasAcademyRoleAsync(
             reviewerId.Value, academyId, ["academy_admin"], ct))
         return Results.Forbid();
 
@@ -2969,6 +3315,18 @@ public sealed record LinkCreatorYouTubeChannelRequest(string ExternalChannelId, 
 public sealed record ReviewCreatorWorkspaceRequest(string Decision, string? Notes);
 public sealed record LoginRequest(string Email, string Password);
 public sealed record RefreshTokenRequest(string? RefreshToken);
+public sealed record CreateInstitutionFinanceEntryRequest(
+    string EntryType, string Direction, string CurrencyCode, long AmountMinor,
+    string IdempotencyKey, string Description, string? ExternalReference, string? AcademyId);
+public sealed record ReverseInstitutionFinanceEntryRequest(
+    string IdempotencyKey, string Description, string? ExternalReference);
+public sealed record RecordInstitutionRefundRequest(
+    string CurrencyCode, long AmountMinor, string IdempotencyKey,
+    string Description, string ExternalReference);
+public sealed record EmailVerificationRequest(string? Email);
+public sealed record EmailVerificationConfirmRequest(string? Token);
+public sealed record PasswordResetRequest(string? Email);
+public sealed record PasswordResetConfirmRequest(string? Token, string? NewPassword);
 
 public sealed record CreateAcademyRequest(string Id, JsonObject Title, string Stage, string RegistrationMode);
 public sealed record CreateInstitutionRequest(string Slug, string LegalName, JsonObject? DisplayName, string? CountryCode, string OwnerEmail);

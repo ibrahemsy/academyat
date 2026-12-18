@@ -18,7 +18,7 @@ void main() {
               'id': 'q1',
               'prompt': 'ما ناتج 2 + 2؟',
               'type': 'single_choice',
-              'choices': [
+              'options': [
                 {'id': 'a', 'label': '3'},
                 {'id': 'b', 'label': '4'},
               ],
@@ -86,5 +86,81 @@ void main() {
       find.widgetWithText(FilledButton, 'تسليم الإجابات'),
     );
     expect(button.onPressed, isNull);
+  });
+
+  testWidgets('submits normalized answers and displays score with pass outcome',
+      (tester) async {
+    Map<String, List<String>>? submitted;
+    await tester.pumpWidget(MaterialApp(
+      home: AssessmentPage(
+        academyId: 'academy-demo',
+        courseId: 'course-demo',
+        assessmentId: 'assessment-demo',
+        enrollmentId: 'enrollment-demo',
+        loadAssessment: () async => {
+          'id': 'assessment-demo',
+          'title': 'اختبار النتيجة',
+          'questions': [
+            {
+              'id': 'q1',
+              'prompt': 'اختر الإجابة الصحيحة',
+              'type': 'single_choice',
+              'options': [
+                {'id': 'a', 'label': '3'},
+                {'id': 'b', 'label': '4'},
+              ],
+            },
+          ],
+        },
+        submitAssessment: (answers) async {
+          submitted = answers;
+          return {'score': 1, 'maxScore': 1, 'passed': true};
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('4'));
+    await tester.tap(find.text('تسليم الإجابات'));
+    await tester.pumpAndSettle();
+
+    expect(submitted, {'q1': ['b']});
+    expect(find.text('تم التسليم. النتيجة: 1 من 1. اجتزت الاختبار بنجاح.'),
+        findsOneWidget);
+    final button = tester.widget<FilledButton>(
+      find.widgetWithText(FilledButton, 'تسليم الإجابات'),
+    );
+    expect(button.onPressed, isNull);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('clearly reports an unsuccessful assessment result',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: AssessmentPage(
+        academyId: 'academy-demo',
+        courseId: 'course-demo',
+        assessmentId: 'assessment-demo',
+        enrollmentId: 'enrollment-demo',
+        loadAssessment: () async => {
+          'id': 'assessment-demo',
+          'title': 'اختبار لم يجتز',
+          'questions': [
+            {'id': 'q1', 'prompt': 'أجب', 'type': 'short_answer'},
+          ],
+        },
+        submitAssessment: (_) async =>
+            {'score': 0, 'maxScore': 1, 'passed': false},
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField), 'إجابة');
+    await tester.tap(find.text('تسليم الإجابات'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('تم التسليم. النتيجة: 0 من 1. لم تجتز الاختبار.'),
+        findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

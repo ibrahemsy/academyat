@@ -7,12 +7,16 @@ import 'package:http/http.dart' as http;
 import '../../core/api_config.dart';
 
 typedef EducatorCategoriesLoader = Future<List<Map<String, dynamic>>> Function();
+typedef EducatorCredentialFilePicker = Future<FilePickerResult?> Function();
+typedef EducatorCredentialSubmitter = Future<void> Function(String credentialId);
 
 class EducatorCredentialsPage extends StatefulWidget {
   const EducatorCredentialsPage({
     this.loadProfile,
     this.loadCredentials,
     this.loadCategories,
+    this.pickCredentialFile,
+    this.submitCredential,
     super.key,
   });
 
@@ -20,6 +24,8 @@ class EducatorCredentialsPage extends StatefulWidget {
   final Future<Map<String, dynamic>?> Function()? loadProfile;
   final Future<List<Map<String, dynamic>>> Function()? loadCredentials;
   final EducatorCategoriesLoader? loadCategories;
+  final EducatorCredentialFilePicker? pickCredentialFile;
+  final EducatorCredentialSubmitter? submitCredential;
 
   @override
   State<EducatorCredentialsPage> createState() => _EducatorCredentialsPageState();
@@ -51,6 +57,7 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
   final Set<String> _selectedCategoryCodes = {};
   final Set<String> _selectedLanguages = {};
   final Set<String> _selectedTeachingModes = {};
+  final Set<String> _submittingCredentialIds = {};
   String? _message;
   bool _isError = false;
 
@@ -248,7 +255,7 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
 
   bool _profileMetadataIsValid() {
     final country = _countryCode.text.trim();
-    if (country.isNotEmpty && !RegExp("^[A-Za-z]{2}$").hasMatch(country)) {
+    if (country.isNotEmpty && !RegExp(r"^[A-Za-z]{2}$").hasMatch(country)) {
       return false;
     }
     final years = _experienceYears.text.trim();
@@ -292,6 +299,7 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
     setState(() { _saving = true; _message = null; });
     try {
       final token = await _auth.ensureAccessToken();
+      if (!mounted) return;
       if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً.');
       final headers = {
         'Authorization': 'Bearer $token',
@@ -302,6 +310,11 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
         headers: headers,
         body: jsonEncode(_profileRequestBody()),
       ).timeout(const Duration(seconds: 20));
+      if (!mounted) return;
+      if (saveResponse.statusCode == 401) {
+        await _auth.clearToken();
+        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+      }
       if (saveResponse.statusCode != 200) {
         final body = saveResponse.body.isEmpty ? {} : jsonDecode(utf8.decode(saveResponse.bodyBytes));
         final code = body is Map ? body['code']?.toString() : null;
@@ -311,6 +324,11 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
         Uri.parse('$apiBaseUrl/api/v1/educator/profile/submit'),
         headers: {'Authorization': 'Bearer $token'},
       ).timeout(const Duration(seconds: 20));
+      if (!mounted) return;
+      if (submitResponse.statusCode == 401) {
+        await _auth.clearToken();
+        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+      }
       if (submitResponse.statusCode != 200) {
         final body = submitResponse.body.isEmpty ? {} : jsonDecode(utf8.decode(submitResponse.bodyBytes));
         final code = body is Map ? body['code']?.toString() : null;
@@ -438,6 +456,7 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
     setState(() { _creatingProfile = true; _message = null; });
     try {
       final token = await _auth.ensureAccessToken();
+      if (!mounted) return;
       if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً.');
       final response = await http.post(
         Uri.parse('$apiBaseUrl/api/v1/educator/profile'),
@@ -517,23 +536,30 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
   }
 
   Future<void> _submitCredential(String credentialId) async {
+    if (!mounted || _submittingCredentialIds.contains(credentialId)) return;
+    setState(() => _submittingCredentialIds.add(credentialId));
     try {
-      final token = await _auth.ensureAccessToken();
-      if (token == null || token.isEmpty) {
-        throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
-      }
-      final response = await http.post(
-        Uri.parse('$apiBaseUrl/api/v1/educator/credentials/${Uri.encodeComponent(credentialId)}/submit'),
-        headers: {'Authorization': 'Bearer $token'},
-      ).timeout(const Duration(seconds: 20));
-      if (response.statusCode == 401) {
-        await _auth.clearToken();
-        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
-      }
-      if (response.statusCode != 200) {
-        final body = response.body.isEmpty ? {} : jsonDecode(utf8.decode(response.bodyBytes));
-        final code = body is Map ? body['code']?.toString() : null;
-        throw Exception(code ?? 'تعذر إرسال الاعتماد للمراجعة (HTTP ${response.statusCode}).');
+      if (widget.submitCredential != null) {
+        await widget.submitCredential!(credentialId);
+      } else {
+        final token = await _auth.ensureAccessToken();
+        if (!mounted) return;
+        if (token == null || token.isEmpty) {
+          throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+        }
+        final response = await http.post(
+          Uri.parse('$apiBaseUrl/api/v1/educator/credentials/${Uri.encodeComponent(credentialId)}/submit'),
+          headers: {'Authorization': 'Bearer $token'},
+        ).timeout(const Duration(seconds: 20));
+        if (response.statusCode == 401) {
+          await _auth.clearToken();
+          throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+        }
+        if (response.statusCode != 200) {
+          final body = response.body.isEmpty ? {} : jsonDecode(utf8.decode(response.bodyBytes));
+          final code = body is Map ? body['code']?.toString() : null;
+          throw Exception(code ?? 'تعذر إرسال الاعتماد للمراجعة (HTTP ${response.statusCode}).');
+        }
       }
       if (!mounted) return;
       setState(() {
@@ -546,18 +572,22 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
         _message = error.toString().replaceFirst('Exception: ', '');
         _isError = true;
       });
+    } finally {
+      if (mounted) setState(() => _submittingCredentialIds.remove(credentialId));
     }
   }
 
   Future<void> _chooseAndUpload() async {
     if (_uploading || _saving) return;
     try {
-      final result = await FilePicker.platform.pickFiles(
-        type: FileType.custom,
-        allowedExtensions: const ['pdf'],
-        withData: true,
-      );
-      if (result == null || result.files.isEmpty) return;
+      final result = widget.pickCredentialFile != null
+          ? await widget.pickCredentialFile!()
+          : await FilePicker.platform.pickFiles(
+              type: FileType.custom,
+              allowedExtensions: const ['pdf'],
+              withData: true,
+            );
+      if (!mounted || result == null || result.files.isEmpty) return;
       final file = result.files.single;
       setState(() {
         _uploading = true;
@@ -605,6 +635,7 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
     });
     try {
       final token = await _auth.ensureAccessToken();
+      if (!mounted) return;
       if (token == null || token.isEmpty) {
         throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
       }
@@ -622,6 +653,7 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
           'evidenceStorageKey': _storageKey,
         }),
       ).timeout(const Duration(seconds: 20));
+      if (!mounted) return;
       if (response.statusCode == 401) {
         await _auth.clearToken();
         throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
@@ -843,7 +875,7 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
                       isThreeLine: true,
                       trailing: status == 'unsubmitted' && id.isNotEmpty
                           ? TextButton(
-                              onPressed: _loadingCredentials || _saving
+                              onPressed: _loadingCredentials || _saving || _submittingCredentialIds.contains(id)
                                   ? null
                                   : () => _submitCredential(id),
                               child: const Text('إرسال للمراجعة'),

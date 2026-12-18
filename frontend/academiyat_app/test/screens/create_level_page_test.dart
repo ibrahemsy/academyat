@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:academiyat_app/screens/admin/create_level_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -75,6 +76,26 @@ void main() {
     expect(find.text('تعذر الحفظ مؤقتاً.'), findsOneWidget);
     expect(find.text('open-level'), findsNothing);
     expect(find.byType(TextField).at(0), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('late creation completion does not navigate after leaving the page',
+      (tester) async {
+    final completion = Completer<void>();
+    await _openCreateLevel(tester, createLevel: (_, __) => completion.future);
+
+    await tester.enterText(find.byType(TextField).at(0), 'level-late');
+    await tester.enterText(find.byType(TextField).at(1), 'مستوى متأخر');
+    await tester.tap(find.text('إنشاء المستوى'));
+    await tester.pump();
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    completion.complete();
+    await tester.pumpAndSettle();
+
+    expect(find.text('open-level'), findsOneWidget);
+    expect(find.text('مستوى جديد — flutter'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

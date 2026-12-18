@@ -1,0 +1,663 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "js_l1",
+  "courseId": "javascript",
+  "title": {
+    "en": "مبتدئ",
+    "ar": "مبتدئ"
+  },
+  "description": {
+    "en": "مبتدئ",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "js_l1-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "j1a",
+          "title": {
+            "en": "الدوال",
+            "ar": "الدوال"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الدوال",
+                  "ar": "تجمع الدالة مجموعة تعليمات قابلة لإعادة الاستخدام، ويمكن أن تستقبل معاملات وتعيد نتيجة. تتيح function declaration تعريف دالة مسماة، بينما Arrow Function صياغة مختصرة وتختلف في تعاملها مع this. اختر الصيغة التي تجعل المقصود واضحاً، ولا تكتب دوالاً طويلة تنفذ مسؤوليات متعددة.\n\nحدد المدخلات والمخرجات بوضوح، وتجنب تعديل متغيرات خارجية دون حاجة. استخدم return لإرجاع النتيجة، وتذكر أن الدالة التي لا تحتوي return تعيد undefined. اختبر الدالة بقيم عادية وحدية وغير صالحة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "function calculateTotal(price, quantity) {\n  return price * quantity;\n}\nconst total = calculateTotal(12, 3);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_j1a"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "j1b",
+          "title": {
+            "en": "المصفوفات",
+            "ar": "المصفوفات"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "المصفوفات",
+                  "ar": "المصفوفة بنية مرتبة لتجميع القيم. استخدم map لإنشاء مصفوفة محولة، وfilter لاختيار عناصر تحقق شرطاً، وfind لإيجاد أول عنصر مطابق، وreduce لاختزال القيم إلى نتيجة واحدة. هذه الدوال لا تغير المصفوفة الأصلية عادةً، مما يساعد على كتابة منطق يمكن توقعه.\n\nانتبه إلى الفرق بين الدوال التي تعيد مصفوفة جديدة والدوال التي تعدل الأصل مثل push وsplice. لا تستخدم reduce لكل شيء؛ اختر الطريقة الأكثر وضوحاً للقارئ، وسمّ المعاملات بما يوضح دور كل عنصر."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "const prices = [10, 20, 30];\nconst discounted = prices.map(price => price * 0.9);\nconst expensive = prices.filter(price => price > 15);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_j1b"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "j1c",
+          "title": {
+            "en": "الكائنات",
+            "ar": "الكائنات"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الكائنات",
+                  "ar": "الكائن يجمع خصائص على هيئة أزواج مفتاح وقيمة، ويمكن أن يحتوي دوالاً تسمى methods. تصل إلى الخاصية باستخدام النقطة أو الأقواس المربعة عندما يكون اسم المفتاح ديناميكياً. يساعد Destructuring على استخراج الخصائص، ويمكن استخدام spread لنسخ الخصائص إلى كائن جديد.\n\nتذكر أن النسخ باستخدام spread سطحي؛ الكائنات المتداخلة قد تبقى مشتركة بين النسختين. تحقق من وجود الخاصية قبل استخدامها، ولا تفترض أن بيانات الخادم تطابق الشكل الذي تتوقعه دون تحقق."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "const student = { name: 'Sara', level: 2 };\nconst { name, level } = student;"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_j1c"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "js_l1_scope",
+          "title": {
+            "en": "النطاق ورفع التصريحات",
+            "ar": "النطاق ورفع التصريحات"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "النطاق ورفع التصريحات",
+                  "ar": "يحدد Scope الأماكن التي يمكن منها الوصول إلى المتغير. يملك let وconst نطاق كتلة، بينما var يملك نطاق دالة وقد يسبب سلوكاً مربكاً داخل الحلقات والشروط. تجنب الاعتماد على hoisting في تصميم الكود؛ عرّف المتغير قبل استخدامه لزيادة الوضوح.\n\nلا تعِد استخدام أسماء عامة مثل data وvalue في نطاقات متداخلة دون داعٍ. قسّم الوظائف إلى وحدات صغيرة، ومرر القيم كوسائط بدلاً من الاعتماد على متغيرات عامة يصعب تتبع مصدرها."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "function createCounter() {\n  let count = 0;\n  return () => ++count;\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_js_l1_scope"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "js_l1_destructuring",
+          "title": {
+            "en": "تفكيك المصفوفات والكائنات",
+            "ar": "تفكيك المصفوفات والكائنات"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تفكيك المصفوفات والكائنات",
+                  "ar": "يسمح Destructuring باستخراج خصائص الكائن أو عناصر المصفوفة إلى متغيرات. يمكن إعطاء قيمة افتراضية عند غياب الخاصية، وإعادة تسمية المتغير المستخرج. هذه الصياغة تقلل التكرار عند التعامل مع بيانات API أو خيارات الدوال.\n\nلا تفترض أن القيمة الافتراضية تعالج null؛ فهي تستخدم عند undefined. افحص شكل البيانات القادمة من الخارج، واستخدم optional chaining عندما تكون بعض المستويات غير موجودة لتجنب أخطاء قراءة الخصائص."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "const { name, role = 'student' } = user;\nconst [first, second] = colors;"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_js_l1_destructuring"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "js_l1_modules",
+          "title": {
+            "en": "تنظيم الشيفرة بالوحدات",
+            "ar": "تنظيم الشيفرة بالوحدات"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تنظيم الشيفرة بالوحدات",
+                  "ar": "تسمح ES Modules بتقسيم التطبيق إلى ملفات مستقلة عبر export وimport. استخدم named exports عندما يحتوي الملف على عدة عناصر واضحة، وdefault export عندما يكون هناك عنصر رئيسي واحد. اجعل اتجاه الاعتماديات بسيطاً لتجنب الدورات بين الوحدات.\n\nفي بيئة المتصفح، حمّل ملفات الوحدات عبر type=module أو استخدم أداة بناء للمشاريع الأكبر. لا تخلط CommonJS وES Modules دون فهم إعدادات بيئة التشغيل، خصوصاً في Node.js."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "export function formatPrice(value) {\n  return value.toFixed(2);\n}\nimport { formatPrice } from './money.js';"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_js_l1_modules"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_j1a",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "صيغة السهم؟",
+            "ar": "صيغة السهم؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "() => {}",
+                "ar": "() => {}"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "function =>",
+                "ar": "function =>"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "() => {}",
+            "ar": "() => {}"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "j1a"
+    },
+    {
+      "id": "quiz_j1b",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "تحويل كل عنصر؟",
+            "ar": "تحويل كل عنصر؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "map",
+                "ar": "map"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "deleteAll",
+                "ar": "deleteAll"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "map",
+            "ar": "map"
+          },
+          "points": 1.0
+        },
+        {
+          "id": "2",
+          "type": "single_choice",
+          "prompt": {
+            "en": "تصفية؟",
+            "ar": "تصفية؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "filter",
+                "ar": "filter"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "paint",
+                "ar": "paint"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "filter",
+            "ar": "filter"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "j1b"
+    },
+    {
+      "id": "quiz_j1c",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "تفكيك؟",
+            "ar": "تفكيك؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "const { name } = user",
+                "ar": "const { name } = user"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "only user.name",
+                "ar": "only user.name"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "const { name } = user",
+            "ar": "const { name } = user"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "j1c"
+    },
+    {
+      "id": "quiz_js_l1_scope",
+      "title": {
+        "en": "اختبار: النطاق ورفع التصريحات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_js_l1_scope",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي تصريح يملك نطاق كتلة؟",
+            "ar": "أي تصريح يملك نطاق كتلة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "let",
+                "ar": "let"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "var",
+                "ar": "var"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "window",
+                "ar": "window"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "let",
+            "ar": "الإجابة الصحيحة: let"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "js_l1_scope"
+    },
+    {
+      "id": "quiz_js_l1_destructuring",
+      "title": {
+        "en": "اختبار: تفكيك المصفوفات والكائنات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_js_l1_destructuring",
+          "type": "single_choice",
+          "prompt": {
+            "en": "كيف تعطي قيمة افتراضية لخاصية مفقودة أثناء التفكيك؟",
+            "ar": "كيف تعطي قيمة افتراضية لخاصية مفقودة أثناء التفكيك؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "role = 'student'",
+                "ar": "role = 'student'"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "role == 'student'",
+                "ar": "role == 'student'"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "role: default()",
+                "ar": "role: default()"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "role = 'student'",
+            "ar": "الإجابة الصحيحة: role = 'student'"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "js_l1_destructuring"
+    },
+    {
+      "id": "quiz_js_l1_modules",
+      "title": {
+        "en": "اختبار: تنظيم الشيفرة بالوحدات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_js_l1_modules",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الكلمة المستخدمة لتصدير دالة مسماة؟",
+            "ar": "ما الكلمة المستخدمة لتصدير دالة مسماة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "export",
+                "ar": "export"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "include",
+                "ar": "include"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "module",
+                "ar": "module"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "export",
+            "ar": "الإجابة الصحيحة: export"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "js_l1_modules"
+    },
+    {
+      "id": "js_q2",
+      "title": {
+        "en": "q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 60,
+      "questions": [
+        {
+          "id": "1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "fetch؟",
+            "ar": "fetch؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "جلب API",
+                "ar": "جلب API"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "حذف ملفات",
+                "ar": "حذف ملفات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "جلب API",
+            "ar": "جلب API"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "js_l1"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/javascript.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

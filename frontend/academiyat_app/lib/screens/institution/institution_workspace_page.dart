@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
 import '../auth/auth_page.dart';
+import 'institution_finance_page.dart';
 
 class InstitutionWorkspacePage extends StatefulWidget {
   const InstitutionWorkspacePage({
@@ -11,6 +12,7 @@ class InstitutionWorkspacePage extends StatefulWidget {
     this.loadInvitations,
     this.acceptInvitation,
     this.declineInvitation,
+    this.buildInstitutionDetail,
     super.key,
   });
 
@@ -19,6 +21,7 @@ class InstitutionWorkspacePage extends StatefulWidget {
   final Future<List<Map<String, dynamic>>> Function()? loadInvitations;
   final Future<void> Function(String institutionId)? acceptInvitation;
   final Future<void> Function(String institutionId)? declineInvitation;
+  final Widget Function(Map<String, dynamic> institution)? buildInstitutionDetail;
 
   @override
   State<InstitutionWorkspacePage> createState() => _InstitutionWorkspacePageState();
@@ -350,11 +353,20 @@ class _InstitutionWorkspacePageState extends State<InstitutionWorkspacePage> {
                         Navigator.of(context)
                             .push(
                               MaterialPageRoute<void>(
-                                builder: (_) => InstitutionDetailPage(
-                                  institutionId: id,
-                                  institutionName: _displayName(institution),
-                                  role: institution['role']?.toString() ?? '',
-                                ),
+                                builder: (_) =>
+                                    widget.buildInstitutionDetail?.call(institution) ??
+                                    InstitutionDetailPage(
+                                      institutionId: id,
+                                      institutionName: _displayName(institution),
+                                      role: institution['role']?.toString() ?? '',
+                                      legalName: institution['legalName']?.toString() ?? '',
+                                      displayName: institution['displayName'] is Map
+                                          ? Map<String, dynamic>.from(
+                                              institution['displayName'] as Map,
+                                            )
+                                          : <String, dynamic>{'ar': _displayName(institution)},
+                                      countryCode: institution['countryCode']?.toString(),
+                                    ),
                               ),
                             )
                             .then((_) {
@@ -389,6 +401,9 @@ class InstitutionDetailPage extends StatefulWidget {
     this.loadMembers,
     this.loadAcademies,
     this.resendInvitation,
+    this.httpClient,
+    this.loadAccessToken,
+    this.buildFinanceWorkspace,
     super.key,
   });
 
@@ -406,6 +421,10 @@ class InstitutionDetailPage extends StatefulWidget {
   final Future<List<Map<String, dynamic>>> Function()? loadMembers;
   final Future<List<Map<String, dynamic>>> Function()? loadAcademies;
   final Future<void> Function(String memberUserId)? resendInvitation;
+  /// Optional HTTP transport and token source for deterministic request tests.
+  final http.Client? httpClient;
+  final Future<String?> Function()? loadAccessToken;
+  final Widget Function()? buildFinanceWorkspace;
 
   @override
   State<InstitutionDetailPage> createState() => _InstitutionDetailPageState();
@@ -426,6 +445,9 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
 
   bool get _canManageAcademies =>
       _canManageMembers || widget.role == 'institution_academic_manager';
+
+  bool get _canAccessFinance =>
+      _canManageMembers || widget.role == 'institution_finance';
 
   @override
   void initState() {
@@ -553,8 +575,18 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
     return Map<String, dynamic>.from(decoded);
   }
 
+  final http.Client _defaultHttpClient = http.Client();
+
+  @override
+  void dispose() {
+    _defaultHttpClient.close();
+    super.dispose();
+  }
+
   Future<String> _token() async {
-    final token = await _auth.ensureAccessToken();
+    final token = widget.loadAccessToken == null
+        ? await _auth.ensureAccessToken()
+        : await widget.loadAccessToken!();
     if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً.');
     return token;
   }
@@ -592,13 +624,21 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
       'Authorization': 'Bearer $token',
       if (body != null) 'Content-Type': 'application/json',
     };
+    final client = widget.httpClient ?? _defaultHttpClient;
     late http.Response response;
     switch (method) {
+      case 'POST':
+        response = await client.post(
+          uri,
+          headers: headers,
+          body: body == null ? null : jsonEncode(body),
+        );
+        break;
       case 'PUT':
-        response = await http.put(uri, headers: headers, body: jsonEncode(body));
+        response = await client.put(uri, headers: headers, body: jsonEncode(body));
         break;
       case 'DELETE':
-        response = await http.delete(uri, headers: headers);
+        response = await client.delete(uri, headers: headers);
         break;
       default:
         throw StateError('Unsupported institution request method');
@@ -692,7 +732,41 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
       return;
     }
     if (result['countryCode']!.isNotEmpty &&
-        !RegExp(r'^[A-Z]{2}
+        !RegExp(r'^[A-Z]{2}$').hasMatch(result['countryCode']!)) {
+      await _showMessage('رمز الدولة يجب أن يتكون من حرفين لاتينيين.', error: true);
+      return;
+    }
+    try {
+      final token = await _token();
+      final response = await http.put(
+        Uri.parse('$apiBaseUrl/api/v1/institutions/${widget.institutionId}/profile'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({
+          'legalName': result['legalName'],
+          'displayName': {
+            'ar': result['ar'],
+            if (result['en']!.isNotEmpty) 'en': result['en'],
+          },
+          'countryCode': result['countryCode']!.isEmpty ? null : result['countryCode'],
+        }),
+      ).timeout(const Duration(seconds: 20));
+      if (response.statusCode == 401) {
+        await _auth.clearToken();
+        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+      }
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        throw Exception('تعذر حفظ بيانات المؤسسة (HTTP ${response.statusCode})');
+      }
+      if (!mounted) return;
+      await _showMessage('تم تحديث بيانات المؤسسة.');
+      Navigator.of(context).pop();
+    } catch (error) {
+      await _showMessage(error.toString().replaceFirst('Exception: ', ''), error: true);
+    }
+  }
     final email = TextEditingController();
     var role = 'institution_academic_manager';
     final result = await showDialog<Map<String, String>>(
@@ -1424,6 +1498,25 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
                 subtitle: Text('الصلاحية: ${widget.role}'),
               ),
             ),
+            if (_canAccessFinance)
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.account_balance_wallet_outlined),
+                  title: const Text('السجل المالي للمؤسسة'),
+                  subtitle: const Text('الإيرادات والمصروفات والتسويات والاستردادات حسب العملة'),
+                  trailing: const Icon(Icons.chevron_left),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => widget.buildFinanceWorkspace?.call() ??
+                          InstitutionFinancePage(
+                            institutionId: widget.institutionId,
+                            institutionName: widget.institutionName,
+                            role: widget.role,
+                          ),
+                    ),
+                  ),
+                ),
+              ),
             _overviewReport(),
             _courseEnrollmentReport(),
             _courseProgressReport(),
@@ -1457,7 +1550,7 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
                         onPressed: () => _resendInvitation(member),
                       ),
                     if (widget.role == 'institution_owner' &&
-                        member['role'] != 'institution_owner' &&
+                        member['role'] == 'institution_admin' &&
                         member['status'] == 'active')
                       IconButton(
                         tooltip: 'نقل الملكية إلى هذا العضو',
@@ -1509,441 +1602,4 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
     );
   }
 }
-).hasMatch(result['countryCode']!)) {
-      await _showMessage('رمز الدولة يجب أن يتكون من حرفين لاتينيين.', error: true);
-      return;
-    }
-    try {
-      final token = await _token();
-      final response = await http.put(
-        Uri.parse('$apiBaseUrl/api/v1/institutions/${widget.institutionId}/profile'),
-        headers: {
-          'Authorization': 'Bearer $token',
-          'Content-Type': 'application/json',
-        },
-        body: jsonEncode({
-          'legalName': result['legalName'],
-          'displayName': {
-            'ar': result['ar'],
-            if (result['en']!.isNotEmpty) 'en': result['en'],
-          },
-          'countryCode': result['countryCode']!.isEmpty ? null : result['countryCode'],
-        }),
-      ).timeout(const Duration(seconds: 20));
-      if (response.statusCode == 401) {
-        await _auth.clearToken();
-        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
-      }
-      if (response.statusCode < 200 || response.statusCode >= 300) {
-        throw Exception('تعذر حفظ بيانات المؤسسة (HTTP ${response.statusCode})');
-      }
-      if (!mounted) return;
-      await _showMessage('تم تحديث بيانات المؤسسة.');
-      Navigator.of(context).pop();
-    } catch (error) {
-      await _showMessage(error.toString().replaceFirst('Exception: ', ''), error: true);
-    }
-  }
-
-  Future<void> _addMember() async {
-    final email = TextEditingController();
-    var role = 'institution_academic_manager';
-    final result = await showDialog<Map<String, String>>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: const Text('دعوة عضو إلى المؤسسة'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: email,
-                keyboardType: TextInputType.emailAddress,
-                decoration: const InputDecoration(labelText: 'البريد الإلكتروني للحساب'),
-              ),
-              const SizedBox(height: 12),
-              DropdownButtonFormField<String>(
-                value: role,
-                decoration: const InputDecoration(labelText: 'الصلاحية'),
-                items: const [
-                  DropdownMenuItem(value: 'institution_admin', child: Text('مدير مؤسسة')),
-                  DropdownMenuItem(value: 'institution_academic_manager', child: Text('مدير أكاديمي')),
-                  DropdownMenuItem(value: 'institution_finance', child: Text('مسؤول مالي')),
-                  DropdownMenuItem(value: 'institution_viewer', child: Text('مطّلع')),
-                ],
-                onChanged: (value) {
-                  if (value != null) setDialogState(() => role = value);
-                },
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
-            FilledButton(
-              onPressed: () => Navigator.pop(dialogContext, {'email': email.text.trim(), 'role': role}),
-              child: const Text('إرسال الدعوة'),
-            ),
-          ],
-        ),
-      ),
-    );
-    email.dispose();
-    if (result == null || result['email']!.isEmpty) return;
-    try {
-      await _send('PUT', 'members', body: result);
-      if (mounted) setState(() => _members = _loadCollection('members'));
-      await _showMessage('أُرسلت الدعوة. ستصبح العضوية فعالة بعد قبول صاحب الحساب لها.');
-    } catch (error) {
-      await _showMessage(error.toString().replaceFirst('Exception: ', ''), error: true);
-    }
-  }
-
-  Future<void> _transferOwnership(Map<String, dynamic> member) async {
-    final memberId = member['userId']?.toString() ?? '';
-    final email = member['email']?.toString() ?? '';
-    if (memberId.isEmpty || widget.role != 'institution_owner') return;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('نقل ملكية المؤسسة'),
-        content: Text(
-          'سيصبح $email مالك المؤسسة الجديد، وستتحول صلاحيتك إلى مدير مؤسسة. '
-          'لن تكون مالكاً بعد إتمام العملية. هل تريد المتابعة؟',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext, false),
-            child: const Text('إلغاء'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('تأكيد نقل الملكية'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-    try {
-      final token = await _token();
-      final response = await http.post(
-        Uri.parse('$apiBaseUrl/api/v1/institutions/${widget.institutionId}/ownership/transfer'),
-        headers: {
-          'Authorization': 'Bearer $token',
-          'Content-Type': 'application/json',
-        },
-        body: jsonEncode({'newOwnerUserId': memberId}),
-      ).timeout(const Duration(seconds: 20));
-      if (response.statusCode == 401) {
-        await _auth.clearToken();
-        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
-      }
-      if (response.statusCode < 200 || response.statusCode >= 300) {
-        throw Exception('تعذر نقل الملكية (HTTP ${response.statusCode})');
-      }
-      if (!mounted) return;
-      await _showMessage('تم نقل الملكية. أصبحت صلاحيتك مدير مؤسسة.');
-      Navigator.of(context).pop();
-    } catch (error) {
-      await _showMessage(error.toString().replaceFirst('Exception: ', ''), error: true);
-    }
-  }
-
-  Future<void> _revokeMember(Map<String, dynamic> member) async {
-    final memberId = member['userId']?.toString() ?? '';
-    if (memberId.isEmpty) return;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('سحب عضوية العضو'),
-        content: Text('هل تريد سحب عضوية ${member['email']}؟'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('سحب العضوية')),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-    try {
-      await _send('DELETE', 'members/${Uri.encodeComponent(memberId)}');
-      if (mounted) setState(() => _members = _loadCollection('members'));
-      await _showMessage('تم سحب العضوية.');
-    } catch (error) {
-      await _showMessage(error.toString().replaceFirst('Exception: ', ''), error: true);
-    }
-  }
-
-  Future<void> _linkAcademy() async {
-    try {
-      final token = await _token();
-      final response = await http.get(
-        Uri.parse('$apiBaseUrl/api/v1/catalog/academies'),
-        headers: {'Authorization': 'Bearer $token'},
-      ).timeout(const Duration(seconds: 15));
-      if (response.statusCode == 401) {
-        await _auth.clearToken();
-        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
-      }
-      if (response.statusCode != 200) {
-        throw Exception('تعذر تحميل قائمة الأكاديميات (HTTP ${response.statusCode})');
-      }
-      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-      if (decoded is! List) throw const FormatException('صيغة فهرس الأكاديميات غير صحيحة');
-      final linked = (await _academies)
-          .map((academy) => academy['academyId']?.toString() ?? '')
-          .where((id) => id.isNotEmpty)
-          .toSet();
-      final options = decoded
-          .whereType<Map>()
-          .map((item) => Map<String, dynamic>.from(item))
-          // The active-academy catalogue endpoint already filters suspended and draft rows.
-          .where((academy) =>
-              (academy['id']?.toString().isNotEmpty ?? false) &&
-              !linked.contains(academy['id'].toString()))
-          .toList();
-      if (!mounted) return;
-      if (options.isEmpty) {
-        await _showMessage('لا توجد أكاديميات نشطة متاحة للربط حالياً.');
-        return;
-      }
-
-      final search = TextEditingController();
-      final selectedId = await showDialog<String>(
-        context: context,
-        builder: (dialogContext) => StatefulBuilder(
-          builder: (context, setDialogState) {
-            final query = search.text.trim().toLowerCase();
-            final filtered = options.where((academy) {
-              final name = _name(academy['displayName'], academy['id'].toString());
-              return name.toLowerCase().contains(query) ||
-                  academy['id'].toString().toLowerCase().contains(query);
-            }).toList();
-            return AlertDialog(
-              title: const Text('اختيار أكاديمية للربط'),
-              content: SizedBox(
-                width: 520,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    TextField(
-                      controller: search,
-                      autofocus: true,
-                      decoration: const InputDecoration(
-                        labelText: 'ابحث باسم الأكاديمية أو معرّفها',
-                        prefixIcon: Icon(Icons.search),
-                      ),
-                      onChanged: (_) => setDialogState(() {}),
-                    ),
-                    const SizedBox(height: 8),
-                    SizedBox(
-                      height: 320,
-                      child: filtered.isEmpty
-                          ? const Center(child: Text('لا توجد نتائج مطابقة.'))
-                          : ListView.builder(
-                              itemCount: filtered.length,
-                              itemBuilder: (context, index) {
-                                final academy = filtered[index];
-                                final id = academy['id'].toString();
-                                return ListTile(
-                                  leading: const Icon(Icons.school_outlined),
-                                  title: Text(_name(academy['displayName'], id)),
-                                  subtitle: Text('$id • ${academy['stage']}'),
-                                  onTap: () => Navigator.pop(dialogContext, id),
-                                );
-                              },
-                            ),
-                    ),
-                  ],
-                ),
-              ),
-              actions: [
-                TextButton(
-                  onPressed: () => Navigator.pop(dialogContext),
-                  child: const Text('إلغاء'),
-                ),
-              ],
-            );
-          },
-        ),
-      );
-      search.dispose();
-      if (selectedId == null || selectedId.isEmpty) return;
-      await _send('PUT', 'academies/${Uri.encodeComponent(selectedId)}');
-      if (mounted) setState(() => _academies = _loadCollection('academies'));
-      await _showMessage('تم ربط الأكاديمية بالمؤسسة.');
-    } catch (error) {
-      await _showMessage(error.toString().replaceFirst('Exception: ', ''), error: true);
-    }
-  }
-
-  Future<void> _unlinkAcademy(Map<String, dynamic> academy) async {
-    final academyId = academy['academyId']?.toString() ?? '';
-    if (academyId.isEmpty) return;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('فك ارتباط الأكاديمية'),
-        content: Text('هل تريد فك ارتباط الأكاديمية $academyId؟'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('فك الارتباط')),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
-    try {
-      await _send('DELETE', 'academies/${Uri.encodeComponent(academyId)}');
-      if (mounted) setState(() => _academies = _loadCollection('academies'));
-      await _showMessage('تم فك ارتباط الأكاديمية.');
-    } catch (error) {
-      await _showMessage(error.toString().replaceFirst('Exception: ', ''), error: true);
-    }
-  }
-
-  String _name(dynamic value, String fallback) {
-    if (value is Map) {
-      final name = (value['ar'] ?? value['en'] ?? '').toString().trim();
-      if (name.isNotEmpty) return name;
-    }
-    if (value is String && value.trim().isNotEmpty) return value.trim();
-    return fallback;
-  }
-
-  Widget _section({
-    required String title,
-    required Future<List<Map<String, dynamic>>> future,
-    required Widget Function(Map<String, dynamic>) itemBuilder,
-    Widget? action,
-  }) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Expanded(child: Text(title, style: Theme.of(context).textTheme.titleMedium)),
-                if (action != null) action,
-              ],
-            ),
-            const SizedBox(height: 8),
-            FutureBuilder<List<Map<String, dynamic>>>(
-              future: future,
-              builder: (context, snapshot) {
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const Padding(
-                    padding: EdgeInsets.all(20),
-                    child: Center(child: CircularProgressIndicator()),
-                  );
-                }
-                if (snapshot.hasError) {
-                  return Text(
-                    snapshot.error.toString().replaceFirst('Exception: ', ''),
-                    style: TextStyle(color: Theme.of(context).colorScheme.error),
-                  );
-                }
-                final items = snapshot.data ?? [];
-                if (items.isEmpty) return const Text('لا توجد سجلات حالياً.');
-                return Column(children: items.map(itemBuilder).toList());
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Directionality(
-      textDirection: TextDirection.rtl,
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(widget.institutionName),
-          actions: [
-            IconButton(
-              tooltip: 'تحديث البيانات',
-              icon: const Icon(Icons.refresh),
-              onPressed: () => setState(_reload),
-            ),
-          ],
-        ),
-        body: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            Card(
-              child: ListTile(
-                leading: const Icon(Icons.account_balance, size: 36),
-                title: Text(widget.institutionName),
-                subtitle: Text('الصلاحية: ${widget.role}'),
-              ),
-            ),
-            _section(
-              title: 'أعضاء المؤسسة',
-              future: _members,
-              action: _canManageMembers
-                  ? IconButton(
-                      tooltip: 'دعوة عضو',
-                      onPressed: _addMember,
-                      icon: const Icon(Icons.person_add_alt_1),
-                    )
-                  : null,
-              itemBuilder: (member) => ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.person_outline),
-                title: Text(member['email']?.toString() ?? '—'),
-                subtitle: Text('${member['role']} • ${member['status']}'),
-                trailing: Wrap(
-                  spacing: 0,
-                  children: [
-                    if (widget.role == 'institution_owner' &&
-                        member['role'] != 'institution_owner' &&
-                        member['status'] == 'active')
-                      IconButton(
-                        tooltip: 'نقل الملكية إلى هذا العضو',
-                        icon: const Icon(Icons.workspace_premium_outlined),
-                        onPressed: () => _transferOwnership(member),
-                      ),
-                    if (_canManageMembers && member['role'] != 'institution_owner')
-                      IconButton(
-                        tooltip: 'سحب العضوية',
-                        icon: const Icon(Icons.person_remove_alt_1),
-                        onPressed: () => _revokeMember(member),
-                      ),
-                  ],
-                ),
-              ),
-            ),
-            _section(
-              title: 'الأكاديميات التابعة',
-              future: _academies,
-              action: _canManageAcademies
-                  ? IconButton(
-                      tooltip: 'ربط أكاديمية',
-                      onPressed: _linkAcademy,
-                      icon: const Icon(Icons.add_link),
-                    )
-                  : null,
-              itemBuilder: (academy) {
-                final id = academy['academyId']?.toString() ?? '';
-                return ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: const Icon(Icons.school_outlined),
-                  title: Text(_name(academy['displayName'], id)),
-                  subtitle: Text('$id • ${academy['stage']} • ${academy['status']}'),
-                  trailing: _canManageAcademies
-                      ? IconButton(
-                          tooltip: 'فك ارتباط الأكاديمية',
-                          icon: const Icon(Icons.link_off),
-                          onPressed: () => _unlinkAcademy(academy),
-                        )
-                      : null,
-                );
-              },
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }

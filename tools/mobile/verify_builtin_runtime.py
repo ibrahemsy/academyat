@@ -61,6 +61,17 @@ REMOTE_MODULE = re.compile(
     re.IGNORECASE,
 )
 
+def should_scan_dynamic_code(label: str, suffix: str) -> bool:
+    """Apply language-specific syntax checks only to the relevant source files."""
+    if label.startswith("Dart "):
+        return suffix == ".dart"
+    if label.startswith("JavaScript") or label in {
+        "worker script loader",
+        "runtime WebAssembly compilation or instantiation",
+    }:
+        return suffix in {".html", ".js", ".mjs"}
+    return True
+
 # Import maps and script preloads can redirect executable code to a remote host.
 REMOTE_IMPORT_MAP = re.compile(
     r"""<script\b(?=[^>]*\btype\s*=\s*["']importmap["'])[^>]*>.*?["'](?:imports|scopes)["']\s*:\s*\{[^}]*["'][^"']+["']\s*:\s*["']\s*(?:https?:)?//""",
@@ -97,6 +108,8 @@ for path in APP.rglob("*"):
         continue
     relative = path.relative_to(ROOT)
     for label, pattern in DYNAMIC_CODE_PATTERNS.items():
+        if not should_scan_dynamic_code(label, path.suffix.lower()):
+            continue
         if pattern.search(source):
             FAILURES.append(f"{relative}: forbidden {label}")
     if path.suffix.lower() == ".html" and REMOTE_SCRIPT.search(source):
@@ -156,6 +169,16 @@ for label, sample in REMOTE_MODULE_SELF_TESTS.items():
             FAILURES.append("remote script preload detector self-test failed")
     elif not REMOTE_WORKER.search(sample):
         FAILURES.append(f"remote worker detector self-test failed: {label}")
+
+# Dart callback types use the Function type and are not JavaScript constructors.
+if should_scan_dynamic_code("JavaScript Function constructor", ".dart"):
+    FAILURES.append("JavaScript Function constructor detector must not scan Dart sources")
+if not should_scan_dynamic_code("JavaScript Function constructor", ".js"):
+    FAILURES.append("JavaScript Function constructor detector must scan JavaScript sources")
+if not should_scan_dynamic_code("Dart mirrors", ".dart"):
+    FAILURES.append("Dart mirrors detector must scan Dart sources")
+if should_scan_dynamic_code("Dart mirrors", ".js"):
+    FAILURES.append("Dart mirrors detector must not scan JavaScript sources")
 
 # Keep the remaining security detectors covered by focused regression tests.
 DETECTOR_SELF_TESTS = [

@@ -47,6 +47,28 @@ class CurriculumConversionTests(unittest.TestCase):
     def test_localized_text_is_preserved_for_both_languages(self):
         self.assertEqual(localized({"ar": "مرحبا", "en": "Hello"}), {"ar": "مرحبا", "en": "Hello"})
 
+    def test_import_catalog_merge_preserves_legacy_programming_courses(self):
+        from import_legacy_curriculum import merge_programming_catalog
+
+        existing = [
+            {"id": "legacy-design", "academyId": "programming", "status": "published"},
+            {"id": "python", "academyId": "programming", "status": "published"},
+            {"id": "language-course", "academyId": "languages"},
+        ]
+        imported = [
+            {"id": "python", "academyId": "programming", "status": "draft"},
+            {"id": "windows", "academyId": "programming", "status": "draft"},
+        ]
+
+        merged = merge_programming_catalog(existing, imported)
+        self.assertIn("legacy-design", [item["id"] for item in merged])
+        self.assertIn("language-course", [item["id"] for item in merged])
+        self.assertEqual(
+            next(item for item in merged if item["id"] == "python")["status"],
+            "published",
+        )
+        self.assertIn("windows", [item["id"] for item in merged])
+
     def test_short_answer_key_is_preserved_for_server_grading(self):
         assessment = convert_assessment({
             "id": "short-answer",

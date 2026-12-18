@@ -1,0 +1,644 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "flutter_l3",
+  "courseId": "flutter",
+  "title": {
+    "en": "متقدم",
+    "ar": "متقدم"
+  },
+  "description": {
+    "en": "متقدم",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "flutter_l3-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "flutter_ls3",
+          "title": {
+            "en": "Navigation",
+            "ar": "Navigation"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 20,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Navigation",
+                  "ar": "يسمح Navigator بالانتقال بين الشاشات وإدارة مكدس الصفحات. استخدم push لفتح شاشة جديدة وpop للعودة، ومرّر البيانات المطلوبة بوضوح. يمكن للشاشة الجديدة إعادة نتيجة إلى الشاشة السابقة، مثل اختيار عنصر أو تأكيد عملية. عند بناء تطبيق أكبر، نظّم المسارات بأسماء أو بحل توجيه declarative لتسهيل الروابط العميقة والتعامل مع الرجوع.\n\nلا تضع منطق العمل داخل callback التنقل؛ استدعِ خدمة أو controller ثم انتقل عند نجاح العملية. اختبر زر الرجوع على Android وiOS والويب لأن سلوك التنقل قد يختلف بحسب المنصة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "Navigator.push(\n  context,\n  MaterialPageRoute(builder: (_) => const DetailsPage()),\n);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_flutter_ls3"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l3_http",
+          "title": {
+            "en": "الاتصال بواجهات API",
+            "ar": "الاتصال بواجهات API"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الاتصال بواجهات API",
+                  "ar": "عند الاتصال بخدمة HTTP افصل طبقة الشبكة عن Widgets. أنشئ دوالاً تعيد نماذج بيانات واضحة، وتحقق من رمز الحالة قبل تحليل JSON. لا تفترض أن كل استجابة ناجحة أو أن الحقول المطلوبة موجودة دائماً؛ صمم رسائل خطأ وتحققاً من البيانات الواردة.\n\nلا تضع مفاتيح سرية داخل تطبيق الهاتف لأن ملفات التطبيق يمكن تحليلها. استخدم HTTPS، وحدد مهلة للطلبات، وتعامل مع انقطاع الشبكة وإلغاء الطلب عند مغادرة الشاشة إذا كانت المكتبة تدعم ذلك."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "final response = await http.get(Uri.parse(url));\nif (response.statusCode != 200) {\n  throw Exception('فشل الطلب: ${response.statusCode}');\n}\nfinal data = jsonDecode(response.body);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_flutter_l3_http"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l3_json",
+          "title": {
+            "en": "تحويل JSON إلى نماذج",
+            "ar": "تحويل JSON إلى نماذج"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تحويل JSON إلى نماذج",
+                  "ar": "تأتي بيانات API غالباً بصيغة JSON. استخدم jsonDecode لتحويل النص إلى Map أو List، ثم حوّل الحقول إلى نموذج Dart بدلاً من نشر مفاتيح النصوص في كل الشاشة. تساعد fromJson وtoJson على توحيد التحويل وتسهيل الاختبار.\n\nتحقق من الحقول الاختيارية والقيم null والأنواع الرقمية؛ فقد ترجع بعض الخدمات int في استجابة وdouble في أخرى. عند تغير مخطط API، حدّث النموذج والاختبارات معاً حتى لا تتسبب استجابة جديدة في تعطل الشاشة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "final map = jsonDecode(response.body) as Map<String, dynamic>;\nfinal user = User.fromJson(map);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_flutter_l3_json"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l3_storage",
+          "title": {
+            "en": "التخزين المحلي",
+            "ar": "التخزين المحلي"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "التخزين المحلي",
+                  "ar": "اختر التخزين بحسب طبيعة البيانات. SharedPreferences مناسب للإعدادات والقيم الصغيرة، أما البيانات العلائقية أو القابلة للاستعلام فتحتاج قاعدة محلية مثل SQLite أو Isar بحسب متطلبات المشروع. لا تعتبر التخزين المحلي مشفراً تلقائياً، ولا تحفظ أسراراً حساسة فيه دون تصميم حماية مناسب.\n\nصمم طبقة Repository تخفي تفاصيل التخزين عن الواجهة. اختبر سلوك الحفظ والقراءة والترحيل عند تحديث مخطط البيانات، ووثّق ما يحدث عند حذف التطبيق أو تغيير الجهاز حتى لا يتوقع المستخدم مزامنة غير موجودة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "await prefs.setBool('darkMode', true);\nfinal enabled = prefs.getBool('darkMode') ?? false;"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_flutter_l3_storage"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l3_errors",
+          "title": {
+            "en": "إدارة الأخطاء وحالات الواجهة",
+            "ar": "إدارة الأخطاء وحالات الواجهة"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "إدارة الأخطاء وحالات الواجهة",
+                  "ar": "قد تفشل عمليات الشبكة أو قراءة الملفات أو تحويل البيانات. لا تبتلع الاستثناءات بصمت؛ سجّل التفاصيل المناسبة للمطور دون كشف بيانات خاصة، واعرض للمستخدم رسالة مفهومة وإجراءً ممكناً مثل إعادة المحاولة. افصل أخطاء التحقق من أخطاء الاتصال ومن أخطاء غير متوقعة.\n\nصمم الواجهة بثلاث حالات على الأقل: loading وsuccess وerror، وأضف empty عندما لا توجد بيانات. هذا يمنع الشاشة البيضاء ويجعل سلوك التطبيق متوقعاً حتى في ظروف الاتصال الضعيف."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "try {\n  await repository.refresh();\n} on TimeoutException {\n  showMessage('انتهت مهلة الاتصال');\n} catch (error, stack) {\n  logError(error, stack);\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_flutter_l3_errors"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l3_testing",
+          "title": {
+            "en": "اختبار Widgets والخدمات",
+            "ar": "اختبار Widgets والخدمات"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "اختبار Widgets والخدمات",
+                  "ar": "تختبر اختبارات الوحدات الدوال والخدمات بمعزل عن الواجهة، بينما تختبر Widget tests طريقة تفاعل المستخدم مع الشاشة. استخدم بيانات تجريبية ثابتة واستبدل الخدمات الخارجية بمصادر وهمية حتى تكون الاختبارات سريعة ومتكررة.\n\nاختبر المسارات الناجحة والفاشلة والحدود، مثل قائمة فارغة أو إدخال غير صالح أو استجابة شبكة متأخرة. لا تكتفِ باختبار أن الزر يظهر؛ اختبر النتيجة التي تحدث بعد الضغط، وتحقق من عدم فقدان الحالة عند التنقل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "testWidgets('shows title', (tester) async {\n  await tester.pumpWidget(const MaterialApp(home: HomePage()));\n  expect(find.text('الرئيسية'), findsOneWidget);\n});"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_flutter_l3_testing"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_flutter_ls3",
+      "title": {
+        "en": "اختبار: Navigation",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "التنقل؟",
+            "ar": "التنقل؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Navigator",
+                "ar": "Navigator"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "Router فقط",
+                "ar": "Router فقط"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Navigator",
+            "ar": "Navigator"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "flutter_ls3"
+    },
+    {
+      "id": "quiz_flutter_l3_http",
+      "title": {
+        "en": "اختبار: الاتصال بواجهات API",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_flutter_l3_http",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الذي يجب فحصه قبل استخدام جسم استجابة API؟",
+            "ar": "ما الذي يجب فحصه قبل استخدام جسم استجابة API؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "رمز الحالة وبنية البيانات",
+                "ar": "رمز الحالة وبنية البيانات"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "لون AppBar",
+                "ar": "لون AppBar"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "عدد Widgets",
+                "ar": "عدد Widgets"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "رمز الحالة وبنية البيانات",
+            "ar": "الإجابة الصحيحة: رمز الحالة وبنية البيانات"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "flutter_l3_http"
+    },
+    {
+      "id": "quiz_flutter_l3_json",
+      "title": {
+        "en": "اختبار: تحويل JSON إلى نماذج",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_flutter_l3_json",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما وظيفة jsonDecode؟",
+            "ar": "ما وظيفة jsonDecode؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تحويل نص JSON إلى كائنات Dart",
+                "ar": "تحويل نص JSON إلى كائنات Dart"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تشفير كلمة المرور",
+                "ar": "تشفير كلمة المرور"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إرسال طلب HTTP",
+                "ar": "إرسال طلب HTTP"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تحويل نص JSON إلى كائنات Dart",
+            "ar": "الإجابة الصحيحة: تحويل نص JSON إلى كائنات Dart"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "flutter_l3_json"
+    },
+    {
+      "id": "quiz_flutter_l3_storage",
+      "title": {
+        "en": "اختبار: التخزين المحلي",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_flutter_l3_storage",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما نوع البيانات الأنسب عادةً لـ SharedPreferences؟",
+            "ar": "ما نوع البيانات الأنسب عادةً لـ SharedPreferences؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "إعدادات وقيم بسيطة",
+                "ar": "إعدادات وقيم بسيطة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "ملفات فيديو ضخمة",
+                "ar": "ملفات فيديو ضخمة"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "جداول مترابطة معقدة",
+                "ar": "جداول مترابطة معقدة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "إعدادات وقيم بسيطة",
+            "ar": "الإجابة الصحيحة: إعدادات وقيم بسيطة"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "flutter_l3_storage"
+    },
+    {
+      "id": "quiz_flutter_l3_errors",
+      "title": {
+        "en": "اختبار: إدارة الأخطاء وحالات الواجهة",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_flutter_l3_errors",
+          "type": "single_choice",
+          "prompt": {
+            "en": "لماذا لا ينبغي ابتلاع الاستثناء بصمت؟",
+            "ar": "لماذا لا ينبغي ابتلاع الاستثناء بصمت؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "حتى يمكن تشخيص المشكلة وإبلاغ المستخدم",
+                "ar": "حتى يمكن تشخيص المشكلة وإبلاغ المستخدم"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "لزيادة حجم التطبيق",
+                "ar": "لزيادة حجم التطبيق"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "لمنع إعادة البناء",
+                "ar": "لمنع إعادة البناء"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "حتى يمكن تشخيص المشكلة وإبلاغ المستخدم",
+            "ar": "الإجابة الصحيحة: حتى يمكن تشخيص المشكلة وإبلاغ المستخدم"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "flutter_l3_errors"
+    },
+    {
+      "id": "quiz_flutter_l3_testing",
+      "title": {
+        "en": "اختبار: اختبار Widgets والخدمات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_flutter_l3_testing",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي اختبار يفحص تفاعل واجهة Flutter؟",
+            "ar": "أي اختبار يفحص تفاعل واجهة Flutter؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Widget test",
+                "ar": "Widget test"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "اختبار DNS",
+                "ar": "اختبار DNS"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "اختبار ضغط القرص",
+                "ar": "اختبار ضغط القرص"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Widget test",
+            "ar": "الإجابة الصحيحة: Widget test"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "flutter_l3_testing"
+    },
+    {
+      "id": "flutter_q3",
+      "title": {
+        "en": "q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 65,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "التنقل؟",
+            "ar": "التنقل؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Navigator",
+                "ar": "Navigator"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "Router فقط",
+                "ar": "Router فقط"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Navigator",
+            "ar": "Navigator"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "flutter_l3"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/flutter.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

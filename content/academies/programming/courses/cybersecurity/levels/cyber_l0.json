@@ -1,0 +1,644 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "cyber_l0",
+  "courseId": "cybersecurity",
+  "title": {
+    "en": "أساسيات",
+    "ar": "أساسيات"
+  },
+  "description": {
+    "en": "أساسيات",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "cyber_l0-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "cyber_ls0",
+          "title": {
+            "en": "مفاهيم الأمن السيبراني",
+            "ar": "مفاهيم الأمن السيبراني"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 18,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "مفاهيم الأمن السيبراني",
+                  "ar": "يرتكز أمن المعلومات على السرية والسلامة والتوافر. السرية تعني وصول المصرح لهم فقط، والسلامة تعني عدم تغيير البيانات دون إذن، والتوافر يعني إمكانية الوصول إلى الأنظمة عند الحاجة. تساعد هذه المبادئ على تحديد المخاطر والضوابط المناسبة.\n\nابدأ بحصر الأصول مثل الحسابات والأجهزة والملفات والخدمات، ثم حدد التهديدات ونقاط الضعف والأثر المحتمل. لا يوجد نظام خالٍ من المخاطر؛ الهدف هو تقليل الاحتمال والأثر والاستعداد للاستجابة والتعافي."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# confidentiality / integrity / availability"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cyber_ls0"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cyber_l0_assets",
+          "title": {
+            "en": "حصر الأصول",
+            "ar": "حصر الأصول"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "حصر الأصول",
+                  "ar": "يبدأ الأمن بمعرفة ما يجب حمايته. أنشئ سجلاً للأجهزة والخوادم والحسابات والتطبيقات والبيانات وملاكها وأهميتها. لا يمكن تحديد مستوى الحماية أو أولوية التحديث إذا كانت الأصول مجهولة أو لا يوجد مسؤول عنها.\n\nحدّث السجل عند إضافة خدمة أو نقل جهاز أو إيقاف نظام. صنف البيانات بحسب حساسيتها، وحدد مواقع تخزينها ومن يستطيع الوصول إليها. اجعل الحصر جزءاً من إدارة التغيير لا مهمة تنفذ مرة واحدة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# maintain an inventory of devices, services and data"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cyber_l0_assets"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cyber_l0_risk",
+          "title": {
+            "en": "تقييم المخاطر",
+            "ar": "تقييم المخاطر"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تقييم المخاطر",
+                  "ar": "يقيس تقييم المخاطر احتمال وقوع تهديد وأثره على الأصول. حدد التهديد ونقطة الضعف والضوابط الموجودة ثم قدر الاحتمال والأثر لتحديد الأولويات. لا تعني كل ثغرة أن الخطر متساوٍ؛ فقد تكون ثغرة منخفضة التأثير في نظام معزول أقل أولوية من خطأ صلاحيات في خدمة عامة.\n\nوثق الافتراضات والمالك وخطة المعالجة والموعد. راجع التقييم عند تغير النظام أو ظهور تهديد جديد، ولا تستخدم درجة رقمية وحدها دون سياق الأعمال."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# likelihood x impact -> risk priority"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cyber_l0_risk"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cyber_l0_updates",
+          "title": {
+            "en": "التحديثات الأمنية",
+            "ar": "التحديثات الأمنية"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "التحديثات الأمنية",
+                  "ar": "تسد التحديثات الأمنية ثغرات معروفة في أنظمة التشغيل والتطبيقات والمكتبات. ضع آلية لمتابعة نشرات الموردين وتصنيف التحديثات حسب الخطورة، ثم اختبر التوافق قبل النشر الواسع. تأخير التحديثات دون مبرر يترك الأنظمة معرضة لاستغلال معروف.\n\nاحتفظ بجرد الإصدارات وخطة للرجوع عند فشل التحديث. لا توقف التحديثات التلقائية على أجهزة المستخدمين دون بديل لإدارتها ومراقبتها."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# inventory versions and apply security patches"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cyber_l0_updates"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cyber_l0_phishing",
+          "title": {
+            "en": "التعرف على التصيد",
+            "ar": "التعرف على التصيد"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "التعرف على التصيد",
+                  "ar": "تحاول رسائل التصيد خداع المستخدم لفتح رابط أو ملف أو مشاركة بيانات اعتماد. افحص عنوان المرسل والنطاق والروابط وطلبات الاستعجال أو السرية غير المعتادة. لا تدخل كلمة المرور من رابط وصل برسالة غير متوقعة؛ افتح الموقع من عنوان معروف أو تطبيق موثوق.\n\nأبلغ فريق الأمن عن الرسائل المشبوهة دون إعادة توجيه مرفقاتها إلى الآخرين. استخدم مرشحات البريد ومصادقة النطاقات وتدريباً دورياً، مع تجنب لوم المستخدم الذي يبلغ عن محاولة تصيد."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# verify sender and destination before signing in"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cyber_l0_phishing"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cyber_l0_backups",
+          "title": {
+            "en": "النسخ الاحتياطية",
+            "ar": "النسخ الاحتياطية"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "النسخ الاحتياطية",
+                  "ar": "تساعد النسخ الاحتياطية على استعادة البيانات بعد الحذف أو الفشل أو هجوم الفدية. استخدم نسخاً متعددة مع فصل نسخة عن بيئة التشغيل، واحمِ النسخ بالتشفير والصلاحيات، وحدد مدة الاحتفاظ. وجود ملف backup لا يكفي إذا لم تختبر إمكانية استعادته.\n\nنفذ اختبارات استعادة دورية، وحدد RPO وRTO بما يتناسب مع أهمية الخدمة. امنع حسابات التشغيل اليومية من حذف جميع النسخ الاحتياطية، وراقب نجاح مهام النسخ وفشلها."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# test restore procedures regularly"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_cyber_l0_backups"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_cyber_ls0",
+      "title": {
+        "en": "اختبار: مفاهيم الأمن",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "مثلث الأمن؟",
+            "ar": "مثلث الأمن؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "CIA",
+                "ar": "CIA"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "ABC",
+                "ar": "ABC"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "CIA",
+            "ar": "CIA"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cyber_ls0"
+    },
+    {
+      "id": "quiz_cyber_l0_assets",
+      "title": {
+        "en": "اختبار: حصر الأصول",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cyber_l0_assets",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الخطوة الأولى لتحديد نطاق الحماية؟",
+            "ar": "ما الخطوة الأولى لتحديد نطاق الحماية؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "حصر الأصول",
+                "ar": "حصر الأصول"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "شراء أداة مراقبة مباشرة",
+                "ar": "شراء أداة مراقبة مباشرة"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تغيير كل كلمات المرور عشوائياً",
+                "ar": "تغيير كل كلمات المرور عشوائياً"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "حصر الأصول",
+            "ar": "الإجابة الصحيحة: حصر الأصول"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cyber_l0_assets"
+    },
+    {
+      "id": "quiz_cyber_l0_risk",
+      "title": {
+        "en": "اختبار: تقييم المخاطر",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cyber_l0_risk",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما العاملان الأساسيان في تقدير مستوى الخطر؟",
+            "ar": "ما العاملان الأساسيان في تقدير مستوى الخطر؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "الاحتمال والأثر",
+                "ar": "الاحتمال والأثر"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "حجم الشاشة وسرعة المعالج",
+                "ar": "حجم الشاشة وسرعة المعالج"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "عدد المستخدمين فقط",
+                "ar": "عدد المستخدمين فقط"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الاحتمال والأثر",
+            "ar": "الإجابة الصحيحة: الاحتمال والأثر"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cyber_l0_risk"
+    },
+    {
+      "id": "quiz_cyber_l0_updates",
+      "title": {
+        "en": "اختبار: التحديثات الأمنية",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cyber_l0_updates",
+          "type": "single_choice",
+          "prompt": {
+            "en": "لماذا يجب تحديث الاعتماديات والأنظمة؟",
+            "ar": "لماذا يجب تحديث الاعتماديات والأنظمة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "إصلاح ثغرات وتحسين الاستقرار",
+                "ar": "إصلاح ثغرات وتحسين الاستقرار"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "زيادة عدد الملفات",
+                "ar": "زيادة عدد الملفات"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إخفاء السجلات",
+                "ar": "إخفاء السجلات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "إصلاح ثغرات وتحسين الاستقرار",
+            "ar": "الإجابة الصحيحة: إصلاح ثغرات وتحسين الاستقرار"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cyber_l0_updates"
+    },
+    {
+      "id": "quiz_cyber_l0_phishing",
+      "title": {
+        "en": "اختبار: التعرف على التصيد",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cyber_l0_phishing",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما التصرف الأكثر أماناً مع رابط تسجيل دخول غير متوقع؟",
+            "ar": "ما التصرف الأكثر أماناً مع رابط تسجيل دخول غير متوقع؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "فتح الموقع من عنوان معروف والتحقق من الرسالة",
+                "ar": "فتح الموقع من عنوان معروف والتحقق من الرسالة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "إدخال كلمة المرور فوراً",
+                "ar": "إدخال كلمة المرور فوراً"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إعادة إرسال الرابط للزملاء",
+                "ar": "إعادة إرسال الرابط للزملاء"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "فتح الموقع من عنوان معروف والتحقق من الرسالة",
+            "ar": "الإجابة الصحيحة: فتح الموقع من عنوان معروف والتحقق من الرسالة"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cyber_l0_phishing"
+    },
+    {
+      "id": "quiz_cyber_l0_backups",
+      "title": {
+        "en": "اختبار: النسخ الاحتياطية",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_cyber_l0_backups",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الذي يثبت أن النسخ الاحتياطي صالح؟",
+            "ar": "ما الذي يثبت أن النسخ الاحتياطي صالح؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "اختبار الاستعادة فعلياً",
+                "ar": "اختبار الاستعادة فعلياً"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "ظهور ملف النسخة فقط",
+                "ar": "ظهور ملف النسخة فقط"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "زيادة مساحة القرص",
+                "ar": "زيادة مساحة القرص"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "اختبار الاستعادة فعلياً",
+            "ar": "الإجابة الصحيحة: اختبار الاستعادة فعلياً"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "cyber_l0_backups"
+    },
+    {
+      "id": "cyber_q1",
+      "title": {
+        "en": "q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 60,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "مثلث الأمن؟",
+            "ar": "مثلث الأمن؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "CIA",
+                "ar": "CIA"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "ABC",
+                "ar": "ABC"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "CIA",
+            "ar": "CIA"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "cyber_l0"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/cybersecurity.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

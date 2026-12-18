@@ -6,13 +6,22 @@ import '../core/api_config.dart';
 const _tokenStorage = FlutterSecureStorage();
 
 class AuthService {
-  AuthService({this.baseUrl, FlutterSecureStorage? storage})
-      : _storage = storage ?? _tokenStorage;
+  AuthService({this.baseUrl, FlutterSecureStorage? storage, http.Client? client})
+      : _storage = storage ?? _tokenStorage,
+        _client = client;
 
   final String? baseUrl;
   final FlutterSecureStorage _storage;
+  final http.Client? _client;
+
+  Future<http.Response> _post(Uri uri, {Map<String, String>? headers, Object? body}) =>
+      _client?.post(uri, headers: headers, body: body) ?? http.post(uri, headers: headers, body: body);
+
+  Future<http.Response> _get(Uri uri, {Map<String, String>? headers}) =>
+      _client?.get(uri, headers: headers) ?? http.get(uri, headers: headers);
   Future<bool>? _refreshInFlight;
   bool _isLoggingOut = false;
+  int _logoutGeneration = 0;
 
   String get _base => baseUrl ?? apiBaseUrl;
 
@@ -85,8 +94,7 @@ class AuthService {
     final refresh = await readRefreshToken();
     if (refresh == null || refresh.isEmpty) return false;
     try {
-      final response = await http
-          .post(
+      final response = await _post(
             Uri.parse('$_base/api/v1/auth/refresh'),
             headers: {'Content-Type': 'application/json'},
             body: jsonEncode({'refreshToken': refresh}),
@@ -134,14 +142,19 @@ class AuthService {
   }
 
   Future<String?> ensureAccessToken() async {
+    if (_isLoggingOut) return null;
+    final logoutGeneration = _logoutGeneration;
     final current = await readToken();
+    if (logoutGeneration != _logoutGeneration || _isLoggingOut) return null;
     if (current != null && current.isNotEmpty && _isAccessTokenUsable(current)) {
       return current;
     }
 
     final ok = await refreshAccessToken();
+    if (logoutGeneration != _logoutGeneration || _isLoggingOut) return null;
     if (ok) {
       final refreshed = await readToken();
+      if (logoutGeneration != _logoutGeneration || _isLoggingOut) return null;
       if (refreshed != null && refreshed.isNotEmpty &&
           _isAccessTokenUsable(refreshed)) {
         return refreshed;
@@ -160,8 +173,7 @@ class AuthService {
     required String email,
     required String password,
   }) async {
-    final response = await http
-        .post(
+    final response = await _post(
           Uri.parse('$_base/api/v1/auth/login'),
           headers: {'Content-Type': 'application/json'},
           body: jsonEncode({'email': email.trim(), 'password': password}),
@@ -179,7 +191,8 @@ class AuthService {
           : switch (code) {
         'invalid_credentials' => 'البريد أو كلمة المرور غير صحيحة.',
         'account_disabled' => 'تم تعطيل هذا الحساب.',
-        'email_not_verified' => 'يجب تفعيل البريد الإلكتروني أولاً.',
+        'email_not_verified' || 'email_verification_required' =>
+          'يجب تأكيد البريد الإلكتروني أولاً. يمكنك طلب رابط تأكيد جديد.',
         _ => (body is Map ? (body['message'] ?? body['title'] ?? body['detail']) : null)
                 ?.toString() ??
             'تعذر تسجيل الدخول (HTTP ${response.statusCode})',
@@ -213,8 +226,7 @@ class AuthService {
     }
     payload['academyId'] = normalizedAcademyId;
 
-    final response = await http
-        .post(
+    final response = await _post(
           Uri.parse('$_base/api/v1/auth/register'),
           headers: {'Content-Type': 'application/json'},
           body: jsonEncode(payload),
@@ -225,7 +237,8 @@ class AuthService {
         ? <String, dynamic>{}
         : jsonDecode(utf8.decode(response.bodyBytes));
 
-    if (response.statusCode != 200 && response.statusCode != 201) {
+    if (response.statusCode != 200 && response.statusCode != 201 &&
+        response.statusCode != 202) {
       final code = body is Map ? body['code']?.toString() : null;
       final message = switch (code) {
         'email_already_registered' => 'هذا البريد مسجل مسبقاً.',
@@ -247,10 +260,59 @@ class AuthService {
     }
 
     if (body is Map) {
+      if (response.statusCode == 202 || body['emailVerificationRequired'] == true) {
+        await clearToken();
+        return Map<String, dynamic>.from(body);
+      }
       await _persistAuthBody(body);
       return Map<String, dynamic>.from(body);
     }
     return {};
+  }
+
+  Future<Map<String, dynamic>> requestEmailVerification({
+    required String email,
+  }) async {
+    final response = await _post(
+          Uri.parse('$_base/api/v1/auth/email-verification/request'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({'email': email.trim()}),
+        )
+        .timeout(const Duration(seconds: 15));
+    final body = response.body.isEmpty
+        ? <String, dynamic>{}
+        : jsonDecode(utf8.decode(response.bodyBytes));
+    if (response.statusCode != 202) {
+      final code = body is Map ? body['code']?.toString() : null;
+      final message = code == 'email_verification_delivery_unavailable'
+          ? 'خدمة إرسال رسائل التأكيد غير مهيأة حالياً.'
+          : (body is Map ? (body['message'] ?? body['title'] ?? body['detail']) : null)
+                  ?.toString() ??
+              'تعذر طلب رابط تأكيد البريد (HTTP ${response.statusCode}).';
+      throw Exception(message);
+    }
+    return body is Map ? Map<String, dynamic>.from(body) : {};
+  }
+
+  Future<Map<String, dynamic>> confirmEmailVerification({
+    required String token,
+  }) async {
+    final response = await _post(
+          Uri.parse('$_base/api/v1/auth/email-verification/confirm'),
+          headers: {'Content-Type': 'application/json'},
+          body: jsonEncode({'token': token}),
+        )
+        .timeout(const Duration(seconds: 15));
+    final body = response.body.isEmpty
+        ? <String, dynamic>{}
+        : jsonDecode(utf8.decode(response.bodyBytes));
+    if (response.statusCode != 200) {
+      final message = (body is Map ? (body['message'] ?? body['title'] ?? body['detail']) : null)
+              ?.toString() ??
+          'رابط تأكيد البريد غير صالح أو منتهي الصلاحية.';
+      throw Exception(message);
+    }
+    return body is Map ? Map<String, dynamic>.from(body) : {};
   }
 
   /// Loads the authenticated account profile and active role memberships.
@@ -258,7 +320,7 @@ class AuthService {
   Future<Map<String, dynamic>?> fetchCurrentUser() async {
     final token = await ensureAccessToken();
     if (token == null || token.isEmpty) return null;
-    final response = await http.get(
+    final response = await _get(
       Uri.parse('$_base/api/v1/auth/me'),
       headers: {'Authorization': 'Bearer $token'},
     ).timeout(const Duration(seconds: 15));
@@ -278,7 +340,7 @@ class AuthService {
   Future<bool> hasCreatorWorkspace() async {
     final token = await ensureAccessToken();
     if (token == null || token.isEmpty) return false;
-    final response = await http.get(
+    final response = await _get(
       Uri.parse('$_base/api/v1/creator/workspace'),
       headers: {'Authorization': 'Bearer $token'},
     ).timeout(const Duration(seconds: 15));
@@ -293,7 +355,54 @@ class AuthService {
     return true;
   }
 
+  Future<void> requestPasswordReset({required String email}) async {
+    final response = await _post(
+      Uri.parse('$_base/api/v1/auth/password-reset/request'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'email': email.trim()}),
+    ).timeout(const Duration(seconds: 20));
+
+    if (response.statusCode == 202) return;
+    final body = response.body.isEmpty
+        ? <String, dynamic>{}
+        : jsonDecode(utf8.decode(response.bodyBytes));
+    final code = body is Map ? body['code']?.toString() : null;
+    if (response.statusCode == 503 && code == 'password_reset_delivery_unavailable') {
+      throw Exception('خدمة إرسال رسائل الاستعادة غير مهيأة حالياً. يرجى التواصل مع إدارة المنصة.');
+    }
+    throw Exception('تعذر طلب استعادة كلمة المرور (HTTP ${response.statusCode}).');
+  }
+
+  Future<void> confirmPasswordReset({
+    required String token,
+    required String newPassword,
+  }) async {
+    final response = await _post(
+      Uri.parse('$_base/api/v1/auth/password-reset/confirm'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'token': token.trim(), 'newPassword': newPassword}),
+    ).timeout(const Duration(seconds: 20));
+
+    if (response.statusCode == 200) {
+      // A successful reset revokes refresh sessions server-side; clear this device too.
+      await clearToken();
+      return;
+    }
+    final body = response.body.isEmpty
+        ? <String, dynamic>{}
+        : jsonDecode(utf8.decode(response.bodyBytes));
+    final code = body is Map ? body['code']?.toString() : null;
+    if (code == 'password_policy') {
+      throw Exception('كلمة المرور الجديدة يجب أن تتكون من 12 محرفاً على الأقل.');
+    }
+    if (code == 'invalid_or_expired_reset_token') {
+      throw Exception('رابط الاستعادة غير صالح أو انتهت صلاحيته أو سبق استخدامه.');
+    }
+    throw Exception('تعذر تغيير كلمة المرور (HTTP ${response.statusCode}).');
+  }
+
   Future<void> logout() async {
+    _logoutGeneration++;
     _isLoggingOut = true;
     try {
       // A refresh already in flight may rotate the credential. Wait for it,
@@ -310,8 +419,7 @@ class AuthService {
       final refresh = await readRefreshToken();
       if (refresh != null && refresh.isNotEmpty) {
         try {
-          await http
-              .post(
+          await _post(
                 Uri.parse('$_base/api/v1/auth/logout'),
                 headers: {'Content-Type': 'application/json'},
                 body: jsonEncode({'refreshToken': refresh}),

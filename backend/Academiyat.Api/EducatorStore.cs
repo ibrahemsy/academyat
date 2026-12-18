@@ -102,13 +102,27 @@ public sealed class EducatorStore : IAsyncDisposable
         if (string.IsNullOrWhiteSpace(displayName) || displayName.Length > 200)
             return (null, "invalid_display_name");
         if (biography.Length > 4000) return (null, "biography_too_long");
-        if (countryCode is not null && (countryCode.Length != 2 || !countryCode.All(char.IsLetter)))
+        if (!EducatorProfileInputPolicy.IsValidCountryCode(countryCode))
             return (null, "invalid_country_code");
+        if (timeZone?.Length > 100) return (null, "invalid_time_zone");
+        if (!EducatorProfileInputPolicy.IsValidSelectionList(languages, 20, 16))
+            return (null, "invalid_languages");
+        if (!EducatorProfileInputPolicy.IsValidSelectionList(teachingModes, 10, 32))
+            return (null, "invalid_teaching_modes");
+        if (!EducatorProfileInputPolicy.IsValidSelectionList(categoryCodes, 25, 64))
+            return (null, "invalid_categories");
         if (experienceYears is < 0 or > 80) return (null, "invalid_experience_years");
 
-        var safeLanguages = languages.Where(l => !string.IsNullOrWhiteSpace(l)).Select(l => l.Trim().ToLowerInvariant()).Distinct().Take(20).ToArray();
-        var safeModes = teachingModes.Where(m => !string.IsNullOrWhiteSpace(m)).Select(m => m.Trim().ToLowerInvariant()).Distinct().Take(10).ToArray();
-        var safeCategories = categoryCodes.Where(c => !string.IsNullOrWhiteSpace(c)).Select(c => c.Trim()).Distinct().ToArray();
+        var normalizedCountryCode = string.IsNullOrWhiteSpace(countryCode)
+            ? null
+            : countryCode.Trim().ToUpperInvariant();
+        var normalizedTimeZone = string.IsNullOrWhiteSpace(timeZone) ? null : timeZone.Trim();
+        var safeLanguages = languages.Where(l => !string.IsNullOrWhiteSpace(l))
+            .Select(l => l.Trim().ToLowerInvariant()).Distinct(StringComparer.Ordinal).ToArray();
+        var safeModes = teachingModes.Where(m => !string.IsNullOrWhiteSpace(m))
+            .Select(m => m.Trim().ToLowerInvariant()).Distinct(StringComparer.Ordinal).ToArray();
+        var safeCategories = categoryCodes.Where(c => !string.IsNullOrWhiteSpace(c))
+            .Select(c => c.Trim().ToLowerInvariant()).Distinct(StringComparer.Ordinal).ToArray();
 
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
@@ -166,8 +180,8 @@ public sealed class EducatorStore : IAsyncDisposable
                 upsert.Parameters.AddWithValue("user_id", userId);
                 upsert.Parameters.AddWithValue("display_name", displayName.Trim());
                 upsert.Parameters.AddWithValue("biography", biography ?? "");
-                upsert.Parameters.AddWithValue("country_code", (object?)countryCode?.ToUpperInvariant() ?? DBNull.Value);
-                upsert.Parameters.AddWithValue("time_zone", (object?)timeZone ?? DBNull.Value);
+                upsert.Parameters.AddWithValue("country_code", (object?)normalizedCountryCode ?? DBNull.Value);
+                upsert.Parameters.AddWithValue("time_zone", (object?)normalizedTimeZone ?? DBNull.Value);
                 upsert.Parameters.AddWithValue("languages", safeLanguages);
                 upsert.Parameters.AddWithValue("teaching_modes", safeModes);
                 upsert.Parameters.AddWithValue("experience_years", (object?)experienceYears ?? DBNull.Value);
@@ -207,8 +221,8 @@ public sealed class EducatorStore : IAsyncDisposable
                     userId,
                     displayName.Trim(),
                     biography ?? "",
-                    countryCode?.ToUpperInvariant(),
-                    timeZone,
+                    normalizedCountryCode,
+                    normalizedTimeZone,
                     safeLanguages,
                     safeModes,
                     experienceYears,
@@ -351,7 +365,7 @@ public sealed class EducatorStore : IAsyncDisposable
         return "profile_not_awaiting_review";
     }
 
-    public async Task<(string? Error)> SubmitForReviewAsync(Guid userId, CancellationToken cancellationToken)
+    public async Task<string?> SubmitForReviewAsync(Guid userId, CancellationToken cancellationToken)
     {
         if (_dataSource is null) return "database_unavailable";
 
@@ -450,6 +464,8 @@ public sealed class EducatorStore : IAsyncDisposable
             return (null, "invalid_title");
         if (string.IsNullOrWhiteSpace(issuingOrganization) || issuingOrganization.Length > 300)
             return (null, "invalid_issuing_organization");
+        if (!EducatorProfileInputPolicy.IsValidCountryCode(issuingCountry))
+            return (null, "invalid_issuing_country");
         if (expiresOn.HasValue && issuedOn.HasValue && expiresOn < issuedOn)
             return (null, "invalid_date_range");
         if (!string.IsNullOrWhiteSpace(evidenceStorageKey))
@@ -510,7 +526,7 @@ public sealed class EducatorStore : IAsyncDisposable
         command.Parameters.AddWithValue("credential_type", credentialType);
         command.Parameters.AddWithValue("title", title.Trim());
         command.Parameters.AddWithValue("issuing_organization", issuingOrganization.Trim());
-        command.Parameters.AddWithValue("issuing_country", (object?)issuingCountry?.ToUpperInvariant() ?? DBNull.Value);
+        command.Parameters.AddWithValue("issuing_country", (object?)issuingCountry?.Trim().ToUpperInvariant() ?? DBNull.Value);
         command.Parameters.AddWithValue("issued_on", (object?)issuedOn ?? DBNull.Value);
         command.Parameters.AddWithValue("expires_on", (object?)expiresOn ?? DBNull.Value);
         command.Parameters.AddWithValue("evidence", (object?)evidenceStorageKey ?? DBNull.Value);
@@ -609,14 +625,26 @@ public sealed class EducatorStore : IAsyncDisposable
                 INSERT INTO educator_affiliations (
                     id, user_id, academy_id, role, status, created_at)
                 VALUES (@id, @user_id, @academy_id, @role, 'pending', now())
+                ON CONFLICT (user_id, academy_id, role) DO UPDATE
+                SET status = 'pending',
+                    approved_by = NULL,
+                    approved_at = NULL,
+                    starts_at = NULL,
+                    ends_at = NULL,
+                    created_at = now()
+                WHERE educator_affiliations.status = ANY(@resubmittable_statuses)
                 RETURNING created_at;
                 """, connection);
             command.Parameters.AddWithValue("id", id);
             command.Parameters.AddWithValue("user_id", userId);
             command.Parameters.AddWithValue("academy_id", academyId);
             command.Parameters.AddWithValue("role", role);
+            command.Parameters.AddWithValue(
+                "resubmittable_statuses", EducatorAffiliationResubmissionPolicy.ResubmittableStatuses);
 
-            var created = (DateTime)(await command.ExecuteScalarAsync(cancellationToken) ?? DateTime.UtcNow);
+            var createdValue = await command.ExecuteScalarAsync(cancellationToken);
+            if (createdValue is not DateTime created)
+                return (null, "affiliation_already_exists");
             return (new EducatorAffiliationRecord(
                 id, userId, academyId, role, "pending",
                 null, null, null, null,

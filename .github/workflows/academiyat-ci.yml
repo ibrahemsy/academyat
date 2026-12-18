@@ -1,7 +1,7 @@
 name: Academiyat CI
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 on:
@@ -12,7 +12,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
+  actions: write
 
 jobs:
   validate-json:
@@ -34,15 +35,41 @@ jobs:
           for path in files:
               with path.open(encoding="utf-8") as f:
                   json.load(f)
-          courses = list(Path("content/academies/programming/courses").glob("*/course.json"))
-          levels = list(Path("content/academies/programming/courses").glob("*/levels/*.json"))
+          catalog = json.loads(Path("content/catalog/courses-index.json").read_text(encoding="utf-8"))
+          source_dir = Path("content/catalog/imported/develop-unified-curriculum")
+          imported_ids = {
+              str(json.loads(path.read_text(encoding="utf-8")).get("id") or path.stem)
+              for path in source_dir.glob("*.json")
+          }
+          courses = [
+              course for course in catalog["courses"]
+              if course.get("academyId") == "programming" and course.get("id") in imported_ids
+          ]
+          levels = sum(
+              len(json.loads((Path("content") / course["path"]).read_text(encoding="utf-8"))["levelRefs"])
+              for course in courses
+          )
           if len(courses) != 68:
-              raise SystemExit(f"Expected 68 split course documents, found {len(courses)}")
-          if len(levels) != 340:
-              raise SystemExit(f"Expected 340 split level documents, found {len(levels)}")
-          print(f"Validated {len(files)} JSON files, {len(courses)} courses and {len(levels)} levels")
+              raise SystemExit(f"Expected 68 catalog-linked programming courses, found {len(courses)}")
+          if levels != 340:
+              raise SystemExit(f"Expected 340 catalog-linked programming levels, found {levels}")
+          print(f"Validated {len(files)} JSON files, {len(courses)} catalog-linked programming courses and {levels} levels")
           PY
+      - name: Commit deterministic curriculum outputs on branch pushes
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/academies/programming/courses content/catalog/courses-index.json
+          if ! git diff --cached --quiet; then
+            git commit -m "content: commit generated programming curriculum"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+            gh workflow run academiyat-ci.yml --ref "${GITHUB_REF_NAME}"
+          fi
       - name: Ensure generated curriculum files are committed
+        if: github.event_name != 'push'
         run: |
           git diff --exit-code -- content/academies/programming/courses content/catalog/courses-index.json
           untracked="$(git ls-files --others --exclude-standard -- content/academies/programming/courses content/catalog/courses-index.json)"

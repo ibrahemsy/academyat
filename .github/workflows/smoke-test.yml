@@ -1,0 +1,26 @@
+name: Runner Smoke Test
+# Triggered on workflow-file changes to isolate runner allocation from project build jobs.
+
+on:
+  push:
+    branches:
+      - test/flutter-institution-role-access-matrix
+    paths:
+      - ".github/workflows/smoke-test.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  runner-smoke-test:
+    name: Verify GitHub-hosted runner allocation
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Confirm runner started
+        run: |
+          echo "RUNNER_SMOKE_TEST_OK"
+          echo "Runner: $RUNNER_NAME"
+          echo "OS: $RUNNER_OS"
+          uname -a

@@ -88,4 +88,22 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('رابط الاجتماع غير صالح أو غير آمن.'), findsOneWidget);
   });
+
+  testWidgets('rejects meeting URLs containing embedded credentials', (tester) async {
+    await tester.pumpWidget(buildPage(
+      loader: () async => [
+        {
+          'title': 'جلسة ببيانات اعتماد',
+          'meetingUrl': 'https://student:secret@example.com/meeting',
+        },
+      ],
+      opener: (_) async => fail('A credential-bearing URL must never be opened.'),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('انضمام'));
+    await tester.pumpAndSettle();
+    expect(find.text('رابط الاجتماع غير صالح أو غير آمن.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }

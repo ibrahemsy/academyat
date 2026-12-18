@@ -68,6 +68,12 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     return t;
   }
 
+  Future<void> _clearExpiredSession(http.Response response) async {
+    if (response.statusCode != 401) return;
+    await _auth.clearToken();
+    throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+  }
+
   Future<void> _createAcademy() async {
     if (_busy || !mounted) return;
     if (_academyId.text.trim().isEmpty || _academyAr.text.trim().isEmpty || _academyEn.text.trim().isEmpty) {
@@ -77,6 +83,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     setState(() { _busy = true; _message = null; });
     try {
       final token = await _token();
+      if (!mounted) return;
       final response = await http.post(
         Uri.parse('$apiBaseUrl/api/v1/admin/academies'),
         headers: {
@@ -90,6 +97,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
           'registrationMode': _registrationMode,
         }),
       ).timeout(const Duration(seconds: 20));
+      await _clearExpiredSession(response);
       if (response.statusCode != 200 && response.statusCode != 201) {
         final body = response.body.isEmpty ? {} : jsonDecode(utf8.decode(response.bodyBytes));
         throw Exception((body is Map ? body['code'] ?? body['title'] : null) ??
@@ -128,6 +136,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     setState(() { _busy = true; _message = null; });
     try {
       final token = await _token();
+      if (!mounted) return;
       final response = await http.post(
         Uri.parse('$apiBaseUrl/api/v1/admin/institutions'),
         headers: {
@@ -147,6 +156,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
           'ownerEmail': _institutionOwnerEmail.text.trim(),
         }),
       ).timeout(const Duration(seconds: 20));
+      await _clearExpiredSession(response);
       if (response.statusCode != 201) {
         final body = response.body.isEmpty ? {} : jsonDecode(utf8.decode(response.bodyBytes));
         throw Exception((body is Map ? body['code'] ?? body['title'] : null) ??
@@ -187,6 +197,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     setState(() { _busy = true; _message = null; });
     try {
       final token = await _token();
+      if (!mounted) return;
       final academyId = _courseAcademy.text.trim();
       final amount = int.tryParse(_priceMinor.text.trim()) ?? 0;
       final pricing = _isFree
@@ -212,6 +223,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
           'levelRefs': <Map<String, dynamic>>[],
         }),
       ).timeout(const Duration(seconds: 20));
+      await _clearExpiredSession(response);
       if (response.statusCode != 200 && response.statusCode != 201) {
         final body = response.body.isEmpty ? {} : jsonDecode(utf8.decode(response.bodyBytes));
         throw Exception((body is Map ? body['code'] ?? body['title'] : null) ??

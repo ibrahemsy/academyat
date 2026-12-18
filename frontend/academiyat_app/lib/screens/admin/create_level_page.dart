@@ -63,6 +63,7 @@ class _CreateLevelPageState extends State<CreateLevelPage> {
 
       final token = await _auth.ensureAccessToken();
       if (token == null || token.isEmpty) throw Exception('سجّل الدخول.');
+      if (!mounted) return;
 
       final courseUri = Uri.parse(
         '$apiBaseUrl/api/v1/academies/${Uri.encodeComponent(widget.academyId)}'
@@ -72,6 +73,7 @@ class _CreateLevelPageState extends State<CreateLevelPage> {
         courseUri,
         headers: {'Authorization': 'Bearer $token'},
       ).timeout(const Duration(seconds: 15));
+      if (!mounted) return;
       if (courseResponse.statusCode != 200) {
         throw Exception('تعذر قراءة بيانات الدورة لتحديد إصدارها (HTTP ${courseResponse.statusCode}).');
       }
@@ -107,7 +109,11 @@ class _CreateLevelPageState extends State<CreateLevelPage> {
           'expectedCourseVersion': expectedCourseVersion,
         }),
       ).timeout(const Duration(seconds: 20));
-
+      if (!mounted) return;
+      if (response.statusCode == 401) {
+        await _auth.clearToken();
+        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+      }
       if (response.statusCode != 201 && response.statusCode != 200) {
         final decoded = response.body.isEmpty
             ? null

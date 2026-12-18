@@ -23,16 +23,25 @@ import 'guest_workspace_preview_page.dart';
 import 'platform_ui_catalog_page.dart';
 
 typedef HomeCatalogueLoader = Future<Catalogue> Function();
+typedef HomeCurrentUserLoader = Future<Map<String, dynamic>?> Function();
+typedef HomeCreatorWorkspaceLoader = Future<bool> Function();
+typedef HomeAuthPageBuilder = Widget Function(BuildContext context);
 
 class AcademiyatHomePage extends StatefulWidget {
   const AcademiyatHomePage({
     super.key,
     this.loadCatalogue,
+    this.loadCurrentUser,
+    this.loadCreatorWorkspace,
     this.enableAccountCapabilityLookup = true,
+    this.authPageBuilder,
   });
 
   final HomeCatalogueLoader? loadCatalogue;
+  final HomeCurrentUserLoader? loadCurrentUser;
+  final HomeCreatorWorkspaceLoader? loadCreatorWorkspace;
   final bool enableAccountCapabilityLookup;
+  final HomeAuthPageBuilder? authPageBuilder;
 
   @override
   State<AcademiyatHomePage> createState() => _AcademiyatHomePageState();
@@ -81,7 +90,8 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
 
   Future<void> _loadAccountCapabilities() async {
     try {
-      final user = await _authService.fetchCurrentUser();
+      final user = await (widget.loadCurrentUser?.call() ??
+          _authService.fetchCurrentUser());
       if (!mounted) return;
       if (user == null) {
         setState(() {
@@ -91,18 +101,23 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
         });
         return;
       }
+      // Publish the authoritative role profile immediately. Creator workspace
+      // discovery is optional and must never delay student/teacher/admin access.
+      setState(() {
+        _currentUser = user;
+        _creatorWorkspaceAvailable = false;
+        _roleLoadFailed = false;
+      });
+
       var creator = false;
       try {
-        creator = await _authService.hasCreatorWorkspace();
+        creator = await (widget.loadCreatorWorkspace?.call() ??
+            _authService.hasCreatorWorkspace());
       } catch (_) {
         // A creator-store outage must not hide unrelated student/teacher/admin workspaces.
       }
       if (!mounted) return;
-      setState(() {
-        _currentUser = user;
-        _creatorWorkspaceAvailable = creator;
-        _roleLoadFailed = false;
-      });
+      setState(() => _creatorWorkspaceAvailable = creator);
     } catch (_) {
       if (!mounted) return;
       setState(() => _roleLoadFailed = true);
@@ -137,20 +152,31 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
     }).toList();
   }
 
+  Widget _authPage() => widget.authPageBuilder?.call(context) ?? const AuthPage();
+
   Widget _navTile(IconData icon, String title, VoidCallback onTap) {
     return ListTile(leading: Icon(icon), title: Text(title), onTap: onTap);
   }
 
   List<Widget> _workspaceLinks({required bool popDrawer}) {
-    void go(Widget page) {
+    Future<void> go(Widget page, {bool refreshAccount = false}) async {
       if (popDrawer) Navigator.pop(context);
-      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
+      final result = await Navigator.of(context).push<Object?>(
+        MaterialPageRoute<Object?>(builder: (_) => page),
+      );
+      if (!mounted) return;
+      // Authentication launched from the workspace drawer must refresh the
+      // server-authoritative profile when the user signs in or leaves guest mode.
+      if (refreshAccount && (result == true || !GuestMode.isEnabled)) {
+        setState(() {});
+        if (!GuestMode.isEnabled) await _loadAccountCapabilities();
+      }
     }
     if (GuestMode.isEnabled) {
       return [
         _navTile(Icons.dashboard_customize_outlined, 'معاينة جميع الأدوار والواجهات', () => go(const GuestWorkspacePreviewPage())),
         _navTile(Icons.view_quilt_outlined, 'دليل جميع وحدات الواجهات', () => go(const PlatformUiCatalogPage())),
-        _navTile(Icons.login_outlined, 'تسجيل الدخول أو إنشاء حساب', () => go(const AuthPage())),
+        _navTile(Icons.login_outlined, 'تسجيل الدخول أو إنشاء حساب', () => go(_authPage(), refreshAccount: true)),
       ];
     }
     final access = _roleAccess;
@@ -184,14 +210,14 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
       if (access.isSuperAdmin) {
         links.add(_navTile(Icons.admin_panel_settings_outlined, 'لوحة الإدارة العامة', () => go(const AdminDashboardPage())));
         links.add(_navTile(Icons.bar_chart_outlined, 'تقارير سريعة', () => go(const AdminReportsPage())));
-        links.add(_navTile(Icons.receipt_long_outlined, 'طلبات الدفع', () => go(const PaymentOrdersPage())));
+        links.add(_navTile(Icons.receipt_long_outlined, 'طلبات الدفع', () => go(PaymentOrdersPage())));
       }
       links.add(_navTile(Icons.person_outline, 'الملف الشخصي', () => go(const ProfilePage())));
       links.add(_navTile(Icons.lock_outline, 'تغيير كلمة المرور', () => go(const ChangePasswordPage())));
     } else if (_roleLoadFailed) {
       links.add(_navTile(Icons.refresh, 'إعادة التحقق من الحساب والصلاحيات', _loadAccountCapabilities));
     }
-    links.add(_navTile(Icons.account_circle_outlined, 'تسجيل الدخول', () => go(const AuthPage())));
+    links.add(_navTile(Icons.account_circle_outlined, 'تسجيل الدخول', () => go(_authPage())));
     return links;
   }
 
@@ -236,7 +262,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
               onPressed: () async {
                 await Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (_) => GuestMode.isEnabled ? const AuthPage() : const ProfilePage(),
+                    builder: (_) => GuestMode.isEnabled ? _authPage() : const ProfilePage(),
                   ),
                 );
                 if (mounted) {
@@ -332,12 +358,14 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                                   TextButton.icon(
                                     onPressed: () async {
                                       await Navigator.of(context).push(
-                                        MaterialPageRoute<void>(builder: (_) => const AuthPage()),
+                                        MaterialPageRoute<void>(builder: (_) => _authPage()),
                                       );
                                       if (mounted) {
-                  setState(() {});
-                  if (!GuestMode.isEnabled) _loadAccountCapabilities();
-                }
+                                        setState(() {});
+                                        if (!GuestMode.isEnabled) {
+                                          await _loadAccountCapabilities();
+                                        }
+                                      }
                                     },
                                     icon: const Icon(Icons.login),
                                     label: const Text('تسجيل الدخول أو إنشاء حساب'),
@@ -411,16 +439,19 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                                           selected: _selectedAcademyId == a.id,
                                           onSelected: (_) => setState(() => _selectedAcademyId = a.id),
                                         ),
-                                        IconButton(
-                                          tooltip: 'طلبات الدفع للأكاديمية ' + a.arabicTitle,
-                                          visualDensity: VisualDensity.compact,
-                                          icon: const Icon(Icons.payments_outlined, size: 20),
-                                          onPressed: () {
-                                            Navigator.of(context).push(MaterialPageRoute<void>(
-                                              builder: (_) => AcademyPaymentOrdersPage(academyId: a.id),
-                                            ));
-                                          },
-                                        ),
+                                        if (!GuestMode.isEnabled &&
+                                            _currentUser != null &&
+                                            _roleAccess.canManageAcademyPayments(a.id))
+                                          IconButton(
+                                            tooltip: 'طلبات الدفع للأكاديمية ' + a.arabicTitle,
+                                            visualDensity: VisualDensity.compact,
+                                            icon: const Icon(Icons.payments_outlined, size: 20),
+                                            onPressed: () {
+                                              Navigator.of(context).push(MaterialPageRoute<void>(
+                                                builder: (_) => AcademyPaymentOrdersPage(academyId: a.id),
+                                              ));
+                                            },
+                                          ),
                                       ],
                                     )),
                               ],

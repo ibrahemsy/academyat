@@ -37,6 +37,23 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('active memberships without an academy id are not actionable',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: AcademyWorkspacePage(loadMemberships: () async => [
+        {'academyId': '  ', 'role': 'academy_admin', 'status': 'active'},
+        {'role': 'academy_admin', 'status': 'active'},
+        {'academyId': 'valid', 'role': 'academy_admin', 'status': 'active'},
+      ]),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('valid'), findsOneWidget);
+    expect(find.text('academy_admin • active'), findsOneWidget);
+    expect(find.text('لا توجد عضويات أكاديمية نشطة.'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('academy membership list can recover after a temporary error',
       (tester) async {
     var attempts = 0;

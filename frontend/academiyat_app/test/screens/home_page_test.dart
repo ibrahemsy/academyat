@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:academiyat_app/models/academy.dart';
 import 'package:academiyat_app/models/catalogue.dart';
 import 'package:academiyat_app/screens/catalogue/home_page.dart';
@@ -33,6 +35,33 @@ Catalogue _catalogue() => const Catalogue(
 
 void main() {
   tearDown(GuestMode.leave);
+
+  testWidgets('role workspaces render before optional creator lookup completes',
+      (tester) async {
+    final creatorLookup = Completer<bool>();
+    await tester.view.setPhysicalSize(const Size(1280, 900));
+    await tester.view.setDevicePixelRatio(1);
+    await tester.pumpWidget(MaterialApp(
+      home: AcademiyatHomePage(
+        loadCatalogue: () async => _catalogue(),
+        loadCurrentUser: () async => {'role': 'student'},
+        loadCreatorWorkspace: () => creatorLookup.future,
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('لوحة التعلم'), findsOneWidget);
+    expect(find.text('طلباتي / المدفوعات'), findsOneWidget);
+    expect(find.text('الأرباح والعمولات والتسويات'), findsNothing);
+
+    creatorLookup.complete(true);
+    await tester.pumpAndSettle();
+    expect(find.text('لوحة التعلم'), findsOneWidget);
+    expect(find.text('الأرباح والعمولات والتسويات'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+  });
 
   testWidgets('home displays academies and course cards from the catalogue',
       (tester) async {
@@ -93,6 +122,44 @@ void main() {
 
     expect(find.text('أنت تتصفح أكاديميات كزائر'), findsOneWidget);
     expect(find.text('تسجيل الدخول أو إنشاء حساب'), findsWidgets);
+    expect(tester.takeException(), isNull);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+  });
+
+  testWidgets('drawer sign-in refreshes server-authoritative role navigation',
+      (tester) async {
+    GuestMode.enter();
+    await tester.view.setPhysicalSize(const Size(1280, 900));
+    await tester.view.setDevicePixelRatio(1);
+    await tester.pumpWidget(MaterialApp(
+      home: AcademiyatHomePage(
+        loadCatalogue: () async => _catalogue(),
+        loadCurrentUser: () async => {'role': 'student', 'memberships': []},
+        loadCreatorWorkspace: () async => false,
+        authPageBuilder: (context) => Scaffold(
+          body: Center(
+            child: TextButton(
+              onPressed: () {
+                GuestMode.leave();
+                Navigator.of(context).pop(true);
+              },
+              child: const Text('Complete sign in'),
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('لوحة التعلم'), findsNothing);
+    await tester.tap(find.text('تسجيل الدخول أو إنشاء حساب').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Complete sign in'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('لوحة التعلم'), findsOneWidget);
+    expect(find.text('طلباتي / المدفوعات'), findsOneWidget);
     expect(tester.takeException(), isNull);
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);

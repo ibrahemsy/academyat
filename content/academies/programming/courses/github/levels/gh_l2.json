@@ -1,0 +1,637 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "gh_l2",
+  "courseId": "github",
+  "title": {
+    "en": "متوسط",
+    "ar": "متوسط"
+  },
+  "description": {
+    "en": "متوسط",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "gh_l2-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "gh_21",
+          "title": {
+            "en": "الفروع Branches",
+            "ar": "الفروع Branches"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الفروع Branches",
+                  "ar": "الفرع مؤشر متحرك إلى commit يسمح بتطوير ميزة بمعزل عن الفرع الرئيسي. أنشئ فرعاً باسم واضح، ونفذ التغييرات والاختبارات عليه، ثم افتح Pull Request للمراجعة. لا تجعل كل الأعمال مباشرة على main، لأن ذلك يصعّب عزل المخاطر ومراجعة التغييرات.\n\nاستخدم أسماء مثل feature/course-search أو fix/quiz-score، واحذف الفروع المؤقتة بعد دمجها عندما لا تعود مطلوبة. تذكر أن إنشاء فرع لا ينسخ الملفات فعلياً؛ إنه يشير إلى تاريخ مشترك حتى تضيف commits جديدة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "git switch -c feature/course-search"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_gh_21"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "gh_22",
+          "title": {
+            "en": "حل التعارضات",
+            "ar": "حل التعارضات"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "حل التعارضات",
+                  "ar": "يحدث التعارض عندما لا يستطيع Git دمج تغييرات متزامنة تلقائياً. افتح الملفات التي أشار إليها git status، وافهم التعديلين قبل اختيار النتيجة؛ لا تحذف علامات التعارض آلياً دون مراجعة المنطق. بعد الحل شغّل الاختبارات ثم أضف الملفات وحضّر commit الدمج.\n\nقد يكون الاحتفاظ بكلا التعديلين هو الصحيح، أو اختيار أحدهما، أو إعادة كتابة جزء ثالث يجمع السلوكين. أخبر صاحب التغيير الآخر إذا كان القرار يؤثر على تصميم متفق عليه، ولا تعتبر اختفاء علامات التعارض دليلاً على صحة الحل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "git status\ngit diff"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_gh_22"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "gh_l2_merge",
+          "title": {
+            "en": "دمج الفروع",
+            "ar": "دمج الفروع"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "دمج الفروع",
+                  "ar": "ينقل git merge تغييرات فرع إلى الفرع الحالي، وقد ينشئ merge commit يحفظ تاريخ التفرع. قبل الدمج حدّث معلومات remote وافحص الفرق وشغّل الاختبارات. الدمج ليس مجرد إنهاء عمل؛ يجب التأكد من أن السلوك الناتج يجمع التغييرات دون كسر المتطلبات.\n\nإذا حدث تعارض، حلّه في الملفات ثم أضفها وأكمل الدمج. لا تستخدم --no-ff أو --squash إلا وفق سياسة المشروع لأن لكل خيار أثراً على شكل التاريخ."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "git switch main\ngit merge --no-ff feature/search"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_gh_l2_merge"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "gh_l2_rebase",
+          "title": {
+            "en": "إعادة ترتيب commits",
+            "ar": "إعادة ترتيب commits"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "إعادة ترتيب commits",
+                  "ar": "يعيد git rebase تطبيق commits فرعك فوق قاعدة أحدث، ما ينتج تاريخاً خطياً غالباً. استخدمه لتحديث فرع feature محلياً عندما لا يكون تاريخ commits قد شارك مع آخرين. أثناء rebase قد تظهر تعارضات يجب حلها لكل commit متأثر.\n\nلا تعِد كتابة تاريخ فرع مشترك دون تنسيق، لأن ذلك يغير معرفات commits ويجعل نسخ الآخرين متباعدة. بعد نجاح rebase شغّل الاختبارات، واستخدم force-with-lease فقط عند الضرورة وبعد فهم سياسة الفريق."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "git fetch origin\ngit rebase origin/main"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_gh_l2_rebase"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "gh_l2_stash",
+          "title": {
+            "en": "حفظ العمل مؤقتاً",
+            "ar": "حفظ العمل مؤقتاً"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "حفظ العمل مؤقتاً",
+                  "ar": "يحفظ git stash التعديلات المحلية مؤقتاً عندما تحتاج إلى الانتقال إلى فرع آخر دون إنشاء commit غير مكتمل. استخدم stash push مع رسالة وصفية، ثم stash list لمعرفة العناصر المحفوظة وstash pop لاستعادتها.\n\nلا تعتبر stash نسخة احتياطية دائمة؛ قد تنسى محتواها أو يحدث تعارض عند استعادتها. عندما يكون العمل مهماً أو طويلاً، يفضل إنشاء commit واضح على فرع مؤقت بدلاً من الاعتماد على stash وحده."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "git stash push -m \"work in progress\"\ngit stash list"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_gh_l2_stash"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "gh_l2_tags",
+          "title": {
+            "en": "وسوم الإصدارات",
+            "ar": "وسوم الإصدارات"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "وسوم الإصدارات",
+                  "ar": "تستخدم Git tags للإشارة إلى نقطة ثابتة في تاريخ المشروع، وغالباً لتحديد إصدار مثل v1.2.0. الوسم المشروح annotated tag يخزن معلومات إضافية عن الإصدار ويمكن توقيعه، بينما lightweight tag مجرد مرجع بسيط.\n\nأنشئ الوسم بعد اكتمال الاختبارات ومراجعة سجل التغييرات. ارفع الوسوم إلى remote عند الحاجة باستخدام git push origin tagName أو git push --tags، ولا تعِد استخدام اسم إصدار سبق نشره."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "git tag -a v1.0.0 -m \"First release\""
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_gh_l2_tags"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_gh_21",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "فرع جديد؟",
+            "ar": "فرع جديد؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "checkout -b",
+                "ar": "checkout -b"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "delete -b",
+                "ar": "delete -b"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "checkout -b",
+            "ar": "checkout -b"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "gh_21"
+    },
+    {
+      "id": "quiz_gh_22",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "بعد حل التعارض؟",
+            "ar": "بعد حل التعارض؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "add ثم commit",
+                "ar": "add ثم commit"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "حذف المستودع",
+                "ar": "حذف المستودع"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "add ثم commit",
+            "ar": "add ثم commit"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "gh_22"
+    },
+    {
+      "id": "quiz_gh_l2_merge",
+      "title": {
+        "en": "اختبار: دمج الفروع",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_gh_l2_merge",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الذي يحفظه merge commit عادةً؟",
+            "ar": "ما الذي يحفظه merge commit عادةً؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تاريخ دمج الفرعين",
+                "ar": "تاريخ دمج الفرعين"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "نسخة من الملفات فقط دون تاريخ",
+                "ar": "نسخة من الملفات فقط دون تاريخ"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إعدادات محرر النصوص",
+                "ar": "إعدادات محرر النصوص"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تاريخ دمج الفرعين",
+            "ar": "الإجابة الصحيحة: تاريخ دمج الفرعين"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "gh_l2_merge"
+    },
+    {
+      "id": "quiz_gh_l2_rebase",
+      "title": {
+        "en": "اختبار: إعادة ترتيب commits",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_gh_l2_rebase",
+          "type": "single_choice",
+          "prompt": {
+            "en": "متى يكون rebase مناسباً غالباً؟",
+            "ar": "متى يكون rebase مناسباً غالباً؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "لتحديث فرع شخصي غير مشترك",
+                "ar": "لتحديث فرع شخصي غير مشترك"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "لمحو كل تاريخ المشروع",
+                "ar": "لمحو كل تاريخ المشروع"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "لرفع ملفات دون commit",
+                "ar": "لرفع ملفات دون commit"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لتحديث فرع شخصي غير مشترك",
+            "ar": "الإجابة الصحيحة: لتحديث فرع شخصي غير مشترك"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "gh_l2_rebase"
+    },
+    {
+      "id": "quiz_gh_l2_stash",
+      "title": {
+        "en": "اختبار: حفظ العمل مؤقتاً",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_gh_l2_stash",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي أمر يعيد آخر stash ويحذفه من القائمة عند النجاح؟",
+            "ar": "أي أمر يعيد آخر stash ويحذفه من القائمة عند النجاح؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "git stash pop",
+                "ar": "git stash pop"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "git stash clear",
+                "ar": "git stash clear"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "git stash show",
+                "ar": "git stash show"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "git stash pop",
+            "ar": "الإجابة الصحيحة: git stash pop"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "gh_l2_stash"
+    },
+    {
+      "id": "quiz_gh_l2_tags",
+      "title": {
+        "en": "اختبار: وسوم الإصدارات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_gh_l2_tags",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي نوع Tag يخزن رسالة ومعلومات المؤلف والتاريخ؟",
+            "ar": "أي نوع Tag يخزن رسالة ومعلومات المؤلف والتاريخ؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Annotated tag",
+                "ar": "Annotated tag"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "Lightweight branch",
+                "ar": "Lightweight branch"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "Remote alias",
+                "ar": "Remote alias"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Annotated tag",
+            "ar": "الإجابة الصحيحة: Annotated tag"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "gh_l2_tags"
+    },
+    {
+      "id": "gh_q2",
+      "title": {
+        "en": "q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 60,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "فرع جديد؟",
+            "ar": "فرع جديد؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "checkout -b",
+                "ar": "checkout -b"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "delete -b",
+                "ar": "delete -b"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "checkout -b",
+            "ar": "checkout -b"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "gh_l2"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/github.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

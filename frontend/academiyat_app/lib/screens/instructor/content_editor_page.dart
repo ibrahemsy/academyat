@@ -73,6 +73,7 @@ class _ContentEditorPageState extends State<ContentEditorPage> {
         level = await widget.loadLevel!();
       } else {
         final token = await _token();
+        if (!mounted) return;
         final paths = [
           '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/levels/${Uri.encodeComponent(widget.levelId)}',
           '$apiBaseUrl/api/v1/educator/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/levels/${Uri.encodeComponent(widget.levelId)}',
@@ -101,6 +102,7 @@ class _ContentEditorPageState extends State<ContentEditorPage> {
         }
         level = Map<String, dynamic>.from(decoded);
       }
+      if (!mounted) return;
       final title = level['title'];
       _titleAr.text = title is Map ? (title['ar'] ?? '').toString() : (title ?? '').toString();
       _rawJson.text = const JsonEncoder.withIndent('  ').convert(level);
@@ -109,6 +111,7 @@ class _ContentEditorPageState extends State<ContentEditorPage> {
         _loading = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _message = e.toString().replaceFirst('Exception: ', '');
         _messageIsError = true;
@@ -151,6 +154,7 @@ class _ContentEditorPageState extends State<ContentEditorPage> {
         savedDocument = await widget.saveLevel!(payload, expectedVersion);
       } else {
         final token = await _token();
+        if (!mounted) return;
         final path =
             '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/levels/${Uri.encodeComponent(widget.levelId)}';
         final response = await http.put(

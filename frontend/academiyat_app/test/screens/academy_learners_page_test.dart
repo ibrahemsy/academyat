@@ -106,6 +106,38 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('tolerates numeric strings and malformed optional metrics', (tester) async {
+    await tester.pumpWidget(page(
+      courses: () async => [{'id': 'legacy', 'title': 'دورة قديمة'}],
+      learners: (_) async => [
+        {
+          'studentId': 'legacy-student',
+          'email': 'legacy@example.test',
+          'enrollmentStatus': 'active',
+          'averageProgressPercent': '135',
+          'averageAssessmentScore': '91.5',
+          'completedLessons': '4',
+          'trackedLessons': '5',
+        },
+        {
+          'studentId': 'malformed-student',
+          'email': 'malformed@example.test',
+          'enrollmentStatus': 'active',
+          'averageProgressPercent': 'not-a-number',
+          'averageAssessmentScore': {'invalid': true},
+        },
+      ],
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('100%'), findsOneWidget);
+    expect(find.text('0%'), findsOneWidget);
+    expect(find.text('91.5%'), findsOneWidget);
+    expect(find.text('متوسط نتائج الاختبارات'), findsNWidgets(2));
+    expect(find.text('—'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('retries learner loading after a temporary failure', (tester) async {
     var calls = 0;
     await tester.pumpWidget(page(

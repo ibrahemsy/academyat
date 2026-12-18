@@ -30,7 +30,7 @@ void main() {
     });
     final activeOwner = HomeRoleAccess.fromProfile({
       'institutions': [
-        {'role': 'institution_owner', 'institutionStatus': 'active', 'membershipStatus': 'active'},
+        {'institutionId': 'institution-owner', 'role': 'institution_owner', 'institutionStatus': 'active', 'membershipStatus': 'active'},
       ],
     });
 
@@ -39,11 +39,29 @@ void main() {
     expect(activeOwner.hasInstitutionWorkspace, isTrue);
   });
 
+  test('institution membership without a valid institution id fails closed', () {
+    for (final institutionId in [null, '', '   ']) {
+      final access = HomeRoleAccess.fromProfile({
+        'institutions': [
+          {
+            'institutionId': institutionId,
+            'role': 'institution_owner',
+            'institutionStatus': 'active',
+            'membershipStatus': 'active',
+          },
+        ],
+      });
+      expect(access.hasInstitutionWorkspace, isFalse,
+          reason: 'institutionId=$institutionId');
+    }
+  });
+
   test('finance and viewer institution roles can open read-only workspace reports', () {
     for (final role in ['institution_finance', 'institution_viewer']) {
       final access = HomeRoleAccess.fromProfile({
         'institutions': [
           {
+            'institutionId': 'institution-$role',
             'role': role,
             'institutionStatus': 'active',
             'membershipStatus': 'active',
@@ -85,10 +103,140 @@ void main() {
     expect(access.canOpenInstructorWorkspace, isFalse);
   });
 
+
+  test('blank academy ids never grant academy-scoped payment access', () {
+    for (final academyId in [null, '', '   ']) {
+      final access = HomeRoleAccess.fromProfile({
+        'memberships': [
+          {
+            'academyId': academyId,
+            'role': 'academy_admin',
+            'status': 'active',
+          },
+        ],
+      });
+      expect(
+        access.canManageAcademyPayments('   '),
+        isFalse,
+        reason: 'academyId=$academyId',
+      );
+      expect(
+        access.canManageAcademyPayments('academy-1'),
+        isFalse,
+        reason: 'academyId=$academyId',
+      );
+    }
+
+    final paddedId = HomeRoleAccess.fromProfile({
+      'memberships': [
+        {
+          'academyId': '  academy-1  ',
+          'role': 'academy_admin',
+          'status': 'active',
+        },
+      ],
+    });
+    expect(paddedId.canManageAcademyPayments('academy-1'), isTrue);
+    expect(paddedId.canManageAcademyPayments('  academy-1  '), isFalse);
+  });
+
+  test('academy payment actions are scoped to the active academy admin membership', () {
+    final access = HomeRoleAccess.fromProfile({
+      'role': 'student',
+      'memberships': [
+        {'academyId': 'academy-owned', 'role': 'academy_admin', 'status': 'active'},
+        {'academyId': 'academy-paused', 'role': 'academy_admin', 'status': 'suspended'},
+        {'academyId': 'academy-teaching', 'role': 'instructor', 'status': 'active'},
+      ],
+    });
+
+    expect(access.canManageAcademyPayments('academy-owned'), isTrue);
+    expect(access.canManageAcademyPayments('academy-paused'), isFalse);
+    expect(access.canManageAcademyPayments('academy-teaching'), isFalse);
+    expect(access.canManageAcademyPayments('unrelated-academy'), isFalse);
+  });
+
+  test('global super admin can manage academy payment queues across academies', () {
+    final access = HomeRoleAccess.fromProfile({
+      'role': 'super_admin',
+      'memberships': [],
+    });
+
+    expect(access.canManageAcademyPayments('any-active-academy'), isTrue);
+  });
+
+
   test('null profile grants no workspace capabilities', () {
     final access = HomeRoleAccess.fromProfile(null);
     expect(access.roles, isEmpty);
     expect(access.hasInstitutionWorkspace, isFalse);
     expect(access.canOpenInstructorWorkspace, isFalse);
+  });
+
+  test('all five active institution roles expose the institution workspace', () {
+    for (final role in [
+      'institution_owner',
+      'institution_admin',
+      'institution_academic_manager',
+      'institution_finance',
+      'institution_viewer',
+    ]) {
+      final access = HomeRoleAccess.fromProfile({
+        'institutions': [
+          {
+            'institutionId': 'institution-$role',
+            'role': role,
+            'institutionStatus': 'active',
+            'membershipStatus': 'active',
+          },
+        ],
+      });
+      expect(access.hasInstitutionWorkspace, isTrue, reason: 'role=$role');
+    }
+  });
+
+  test('inactive institution or membership never exposes institution workspace', () {
+    for (final statuses in [
+      {'institutionStatus': 'suspended', 'membershipStatus': 'active'},
+      {'institutionStatus': 'active', 'membershipStatus': 'suspended'},
+      {'institutionStatus': 'active', 'membershipStatus': 'revoked'},
+      {'institutionStatus': 'pending', 'membershipStatus': 'active'},
+    ]) {
+      final access = HomeRoleAccess.fromProfile({
+        'institutions': [
+          {
+            'role': 'institution_owner',
+            ...statuses,
+          },
+        ],
+      });
+      expect(access.hasInstitutionWorkspace, isFalse, reason: '$statuses');
+    }
+  });
+
+  test('global super admin does not gain academy membership capabilities', () {
+    final access = HomeRoleAccess.fromProfile({
+      'role': 'super_admin',
+      'memberships': [],
+    });
+    expect(access.isSuperAdmin, isTrue);
+    expect(access.isAcademyAdmin, isFalse);
+    expect(access.isInstructor, isFalse);
+    expect(access.canOpenInstructorWorkspace, isFalse);
+  });
+
+  test('malformed institution invitation payload does not expose workspace', () {
+    for (final invitations in [
+      ['not-a-map'],
+      [{}],
+      [{'institutionId': '', 'role': 'institution_admin'}],
+      [{'institutionId': '   ', 'role': 'institution_admin'}],
+      [{'institutionId': 'institution-1', 'role': 'student'}],
+    ]) {
+      final access = HomeRoleAccess.fromProfile({
+        'institutionInvitations': invitations,
+      });
+      expect(access.hasInstitutionWorkspace, isFalse, reason: '$invitations');
+    }
   });
 }

@@ -43,6 +43,13 @@ class OrdersService {
 
   String get _base => baseUrl ?? apiBaseUrl;
 
+  Future<void> _clearExpiredSession(http.Response response) async {
+    if (response.statusCode == 401) {
+      await _auth.clearToken();
+      throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+    }
+  }
+
   Future<String> _token() async {
     // Use the shared auth provider so order requests follow the same
     // session-recovery path as the rest of the application.
@@ -74,6 +81,7 @@ class OrdersService {
       uri,
       headers: {'Authorization': 'Bearer $token'},
     ).timeout(const Duration(seconds: 15));
+    await _clearExpiredSession(response);
     if (response.statusCode != 200) {
       throw Exception('تعذر تحميل الطلبات (HTTP ${response.statusCode})');
     }
@@ -119,6 +127,7 @@ class OrdersService {
         uri,
         headers: {'Authorization': 'Bearer $token'},
       ).timeout(const Duration(seconds: 15));
+      await _clearExpiredSession(response);
       if (response.statusCode == 404 && pageNumber == 0) return const [];
       if (response.statusCode != 200) {
         throw Exception('تعذر تحميل الطلبات (HTTP ${response.statusCode})');
@@ -169,6 +178,7 @@ class OrdersService {
       Uri.parse('$_base/api/v1/learning/orders/${Uri.encodeComponent(normalizedOrderId)}'),
       headers: {'Authorization': 'Bearer $token'},
     ).timeout(const Duration(seconds: 15));
+    await _clearExpiredSession(response);
     if (response.statusCode != 200) {
       throw Exception('تعذر تحميل الطلب (HTTP ${response.statusCode})');
     }
@@ -231,6 +241,7 @@ class OrdersService {
         uri,
         headers: {'Authorization': 'Bearer $token'},
       ).timeout(const Duration(seconds: 20));
+      await _clearExpiredSession(response);
       if (response.statusCode != 200) {
         throw Exception('تعذر تحميل طلبات الأكاديمية (HTTP ${response.statusCode})');
       }
@@ -264,6 +275,7 @@ class OrdersService {
     required String orderId,
     required String decision,
     String note = '',
+    String? accessToken,
   }) async {
     final normalizedAcademyId = academyId.trim();
     final normalizedOrderId = orderId.trim();
@@ -287,7 +299,8 @@ class OrdersService {
       throw ArgumentError.value(note, 'note', 'ملاحظة المراجعة غير صالحة أو أطول من الحد المسموح.');
     }
 
-    final token = await _token();
+    final token = accessToken ?? await _token();
+    if (token.trim().isEmpty) throw Exception('سجّل الدخول أولاً.');
     final response = await _post(
       Uri.parse(
         '$_base/api/v1/admin/academies/${Uri.encodeComponent(normalizedAcademyId)}/orders/${Uri.encodeComponent(normalizedOrderId)}/manual-review',
@@ -298,6 +311,10 @@ class OrdersService {
       },
       body: jsonEncode({'decision': decision, 'note': note}),
     ).timeout(const Duration(seconds: 20));
+    if (response.statusCode == 401) {
+      await _auth.clearToken();
+      throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+    }
     if (response.statusCode != 200) {
       throw Exception('تعذر مراجعة الطلب (HTTP ${response.statusCode})');
     }

@@ -1,0 +1,1020 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "py_intermediate",
+  "courseId": "python",
+  "title": {
+    "en": "Intermediate",
+    "ar": "متوسط"
+  },
+  "description": {
+    "en": "قواميس",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "py_intermediate-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "py_i1",
+          "title": {
+            "en": "Dictionaries",
+            "ar": "القواميس"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 12,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "dict",
+                  "ar": "```python\nuser = {\"name\": \"أحمد\"}\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "d = {\"a\": 1}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "qpi1"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_intermediate_l2",
+          "title": {
+            "en": "File Reading",
+            "ar": "قراءة الملفات"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 12,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "افتح الملفات بوضع القراءة واستخدم with لإغلاقها تلقائياً بعد الانتهاء.",
+                  "ar": "افتح الملفات بوضع القراءة واستخدم with لإغلاقها تلقائياً بعد الانتهاء.\n\nمثال:\n```python\nwith open(\"notes.txt\", \"r\", encoding=\"utf-8\") as file:\n    text = file.read()\nprint(text)\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "with open(\"notes.txt\", \"r\", encoding=\"utf-8\") as file:\n    text = file.read()\nprint(text)"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "q_py_intermediate_l2"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_intermediate_l3",
+          "title": {
+            "en": "File Writing",
+            "ar": "كتابة الملفات"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 14,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "استخدم الوضع w للكتابة مع استبدال المحتوى، وa للإلحاق. انتبه إلى أن w يمسح المحتوى السابق.",
+                  "ar": "استخدم الوضع w للكتابة مع استبدال المحتوى، وa للإلحاق. انتبه إلى أن w يمسح المحتوى السابق.\n\nمثال:\n```python\nwith open(\"notes.txt\", \"a\", encoding=\"utf-8\") as file:\n    file.write(\"سطر جديد\\n\")\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "with open(\"notes.txt\", \"a\", encoding=\"utf-8\") as file:\n    file.write(\"سطر جديد\\n\")"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "q_py_intermediate_l3"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_intermediate_l4",
+          "title": {
+            "en": "Exceptions",
+            "ar": "معالجة الاستثناءات"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "استخدم try وexcept لمعالجة أخطاء متوقعة دون إنهاء البرنامج بصورة مفاجئة.",
+                  "ar": "استخدم try وexcept لمعالجة أخطاء متوقعة دون إنهاء البرنامج بصورة مفاجئة.\n\nمثال:\n```python\ntry:\n    value = int(\"abc\")\nexcept ValueError:\n    print(\"المدخل ليس رقماً\")\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "try:\n    value = int(\"abc\")\nexcept ValueError:\n    print(\"المدخل ليس رقماً\")"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "q_py_intermediate_l4"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_intermediate_l5",
+          "title": {
+            "en": "Modules",
+            "ar": "الوحدات البرمجية"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 18,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الوحدة ملف Python يمكن استيراده لإعادة استخدام الدوال والمتغيرات. استخدم import أو from.",
+                  "ar": "الوحدة ملف Python يمكن استيراده لإعادة استخدام الدوال والمتغيرات. استخدم import أو from.\n\nمثال:\n```python\nimport math\nprint(math.sqrt(25))\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "import math\nprint(math.sqrt(25))"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "q_py_intermediate_l5"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_intermediate_l6",
+          "title": {
+            "en": "Packages",
+            "ar": "الحزم"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 12,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الحزمة تنظّم عدة وحدات في بنية مجلدات، وتسهّل تقسيم المشاريع الكبيرة وإعادة استخدامها.",
+                  "ar": "الحزمة تنظّم عدة وحدات في بنية مجلدات، وتسهّل تقسيم المشاريع الكبيرة وإعادة استخدامها.\n\nمثال:\n```python\n# مثال استيراد من حزمة مثبتة\nfrom pathlib import Path\nprint(Path(\".\").resolve())\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# مثال استيراد من حزمة مثبتة\nfrom pathlib import Path\nprint(Path(\".\").resolve())"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "q_py_intermediate_l6"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_intermediate_l7",
+          "title": {
+            "en": "List Comprehensions",
+            "ar": "إنشاء القوائم المختصر"
+          },
+          "order": 7000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 14,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تسمح list comprehension ببناء قائمة من iterable مع إمكانية تطبيق تحويل أو شرط.",
+                  "ar": "تسمح list comprehension ببناء قائمة من iterable مع إمكانية تطبيق تحويل أو شرط.\n\nمثال:\n```python\nsquares = [n * n for n in range(5)]\nprint(squares)\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "squares = [n * n for n in range(5)]\nprint(squares)"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "q_py_intermediate_l7"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_intermediate_l8",
+          "title": {
+            "en": "Lambda",
+            "ar": "الدوال المجهولة"
+          },
+          "order": 8000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "lambda تنشئ دالة صغيرة من تعبير واحد. استخدم def عندما تكون المهمة متعددة الخطوات أو تحتاج توثيقاً.",
+                  "ar": "lambda تنشئ دالة صغيرة من تعبير واحد. استخدم def عندما تكون المهمة متعددة الخطوات أو تحتاج توثيقاً.\n\nمثال:\n```python\ndouble = lambda value: value * 2\nprint(double(6))\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "double = lambda value: value * 2\nprint(double(6))"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "q_py_intermediate_l8"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_intermediate_l9",
+          "title": {
+            "en": "Map and Filter",
+            "ar": "map وfilter"
+          },
+          "order": 9000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 18,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "map تطبق دالة على العناصر، بينما filter تختار العناصر التي تحقق شرطاً.",
+                  "ar": "map تطبق دالة على العناصر، بينما filter تختار العناصر التي تحقق شرطاً.\n\nمثال:\n```python\nvalues = [1, 2, 3, 4]\nevens = list(filter(lambda n: n % 2 == 0, values))\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "values = [1, 2, 3, 4]\nevens = list(filter(lambda n: n % 2 == 0, values))"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "q_py_intermediate_l9"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "py_intermediate_l10",
+          "title": {
+            "en": "Generators",
+            "ar": "المولدات"
+          },
+          "order": 10000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 12,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تنتج generators القيم عند الطلب باستخدام yield، ما يقلل استهلاك الذاكرة مع البيانات الكبيرة.",
+                  "ar": "تنتج generators القيم عند الطلب باستخدام yield، ما يقلل استهلاك الذاكرة مع البيانات الكبيرة.\n\nمثال:\n```python\ndef count_up_to(limit):\n    for n in range(1, limit + 1):\n        yield n\nprint(list(count_up_to(3)))\n```"
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "def count_up_to(limit):\n    for n in range(1, limit + 1):\n        yield n\nprint(list(count_up_to(3)))"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "q_py_intermediate_l10"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "qpi1",
+      "title": {
+        "en": "اختبار القواميس",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Access?",
+            "ar": "الوصول؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "user[\"name\"]",
+                "ar": "user[\"name\"]"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "user.name",
+                "ar": "user.name"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "[]",
+            "ar": "[]"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_i1"
+    },
+    {
+      "id": "q_py_intermediate_l2",
+      "title": {
+        "en": "اختبار قراءة الملفات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_py_intermediate_l2_1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "لماذا نستخدم with عند فتح الملفات؟",
+            "ar": "لماذا نستخدم with عند فتح الملفات؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "لضمان إغلاق الملف تلقائياً",
+                "ar": "لضمان إغلاق الملف تلقائياً"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "لتشفير الملف",
+                "ar": "لتشفير الملف"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "لمنع القراءة",
+                "ar": "لمنع القراءة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لضمان إغلاق الملف تلقائياً",
+            "ar": "الإجابة الصحيحة: لضمان إغلاق الملف تلقائياً"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_intermediate_l2"
+    },
+    {
+      "id": "q_py_intermediate_l3",
+      "title": {
+        "en": "اختبار كتابة الملفات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_py_intermediate_l3_1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي وضع يضيف إلى نهاية الملف؟",
+            "ar": "أي وضع يضيف إلى نهاية الملف؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "a",
+                "ar": "a"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "r",
+                "ar": "r"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "x",
+                "ar": "x"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "a",
+            "ar": "الإجابة الصحيحة: a"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_intermediate_l3"
+    },
+    {
+      "id": "q_py_intermediate_l4",
+      "title": {
+        "en": "اختبار معالجة الاستثناءات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_py_intermediate_l4_1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي استثناء يناسب فشل تحويل نص غير رقمي إلى int؟",
+            "ar": "أي استثناء يناسب فشل تحويل نص غير رقمي إلى int؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "ValueError",
+                "ar": "ValueError"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "KeyError",
+                "ar": "KeyError"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "IndexError",
+                "ar": "IndexError"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "ValueError",
+            "ar": "الإجابة الصحيحة: ValueError"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_intermediate_l4"
+    },
+    {
+      "id": "q_py_intermediate_l5",
+      "title": {
+        "en": "اختبار الوحدات البرمجية",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_py_intermediate_l5_1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما وظيفة import؟",
+            "ar": "ما وظيفة import؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "استيراد وحدة",
+                "ar": "استيراد وحدة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "حذف وحدة",
+                "ar": "حذف وحدة"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تشغيل حلقة",
+                "ar": "تشغيل حلقة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "استيراد وحدة",
+            "ar": "الإجابة الصحيحة: استيراد وحدة"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_intermediate_l5"
+    },
+    {
+      "id": "q_py_intermediate_l6",
+      "title": {
+        "en": "اختبار الحزم",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_py_intermediate_l6_1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الفائدة الأساسية من الحزم؟",
+            "ar": "ما الفائدة الأساسية من الحزم؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تنظيم الوحدات وإعادة استخدامها",
+                "ar": "تنظيم الوحدات وإعادة استخدامها"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "زيادة حجم الصور",
+                "ar": "زيادة حجم الصور"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إيقاف الاستيراد",
+                "ar": "إيقاف الاستيراد"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تنظيم الوحدات وإعادة استخدامها",
+            "ar": "الإجابة الصحيحة: تنظيم الوحدات وإعادة استخدامها"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_intermediate_l6"
+    },
+    {
+      "id": "q_py_intermediate_l7",
+      "title": {
+        "en": "اختبار إنشاء القوائم المختصر",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_py_intermediate_l7_1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "كم عنصراً تنتج range(5) في المثال؟",
+            "ar": "كم عنصراً تنتج range(5) في المثال؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "5",
+                "ar": "5"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "4",
+                "ar": "4"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "6",
+                "ar": "6"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "5",
+            "ar": "الإجابة الصحيحة: 5"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_intermediate_l7"
+    },
+    {
+      "id": "q_py_intermediate_l8",
+      "title": {
+        "en": "اختبار الدوال المجهولة",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_py_intermediate_l8_1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما ناتج double(6)؟",
+            "ar": "ما ناتج double(6)؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "12",
+                "ar": "12"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "8",
+                "ar": "8"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "6",
+                "ar": "6"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "12",
+            "ar": "الإجابة الصحيحة: 12"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_intermediate_l8"
+    },
+    {
+      "id": "q_py_intermediate_l9",
+      "title": {
+        "en": "اختبار map وfilter",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_py_intermediate_l9_1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما العناصر التي يعيدها filter في المثال؟",
+            "ar": "ما العناصر التي يعيدها filter في المثال؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "2 و4",
+                "ar": "2 و4"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "1 و3",
+                "ar": "1 و3"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "كل العناصر",
+                "ar": "كل العناصر"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "2 و4",
+            "ar": "الإجابة الصحيحة: 2 و4"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_intermediate_l9"
+    },
+    {
+      "id": "q_py_intermediate_l10",
+      "title": {
+        "en": "اختبار المولدات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_py_intermediate_l10_1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الكلمة التي تنتج قيمة من المولد؟",
+            "ar": "ما الكلمة التي تنتج قيمة من المولد؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "yield",
+                "ar": "yield"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "return فقط",
+                "ar": "return فقط"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "await",
+                "ar": "await"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "yield",
+            "ar": "الإجابة الصحيحة: yield"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "py_intermediate_l10"
+    },
+    {
+      "id": "py_q2",
+      "title": {
+        "en": "Q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 60,
+      "questions": [
+        {
+          "id": "e1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "append?",
+            "ar": "إضافة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "append()",
+                "ar": "append()"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "add()",
+                "ar": "add()"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "append",
+            "ar": "append"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "py_intermediate"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/python.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

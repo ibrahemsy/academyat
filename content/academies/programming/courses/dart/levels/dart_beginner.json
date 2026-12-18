@@ -1,0 +1,644 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "dart_beginner",
+  "courseId": "dart",
+  "title": {
+    "en": "Beginner",
+    "ar": "مبتدئ"
+  },
+  "description": {
+    "en": "متغيرات ودوال",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "dart_beginner-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "dart_b1",
+          "title": {
+            "en": "المتغيرات",
+            "ar": "المتغيرات"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "المتغيرات",
+                  "ar": "تخزن المتغيرات بيانات يمكن استخدامها لاحقاً. استخدم var عندما يستنتج Dart النوع من القيمة، وfinal للقيمة التي لا يعاد إسنادها بعد التهيئة، وconst للقيم الثابتة وقت الترجمة. لا يعني final أن الكائن المشار إليه غير قابل للتعديل؛ إنه يمنع إعادة إسناد المرجع فقط.\n\nاختر الأنواع المناسبة مثل int وdouble وString وbool، واستخدم أسماء توضح المعنى. استعمل late فقط عندما تكون متأكداً أن المتغير سيهيأ قبل قراءته، لأن القراءة المبكرة تسبب خطأ وقت التشغيل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "final name = 'أحمد';\nvar age = 20;\nconst pi = 3.14159;"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "qdb1"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dart_beginner_collections",
+          "title": {
+            "en": "القوائم والمجموعات والخرائط",
+            "ar": "القوائم والمجموعات والخرائط"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "القوائم والمجموعات والخرائط",
+                  "ar": "تستخدم List لتخزين عناصر مرتبة، وSet للقيم الفريدة، وMap لربط المفاتيح بالقيم. توفر Dart عمليات مثل map وwhere وfold لتحويل البيانات وتصفيتها وتجميعها. اختر collection بناءً على طبيعة الاستعلامات والتكرار المطلوبة.\n\nانتبه إلى أن بعض العمليات تنشئ Iterable كسولاً، ويمكن تحويله إلى List عند الحاجة. لا تعدل مجموعة أثناء التكرار عليها بطريقة تسبب تغير ترتيب العناصر أو فقدانها."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "final names = ['Ali', 'Sara'];\nfinal upper = names.map((name) => name.toUpperCase()).toList();"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dart_beginner_collections"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dart_beginner_control_flow",
+          "title": {
+            "en": "الحلقات والتحكم",
+            "ar": "الحلقات والتحكم"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الحلقات والتحكم",
+                  "ar": "تدعم Dart for وfor-in وwhile وdo-while وbreak وcontinue. استخدم for-in للمرور على عناصر iterable، واستخدم for التقليدية عندما تحتاج إلى الفهرس. يمكن استخدام collection if وfor داخل القوائم لتكوين واجهات أو بيانات بطريقة مختصرة.\n\nتأكد من شرط توقف كل حلقة، ولا تنشئ حلقة لا نهائية على خيط واجهة Flutter. عند التعامل مع مجموعة كبيرة، فكر في المعالجة على دفعات أو استخدام واجهة قائمة كسولة بدلاً من بناء كل العناصر دفعة واحدة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "for (final name in names) {\n  print(name);\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dart_beginner_control_flow"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dart_beginner_constructors",
+          "title": {
+            "en": "المنشئات وخصائص الكائن",
+            "ar": "المنشئات وخصائص الكائن"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "المنشئات وخصائص الكائن",
+                  "ar": "تدعم Dart المنشئات الافتراضية والمسمّاة وfactory constructors. يمكن استخدام initializer list للتحقق من القيم أو تهيئة الحقول النهائية قبل دخول جسم المنشئ. تساعد named constructors على توضيح سياق إنشاء الكائن مثل fromJson أو empty.\n\nاجعل الحقول final عندما لا تحتاج إلى تغييرها، ووفّر copyWith عند الحاجة إلى إنشاء نسخة معدلة من كائن غير قابل للتغيير. لا تجعل المنشئ ينفذ عمليات شبكة أو تخزين طويلة؛ افصل إنشاء النموذج عن تحميل بياناته."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "class User {\n  User(this.name);\n  User.guest() : name = 'Guest';\n  final String name;\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dart_beginner_constructors"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dart_beginner_inheritance",
+          "title": {
+            "en": "الوراثة والتطبيق",
+            "ar": "الوراثة والتطبيق"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الوراثة والتطبيق",
+                  "ar": "تستخدم extends لوراثة صنف، وimplements لتطبيق عقد interface، وwith لإضافة mixin. تستطيع Dart تطبيق أكثر من interface، بينما يكون الوراثة من صنف أساسي واحد. استخدم override لإعادة تعريف سلوك، وsuper للوصول إلى تنفيذ الأب عند الحاجة.\n\nاختر التركيب أو mixin عندما يكون السلوك قابلاً لإعادة الاستخدام دون علاقة وراثة حقيقية. حافظ على عقود واضحة حتى يمكن استبدال تنفيذ بآخر دون كسر المستهلك."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "class Dog extends Animal {\n  @override\n  void speak() => print('Woof');\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dart_beginner_inheritance"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dart_beginner_exceptions",
+          "title": {
+            "en": "معالجة الاستثناءات",
+            "ar": "معالجة الاستثناءات"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 15,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "معالجة الاستثناءات",
+                  "ar": "تسمح try وon وcatch بالتعامل مع الأخطاء المتوقعة دون إنهاء التطبيق بشكل غير مسيطر عليه. استخدم on عندما تعرف نوع الاستثناء، وcatch عندما تحتاج إلى تسجيل تفاصيله، وfinally لتنفيذ تنظيف بعد نجاح العملية أو فشلها.\n\nلا تستخدم catch فارغاً؛ يجب أن تسجل المشكلة أو تعرض رسالة مفهومة أو تعيد إطلاق الخطأ. افصل أخطاء التحقق عن أخطاء الشبكة، واختبر كل مسار حتى لا تختفي المشكلة بصمت."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "try {\n  final value = int.parse('42');\n} on FormatException {\n  print('قيمة غير صالحة');\n}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_dart_beginner_exceptions"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "qdb1",
+      "title": {
+        "en": "اختبار: المتغيرات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Compile-time constant?",
+            "ar": "ثابت وقت الترجمة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "const",
+                "ar": "const"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "var",
+                "ar": "var"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "const",
+            "ar": "const"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dart_b1"
+    },
+    {
+      "id": "quiz_dart_beginner_collections",
+      "title": {
+        "en": "اختبار: القوائم والمجموعات والخرائط",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dart_beginner_collections",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي بنية تخزن مفاتيح مرتبطة بقيم؟",
+            "ar": "أي بنية تخزن مفاتيح مرتبطة بقيم؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Map",
+                "ar": "Map"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "Set",
+                "ar": "Set"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "List فقط",
+                "ar": "List فقط"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Map",
+            "ar": "الإجابة الصحيحة: Map"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dart_beginner_collections"
+    },
+    {
+      "id": "quiz_dart_beginner_control_flow",
+      "title": {
+        "en": "اختبار: الحلقات والتحكم",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dart_beginner_control_flow",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي صيغة تمر على عناصر Iterable مباشرة؟",
+            "ar": "أي صيغة تمر على عناصر Iterable مباشرة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "for-in",
+                "ar": "for-in"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "switch",
+                "ar": "switch"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "try",
+                "ar": "try"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "for-in",
+            "ar": "الإجابة الصحيحة: for-in"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dart_beginner_control_flow"
+    },
+    {
+      "id": "quiz_dart_beginner_constructors",
+      "title": {
+        "en": "اختبار: المنشئات وخصائص الكائن",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dart_beginner_constructors",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الغرض من named constructor؟",
+            "ar": "ما الغرض من named constructor؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "توفير طريقة إنشاء مسماة وواضحة",
+                "ar": "توفير طريقة إنشاء مسماة وواضحة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "إلغاء نوع الكائن",
+                "ar": "إلغاء نوع الكائن"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تشغيل التطبيق",
+                "ar": "تشغيل التطبيق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "توفير طريقة إنشاء مسماة وواضحة",
+            "ar": "الإجابة الصحيحة: توفير طريقة إنشاء مسماة وواضحة"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dart_beginner_constructors"
+    },
+    {
+      "id": "quiz_dart_beginner_inheritance",
+      "title": {
+        "en": "اختبار: الوراثة والتطبيق",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dart_beginner_inheritance",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي كلمة تستخدم لإضافة mixin؟",
+            "ar": "أي كلمة تستخدم لإضافة mixin؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "with",
+                "ar": "with"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "extends",
+                "ar": "extends"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "import",
+                "ar": "import"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "with",
+            "ar": "الإجابة الصحيحة: with"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dart_beginner_inheritance"
+    },
+    {
+      "id": "quiz_dart_beginner_exceptions",
+      "title": {
+        "en": "اختبار: معالجة الاستثناءات",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_dart_beginner_exceptions",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي كتلة تنفذ سواء نجحت العملية أو فشلت؟",
+            "ar": "أي كتلة تنفذ سواء نجحت العملية أو فشلت؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "finally",
+                "ar": "finally"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "try فقط",
+                "ar": "try فقط"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "switch",
+                "ar": "switch"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "finally",
+            "ar": "الإجابة الصحيحة: finally"
+          },
+          "points": 1.0
+        }
+      ],
+      "lessonId": "dart_beginner_exceptions"
+    },
+    {
+      "id": "dart_q2",
+      "title": {
+        "en": "Quarter 2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 60,
+      "questions": [
+        {
+          "id": "e1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "const is?",
+            "ar": "const؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Compile-time constant",
+                "ar": "ثابت ترجمة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "Variable",
+                "ar": "متغير"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "const",
+            "ar": "ثابت ترجمة"
+          },
+          "points": 1.0
+        }
+      ],
+      "levelId": "dart_beginner"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/dart.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}
