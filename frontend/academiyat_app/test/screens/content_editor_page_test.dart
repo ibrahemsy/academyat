@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:academiyat_app/screens/instructor/content_editor_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -174,4 +175,44 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('does not update disposed editor when a pending load completes',
+      (tester) async {
+    final pending = Completer<Map<String, dynamic>>();
+    await tester.pumpWidget(MaterialApp(
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: TextButton(
+            onPressed: () => Navigator.of(context).push<void>(
+              MaterialPageRoute<void>(
+                builder: (_) => ContentEditorPage(
+                  academyId: 'academy-1',
+                  courseId: 'course-1',
+                  levelId: 'level-1',
+                  loadLevel: () => pending.future,
+                ),
+              ),
+            ),
+            child: const Text('open-editor'),
+          ),
+        ),
+      ),
+    ));
+    await tester.tap(find.text('open-editor'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    pending.complete({
+      'id': 'level-1',
+      'title': {'ar': 'بعد الإغلاق'},
+      'version': 1,
+    });
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+
+    expect(find.text('open-editor'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
