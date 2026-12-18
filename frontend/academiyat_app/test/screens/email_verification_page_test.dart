@@ -76,4 +76,22 @@ void main() {
     expect(find.text('إرسال رابط التأكيد أو إعادة إرساله'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+  testWidgets('root deep-link confirmation can return to the app home', (tester) async {
+    final auth = FakeEmailVerificationAuthService();
+    await tester.pumpWidget(MaterialApp(
+      home: EmailVerificationPage(
+        initialToken: 'root-email-token',
+        authService: auth,
+        onComplete: (_) => const Scaffold(body: Text('Academiyat home')),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('العودة إلى تسجيل الدخول'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Academiyat home'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
