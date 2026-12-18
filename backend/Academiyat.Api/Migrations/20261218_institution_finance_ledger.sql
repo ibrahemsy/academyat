@@ -16,7 +16,8 @@ CREATE TABLE IF NOT EXISTS public.institution_finance_accounts (
     UNIQUE (institution_id, id)
 );
 
--- refund has actually been completed; this schema never moves money itself.
+-- Ledger entries are append-only. Refund entries are recorded only after the
+-- external refund has actually been completed; this schema never moves money itself.
 CREATE TABLE IF NOT EXISTS public.institution_finance_ledger_entries (
     id uuid PRIMARY KEY,
     institution_id uuid NOT NULL
