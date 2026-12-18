@@ -6,12 +6,14 @@ class EmailVerificationPage extends StatefulWidget {
     this.initialEmail,
     this.initialToken,
     this.authService,
+    this.onComplete,
     super.key,
   });
 
   final String? initialEmail;
   final String? initialToken;
   final AuthService? authService;
+  final WidgetBuilder? onComplete;
 
   @override
   State<EmailVerificationPage> createState() => _EmailVerificationPageState();
@@ -159,7 +161,18 @@ class _EmailVerificationPageState extends State<EmailVerificationPage> {
                   if (_confirmed) ...[
                     const SizedBox(height: 20),
                     FilledButton(
-                      onPressed: () => Navigator.of(context).pop(true),
+                      onPressed: () {
+                        final navigator = Navigator.of(context);
+                        if (navigator.canPop()) {
+                          navigator.pop(true);
+                        } else if (widget.onComplete != null) {
+                          navigator.pushReplacement(
+                            MaterialPageRoute<void>(
+                              builder: widget.onComplete!,
+                            ),
+                          );
+                        }
+                      },
                       child: const Text('العودة إلى تسجيل الدخول'),
                     ),
                   ],
