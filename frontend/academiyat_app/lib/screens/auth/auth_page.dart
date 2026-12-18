@@ -118,7 +118,10 @@ class _AuthPageState extends State<AuthPage> {
           ),
         );
         if (!mounted) return;
-        setState(() => _notice = 'أكّد بريدك الإلكتروني ثم سجّل الدخول.');
+        setState(() {
+          _registerMode = false;
+          _notice = 'أكّد بريدك الإلكتروني ثم سجّل الدخول.';
+        });
         return;
       }
       if (!mounted) return;
