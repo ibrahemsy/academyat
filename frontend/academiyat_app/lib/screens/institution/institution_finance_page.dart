@@ -17,6 +17,10 @@ typedef InstitutionRefundRecorder = Future<void> Function(
   String orderId,
   Map<String, dynamic> request,
 );
+typedef InstitutionFinanceEntryReverser = Future<void> Function(
+  String entryId,
+  Map<String, dynamic> request,
+);
 
 class InstitutionFinancePage extends StatefulWidget {
   const InstitutionFinancePage({
@@ -26,6 +30,7 @@ class InstitutionFinancePage extends StatefulWidget {
     this.loadLedger,
     this.createEntry,
     this.recordRefund,
+    this.reverseEntry,
     this.httpClient,
     this.loadAccessToken,
     super.key,
@@ -37,6 +42,7 @@ class InstitutionFinancePage extends StatefulWidget {
   final InstitutionFinanceLoader? loadLedger;
   final InstitutionFinanceEntryCreator? createEntry;
   final InstitutionRefundRecorder? recordRefund;
+  final InstitutionFinanceEntryReverser? reverseEntry;
   final http.Client? httpClient;
   final Future<String?> Function()? loadAccessToken;
 
@@ -146,6 +152,99 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
     }
     if (response.statusCode < 200 || response.statusCode >= 300) {
       throw Exception('تعذر تسجيل القيد المالي (HTTP ${response.statusCode}).');
+    }
+  }
+
+  Future<void> _reverseEntryRequest(String entryId, Map<String, dynamic> request) async {
+    if (widget.reverseEntry != null) return widget.reverseEntry!(entryId, request);
+    final token = await _token();
+    final response = await _request((client) => client.post(
+      Uri.parse(
+        '$apiBaseUrl/api/v1/institutions/${widget.institutionId}/finance/entries/${Uri.encodeComponent(entryId)}/reverse',
+      ),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode(request),
+    ));
+    if (response.statusCode == 401) {
+      await _auth.clearToken();
+      throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+    }
+    if (response.statusCode < 200 || response.statusCode >= 300) {
+      throw Exception('تعذر عكس القيد (HTTP ${response.statusCode}).');
+    }
+  }
+
+  Future<void> _reverseEntry(Map<String, dynamic> entry) async {
+    final entryId = entry['id']?.toString() ?? '';
+    if (entryId.isEmpty) return;
+    final description = TextEditingController(
+      text: 'عكس القيد: ${entry['description'] ?? ''}',
+    );
+    final reference = TextEditingController();
+    final draft = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('عكس القيد المالي'),
+        content: SizedBox(
+          width: 420,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('سيُضاف قيد مقابل دون تعديل السجل الأصلي.'),
+              TextField(
+                controller: description,
+                maxLength: 500,
+                decoration: const InputDecoration(labelText: 'سبب العكس'),
+              ),
+              TextField(
+                controller: reference,
+                maxLength: 200,
+                decoration: const InputDecoration(labelText: 'مرجع خارجي (اختياري)'),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('إلغاء'),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (description.text.trim().length < 2) return;
+              Navigator.pop(dialogContext, {
+                'description': description.text.trim(),
+                'externalReference': reference.text.trim(),
+              });
+            },
+            child: const Text('تأكيد العكس'),
+          ),
+        ],
+      ),
+    );
+    description.dispose();
+    reference.dispose();
+    if (draft == null) return;
+    setState(() => _busy = true);
+    try {
+      await _reverseEntryRequest(entryId, {
+        'idempotencyKey': 'institution-reversal-${DateTime.now().microsecondsSinceEpoch}',
+        'description': draft['description'],
+        'externalReference': draft['externalReference']!.isEmpty
+            ? null : draft['externalReference'],
+      });
+      if (!mounted) return;
+      setState(() => _ledger = _load());
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('تم إنشاء القيد العكسي مع الحفاظ على السجل الأصلي.')),
+      );
+    } catch (error) {
+      await _showError(error);
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -641,13 +740,26 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
                         ),
                         title: Text(entry['description']?.toString() ?? 'قيد مالي'),
                         subtitle: Text(
-                          '${entry['entryType']} • ${entry['currencyCode']}'
+                          '${entry['entryType']} • ${entry['currencyCode']} • ${entry['status'] ?? 'posted'}'
                           '${entry['academyId'] == null ? '' : ' • ${entry['academyId']}'}'
                           '${entry['externalReference'] == null ? '' : ' • مرجع: ${entry['externalReference']}'}',
                         ),
-                        trailing: Text(
-                          '${entry['direction'] == 'credit' ? '+' : '−'}${_money(entry['amountMinor'], entry['currencyCode'])}',
-                          textAlign: TextAlign.end,
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              '${entry['direction'] == 'credit' ? '+' : '−'}${_money(entry['amountMinor'], entry['currencyCode'])}',
+                              textAlign: TextAlign.end,
+                            ),
+                            if (entry['status'] != 'reversed' &&
+                                const ['expense', 'payout', 'adjustment'].contains(entry['entryType']) &&
+                                entry['reversalOfEntryId'] == null)
+                              IconButton(
+                                tooltip: 'عكس القيد',
+                                onPressed: _busy ? null : () => _reverseEntry(entry),
+                                icon: const Icon(Icons.undo),
+                              ),
+                          ],
                         ),
                       ),
                     ),
