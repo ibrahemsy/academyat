@@ -104,6 +104,8 @@ The new source and widget tests are committed, but **no Flutter formatter, analy
 - Execution status remains unchanged: these widget tests have been authored but not run in a Flutter SDK environment; analyzer, formatter, and platform builds remain outstanding.
 ## PDF viewer link validation
 
+- Extended the live-session widget coverage to verify that HTTPS meeting URLs embedding username/password credentials are rejected before the meeting opener is called; the existing insecure-HTTP regression remains in place.
+
 - Hardened the external PDF viewer so it accepts only absolute HTTPS URLs with a non-empty host and no embedded user-info; malformed, HTTP, and credential-bearing URLs are rejected before invoking the platform URL launcher.
 - Guarded the post-frame auto-open callback and opening action against a disposed widget or duplicate in-flight open.
 - Added widget regressions for HTTP and malformed host-less PDF URLs, including assertions that the injected external opener is never called.
