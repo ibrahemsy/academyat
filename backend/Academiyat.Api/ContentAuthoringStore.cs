@@ -1050,7 +1050,7 @@ public sealed class ContentAuthoringStore(
             {
                 if (question is not JsonObject questionObject) return "invalid_assessment_question";
                 var questionId = ReadString(questionObject["id"]);
-                if (!Safe(questionId ?? "")) return "invalid_assessment_question_id";
+                if (questionId is null || !Safe(questionId)) return "invalid_assessment_question_id";
                 questionIds.Add(questionId);
             }
             if (questionIds.Distinct(StringComparer.Ordinal).Count() != questionIds.Count)
