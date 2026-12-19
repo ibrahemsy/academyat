@@ -1,0 +1,1944 @@
+{
+  "schemaVersion": 1,
+  "id": "dotnet",
+  "title": {
+    "en": ".NET",
+    "ar": "دوت نت"
+  },
+  "description": {
+    "en": "بيئة مايكروسوفت و C#",
+    "ar": ""
+  },
+  "category": {
+    "en": "",
+    "ar": ""
+  },
+  "presentation": {
+    "icon": "🔷",
+    "colorValue": 4283534292
+  },
+  "levels": [
+    {
+      "id": "dn_l0",
+      "title": {
+        "en": "أساسيات",
+        "ar": "أساسيات"
+      },
+      "description": {
+        "en": "أساسيات",
+        "ar": ""
+      },
+      "order": 0,
+      "requiredExamId": null,
+      "lessons": [
+        {
+          "id": "dn_01",
+          "title": {
+            "en": "ما هو .NET؟",
+            "ar": "ما هو .NET؟"
+          },
+          "content": {
+            "en": "ما هو .NET؟",
+            "ar": "منصة .NET بيئة تطوير وتشغيل لبناء تطبيقات الويب والخدمات وسطح المكتب والموبايل. تستخدم C# غالباً، وتوفر مكتبات أساسية ووقت تشغيل وإدارة حزم عبر NuGet. يمكن بناء تطبيقات ASP.NET Core وخدمات خلفية وتطبيقات متعددة المنصات بحسب نوع المشروع.\n\nحدد نوع التطبيق والمنصة المستهدفة قبل اختيار القالب. استخدم إصدار SDK مدعوماً، وتعرف إلى dotnet new لإنشاء مشروع وdotnet run لتشغيله وdotnet test لتشغيل الاختبارات. افصل أدوات SDK عن بيئة تشغيل التطبيق المنشور."
+          },
+          "codeExamples": [
+            "dotnet --info\ndotnet new console -n HelloApp"
+          ],
+          "durationMinutes": 17,
+          "assessment": {
+            "id": "quiz_dn_01",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "من طور .NET؟",
+                  "ar": "من طور .NET؟"
+                },
+                "options": {
+                  "en": [
+                    "مايكروسوفت",
+                    "جوجل"
+                  ],
+                  "ar": [
+                    "مايكروسوفت",
+                    "جوجل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "مايكروسوفت",
+                  "ar": "مايكروسوفت"
+                },
+                "reviewIssues": []
+              },
+              {
+                "id": "b",
+                "prompt": {
+                  "en": "لغة أساسية؟",
+                  "ar": "لغة أساسية؟"
+                },
+                "options": {
+                  "en": [
+                    "C#",
+                    "PHP فقط"
+                  ],
+                  "ar": [
+                    "C#",
+                    "PHP فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "C#",
+                  "ar": "C#"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_02",
+          "title": {
+            "en": "أول برنامج",
+            "ar": "أول برنامج"
+          },
+          "content": {
+            "en": "أول برنامج",
+            "ar": "يبدأ تطبيق Console في C# من نقطة دخول البرنامج، ويمكن استخدام top-level statements في القوالب الحديثة. استخدم Console.WriteLine للعرض وConsole.ReadLine للقراءة، ثم تحقق من المدخلات قبل تحويلها إلى أرقام أو تواريخ.\n\nأنشئ مشروعاً صغيراً، شغّله عبر dotnet run، ثم افحص بنية المشروع وملف csproj. تعلّم معنى target framework والاعتماديات حتى تفهم كيف يحدد المشروع بيئة البناء والتشغيل."
+          },
+          "codeExamples": [
+            "Console.WriteLine(\"مرحباً بـ .NET\");"
+          ],
+          "durationMinutes": 17,
+          "assessment": {
+            "id": "quiz_dn_02",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "طباعة؟",
+                  "ar": "طباعة؟"
+                },
+                "options": {
+                  "en": [
+                    "Console.WriteLine",
+                    "print"
+                  ],
+                  "ar": [
+                    "Console.WriteLine",
+                    "print"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Console.WriteLine",
+                  "ar": "Console.WriteLine"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l0_sdk_cli",
+          "title": {
+            "en": "أدوات dotnet CLI",
+            "ar": "أدوات dotnet CLI"
+          },
+          "content": {
+            "en": "أدوات dotnet CLI",
+            "ar": "توفر أداة dotnet أوامر لإنشاء المشاريع وإضافة الحزم وبناء التطبيق وتشغيله واختباره. استخدم dotnet new لاختيار قالب، وdotnet restore لحل الاعتماديات، وdotnet build للبناء، وdotnet run للتشغيل. تساعد CLI على توحيد خطوات التطوير بين المحررات والأنظمة.\n\nاقرأ مخرجات الأمر عند الفشل وحدد المشروع أو الحل المقصود باستخدام المسار أو اسم الملف. استخدم global.json عند الحاجة لتثبيت SDK متوافق مع الفريق."
+          },
+          "codeExamples": [
+            "dotnet new webapi -n AcademyApi\ndotnet build"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_dn_l0_sdk_cli",
+            "title": {
+              "en": "اختبار: أدوات dotnet CLI",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_dn_l0_sdk_cli",
+                "prompt": {
+                  "en": "أي أمر ينشئ مشروعاً جديداً؟",
+                  "ar": "أي أمر ينشئ مشروعاً جديداً؟"
+                },
+                "options": {
+                  "en": [
+                    "dotnet new",
+                    "dotnet publish فقط",
+                    "dotnet clean"
+                  ],
+                  "ar": [
+                    "dotnet new",
+                    "dotnet publish فقط",
+                    "dotnet clean"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "dotnet new",
+                  "ar": "الإجابة الصحيحة: dotnet new"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l0_project_files",
+          "title": {
+            "en": "ملفات المشروع والحزم",
+            "ar": "ملفات المشروع والحزم"
+          },
+          "content": {
+            "en": "ملفات المشروع والحزم",
+            "ar": "يحدد ملف csproj إطار العمل والاعتماديات والخصائص التي يحتاجها البناء. يمكن إضافة حزمة NuGet عبر dotnet add package، وتظهر مراجع الحزم في ملف المشروع مع ملفات lock عند تفعيلها. افهم الفرق بين مشروع csproj وحل sln الذي يجمع عدة مشاريع.\n\nلا تضف حزمة خارجية قبل مراجعة مصدرها وتوافقها وترخيصها. ثبّت إصدارات الاعتماديات حيث يلزم، وشغّل البناء والاختبارات بعد التحديث."
+          },
+          "codeExamples": [
+            "dotnet add package Microsoft.Extensions.Logging"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_dn_l0_project_files",
+            "title": {
+              "en": "اختبار: ملفات المشروع والحزم",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_dn_l0_project_files",
+                "prompt": {
+                  "en": "أين يحدد مشروع C# اعتماديات NuGet؟",
+                  "ar": "أين يحدد مشروع C# اعتماديات NuGet؟"
+                },
+                "options": {
+                  "en": [
+                    "ملف csproj",
+                    "ملف HTML",
+                    "ملف PNG"
+                  ],
+                  "ar": [
+                    "ملف csproj",
+                    "ملف HTML",
+                    "ملف PNG"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "ملف csproj",
+                  "ar": "الإجابة الصحيحة: ملف csproj"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l0_control",
+          "title": {
+            "en": "الشروط والحلقات",
+            "ar": "الشروط والحلقات"
+          },
+          "content": {
+            "en": "الشروط والحلقات",
+            "ar": "تستخدم C# if وswitch وfor وforeach وwhile للتحكم في التنفيذ. توفر switch expressions صياغة تعبيرية عندما تحتاج إلى تحويل قيمة إلى نتيجة. استخدم foreach للمرور على مجموعة دون إدارة الفهرس يدوياً، وfor عندما تحتاج إلى فهرس أو خطوة محددة.\n\nاجعل الشروط واضحة وتجنب التداخل العميق. تحقق من المدخلات وحدود المصفوفات، واستخدم pattern matching عندما يحسن التعبير عن الحالات الممكنة."
+          },
+          "codeExamples": [
+            "foreach (var course in courses) {\n  Console.WriteLine(course.Name);\n}"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_dn_l0_control",
+            "title": {
+              "en": "اختبار: الشروط والحلقات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_dn_l0_control",
+                "prompt": {
+                  "en": "أي حلقة مناسبة للمرور على عناصر مجموعة؟",
+                  "ar": "أي حلقة مناسبة للمرور على عناصر مجموعة؟"
+                },
+                "options": {
+                  "en": [
+                    "foreach",
+                    "goto",
+                    "lock"
+                  ],
+                  "ar": [
+                    "foreach",
+                    "goto",
+                    "lock"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "foreach",
+                  "ar": "الإجابة الصحيحة: foreach"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l0_exceptions",
+          "title": {
+            "en": "الاستثناءات",
+            "ar": "الاستثناءات"
+          },
+          "content": {
+            "en": "الاستثناءات",
+            "ar": "تستخدم try/catch/finally للتعامل مع الأخطاء، ويمكن استخدام using أو await using للتخلص من الموارد تلقائياً. التقط الاستثناء الذي تستطيع معالجته، وأعد رميه باستخدام throw; للحفاظ على stack trace عندما لا تستطيع المعالجة.\n\nلا تبتلع الاستثناءات بصمت ولا تعرض تفاصيل داخلية للمستخدم. استخدم رسائل تحقق واضحة للمدخلات، وسجّل سياقاً مناسباً دون بيانات حساسة، وافصل أخطاء الأعمال عن أخطاء البنية التحتية."
+          },
+          "codeExamples": [
+            "try {\n  await service.SaveAsync();\n} catch (ValidationException ex) {\n  logger.LogWarning(ex, \"Invalid input\");\n}"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_dn_l0_exceptions",
+            "title": {
+              "en": "اختبار: الاستثناءات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_dn_l0_exceptions",
+                "prompt": {
+                  "en": "ما الصيغة التي تعيد رمي الاستثناء مع الحفاظ على stack trace؟",
+                  "ar": "ما الصيغة التي تعيد رمي الاستثناء مع الحفاظ على stack trace؟"
+                },
+                "options": {
+                  "en": [
+                    "throw;",
+                    "throw ex; دائماً",
+                    "return null"
+                  ],
+                  "ar": [
+                    "throw;",
+                    "throw ex; دائماً",
+                    "return null"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "throw;",
+                  "ar": "الإجابة الصحيحة: throw;"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "dn_l1",
+      "title": {
+        "en": "مبتدئ",
+        "ar": "مبتدئ"
+      },
+      "description": {
+        "en": "مبتدئ",
+        "ar": ""
+      },
+      "order": 1,
+      "requiredExamId": "dn_q1",
+      "lessons": [
+        {
+          "id": "dn_11",
+          "title": {
+            "en": "أنواع C#",
+            "ar": "أنواع C#"
+          },
+          "content": {
+            "en": "أنواع C#",
+            "ar": "توفر C# أنواعاً مثل int وdecimal وdouble وbool وstring، وتدعم استدلال النوع عبر var عندما يكون التعبير واضحاً. استخدم decimal للحسابات المالية التي تتطلب دقة عشرية مناسبة، وstring للنصوص، وnullable reference types لتوضيح احتمال غياب القيمة.\n\nاختر النوع وفق المجال ولا تعتمد على التحويلات الضمنية دون فهم. استخدم TryParse عند قراءة بيانات خارجية قد تكون غير صالحة، وعالج null صراحةً بدلاً من استخدام ! لإسكات التحذير."
+          },
+          "codeExamples": [
+            "int age = 25;\ndecimal price = 19.95m;\nstring? nickname = null;"
+          ],
+          "durationMinutes": 17,
+          "assessment": {
+            "id": "quiz_dn_11",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "قائمة؟",
+                  "ar": "قائمة؟"
+                },
+                "options": {
+                  "en": [
+                    "List<T>",
+                    "HTML"
+                  ],
+                  "ar": [
+                    "List<T>",
+                    "HTML"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "List<T>",
+                  "ar": "List<T>"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_12",
+          "title": {
+            "en": "الدوال والأصناف",
+            "ar": "الدوال والأصناف"
+          },
+          "content": {
+            "en": "الدوال والأصناف",
+            "ar": "تجمع class البيانات والسلوك، وتحدد methods العمليات التي يستطيع الكائن تنفيذها. تستخدم properties للوصول المنظم إلى الحالة، ويمكن للمنشئات فرض شروط صحة عند إنشاء الكائن. استخدم access modifiers مثل private وpublic لتحديد حدود الواجهة.\n\nاجعل الصنف مسؤولاً عن مفهوم واحد، وفضّل حقولاً خاصة وخصائص ذات تحقق عندما تحتاج إلى حماية invariants. لا تضع منطق العرض والتخزين والشبكة في صنف واحد ضخم؛ افصل المسؤوليات لتسهيل الاختبار والصيانة."
+          },
+          "codeExamples": [
+            "public class Student {\n  public string Name { get; }\n  public Student(string name) => Name = name;\n}"
+          ],
+          "durationMinutes": 17,
+          "assessment": {
+            "id": "quiz_dn_12",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "خاصية؟",
+                  "ar": "خاصية؟"
+                },
+                "options": {
+                  "en": [
+                    "get; set;",
+                    "css only"
+                  ],
+                  "ar": [
+                    "get; set;",
+                    "css only"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "get; set;",
+                  "ar": "get; set;"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l1_collections",
+          "title": {
+            "en": "المجموعات",
+            "ar": "المجموعات"
+          },
+          "content": {
+            "en": "المجموعات",
+            "ar": "توفر .NET مجموعات مثل List<T> وDictionary<TKey,TValue> وHashSet<T> وQueue<T>. اختر List عندما تحتاج ترتيباً وفهرسة، وDictionary للبحث بمفتاح، وHashSet لمنع التكرار. استخدم interfaces مثل IReadOnlyList عندما تريد تقييد التعديل من المستهلك.\n\nافهم الفرق بين البحث الخطي والبحث بالمفتاح، ولا تستخدم مجموعة لمجرد أنها مألوفة. تعامل مع null والقيم المكررة وفق قواعد المجال، وحدد comparer مناسباً عند المقارنة النصية أو المخصصة."
+          },
+          "codeExamples": [
+            "var uniqueIds = new HashSet<int> { 1, 2, 3 };"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_dn_l1_collections",
+            "title": {
+              "en": "اختبار: المجموعات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_dn_l1_collections",
+                "prompt": {
+                  "en": "أي مجموعة تمنع تكرار العناصر؟",
+                  "ar": "أي مجموعة تمنع تكرار العناصر؟"
+                },
+                "options": {
+                  "en": [
+                    "HashSet<T>",
+                    "List<T>",
+                    "Queue<T>"
+                  ],
+                  "ar": [
+                    "HashSet<T>",
+                    "List<T>",
+                    "Queue<T>"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "HashSet<T>",
+                  "ar": "الإجابة الصحيحة: HashSet<T>"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l1_linq",
+          "title": {
+            "en": "LINQ",
+            "ar": "LINQ"
+          },
+          "content": {
+            "en": "LINQ",
+            "ar": "تسمح LINQ بالاستعلام عن مجموعات البيانات باستخدام where وselect وorderBy وgroupBy وAny وFirstOrDefault. يمكن أن تعمل الاستعلامات على IEnumerable داخل الذاكرة أو IQueryable الذي قد يترجم التعبير إلى SQL عبر EF Core.\n\nلا تنفذ ToList مبكراً قبل اكتمال التصفية عندما تريد أن ينفذ مصدر البيانات الاستعلام. افهم الفرق بين التنفيذ المؤجل والتنفيذ الفوري، وتعامل مع First عندما لا توجد نتيجة لتجنب استثناء غير متوقع."
+          },
+          "codeExamples": [
+            "var active = users.Where(u => u.IsActive).ToList();"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_dn_l1_linq",
+            "title": {
+              "en": "اختبار: LINQ",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_dn_l1_linq",
+                "prompt": {
+                  "en": "أي LINQ operator يختار العناصر التي تحقق شرطاً؟",
+                  "ar": "أي LINQ operator يختار العناصر التي تحقق شرطاً؟"
+                },
+                "options": {
+                  "en": [
+                    "Where",
+                    "Select",
+                    "OrderBy"
+                  ],
+                  "ar": [
+                    "Where",
+                    "Select",
+                    "OrderBy"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Where",
+                  "ar": "الإجابة الصحيحة: Where"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l1_async",
+          "title": {
+            "en": "البرمجة غير المتزامنة",
+            "ar": "البرمجة غير المتزامنة"
+          },
+          "content": {
+            "en": "البرمجة غير المتزامنة",
+            "ar": "تستخدم async وawait للتعامل مع عمليات الإدخال والإخراج دون حجز خيط العمل أثناء الانتظار. أعد Task أو Task<T> من الدوال غير المتزامنة، وتجنب async void إلا في event handlers. لا تستخدم .Result أو .Wait() في كود الويب لأنها قد تسبب حجباً أو تعقيداً.\n\nمرر CancellationToken في العمليات الطويلة حتى يمكن إلغاؤها عند انتهاء الطلب. لا تشغل Task.Run لعمليات I/O غير المتزامنة دون سبب؛ استخدم API غير متزامن أصلياً."
+          },
+          "codeExamples": [
+            "public async Task<User?> FindAsync(int id) {\n  return await db.Users.FindAsync(id);\n}"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_dn_l1_async",
+            "title": {
+              "en": "اختبار: البرمجة غير المتزامنة",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_dn_l1_async",
+                "prompt": {
+                  "en": "ما النوع المعتاد لإرجاع عملية async بلا قيمة؟",
+                  "ar": "ما النوع المعتاد لإرجاع عملية async بلا قيمة؟"
+                },
+                "options": {
+                  "en": [
+                    "Task",
+                    "void دائماً",
+                    "string"
+                  ],
+                  "ar": [
+                    "Task",
+                    "void دائماً",
+                    "string"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Task",
+                  "ar": "الإجابة الصحيحة: Task"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l1_nullable",
+          "title": {
+            "en": "Nullable Reference Types",
+            "ar": "Nullable Reference Types"
+          },
+          "content": {
+            "en": "Nullable Reference Types",
+            "ar": "تساعد Nullable Reference Types على توضيح احتمال أن تكون قيمة مرجعية null. فعّل Nullable في المشروع، واستخدم ? للأنواع التي تسمح بالغياب، وتعامل مع التحذيرات بدلاً من إسكاتها بعامل ! دون تحقق.\n\nتحقق من بيانات API وقاعدة البيانات حتى لو كانت الأنواع ساكنة؛ فقد تأتي البيانات من مصدر خارجي غير مطابق. استخدم ArgumentNullException.ThrowIfNull في حدود الدوال عندما يكون null غير مسموح."
+          },
+          "codeExamples": [
+            "string? nickname = null;"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_dn_l1_nullable",
+            "title": {
+              "en": "اختبار: Nullable Reference Types",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_dn_l1_nullable",
+                "prompt": {
+                  "en": "ماذا تعني string? في C#؟",
+                  "ar": "ماذا تعني string? في C#؟"
+                },
+                "options": {
+                  "en": [
+                    "قد تكون null",
+                    "لا يمكن أن تكون null",
+                    "تمثل عدداً"
+                  ],
+                  "ar": [
+                    "قد تكون null",
+                    "لا يمكن أن تكون null",
+                    "تمثل عدداً"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "قد تكون null",
+                  "ar": "الإجابة الصحيحة: قد تكون null"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "dn_l2",
+      "title": {
+        "en": "متوسط",
+        "ar": "متوسط"
+      },
+      "description": {
+        "en": "متوسط",
+        "ar": ""
+      },
+      "order": 2,
+      "requiredExamId": "dn_q1",
+      "lessons": [
+        {
+          "id": "dn_21",
+          "title": {
+            "en": "ASP.NET Core",
+            "ar": "ASP.NET Core"
+          },
+          "content": {
+            "en": "ASP.NET Core",
+            "ar": "يوفر ASP.NET Core إطاراً لبناء تطبيقات الويب وواجهات HTTP APIs. يبدأ التطبيق بإعداد الخدمات والـ middleware ثم تعريف endpoints أو controllers. افصل منطق الأعمال عن طبقة النقل، واستخدم نماذج طلب واستجابة واضحة مع التحقق من المدخلات.\n\nتعامل مع رموز HTTP بشكل صحيح، وأعد 400 للمدخلات غير الصالحة و404 للمورد غير الموجود و500 للأخطاء غير المتوقعة مع عدم كشف تفاصيل داخلية. استخدم HTTPS وسجلات منظمة وحدوداً للطلبات وفق طبيعة الخدمة."
+          },
+          "codeExamples": [
+            "var builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\napp.MapGet(\"/health\", () => Results.Ok(\"ok\"));\napp.Run();"
+          ],
+          "durationMinutes": 17,
+          "assessment": {
+            "id": "quiz_dn_21",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "إطار ويب؟",
+                  "ar": "إطار ويب؟"
+                },
+                "options": {
+                  "en": [
+                    "ASP.NET",
+                    "Django only"
+                  ],
+                  "ar": [
+                    "ASP.NET",
+                    "Django only"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "ASP.NET",
+                  "ar": "ASP.NET"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_22",
+          "title": {
+            "en": "حقن الاعتماديات DI",
+            "ar": "حقن الاعتماديات DI"
+          },
+          "content": {
+            "en": "حقن الاعتماديات DI",
+            "ar": "يسمح Dependency Injection بتوفير الخدمات للكلاسات بدلاً من أن تنشئها بنفسها. يسجل ASP.NET Core الخدمات عبر AddTransient وAddScoped وAddSingleton، ويحقنها عادةً في constructor. اختيار العمر مهم؛ فخدمة Singleton لا ينبغي أن تحتفظ باعتماد Scoped بطريقة غير صحيحة.\n\nاستخدم واجهات لتسهيل استبدال التنفيذ في الاختبارات، ولا تسجل كل شيء Singleton لتقليل الإنشاء. افهم عمر الطلب ونطاقه، واختبر أن الخدمات لا تشارك حالة غير آمنة بين المستخدمين."
+          },
+          "codeExamples": [
+            "builder.Services.AddScoped<IOrderService, OrderService>();"
+          ],
+          "durationMinutes": 17,
+          "assessment": {
+            "id": "quiz_dn_22",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "DI؟",
+                  "ar": "DI؟"
+                },
+                "options": {
+                  "en": [
+                    "حقن اعتماديات",
+                    "تصميم CSS"
+                  ],
+                  "ar": [
+                    "حقن اعتماديات",
+                    "تصميم CSS"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "حقن اعتماديات",
+                  "ar": "حقن اعتماديات"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l2_middleware",
+          "title": {
+            "en": "خط أنابيب Middleware",
+            "ar": "خط أنابيب Middleware"
+          },
+          "content": {
+            "en": "خط أنابيب Middleware",
+            "ar": "تعالج Middleware طلبات HTTP بالترتيب الذي تسجل به في ASP.NET Core. يمكنها تنفيذ المصادقة والتفويض ومعالجة الأخطاء والملفات الثابتة والتوجيه. ترتيب UseAuthentication وUseAuthorization مهم حتى تعمل السياسات كما هو متوقع.\n\nلا تضع كل منطق التطبيق في Middleware؛ استخدمها للمهام العابرة للطلبات. راجع الاستجابة والطلب في كل مرحلة، ولا تسجل أجسام الطلبات الحساسة دون ضرورة وضوابط."
+          },
+          "codeExamples": [
+            "app.UseAuthentication();\napp.UseAuthorization();"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_dn_l2_middleware",
+            "title": {
+              "en": "اختبار: خط أنابيب Middleware",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_dn_l2_middleware",
+                "prompt": {
+                  "en": "لماذا يهم ترتيب Middleware؟",
+                  "ar": "لماذا يهم ترتيب Middleware؟"
+                },
+                "options": {
+                  "en": [
+                    "لأن كل مرحلة تؤثر في المراحل التالية",
+                    "لأنه يغير اسم المشروع",
+                    "لأنه يمنع بناء التطبيق"
+                  ],
+                  "ar": [
+                    "لأن كل مرحلة تؤثر في المراحل التالية",
+                    "لأنه يغير اسم المشروع",
+                    "لأنه يمنع بناء التطبيق"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "لأن كل مرحلة تؤثر في المراحل التالية",
+                  "ar": "الإجابة الصحيحة: لأن كل مرحلة تؤثر في المراحل التالية"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l2_validation",
+          "title": {
+            "en": "التحقق من نماذج API",
+            "ar": "التحقق من نماذج API"
+          },
+          "content": {
+            "en": "التحقق من نماذج API",
+            "ar": "تحقق من نماذج الطلبات عند حدود API قبل تنفيذ منطق الأعمال. استخدم DataAnnotations أو مكتبة تحقق مناسبة، وأعد رسائل خطأ واضحة مع status code مناسب. لا تفترض أن الواجهة الأمامية سترسل بيانات صحيحة؛ يمكن استدعاء API مباشرة.\n\nاجعل قواعد المجال في طبقة الأعمال عندما تكون أعقد من تحقق الحقول. اختبر المدخلات الفارغة والقيم خارج النطاق والتكرار والحالات التي تتعارض مع حالة النظام الحالية."
+          },
+          "codeExamples": [
+            "public record CreateCourseRequest(\n  [Required] string Name,\n  [Range(1, 10)] int LevelCount);"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_dn_l2_validation",
+            "title": {
+              "en": "اختبار: التحقق من نماذج API",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_dn_l2_validation",
+                "prompt": {
+                  "en": "أين يجب التحقق من صحة بيانات API؟",
+                  "ar": "أين يجب التحقق من صحة بيانات API؟"
+                },
+                "options": {
+                  "en": [
+                    "على الخادم قبل تنفيذ العملية",
+                    "في الواجهة فقط",
+                    "في CSS"
+                  ],
+                  "ar": [
+                    "على الخادم قبل تنفيذ العملية",
+                    "في الواجهة فقط",
+                    "في CSS"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "على الخادم قبل تنفيذ العملية",
+                  "ar": "الإجابة الصحيحة: على الخادم قبل تنفيذ العملية"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l2_configuration",
+          "title": {
+            "en": "الإعدادات والبيئات",
+            "ar": "الإعدادات والبيئات"
+          },
+          "content": {
+            "en": "الإعدادات والبيئات",
+            "ar": "توفر IConfiguration قراءة الإعدادات من ملفات JSON ومتغيرات البيئة ومصادر أخرى. افصل إعدادات التطوير والاختبار والإنتاج، ولا تخزن كلمات المرور أو مفاتيح الاتصال في appsettings.json المرفوع إلى المستودع.\n\nاستخدم User Secrets محلياً أثناء التطوير ومخزن أسرار مناسباً في الإنتاج. تحقق من صحة الإعدادات عند بدء التشغيل حتى تفشل الخدمة مبكراً برسالة واضحة بدلاً من ظهور أخطاء متأخرة أثناء الطلبات."
+          },
+          "codeExamples": [
+            "var connection = builder.Configuration.GetConnectionString(\"Main\");"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_dn_l2_configuration",
+            "title": {
+              "en": "اختبار: الإعدادات والبيئات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_dn_l2_configuration",
+                "prompt": {
+                  "en": "أين تحفظ أسرار الإنتاج؟",
+                  "ar": "أين تحفظ أسرار الإنتاج؟"
+                },
+                "options": {
+                  "en": [
+                    "في مخزن أسرار آمن أو متغيرات بيئة محمية",
+                    "في GitHub README",
+                    "في كود C# ثابت"
+                  ],
+                  "ar": [
+                    "في مخزن أسرار آمن أو متغيرات بيئة محمية",
+                    "في GitHub README",
+                    "في كود C# ثابت"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "في مخزن أسرار آمن أو متغيرات بيئة محمية",
+                  "ar": "الإجابة الصحيحة: في مخزن أسرار آمن أو متغيرات بيئة محمية"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l2_logging",
+          "title": {
+            "en": "التسجيل والمراقبة",
+            "ar": "التسجيل والمراقبة"
+          },
+          "content": {
+            "en": "التسجيل والمراقبة",
+            "ar": "يوفر ILogger تسجيل أحداث بمستويات مثل Trace وDebug وInformation وWarning وError وCritical. استخدم رسائل منظمة مع placeholders بدلاً من دمج النصوص يدوياً، وأضف معرفات الطلب عند الحاجة لتتبع العمليات عبر الخدمات.\n\nلا تسجل كلمات مرور أو tokens أو بيانات شخصية كاملة. اضبط مستوى التسجيل ومدة الاحتفاظ بحسب البيئة، وراقب معدل الأخطاء وزمن الاستجابة لاكتشاف المشكلات قبل تصاعدها."
+          },
+          "codeExamples": [
+            "logger.LogInformation(\"Course {CourseId} created\", courseId);"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_dn_l2_logging",
+            "title": {
+              "en": "اختبار: التسجيل والمراقبة",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_dn_l2_logging",
+                "prompt": {
+                  "en": "أي واجهة توفرها .NET للتسجيل المنظم؟",
+                  "ar": "أي واجهة توفرها .NET للتسجيل المنظم؟"
+                },
+                "options": {
+                  "en": [
+                    "ILogger",
+                    "ConsoleColor",
+                    "HttpClient فقط"
+                  ],
+                  "ar": [
+                    "ILogger",
+                    "ConsoleColor",
+                    "HttpClient فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "ILogger",
+                  "ar": "الإجابة الصحيحة: ILogger"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "dn_l3",
+      "title": {
+        "en": "متقدم",
+        "ar": "متقدم"
+      },
+      "description": {
+        "en": "متقدم",
+        "ar": ""
+      },
+      "order": 3,
+      "requiredExamId": "dn_q2",
+      "lessons": [
+        {
+          "id": "dn_31",
+          "title": {
+            "en": "Entity Framework",
+            "ar": "Entity Framework"
+          },
+          "content": {
+            "en": "Entity Framework",
+            "ar": "يستخدم Entity Framework Core كـ ORM لربط أصناف C# بجداول قاعدة البيانات وتنفيذ الاستعلامات عبر LINQ. يمثل DbContext وحدة عمل واتصالاً بالبيانات، ويجب التعامل مع عمره ضمن نطاق مناسب مثل طلب HTTP. استخدم migrations لتتبع تغييرات المخطط.\n\nلا تحمل كل السجلات إلى الذاكرة ثم تصفها؛ اكتب استعلاماً قابلاً للترجمة إلى SQL. استخدم AsNoTracking لعمليات القراءة فقط عندما يناسب، وراجع SQL الناتج عند وجود مشكلة أداء أو استعلامات N+1."
+          },
+          "codeExamples": [
+            "var orders = await db.Orders\n  .AsNoTracking()\n  .Where(o => o.IsPaid)\n  .ToListAsync();"
+          ],
+          "durationMinutes": 17,
+          "assessment": {
+            "id": "quiz_dn_31",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "ORM في .NET؟",
+                  "ar": "ORM في .NET؟"
+                },
+                "options": {
+                  "en": [
+                    "EF Core",
+                    "JDBC فقط"
+                  ],
+                  "ar": [
+                    "EF Core",
+                    "JDBC فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "EF Core",
+                  "ar": "EF Core"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_32",
+          "title": {
+            "en": "المصادقة",
+            "ar": "المصادقة"
+          },
+          "content": {
+            "en": "المصادقة",
+            "ar": "تثبت المصادقة هوية المستخدم، بينما يحدد التفويض ما إذا كان مسموحاً له تنفيذ إجراء معين. يوفر ASP.NET Core Identity إدارة المستخدمين وكلمات المرور والأدوار، ويمكن استخدام JWT في APIs وفق تصميم أمني مناسب. لا تخلط بين وجود token وصلاحية الوصول إلى كل الموارد.\n\nاستخدم تخزين كلمات مرور موثوقاً وإعدادات انتهاء وتجديد مناسبة، واحمِ مفاتيح التوقيع. تحقق من الصلاحيات على كل endpoint حساس، ولا تعتمد على إخفاء زر في الواجهة."
+          },
+          "codeExamples": [
+            "[Authorize(Roles = \"Admin\")]\n[HttpGet(\"admin/reports\")]"
+          ],
+          "durationMinutes": 17,
+          "assessment": {
+            "id": "quiz_dn_32",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "رمز مصادقة؟",
+                  "ar": "رمز مصادقة؟"
+                },
+                "options": {
+                  "en": [
+                    "JWT",
+                    "CSS"
+                  ],
+                  "ar": [
+                    "JWT",
+                    "CSS"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "JWT",
+                  "ar": "JWT"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l3_migrations",
+          "title": {
+            "en": "ترحيلات قاعدة البيانات",
+            "ar": "ترحيلات قاعدة البيانات"
+          },
+          "content": {
+            "en": "ترحيلات قاعدة البيانات",
+            "ar": "تسجل EF Core Migrations تغييرات نموذج البيانات على شكل ترحيلات قابلة للتطبيق على قاعدة البيانات. أنشئ migration بعد تعديل الكيانات، وراجع SQL الناتج قبل تطبيقه في الإنتاج. احتفظ بتاريخ الترحيلات في Git حتى يعرف الفريق كيف تطور المخطط.\n\nلا تطبق تغييرات كاسرة على قاعدة بيانات حية دون خطة ترحيل ونسخ احتياطية. في الأنظمة الحساسة، افصل توليد script عن تنفيذه ونسق النشر مع إصدار التطبيق الذي يعتمد على المخطط الجديد."
+          },
+          "codeExamples": [
+            "dotnet ef migrations add AddCourseTable"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_dn_l3_migrations",
+            "title": {
+              "en": "اختبار: ترحيلات قاعدة البيانات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_dn_l3_migrations",
+                "prompt": {
+                  "en": "ما الغرض من EF Core Migration؟",
+                  "ar": "ما الغرض من EF Core Migration؟"
+                },
+                "options": {
+                  "en": [
+                    "تتبع تغييرات مخطط قاعدة البيانات",
+                    "تشفير كلمة المرور",
+                    "إنشاء واجهة مستخدم"
+                  ],
+                  "ar": [
+                    "تتبع تغييرات مخطط قاعدة البيانات",
+                    "تشفير كلمة المرور",
+                    "إنشاء واجهة مستخدم"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تتبع تغييرات مخطط قاعدة البيانات",
+                  "ar": "الإجابة الصحيحة: تتبع تغييرات مخطط قاعدة البيانات"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l3_authorization",
+          "title": {
+            "en": "التفويض والسياسات",
+            "ar": "التفويض والسياسات"
+          },
+          "content": {
+            "en": "التفويض والسياسات",
+            "ar": "يحدد Authorization ما إذا كان المستخدم المصادق عليه يملك صلاحية تنفيذ إجراء. يمكن استخدام Roles أو Claims أو Policies، لكن لا تعتمد على الدور وحده إذا كانت الصلاحية مرتبطة بملكية مورد أو سياق عمل. تحقق من الوصول إلى كل سجل على الخادم.\n\nاستخدم سياسات مسماة لتجميع قواعد واضحة، واختبر مستخدمين بأدوار مختلفة وحالات عدم الملكية. سجل محاولات الوصول المرفوضة دون كشف تفاصيل حساسة عن الموارد."
+          },
+          "codeExamples": [
+            "options.AddPolicy(\"CanManageCourses\", policy =>\n  policy.RequireClaim(\"permission\", \"courses.write\"));"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_dn_l3_authorization",
+            "title": {
+              "en": "اختبار: التفويض والسياسات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_dn_l3_authorization",
+                "prompt": {
+                  "en": "ما الفرق بين Authentication وAuthorization؟",
+                  "ar": "ما الفرق بين Authentication وAuthorization؟"
+                },
+                "options": {
+                  "en": [
+                    "إثبات الهوية مقابل تحديد الصلاحيات",
+                    "هما الشيء نفسه",
+                    "الأول للصور والثاني للنصوص"
+                  ],
+                  "ar": [
+                    "إثبات الهوية مقابل تحديد الصلاحيات",
+                    "هما الشيء نفسه",
+                    "الأول للصور والثاني للنصوص"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "إثبات الهوية مقابل تحديد الصلاحيات",
+                  "ar": "الإجابة الصحيحة: إثبات الهوية مقابل تحديد الصلاحيات"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l3_api_docs",
+          "title": {
+            "en": "توثيق APIs",
+            "ar": "توثيق APIs"
+          },
+          "content": {
+            "en": "توثيق APIs",
+            "ar": "يساعد OpenAPI وSwagger على توثيق endpoints ونماذج الطلب والاستجابة ورموز الحالة. اجعل أسماء العمليات والحقول واضحة، ووثق متطلبات المصادقة والأخطاء المتوقعة. يمكن استخدام الوثائق لتوليد clients واختبار التكامل بين الفرق.\n\nلا تعرض endpoints الإدارية أو تفاصيل داخلية غير مناسبة للعامة دون حماية. حافظ على توافق الإصدارات، ووثق التغييرات الكاسرة، واختبر الوثائق مع التنفيذ الفعلي حتى لا تصبح قديمة."
+          },
+          "codeExamples": [
+            "builder.Services.AddEndpointsApiExplorer();\nbuilder.Services.AddSwaggerGen();"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_dn_l3_api_docs",
+            "title": {
+              "en": "اختبار: توثيق APIs",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_dn_l3_api_docs",
+                "prompt": {
+                  "en": "ما الذي يصفه OpenAPI؟",
+                  "ar": "ما الذي يصفه OpenAPI؟"
+                },
+                "options": {
+                  "en": [
+                    "عقد واجهة HTTP وعملياتها",
+                    "ملفات الصور فقط",
+                    "إعدادات نظام التشغيل"
+                  ],
+                  "ar": [
+                    "عقد واجهة HTTP وعملياتها",
+                    "ملفات الصور فقط",
+                    "إعدادات نظام التشغيل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "عقد واجهة HTTP وعملياتها",
+                  "ar": "الإجابة الصحيحة: عقد واجهة HTTP وعملياتها"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l3_security",
+          "title": {
+            "en": "أمن تطبيقات .NET",
+            "ar": "أمن تطبيقات .NET"
+          },
+          "content": {
+            "en": "أمن تطبيقات .NET",
+            "ar": "احمِ تطبيقات .NET عبر التحقق من المدخلات، واستخدام parameterized queries، وإدارة أسرار آمنة، وتحديث الاعتماديات، وفرض HTTPS. استخدم Data Protection أو مكتبات تشفير موثوقة عند الحاجة، ولا تنشئ خوارزمية خاصة بك.\n\nراجع CORS وCookies وCSRF وفق نوع التطبيق، وطبق أقل صلاحية على حسابات قاعدة البيانات والخدمات. لا تعرض stack traces في الإنتاج، وراقب الثغرات في الحزم وإصدارات وقت التشغيل."
+          },
+          "codeExamples": [
+            "# keep secrets out of source control"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_dn_l3_security",
+            "title": {
+              "en": "اختبار: أمن تطبيقات .NET",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_dn_l3_security",
+                "prompt": {
+                  "en": "ما الذي يقلل خطر SQL Injection؟",
+                  "ar": "ما الذي يقلل خطر SQL Injection؟"
+                },
+                "options": {
+                  "en": [
+                    "استعلامات parameterized",
+                    "دمج نص المستخدم في SQL",
+                    "تعطيل المصادقة"
+                  ],
+                  "ar": [
+                    "استعلامات parameterized",
+                    "دمج نص المستخدم في SQL",
+                    "تعطيل المصادقة"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "استعلامات parameterized",
+                  "ar": "الإجابة الصحيحة: استعلامات parameterized"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "dn_l4",
+      "title": {
+        "en": "احترافي",
+        "ar": "احترافي"
+      },
+      "description": {
+        "en": "احترافي",
+        "ar": ""
+      },
+      "order": 4,
+      "requiredExamId": "dn_q3",
+      "lessons": [
+        {
+          "id": "dn_41",
+          "title": {
+            "en": "Microservices",
+            "ar": "Microservices"
+          },
+          "content": {
+            "en": "Microservices",
+            "ar": "تقسم Microservices النظام إلى خدمات مستقلة نسبياً تتواصل عبر واجهات واضحة. قد تساعد على استقلال النشر والتوسع، لكنها تزيد تعقيد المراقبة والشبكات والاتساق وإدارة البيانات. لا تحول تطبيقاً بسيطاً إلى خدمات كثيرة دون حاجة تشغيلية واضحة.\n\nابدأ بحدود مجال واضحة، وحدد ملكية البيانات لكل خدمة، وصمم التعامل مع الفشل والمهل وإعادة المحاولة. استخدم حاويات Docker لتوحيد بيئة التشغيل عند الحاجة، وسجل معرفات الطلب لتتبع الرحلة بين الخدمات."
+          },
+          "codeExamples": [
+            "# define service boundaries before splitting"
+          ],
+          "durationMinutes": 17,
+          "assessment": {
+            "id": "quiz_dn_41",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "خدمات مصغّرة؟",
+                  "ar": "خدمات مصغّرة؟"
+                },
+                "options": {
+                  "en": [
+                    "Microservices",
+                    "ملف واحد فقط"
+                  ],
+                  "ar": [
+                    "Microservices",
+                    "ملف واحد فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Microservices",
+                  "ar": "Microservices"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_42",
+          "title": {
+            "en": "الاختبارات",
+            "ar": "الاختبارات"
+          },
+          "content": {
+            "en": "الاختبارات",
+            "ar": "تستخدم xUnit أو NUnit أو MSTest لاختبار منطق C#. اختبر الوحدات بمعزل عن قواعد البيانات والشبكة، واستخدم mocks أو in-memory providers عندما تكون مناسبة، مع اختبار تكامل حقيقي للمسارات التي تعتمد على البنية التحتية.\n\nاكتب أسماء اختبارات تصف السلوك، واختبر الحالات الحدية والأخطاء. لا تجعل الاختبارات تعتمد على ترتيب التنفيذ أو بيانات مشتركة غير معزولة، وشغّل dotnet test في CI قبل الدمج."
+          },
+          "codeExamples": [
+            "[Fact]\npublic void AddsTwoNumbers() => Assert.Equal(5, Add(2, 3));"
+          ],
+          "durationMinutes": 17,
+          "assessment": {
+            "id": "quiz_dn_42",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "اختبار .NET؟",
+                  "ar": "اختبار .NET؟"
+                },
+                "options": {
+                  "en": [
+                    "xUnit",
+                    "Paint"
+                  ],
+                  "ar": [
+                    "xUnit",
+                    "Paint"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "xUnit",
+                  "ar": "xUnit"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l4_containers",
+          "title": {
+            "en": "الحاويات والنشر",
+            "ar": "الحاويات والنشر"
+          },
+          "content": {
+            "en": "الحاويات والنشر",
+            "ar": "تساعد Docker containers على تشغيل التطبيق ضمن بيئة موحدة تشمل وقت التشغيل والملفات اللازمة. استخدم صوراً أساسية موثوقة وصغيرة، ولا تعمل بصلاحية root دون حاجة، ومرر الإعدادات والأسرار من بيئة التشغيل بدلاً من تضمينها في الصورة.\n\nافحص الصور والاعتماديات، وثبت نسخاً واضحة، وراقب سجلات التطبيق وصحته بعد النشر. الحاويات لا تلغي الحاجة إلى تحديث نظام المضيف أو ضبط الشبكة والتخزين والصلاحيات."
+          },
+          "codeExamples": [
+            "docker build -t academy-api ."
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_dn_l4_containers",
+            "title": {
+              "en": "اختبار: الحاويات والنشر",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_dn_l4_containers",
+                "prompt": {
+                  "en": "ما الذي ينبغي تجنبه داخل صورة Docker؟",
+                  "ar": "ما الذي ينبغي تجنبه داخل صورة Docker؟"
+                },
+                "options": {
+                  "en": [
+                    "أسرار الإنتاج الثابتة",
+                    "ملفات التطبيق اللازمة",
+                    "تعريف منفذ الخدمة"
+                  ],
+                  "ar": [
+                    "أسرار الإنتاج الثابتة",
+                    "ملفات التطبيق اللازمة",
+                    "تعريف منفذ الخدمة"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "أسرار الإنتاج الثابتة",
+                  "ar": "الإجابة الصحيحة: أسرار الإنتاج الثابتة"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l4_performance",
+          "title": {
+            "en": "أداء .NET",
+            "ar": "أداء .NET"
+          },
+          "content": {
+            "en": "أداء .NET",
+            "ar": "ابدأ بقياس زمن الاستجابة واستهلاك CPU والذاكرة قبل تحسين التطبيق. استخدم async للـ I/O، واستفد من caching عندما تكون صلاحية البيانات واضحة، وتجنب تحميل مجموعات كبيرة دون حاجة. راقب استعلامات EF Core وتأكد من وجود فهارس مناسبة على قاعدة البيانات.\n\nلا تضف caching دون خطة لإبطال البيانات وتحديثها. قس أثر التغيير تحت حمل ممثل، واختبر سلوك الخدمة عند ضغط مرتفع أو فشل اعتماد خارجي."
+          },
+          "codeExamples": [
+            "# profile before optimizing"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_dn_l4_performance",
+            "title": {
+              "en": "اختبار: أداء .NET",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_dn_l4_performance",
+                "prompt": {
+                  "en": "ما الخطوة الأولى لتحسين الأداء؟",
+                  "ar": "ما الخطوة الأولى لتحسين الأداء؟"
+                },
+                "options": {
+                  "en": [
+                    "قياس وتحديد عنق الزجاجة",
+                    "زيادة عدد الطبقات",
+                    "تعطيل السجلات كلها"
+                  ],
+                  "ar": [
+                    "قياس وتحديد عنق الزجاجة",
+                    "زيادة عدد الطبقات",
+                    "تعطيل السجلات كلها"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "قياس وتحديد عنق الزجاجة",
+                  "ar": "الإجابة الصحيحة: قياس وتحديد عنق الزجاجة"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l4_deployment",
+          "title": {
+            "en": "خط أنابيب CI/CD",
+            "ar": "خط أنابيب CI/CD"
+          },
+          "content": {
+            "en": "خط أنابيب CI/CD",
+            "ar": "يبني CI التطبيق ويشغل التحليل والاختبارات تلقائياً، بينما ينشر CD النسخة المعتمدة إلى بيئة محددة. اجعل النشر قابلاً للتكرار، واحتفظ بمخرجات البناء المرتبطة بـ commit معروف، واستخدم موافقات للبيئات الحساسة.\n\nلا تمرر أسرار الإنتاج إلى خطوات غير موثوقة. اختبر خطة الرجوع إلى إصدار سابق، وراقب صحة الخدمة بعد النشر، واجعل التغييرات في قاعدة البيانات متوافقة مع الإصدار القديم والجديد أثناء الانتقال."
+          },
+          "codeExamples": [
+            "dotnet test\ndotnet publish -c Release"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_dn_l4_deployment",
+            "title": {
+              "en": "اختبار: خط أنابيب CI/CD",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_dn_l4_deployment",
+                "prompt": {
+                  "en": "ما فائدة ربط Artifact بcommit محدد؟",
+                  "ar": "ما فائدة ربط Artifact بcommit محدد؟"
+                },
+                "options": {
+                  "en": [
+                    "إمكانية تتبع مصدر النسخة وإعادة بنائها",
+                    "إخفاء نتائج الاختبارات",
+                    "تغيير اسم الخدمة"
+                  ],
+                  "ar": [
+                    "إمكانية تتبع مصدر النسخة وإعادة بنائها",
+                    "إخفاء نتائج الاختبارات",
+                    "تغيير اسم الخدمة"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "إمكانية تتبع مصدر النسخة وإعادة بنائها",
+                  "ar": "الإجابة الصحيحة: إمكانية تتبع مصدر النسخة وإعادة بنائها"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_l4_health",
+          "title": {
+            "en": "الفحوصات الصحية والمرونة",
+            "ar": "الفحوصات الصحية والمرونة"
+          },
+          "content": {
+            "en": "الفحوصات الصحية والمرونة",
+            "ar": "تساعد Health Checks على معرفة ما إذا كانت الخدمة قادرة على استقبال الطلبات، ويمكن فحص اعتماديات مثل قاعدة البيانات أو التخزين عند الحاجة. افصل readiness التي تحدد إمكانية استقبال حركة جديدة عن liveness التي تكشف أن العملية نفسها متوقفة أو عالقة.\n\nلا تجعل فحص الصحة ينفذ استعلامات ثقيلة أو يكشف معلومات داخلية للعامة. استخدم مهلات وحدوداً لإعادة المحاولة، وصمم الخدمات لتتعامل مع فشل الاعتماديات المؤقت دون تكرار غير منضبط للطلبات."
+          },
+          "codeExamples": [
+            "builder.Services.AddHealthChecks();\napp.MapHealthChecks(\"/health\");"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_dn_l4_health",
+            "title": {
+              "en": "اختبار: الفحوصات الصحية",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_dn_l4_health",
+                "prompt": {
+                  "en": "ما الفرق بين readiness وliveness؟",
+                  "ar": "ما الفرق بين readiness وliveness؟"
+                },
+                "options": {
+                  "en": [
+                    "جاهزية استقبال الحركة مقابل سلامة استمرار العملية",
+                    "كلاهما يقيس حجم قاعدة البيانات",
+                    "الأول للمصادقة والثاني للتشفير"
+                  ],
+                  "ar": [
+                    "جاهزية استقبال الحركة مقابل سلامة استمرار العملية",
+                    "كلاهما يقيس حجم قاعدة البيانات",
+                    "الأول للمصادقة والثاني للتشفير"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "جاهزية استقبال الحركة مقابل سلامة استمرار العملية",
+                  "ar": "الإجابة الصحيحة: جاهزية استقبال الحركة مقابل سلامة استمرار العملية"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "dn_q1",
+      "title": {
+        "en": "q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "type": "q1",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "dn_l0"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "من طور .NET؟",
+            "ar": "من طور .NET؟"
+          },
+          "options": {
+            "en": [
+              "مايكروسوفت",
+              "جوجل"
+            ],
+            "ar": [
+              "مايكروسوفت",
+              "جوجل"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "مايكروسوفت",
+            "ar": "مايكروسوفت"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "dn_q2",
+      "title": {
+        "en": "q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "type": "q2",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "dn_l1",
+        "dn_l2"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "ASP.NET؟",
+            "ar": "ASP.NET؟"
+          },
+          "options": {
+            "en": [
+              "إطار ويب",
+              "لعبة"
+            ],
+            "ar": [
+              "إطار ويب",
+              "لعبة"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "إطار ويب",
+            "ar": "إطار ويب"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "dn_q3",
+      "title": {
+        "en": "q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "type": "q3",
+      "passPercent": 65,
+      "requiredLevelIds": [
+        "dn_l3"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "EF Core؟",
+            "ar": "EF Core؟"
+          },
+          "options": {
+            "en": [
+              "ORM",
+              "CSS"
+            ],
+            "ar": [
+              "ORM",
+              "CSS"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "ORM",
+            "ar": "ORM"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "dn_final",
+      "title": {
+        "en": "final",
+        "ar": "الاختبار النهائي"
+      },
+      "type": "final",
+      "passPercent": 70,
+      "requiredLevelIds": [
+        "dn_l4"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "Microservices؟",
+            "ar": "Microservices؟"
+          },
+          "options": {
+            "en": [
+              "خدمات مستقلة",
+              "ملف واحد"
+            ],
+            "ar": [
+              "خدمات مستقلة",
+              "ملف واحد"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "خدمات مستقلة",
+            "ar": "خدمات مستقلة"
+          },
+          "reviewIssues": []
+        }
+      ]
+    }
+  ],
+  "source": {
+    "repository": "ibrahemsy/flutter-programming-academy",
+    "branch": "develop/unified-curriculum",
+    "commit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "path": "assets/courses/dotnet.json",
+    "blobSha": "2bbdff0616a074742d4c6f00cbb4a69c07fa13d0",
+    "licenseStatus": "not_declared_in_source_repository"
+  },
+  "review": {
+    "status": "draft",
+    "issues": [],
+    "requiresHumanReview": true
+  }
+}

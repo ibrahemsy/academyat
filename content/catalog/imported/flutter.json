@@ -1,0 +1,527 @@
+{
+  "schemaVersion": 1,
+  "id": "flutter",
+  "title": {
+    "en": "Flutter",
+    "ar": "فلاتر"
+  },
+  "description": {
+    "en": "بناء تطبيقات موبايل وويب وسطح مكتب",
+    "ar": ""
+  },
+  "presentation": {
+    "icon": "📱",
+    "colorValue": 4278355611
+  },
+  "levels": [
+    {
+      "id": "flutter_l0",
+      "title": {
+        "en": "أساسيات",
+        "ar": "أساسيات"
+      },
+      "description": {
+        "en": "أساسيات",
+        "ar": ""
+      },
+      "order": 0,
+      "requiredExamId": null,
+      "lessons": [
+        {
+          "id": "flutter_ls0",
+          "title": {
+            "en": "ما هو Flutter؟",
+            "ar": "ما هو Flutter؟"
+          },
+          "content": {
+            "en": "ما هو Flutter؟",
+            "ar": "إطار عمل لبناء تطبيقات متعددة المنصات من كود واحد."
+          },
+          "codeExamples": [
+            "flutter create my_app"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_flutter_ls0",
+            "title": {
+              "en": "اختبار: ما هو Flutter؟",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "ما هو Flutter؟",
+                  "ar": "ما هو Flutter؟"
+                },
+                "options": {
+                  "en": [
+                    "إطار UI",
+                    "نظام تشغيل"
+                  ],
+                  "ar": [
+                    "إطار UI",
+                    "نظام تشغيل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "إطار UI",
+                  "ar": "إطار UI"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "flutter_l1",
+      "title": {
+        "en": "مبتدئ",
+        "ar": "مبتدئ"
+      },
+      "description": {
+        "en": "مبتدئ",
+        "ar": ""
+      },
+      "order": 1,
+      "requiredExamId": "flutter_q1",
+      "lessons": [
+        {
+          "id": "flutter_ls1",
+          "title": {
+            "en": "Widgets",
+            "ar": "Widgets"
+          },
+          "content": {
+            "en": "Widgets",
+            "ar": "كل شيء في Flutter هو Widget."
+          },
+          "codeExamples": [
+            "Text('مرحباً')"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_flutter_ls1",
+            "title": {
+              "en": "اختبار: Widgets",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "أساس الواجهة؟",
+                  "ar": "أساس الواجهة؟"
+                },
+                "options": {
+                  "en": [
+                    "Widget",
+                    "Activity"
+                  ],
+                  "ar": [
+                    "Widget",
+                    "Activity"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Widget",
+                  "ar": "Widget"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "flutter_l2",
+      "title": {
+        "en": "متوسط",
+        "ar": "متوسط"
+      },
+      "description": {
+        "en": "متوسط",
+        "ar": ""
+      },
+      "order": 2,
+      "requiredExamId": "flutter_q1",
+      "lessons": [
+        {
+          "id": "flutter_ls2",
+          "title": {
+            "en": "State",
+            "ar": "State"
+          },
+          "content": {
+            "en": "State",
+            "ar": "StatefulWidget لإدارة الحالة."
+          },
+          "codeExamples": [
+            "setState(() {})"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_flutter_ls2",
+            "title": {
+              "en": "اختبار: State",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "تحديث الواجهة؟",
+                  "ar": "تحديث الواجهة؟"
+                },
+                "options": {
+                  "en": [
+                    "setState",
+                    "reload"
+                  ],
+                  "ar": [
+                    "setState",
+                    "reload"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "setState",
+                  "ar": "setState"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "flutter_l3",
+      "title": {
+        "en": "متقدم",
+        "ar": "متقدم"
+      },
+      "description": {
+        "en": "متقدم",
+        "ar": ""
+      },
+      "order": 3,
+      "requiredExamId": "flutter_q2",
+      "lessons": [
+        {
+          "id": "flutter_ls3",
+          "title": {
+            "en": "Navigation",
+            "ar": "Navigation"
+          },
+          "content": {
+            "en": "Navigation",
+            "ar": "التنقل بين الشاشات."
+          },
+          "codeExamples": [
+            "Navigator.push(...)"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_flutter_ls3",
+            "title": {
+              "en": "اختبار: Navigation",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "التنقل؟",
+                  "ar": "التنقل؟"
+                },
+                "options": {
+                  "en": [
+                    "Navigator",
+                    "Router فقط"
+                  ],
+                  "ar": [
+                    "Navigator",
+                    "Router فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Navigator",
+                  "ar": "Navigator"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "flutter_l4",
+      "title": {
+        "en": "احترافي",
+        "ar": "احترافي"
+      },
+      "description": {
+        "en": "احترافي",
+        "ar": ""
+      },
+      "order": 4,
+      "requiredExamId": "flutter_q3",
+      "lessons": [
+        {
+          "id": "flutter_ls4",
+          "title": {
+            "en": "State Management",
+            "ar": "State Management"
+          },
+          "content": {
+            "en": "State Management",
+            "ar": "Provider / Riverpod / Bloc."
+          },
+          "codeExamples": [
+            "Provider.of<T>(context)"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_flutter_ls4",
+            "title": {
+              "en": "اختبار: State Management",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "إدارة الحالة الشائعة؟",
+                  "ar": "إدارة الحالة الشائعة؟"
+                },
+                "options": {
+                  "en": [
+                    "Provider",
+                    "HTML"
+                  ],
+                  "ar": [
+                    "Provider",
+                    "HTML"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Provider",
+                  "ar": "Provider"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "flutter_q1",
+      "title": {
+        "en": "q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "type": "q1",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "flutter_l0"
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": {
+            "en": "ما هو Flutter؟",
+            "ar": "ما هو Flutter؟"
+          },
+          "options": {
+            "en": [
+              "إطار UI",
+              "نظام تشغيل"
+            ],
+            "ar": [
+              "إطار UI",
+              "نظام تشغيل"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "إطار UI",
+            "ar": "إطار UI"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "flutter_q2",
+      "title": {
+        "en": "q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "type": "q2",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "flutter_l1",
+        "flutter_l2"
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": {
+            "en": "تحديث الواجهة؟",
+            "ar": "تحديث الواجهة؟"
+          },
+          "options": {
+            "en": [
+              "setState",
+              "reload"
+            ],
+            "ar": [
+              "setState",
+              "reload"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "setState",
+            "ar": "setState"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "flutter_q3",
+      "title": {
+        "en": "q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "type": "q3",
+      "passPercent": 65,
+      "requiredLevelIds": [
+        "flutter_l3"
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": {
+            "en": "التنقل؟",
+            "ar": "التنقل؟"
+          },
+          "options": {
+            "en": [
+              "Navigator",
+              "Router فقط"
+            ],
+            "ar": [
+              "Navigator",
+              "Router فقط"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "Navigator",
+            "ar": "Navigator"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "flutter_final",
+      "title": {
+        "en": "final",
+        "ar": "الاختبار النهائي"
+      },
+      "type": "final",
+      "passPercent": 70,
+      "requiredLevelIds": [
+        "flutter_l4"
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": {
+            "en": "إدارة الحالة الشائعة؟",
+            "ar": "إدارة الحالة الشائعة؟"
+          },
+          "options": {
+            "en": [
+              "Provider",
+              "HTML"
+            ],
+            "ar": [
+              "Provider",
+              "HTML"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "Provider",
+            "ar": "Provider"
+          },
+          "reviewIssues": []
+        }
+      ]
+    }
+  ],
+  "source": {
+    "repository": "ibrahemsy/flutter-programming-academy",
+    "branch": "main",
+    "commit": "bbcbf66c8871420d384e7faa986c585e6edeaaa9",
+    "path": "assets/courses/flutter.json",
+    "blobSha": "f9ae7f7d59c6729fe4f3b0ca657899fea5571e5a",
+    "licenseStatus": "not_declared_in_source_repository"
+  },
+  "review": {
+    "status": "draft",
+    "issues": [],
+    "requiresHumanReview": true
+  }
+}

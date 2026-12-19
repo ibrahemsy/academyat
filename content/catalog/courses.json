@@ -1,0 +1,1362 @@
+{
+  "schemaVersion": 1,
+  "primaryCurriculumSource": {
+    "repository": "ibrahemsy/flutter-programming-academy",
+    "branch": "develop/unified-curriculum",
+    "commit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "declaredCourses": 68,
+    "actualCourseFilesImported": 68,
+    "normalizedFiles": 68,
+    "reviewStatus": "draft",
+    "levels": 340,
+    "lessons": 2315,
+    "shortOrMissingContentByHeuristic": 0,
+    "auditPath": "docs/audits/programming-academy-develop-import-audit-2026-12-04.md"
+  },
+  "courses": [
+    {
+      "id": "accounting_1",
+      "title": {
+        "en": "Accounting 1",
+        "ar": "محاسبة 1"
+      },
+      "description": {
+        "en": "مبادئ المحاسبة المالية والدورة المحاسبية",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "📘",
+        "colorValue": 4280391411
+      },
+      "sourceFile": "assets/courses/accounting_1.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/accounting_1.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "accounting_2",
+      "title": {
+        "en": "Accounting 2",
+        "ar": "محاسبة 2"
+      },
+      "description": {
+        "en": "المحاسبة المالية المتوسطة والمعالجات المتقدمة وتحليل القوائم",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "📗",
+        "colorValue": 4281566763
+      },
+      "sourceFile": "assets/courses/accounting_2.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/accounting_2.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "ai",
+      "title": {
+        "en": "Artificial Intelligence",
+        "ar": "الذكاء الاصطناعي"
+      },
+      "description": {
+        "en": "مفاهيم التعلم الآلي والنماذج",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "🤖",
+        "colorValue": 4288423856
+      },
+      "sourceFile": "assets/courses/ai.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/ai.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "ai_tools",
+      "title": {
+        "en": "AI Tools",
+        "ar": "أدوات الذكاء الاصطناعي"
+      },
+      "description": {
+        "en": "استخدام أدوات AI بوعي",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "🛠️",
+        "colorValue": 4286259106
+      },
+      "sourceFile": "assets/courses/ai_tools.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/ai_tools.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "alameen_software",
+      "title": {
+        "en": "Al-Ameen Accounting Software",
+        "ar": "برنامج الأمين"
+      },
+      "description": {
+        "en": "دورة عملية للتعرف على برنامج الأمين وإدارة الحسابات والمبيعات والمشتريات والمستودعات والتقارير",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "🧾",
+        "colorValue": 4281175315
+      },
+      "sourceFile": "assets/courses/alameen_software.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/alameen_software.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "angular",
+      "title": {
+        "en": "Angular",
+        "ar": "أنجولر"
+      },
+      "description": {
+        "en": "إطار ويب من Google",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "🅰️",
+        "colorValue": 4292673585
+      },
+      "sourceFile": "assets/courses/angular.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/angular.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "bash",
+      "title": {
+        "en": "Bash / Shell",
+        "ar": "باش وشل"
+      },
+      "description": {
+        "en": "أتمتة سطر الأوامر",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "💻",
+        "colorValue": 4283345445
+      },
+      "sourceFile": "assets/courses/bash.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/bash.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "c_lang",
+      "title": {
+        "en": "C",
+        "ar": "سي"
+      },
+      "description": {
+        "en": "أساس الأنظمة والبرمجة منخفضة المستوى",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "🔧",
+        "colorValue": 4289247692
+      },
+      "sourceFile": "assets/courses/c_lang.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/c_lang.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "c_libs",
+      "title": {
+        "en": "C Libraries",
+        "ar": "مكتبات سي"
+      },
+      "description": {
+        "en": "المكتبة القياسية وأدوات شائعة",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "📦",
+        "colorValue": 4289247692
+      },
+      "sourceFile": "assets/courses/c_libs.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/c_libs.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "cloud_db",
+      "title": {
+        "en": "Cloud Databases",
+        "ar": "قواعد البيانات السحابية"
+      },
+      "description": {
+        "en": "قواعد مُدارة على السحابة",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "☁️",
+        "colorValue": 4278356177
+      },
+      "sourceFile": "assets/courses/cloud_db.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/cloud_db.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "computer_basics",
+      "title": {
+        "en": "Computer Basics",
+        "ar": "أساسيات الحاسوب"
+      },
+      "description": {
+        "en": "عتاد ونظام وملفات",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "💻",
+        "colorValue": 4282735204
+      },
+      "sourceFile": "assets/courses/computer_basics.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/computer_basics.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "cost_accounting",
+      "title": {
+        "en": "Cost Accounting",
+        "ar": "محاسبة التكاليف"
+      },
+      "description": {
+        "en": "قياس التكاليف وتحليلها والرقابة عليها ودعم القرارات الإدارية",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "🧮",
+        "colorValue": 4282750401
+      },
+      "sourceFile": "assets/courses/cost_accounting.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/cost_accounting.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "cpp",
+      "title": {
+        "en": "C++",
+        "ar": "سي++"
+      },
+      "description": {
+        "en": "لغة أنظمة وأداء عالٍ",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "⚙️",
+        "colorValue": 4278213020
+      },
+      "sourceFile": "assets/courses/cpp.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/cpp.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "cpp_libs",
+      "title": {
+        "en": "C++ Libraries",
+        "ar": "مكتبات سي++"
+      },
+      "description": {
+        "en": "STL و Boost و CMake وأدوات",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "📦",
+        "colorValue": 4278213020
+      },
+      "sourceFile": "assets/courses/cpp_libs.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/cpp_libs.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "cybersecurity",
+      "title": {
+        "en": "Cybersecurity",
+        "ar": "الأمن السيبراني"
+      },
+      "description": {
+        "en": "حماية الأنظمة والبيانات",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "🔒",
+        "colorValue": 4291176488
+      },
+      "sourceFile": "assets/courses/cybersecurity.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/cybersecurity.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "dart",
+      "title": {
+        "en": "Dart",
+        "ar": "دارت"
+      },
+      "description": {
+        "en": "لغة فلاتر وتطبيقات متعددة المنصات",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "🎯",
+        "colorValue": 4278285762
+      },
+      "sourceFile": "assets/courses/dart.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/dart.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "dart_libs",
+      "title": {
+        "en": "Dart Libraries",
+        "ar": "مكتبات دارت"
+      },
+      "description": {
+        "en": "pub.dev وحزم دارت وفلاتر",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "📦",
+        "colorValue": 4278285762
+      },
+      "sourceFile": "assets/courses/dart_libs.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/dart_libs.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "data_entry",
+      "title": {
+        "en": "Data Entry",
+        "ar": "إدخال البيانات"
+      },
+      "description": {
+        "en": "دقة وتنظيم جداول",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "🗂️",
+        "colorValue": 4283723386
+      },
+      "sourceFile": "assets/courses/data_entry.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/data_entry.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "digital_literacy",
+      "title": {
+        "en": "Digital Literacy",
+        "ar": "الثقافة الرقمية"
+      },
+      "description": {
+        "en": "مواطنة رقمية واعية",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "📱",
+        "colorValue": 4278225275
+      },
+      "sourceFile": "assets/courses/digital_literacy.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/digital_literacy.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "django",
+      "title": {
+        "en": "Django",
+        "ar": "جانغو"
+      },
+      "description": {
+        "en": "إطار بايثون للويب",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "🎸",
+        "colorValue": 4278791712
+      },
+      "sourceFile": "assets/courses/django.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/django.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "dotnet",
+      "title": {
+        "en": ".NET",
+        "ar": ".NET"
+      },
+      "description": {
+        "en": "منصة مايكروسوفت للتطوير",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "🟣",
+        "colorValue": 4283509716
+      },
+      "sourceFile": "assets/courses/dotnet.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/dotnet.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "electronics",
+      "title": {
+        "en": "Electronics",
+        "ar": "الإلكترونيات"
+      },
+      "description": {
+        "en": "مكونات ودوائر وتطبيقات",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "🔌",
+        "colorValue": 4294551589
+      },
+      "sourceFile": "assets/courses/electronics.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/electronics.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "email_professional",
+      "title": {
+        "en": "Professional Email",
+        "ar": "البريد الاحترافي"
+      },
+      "description": {
+        "en": "تواصل مكتبي فعّال",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "✉️",
+        "colorValue": 4285143962
+      },
+      "sourceFile": "assets/courses/email_professional.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/email_professional.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "flutter",
+      "title": {
+        "en": "Flutter",
+        "ar": "فلاتر"
+      },
+      "description": {
+        "en": "إطار واجهات متعدد المنصات",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "💙",
+        "colorValue": 4278343323
+      },
+      "sourceFile": "assets/courses/flutter.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/flutter.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "github",
+      "title": {
+        "en": "Git & GitHub",
+        "ar": "Git وGitHub"
+      },
+      "description": {
+        "en": "إدارة الإصدارات والتعاون",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "🐙",
+        "colorValue": 4280559918
+      },
+      "sourceFile": "assets/courses/github.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/github.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "go",
+      "title": {
+        "en": "Go",
+        "ar": "جو"
+      },
+      "description": {
+        "en": "خوادم وتوازي مبسط",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "🐹",
+        "colorValue": 4278234584
+      },
+      "sourceFile": "assets/courses/go.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/go.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "go_libs",
+      "title": {
+        "en": "Go Libraries",
+        "ar": "مكتبات جو"
+      },
+      "description": {
+        "en": "وحدات وأدوات Go الشائعة",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "📦",
+        "colorValue": 4278234584
+      },
+      "sourceFile": "assets/courses/go_libs.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/go_libs.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "html_css",
+      "title": {
+        "en": "HTML & CSS",
+        "ar": "HTML و CSS"
+      },
+      "description": {
+        "en": "أساس صفحات الويب",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "🌐",
+        "colorValue": 4293152038
+      },
+      "sourceFile": "assets/courses/html_css.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/html_css.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "icdl",
+      "title": {
+        "en": "ICDL",
+        "ar": "ICDL"
+      },
+      "description": {
+        "en": "مهارات الحاسوب الأساسية",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "💻",
+        "colorValue": 4279592384
+      },
+      "sourceFile": "assets/courses/icdl.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/icdl.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "internet_skills",
+      "title": {
+        "en": "Internet Skills",
+        "ar": "مهارات الإنترنت"
+      },
+      "description": {
+        "en": "تصفح آمن وبحث فعّال",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "🌐",
+        "colorValue": 4278356177
+      },
+      "sourceFile": "assets/courses/internet_skills.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/internet_skills.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "java",
+      "title": {
+        "en": "Java",
+        "ar": "جافا"
+      },
+      "description": {
+        "en": "لغة كائنية على JVM",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "☕",
+        "colorValue": 4293757696
+      },
+      "sourceFile": "assets/courses/java.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/java.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "java_libs",
+      "title": {
+        "en": "Java Libraries",
+        "ar": "مكتبات جافا"
+      },
+      "description": {
+        "en": "أدوات النظام البيئي لجافا",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "☕",
+        "colorValue": 4293757696
+      },
+      "sourceFile": "assets/courses/java_libs.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/java_libs.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "javascript",
+      "title": {
+        "en": "JavaScript",
+        "ar": "جافاسكريبت"
+      },
+      "description": {
+        "en": "لغة الويب والمتصفح وNode",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "🟨",
+        "colorValue": 4294434590
+      },
+      "sourceFile": "assets/courses/javascript.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/javascript.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "js_libs",
+      "title": {
+        "en": "JS Libraries",
+        "ar": "مكتبات جافاسكريبت"
+      },
+      "description": {
+        "en": "مكتبات النظام البيئي",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "📦",
+        "colorValue": 4294434590
+      },
+      "sourceFile": "assets/courses/js_libs.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/js_libs.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "kotlin",
+      "title": {
+        "en": "Kotlin",
+        "ar": "كوتلن"
+      },
+      "description": {
+        "en": "أندرويد وJVM حديثة",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "🅺",
+        "colorValue": 4286534399
+      },
+      "sourceFile": "assets/courses/kotlin.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/kotlin.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "kotlin_libs",
+      "title": {
+        "en": "Kotlin Libraries",
+        "ar": "مكتبات كوتلن"
+      },
+      "description": {
+        "en": "AndroidX و Ktor و Coroutines",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "📦",
+        "colorValue": 4286534399
+      },
+      "sourceFile": "assets/courses/kotlin_libs.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/kotlin_libs.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "linux",
+      "title": {
+        "en": "Linux",
+        "ar": "لينكس"
+      },
+      "description": {
+        "en": "نظام تشغيل مفتوح المصدر",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "🐧",
+        "colorValue": 4293212469
+      },
+      "sourceFile": "assets/courses/linux.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/linux.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "networking",
+      "title": {
+        "en": "Networking",
+        "ar": "شبكات الحاسوب"
+      },
+      "description": {
+        "en": "OSI وبروتوكولات واتصال",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "🌐",
+        "colorValue": 4278223759
+      },
+      "sourceFile": "assets/courses/networking.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/networking.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "nodejs",
+      "title": {
+        "en": "Node.js",
+        "ar": "نود جي إس"
+      },
+      "description": {
+        "en": "JavaScript على الخادم",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "🟢",
+        "colorValue": 4281571635
+      },
+      "sourceFile": "assets/courses/nodejs.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/nodejs.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "office_excel",
+      "title": {
+        "en": "Excel",
+        "ar": "مايكروسوفت إكسل"
+      },
+      "description": {
+        "en": "جداول وبيانات وتحليل",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "📊",
+        "colorValue": 4280382278
+      },
+      "sourceFile": "assets/courses/office_excel.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/office_excel.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "office_powerpoint",
+      "title": {
+        "en": "PowerPoint",
+        "ar": "بوربوينت"
+      },
+      "description": {
+        "en": "عروض تقديمية مؤثرة",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "📽️",
+        "colorValue": 4291051036
+      },
+      "sourceFile": "assets/courses/office_powerpoint.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/office_powerpoint.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "office_word",
+      "title": {
+        "en": "Word",
+        "ar": "مايكروسوفت وورد"
+      },
+      "description": {
+        "en": "معالجة النصوص باحتراف",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "📄",
+        "colorValue": 4281030554
+      },
+      "sourceFile": "assets/courses/office_word.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/office_word.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "pc_maintenance",
+      "title": {
+        "en": "PC Maintenance",
+        "ar": "صيانة الحاسوب"
+      },
+      "description": {
+        "en": "تنظيف وتحديث وأعطال شائعة",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "🛠️",
+        "colorValue": 4284513675
+      },
+      "sourceFile": "assets/courses/pc_maintenance.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/pc_maintenance.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "php",
+      "title": {
+        "en": "PHP",
+        "ar": "بي إتش بي"
+      },
+      "description": {
+        "en": "تطوير ويب خادمي",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "🐘",
+        "colorValue": 4286020532
+      },
+      "sourceFile": "assets/courses/php.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/php.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "php_libs",
+      "title": {
+        "en": "PHP Libraries",
+        "ar": "مكتبات PHP"
+      },
+      "description": {
+        "en": "Composer و Packagist",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "📦",
+        "colorValue": 4286020532
+      },
+      "sourceFile": "assets/courses/php_libs.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/php_libs.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "python",
+      "title": {
+        "en": "Python",
+        "ar": "بايثون"
+      },
+      "description": {
+        "en": "لغة برمجة للويب والبيانات والأتمتة",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "🐍",
+        "colorValue": 4281824939
+      },
+      "sourceFile": "assets/courses/python.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/python.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "python_libs",
+      "title": {
+        "en": "Python Libraries",
+        "ar": "مكتبات بايثون"
+      },
+      "description": {
+        "en": "أدوات بايثون الشائعة",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "📦",
+        "colorValue": 4281824939
+      },
+      "sourceFile": "assets/courses/python_libs.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/python_libs.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "r_lang",
+      "title": {
+        "en": "R",
+        "ar": "آر"
+      },
+      "description": {
+        "en": "إحصاء وتحليل بيانات",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "📊",
+        "colorValue": 4280774083
+      },
+      "sourceFile": "assets/courses/r_lang.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/r_lang.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "r_libs",
+      "title": {
+        "en": "R Libraries",
+        "ar": "مكتبات آر"
+      },
+      "description": {
+        "en": "tidyverse و shiny",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "📦",
+        "colorValue": 4280774083
+      },
+      "sourceFile": "assets/courses/r_libs.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/r_libs.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "react",
+      "title": {
+        "en": "React",
+        "ar": "رياكت"
+      },
+      "description": {
+        "en": "مكتبة واجهات من ميتا",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "⚛️",
+        "colorValue": 4284603131
+      },
+      "sourceFile": "assets/courses/react.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/react.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "react_native",
+      "title": {
+        "en": "React Native",
+        "ar": "رياكت نيتف"
+      },
+      "description": {
+        "en": "تطبيقات موبايل بـ React",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "📱",
+        "colorValue": 4284603131
+      },
+      "sourceFile": "assets/courses/react_native.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/react_native.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "ruby",
+      "title": {
+        "en": "Ruby",
+        "ar": "روبي"
+      },
+      "description": {
+        "en": "لغة أنيقة وRails للويب",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "💎",
+        "colorValue": 4291572781
+      },
+      "sourceFile": "assets/courses/ruby.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/ruby.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "ruby_libs",
+      "title": {
+        "en": "Ruby Libraries",
+        "ar": "مكتبات روبي"
+      },
+      "description": {
+        "en": "Gems و Bundler",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "📦",
+        "colorValue": 4291572781
+      },
+      "sourceFile": "assets/courses/ruby_libs.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/ruby_libs.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "rust",
+      "title": {
+        "en": "Rust",
+        "ar": "رست"
+      },
+      "description": {
+        "en": "أمان الذاكرة بلا جامع نفايات",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "🦀",
+        "colorValue": 4292781444
+      },
+      "sourceFile": "assets/courses/rust.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/rust.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "rust_libs",
+      "title": {
+        "en": "Rust Libraries",
+        "ar": "مكتبات رست"
+      },
+      "description": {
+        "en": "crates: Serde Tokio Clap",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "📦",
+        "colorValue": 4292781444
+      },
+      "sourceFile": "assets/courses/rust_libs.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/rust_libs.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "scala",
+      "title": {
+        "en": "Scala",
+        "ar": "سكالا"
+      },
+      "description": {
+        "en": "برمجة دوالية على JVM",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "🔴",
+        "colorValue": 4292620847
+      },
+      "sourceFile": "assets/courses/scala.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/scala.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "scala_libs",
+      "title": {
+        "en": "Scala Libraries",
+        "ar": "مكتبات سكالا"
+      },
+      "description": {
+        "en": "sbt و Cats و Akka",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "📦",
+        "colorValue": 4292620847
+      },
+      "sourceFile": "assets/courses/scala_libs.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/scala_libs.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "solidity",
+      "title": {
+        "en": "Solidity",
+        "ar": "سوليدتي"
+      },
+      "description": {
+        "en": "عقود ذكية على إيثريوم",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "⛓️",
+        "colorValue": 4281742902
+      },
+      "sourceFile": "assets/courses/solidity.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/solidity.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "solidity_libs",
+      "title": {
+        "en": "Solidity Ecosystem",
+        "ar": "مكتبات سوليدتي"
+      },
+      "description": {
+        "en": "OpenZeppelin و Foundry",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "📦",
+        "colorValue": 4281742902
+      },
+      "sourceFile": "assets/courses/solidity_libs.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/solidity_libs.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "spring",
+      "title": {
+        "en": "Spring Boot",
+        "ar": "سبرينج بوت"
+      },
+      "description": {
+        "en": "إطار جافا للخدمات",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "🍃",
+        "colorValue": 4285379391
+      },
+      "sourceFile": "assets/courses/spring.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/spring.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "sql",
+      "title": {
+        "en": "SQL",
+        "ar": "SQL"
+      },
+      "description": {
+        "en": "قواعد بيانات علائقية",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "🗄️",
+        "colorValue": 4281558929
+      },
+      "sourceFile": "assets/courses/sql.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/sql.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "swift",
+      "title": {
+        "en": "Swift",
+        "ar": "سويفت"
+      },
+      "description": {
+        "en": "لغة أبل لتطبيقات iOS",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "🐦",
+        "colorValue": 4294603587
+      },
+      "sourceFile": "assets/courses/swift.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/swift.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "swift_libs",
+      "title": {
+        "en": "Swift Libraries",
+        "ar": "مكتبات سويفت"
+      },
+      "description": {
+        "en": "Swift Package Manager",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "📦",
+        "colorValue": 4294603587
+      },
+      "sourceFile": "assets/courses/swift_libs.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/swift_libs.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "typescript_libs",
+      "title": {
+        "en": "TypeScript Libraries",
+        "ar": "مكتبات تايب سكريبت"
+      },
+      "description": {
+        "en": "أنواع وأدوات نظام TS",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "📦",
+        "colorValue": 4281432262
+      },
+      "sourceFile": "assets/courses/typescript_libs.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/typescript_libs.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "typescript",
+      "title": {
+        "en": "TypeScript",
+        "ar": "تايب سكريبت"
+      },
+      "description": {
+        "en": "جافاسكريبت مع أنواع ثابتة",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "🔷",
+        "colorValue": 4281432262
+      },
+      "sourceFile": "assets/courses/typescript.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/typescript.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "typing_skills",
+      "title": {
+        "en": "Typing",
+        "ar": "مهارات الكتابة على لوحة المفاتيح"
+      },
+      "description": {
+        "en": "سرعة ودقة",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "⌨️",
+        "colorValue": 4284301367
+      },
+      "sourceFile": "assets/courses/typing_skills.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/typing_skills.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "vue",
+      "title": {
+        "en": "Vue.js",
+        "ar": "فيو"
+      },
+      "description": {
+        "en": "إطار واجهات تدريجي",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "💚",
+        "colorValue": 4282562691
+      },
+      "sourceFile": "assets/courses/vue.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/vue.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    },
+    {
+      "id": "windows",
+      "title": {
+        "en": "Windows",
+        "ar": "ويندوز"
+      },
+      "description": {
+        "en": "استخدام نظام ويندوز باحتراف",
+        "ar": ""
+      },
+      "presentation": {
+        "icon": "🪟",
+        "colorValue": 4278221012
+      },
+      "sourceFile": "assets/courses/windows.json",
+      "normalizedPath": "content/catalog/imported/develop-unified-curriculum/windows.json",
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "develop/unified-curriculum"
+    }
+  ],
+  "historicalSnapshots": [
+    {
+      "sourceRepository": "ibrahemsy/flutter-programming-academy",
+      "sourceBranch": "main",
+      "sourceCommit": "bbcbf66c8871420d384e7faa986c585e6edeaaa9",
+      "courseFiles": 24,
+      "normalizedPathPrefix": "content/catalog/imported/"
+    }
+  ],
+  "additionalImportedCourses": [
+    {
+      "id": "english_a1",
+      "titleAr": "اللغة الإنجليزية A1",
+      "normalizedPath": "content/catalog/imported/spa-academy/english_a1.json",
+      "units": 5,
+      "lessons": 16,
+      "sourceRepository": "meteo2026net-oss/spa-academy"
+    },
+    {
+      "id": "grammar_basics",
+      "titleAr": "قواعد اللغة الإنجليزية الأساسية",
+      "normalizedPath": "content/catalog/imported/spa-academy/grammar_basics.json",
+      "units": 3,
+      "lessons": 10,
+      "sourceRepository": "meteo2026net-oss/spa-academy"
+    },
+    {
+      "id": "conversation",
+      "titleAr": "المحادثة الإنجليزية",
+      "normalizedPath": "content/catalog/imported/spa-academy/conversation.json",
+      "units": 3,
+      "lessons": 9,
+      "sourceRepository": "meteo2026net-oss/spa-academy"
+    }
+  ],
+  "vocabularyAssets": [
+    {
+      "id": "en-a1-starter-vocabulary",
+      "path": "content/vocabulary/en-a1-starter.json",
+      "concepts": 24,
+      "languages": [
+        "en",
+        "ar"
+      ],
+      "imagePolicy": "shared concept-level image across language translations"
+    }
+  ],
+  "rules": {
+    "importedContentDefaultStatus": "draft",
+    "humanReviewRequired": true,
+    "rightsReviewRequired": true
+  }
+}

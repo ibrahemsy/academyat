@@ -1,0 +1,828 @@
+{
+  "schemaVersion": 1,
+  "id": "github",
+  "title": {
+    "en": "Git & GitHub",
+    "ar": "جيت وGitHub"
+  },
+  "description": {
+    "en": "التحكم بالإصدارات والتعاون",
+    "ar": ""
+  },
+  "presentation": {
+    "icon": "🐙",
+    "colorValue": 4280496686
+  },
+  "levels": [
+    {
+      "id": "gh_l0",
+      "title": {
+        "en": "أساسيات",
+        "ar": "أساسيات"
+      },
+      "description": {
+        "en": "أساسيات",
+        "ar": ""
+      },
+      "order": 0,
+      "requiredExamId": null,
+      "lessons": [
+        {
+          "id": "gh_01",
+          "title": {
+            "en": "ما هو Git؟",
+            "ar": "ما هو Git؟"
+          },
+          "content": {
+            "en": "ما هو Git؟",
+            "ar": "نظام تحكم بالإصدارات يتتبع تغييرات الملفات ويتيح التعاون."
+          },
+          "codeExamples": [
+            "git init",
+            "git --version"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_gh_01",
+            "title": {
+              "en": "اختبار: ما هو Git؟",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "Git؟",
+                  "ar": "Git؟"
+                },
+                "options": {
+                  "en": [
+                    "تحكم بالإصدارات",
+                    "متصفح"
+                  ],
+                  "ar": [
+                    "تحكم بالإصدارات",
+                    "متصفح"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تحكم بالإصدارات",
+                  "ar": "تحكم بالإصدارات"
+                },
+                "reviewIssues": []
+              },
+              {
+                "id": "b",
+                "prompt": {
+                  "en": "بدء مستودع؟",
+                  "ar": "بدء مستودع؟"
+                },
+                "options": {
+                  "en": [
+                    "git init",
+                    "git end"
+                  ],
+                  "ar": [
+                    "git init",
+                    "git end"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "git init",
+                  "ar": "git init"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "gh_02",
+          "title": {
+            "en": "ما هو GitHub؟",
+            "ar": "ما هو GitHub؟"
+          },
+          "content": {
+            "en": "ما هو GitHub؟",
+            "ar": "منصة لاستضافة مستودعات Git ومراجعة الكود."
+          },
+          "codeExamples": [
+            "github.com",
+            "git remote add origin URL"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_gh_02",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "GitHub؟",
+                  "ar": "GitHub؟"
+                },
+                "options": {
+                  "en": [
+                    "استضافة Git",
+                    "نظام تشغيل"
+                  ],
+                  "ar": [
+                    "استضافة Git",
+                    "نظام تشغيل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "استضافة Git",
+                  "ar": "استضافة Git"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "gh_l1",
+      "title": {
+        "en": "مبتدئ",
+        "ar": "مبتدئ"
+      },
+      "description": {
+        "en": "مبتدئ",
+        "ar": ""
+      },
+      "order": 1,
+      "requiredExamId": "gh_q1",
+      "lessons": [
+        {
+          "id": "gh_11",
+          "title": {
+            "en": "add و commit",
+            "ar": "add و commit"
+          },
+          "content": {
+            "en": "add و commit",
+            "ar": "git add للمرحلة، commit للحفظ مع رسالة."
+          },
+          "codeExamples": [
+            "git add .",
+            "git commit -m 'وصف التغيير'"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_gh_11",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "حفظ نسخة؟",
+                  "ar": "حفظ نسخة؟"
+                },
+                "options": {
+                  "en": [
+                    "commit",
+                    "delete"
+                  ],
+                  "ar": [
+                    "commit",
+                    "delete"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "commit",
+                  "ar": "commit"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "gh_12",
+          "title": {
+            "en": "push و pull",
+            "ar": "push و pull"
+          },
+          "content": {
+            "en": "push و pull",
+            "ar": "push يرفع للبعيد، pull يجلب التحديثات."
+          },
+          "codeExamples": [
+            "git push -u origin main",
+            "git pull"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_gh_12",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "رفع؟",
+                  "ar": "رفع؟"
+                },
+                "options": {
+                  "en": [
+                    "push",
+                    "drop"
+                  ],
+                  "ar": [
+                    "push",
+                    "drop"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "push",
+                  "ar": "push"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "gh_l2",
+      "title": {
+        "en": "متوسط",
+        "ar": "متوسط"
+      },
+      "description": {
+        "en": "متوسط",
+        "ar": ""
+      },
+      "order": 2,
+      "requiredExamId": "gh_q1",
+      "lessons": [
+        {
+          "id": "gh_21",
+          "title": {
+            "en": "الفروع Branches",
+            "ar": "الفروع Branches"
+          },
+          "content": {
+            "en": "الفروع",
+            "ar": "اعمل على فرع feature ثم ادمجه مع main."
+          },
+          "codeExamples": [
+            "git checkout -b feature/login",
+            "git merge feature/login"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_gh_21",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "فرع جديد؟",
+                  "ar": "فرع جديد؟"
+                },
+                "options": {
+                  "en": [
+                    "checkout -b",
+                    "delete -b"
+                  ],
+                  "ar": [
+                    "checkout -b",
+                    "delete -b"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "checkout -b",
+                  "ar": "checkout -b"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "gh_22",
+          "title": {
+            "en": "حل التعارضات",
+            "ar": "حل التعارضات"
+          },
+          "content": {
+            "en": "حل التعارضات",
+            "ar": "عند تعارض الدمج عدّل الملف ثم add و commit."
+          },
+          "codeExamples": [
+            "git status"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_gh_22",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "بعد حل التعارض؟",
+                  "ar": "بعد حل التعارض؟"
+                },
+                "options": {
+                  "en": [
+                    "add ثم commit",
+                    "حذف المستودع"
+                  ],
+                  "ar": [
+                    "add ثم commit",
+                    "حذف المستودع"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "add ثم commit",
+                  "ar": "add ثم commit"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "gh_l3",
+      "title": {
+        "en": "متقدم",
+        "ar": "متقدم"
+      },
+      "description": {
+        "en": "متقدم",
+        "ar": ""
+      },
+      "order": 3,
+      "requiredExamId": "gh_q2",
+      "lessons": [
+        {
+          "id": "gh_31",
+          "title": {
+            "en": "Pull Request",
+            "ar": "Pull Request"
+          },
+          "content": {
+            "en": "Pull Request",
+            "ar": "اطلب مراجعة الكود قبل الدمج على GitHub."
+          },
+          "codeExamples": [
+            "gh pr create"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_gh_31",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "مراجعة على GitHub؟",
+                  "ar": "مراجعة على GitHub؟"
+                },
+                "options": {
+                  "en": [
+                    "Pull Request",
+                    "Force push دائماً"
+                  ],
+                  "ar": [
+                    "Pull Request",
+                    "Force push دائماً"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Pull Request",
+                  "ar": "Pull Request"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "gh_32",
+          "title": {
+            "en": "gitignore",
+            "ar": "gitignore"
+          },
+          "content": {
+            "en": "gitignore",
+            "ar": "تجاهل ملفات البناء والأسرار."
+          },
+          "codeExamples": [
+            ".gitignore",
+            "node_modules/",
+            ".env"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_gh_32",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "تجاهل ملفات؟",
+                  "ar": "تجاهل ملفات؟"
+                },
+                "options": {
+                  "en": [
+                    ".gitignore",
+                    ".deleteall"
+                  ],
+                  "ar": [
+                    ".gitignore",
+                    ".deleteall"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": ".gitignore",
+                  "ar": ".gitignore"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "gh_l4",
+      "title": {
+        "en": "احترافي",
+        "ar": "احترافي"
+      },
+      "description": {
+        "en": "احترافي",
+        "ar": ""
+      },
+      "order": 4,
+      "requiredExamId": "gh_q3",
+      "lessons": [
+        {
+          "id": "gh_41",
+          "title": {
+            "en": "GitHub Actions",
+            "ar": "GitHub Actions"
+          },
+          "content": {
+            "en": "GitHub Actions",
+            "ar": "CI/CD: اختبار وبناء عند كل push."
+          },
+          "codeExamples": [
+            "on: [push]",
+            "jobs: build:"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_gh_41",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "أتمتة GitHub؟",
+                  "ar": "أتمتة GitHub؟"
+                },
+                "options": {
+                  "en": [
+                    "Actions",
+                    "Paint"
+                  ],
+                  "ar": [
+                    "Actions",
+                    "Paint"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Actions",
+                  "ar": "Actions"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "gh_42",
+          "title": {
+            "en": "الأمان في المستودع",
+            "ar": "الأمان في المستودع"
+          },
+          "content": {
+            "en": "الأمان",
+            "ar": "لا ترفع مفاتيح. استخدم Secrets."
+          },
+          "codeExamples": [
+            "Settings → Secrets"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_gh_42",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "أسرار CI؟",
+                  "ar": "أسرار CI؟"
+                },
+                "options": {
+                  "en": [
+                    "Secrets",
+                    "README فقط"
+                  ],
+                  "ar": [
+                    "Secrets",
+                    "README فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Secrets",
+                  "ar": "Secrets"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "gh_q1",
+      "title": {
+        "en": "q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "type": "q1",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "gh_l0"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "Git؟",
+            "ar": "Git؟"
+          },
+          "options": {
+            "en": [
+              "تحكم بالإصدارات",
+              "متصفح"
+            ],
+            "ar": [
+              "تحكم بالإصدارات",
+              "متصفح"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "تحكم بالإصدارات",
+            "ar": "تحكم بالإصدارات"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "gh_q2",
+      "title": {
+        "en": "q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "type": "q2",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "gh_l1",
+        "gh_l2"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "فرع جديد؟",
+            "ar": "فرع جديد؟"
+          },
+          "options": {
+            "en": [
+              "checkout -b",
+              "delete -b"
+            ],
+            "ar": [
+              "checkout -b",
+              "delete -b"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "checkout -b",
+            "ar": "checkout -b"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "gh_q3",
+      "title": {
+        "en": "q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "type": "q3",
+      "passPercent": 65,
+      "requiredLevelIds": [
+        "gh_l3"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "مراجعة؟",
+            "ar": "مراجعة؟"
+          },
+          "options": {
+            "en": [
+              "Pull Request",
+              "Force push"
+            ],
+            "ar": [
+              "Pull Request",
+              "Force push"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "Pull Request",
+            "ar": "Pull Request"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "gh_final",
+      "title": {
+        "en": "final",
+        "ar": "الاختبار النهائي"
+      },
+      "type": "final",
+      "passPercent": 70,
+      "requiredLevelIds": [
+        "gh_l4"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "أتمتة؟",
+            "ar": "أتمتة؟"
+          },
+          "options": {
+            "en": [
+              "Actions",
+              "Paint"
+            ],
+            "ar": [
+              "Actions",
+              "Paint"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "Actions",
+            "ar": "Actions"
+          },
+          "reviewIssues": []
+        }
+      ]
+    }
+  ],
+  "source": {
+    "repository": "ibrahemsy/flutter-programming-academy",
+    "branch": "main",
+    "commit": "bbcbf66c8871420d384e7faa986c585e6edeaaa9",
+    "path": "assets/courses/github.json",
+    "blobSha": "c4878f1e338db1d7bd4d4e87193bf57111a1b85d",
+    "licenseStatus": "not_declared_in_source_repository"
+  },
+  "review": {
+    "status": "draft",
+    "issues": [],
+    "requiresHumanReview": true
+  }
+}

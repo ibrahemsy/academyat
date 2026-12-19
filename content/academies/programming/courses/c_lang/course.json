@@ -1,0 +1,113 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "course",
+  "id": "c_lang",
+  "slug": "c-lang",
+  "title": {
+    "en": "C Programming",
+    "ar": "لغة C"
+  },
+  "description": {
+    "en": "من أساسيات لغة C إلى بناء البرامج وإدارة الذاكرة",
+    "ar": ""
+  },
+  "academic": {
+    "stage": "professional",
+    "gradeOrYear": null,
+    "subjectId": "c_lang",
+    "specialtyId": null,
+    "qualificationLevel": null,
+    "jurisdiction": null
+  },
+  "delivery": {
+    "mode": "self_paced",
+    "liveProvider": null
+  },
+  "status": "draft",
+  "visibility": "private",
+  "language": "ar",
+  "supportedLanguages": [
+    "ar",
+    "en"
+  ],
+  "levelRefs": [
+    {
+      "id": "c_lang_level_1",
+      "path": "levels/c_lang_level_1.json",
+      "title": {
+        "en": "مبتدئ",
+        "ar": "مبتدئ"
+      },
+      "order": 1000,
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1
+    },
+    {
+      "id": "c_lang_level_2",
+      "path": "levels/c_lang_level_2.json",
+      "title": {
+        "en": "أساسي",
+        "ar": "أساسي"
+      },
+      "order": 2000,
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1
+    },
+    {
+      "id": "c_lang_level_3",
+      "path": "levels/c_lang_level_3.json",
+      "title": {
+        "en": "متوسط",
+        "ar": "متوسط"
+      },
+      "order": 3000,
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1
+    },
+    {
+      "id": "c_lang_level_4",
+      "path": "levels/c_lang_level_4.json",
+      "title": {
+        "en": "متقدم",
+        "ar": "متقدم"
+      },
+      "order": 4000,
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1
+    },
+    {
+      "id": "c_lang_level_5",
+      "path": "levels/c_lang_level_5.json",
+      "title": {
+        "en": "احترافي",
+        "ar": "احترافي"
+      },
+      "order": 5000,
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1
+    }
+  ],
+  "assessments": [],
+  "instructorIds": [],
+  "mediaPolicy": {
+    "streamingOnly": true,
+    "allowDownload": false,
+    "watermark": true
+  },
+  "contentVersion": 1,
+  "createdAt": "2026-12-05T00:00:00Z",
+  "updatedAt": "2026-12-05T00:00:00Z",
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/c_lang.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  }
+}

@@ -1,0 +1,1022 @@
+{
+  "meta": {
+    "schemaVersion": "1.0.0",
+    "categoryId": "vegetables",
+    "title": {
+      "en": "Vegetables",
+      "ar": "الخضروات",
+      "tr": "Sebzeler"
+    },
+    "imagePolicy": "one_concept_one_image_shared_across_languages",
+    "imageSpec": {
+      "resolution": "1024x1024",
+      "format": "webp",
+      "background": "pure_white",
+      "composition": "one isolated object centered",
+      "style": "realistic educational photography"
+    },
+    "note": "40 multilingual vegetable concepts registered. Images are deferred and each concept has one shared image reference."
+  },
+  "items": [
+    {
+      "id": "vg0001",
+      "image": {
+        "filename": "vg0001.webp",
+        "path": "images/vocabulary/vegetables/vg0001.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Tomato"
+        },
+        "ar": {
+          "word": "طماطم"
+        },
+        "tr": {
+          "word": "Domates"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0002",
+      "image": {
+        "filename": "vg0002.webp",
+        "path": "images/vocabulary/vegetables/vg0002.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Potato"
+        },
+        "ar": {
+          "word": "بطاطا"
+        },
+        "tr": {
+          "word": "Patates"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0003",
+      "image": {
+        "filename": "vg0003.webp",
+        "path": "images/vocabulary/vegetables/vg0003.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Onion"
+        },
+        "ar": {
+          "word": "بصل"
+        },
+        "tr": {
+          "word": "Soğan"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0004",
+      "image": {
+        "filename": "vg0004.webp",
+        "path": "images/vocabulary/vegetables/vg0004.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Garlic"
+        },
+        "ar": {
+          "word": "ثوم"
+        },
+        "tr": {
+          "word": "Sarımsak"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0005",
+      "image": {
+        "filename": "vg0005.webp",
+        "path": "images/vocabulary/vegetables/vg0005.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Carrot"
+        },
+        "ar": {
+          "word": "جزر"
+        },
+        "tr": {
+          "word": "Havuç"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0006",
+      "image": {
+        "filename": "vg0006.webp",
+        "path": "images/vocabulary/vegetables/vg0006.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Cucumber"
+        },
+        "ar": {
+          "word": "خيار"
+        },
+        "tr": {
+          "word": "Salatalık"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0007",
+      "image": {
+        "filename": "vg0007.webp",
+        "path": "images/vocabulary/vegetables/vg0007.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Lettuce"
+        },
+        "ar": {
+          "word": "خس"
+        },
+        "tr": {
+          "word": "Marul"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0008",
+      "image": {
+        "filename": "vg0008.webp",
+        "path": "images/vocabulary/vegetables/vg0008.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Cabbage"
+        },
+        "ar": {
+          "word": "ملفوف"
+        },
+        "tr": {
+          "word": "Lahana"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0009",
+      "image": {
+        "filename": "vg0009.webp",
+        "path": "images/vocabulary/vegetables/vg0009.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Cauliflower"
+        },
+        "ar": {
+          "word": "قرنبيط"
+        },
+        "tr": {
+          "word": "Karnabahar"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0010",
+      "image": {
+        "filename": "vg0010.webp",
+        "path": "images/vocabulary/vegetables/vg0010.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Broccoli"
+        },
+        "ar": {
+          "word": "بروكلي"
+        },
+        "tr": {
+          "word": "Brokoli"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0011",
+      "image": {
+        "filename": "vg0011.webp",
+        "path": "images/vocabulary/vegetables/vg0011.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Spinach"
+        },
+        "ar": {
+          "word": "سبانخ"
+        },
+        "tr": {
+          "word": "Ispanak"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0012",
+      "image": {
+        "filename": "vg0012.webp",
+        "path": "images/vocabulary/vegetables/vg0012.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Eggplant"
+        },
+        "ar": {
+          "word": "باذنجان"
+        },
+        "tr": {
+          "word": "Patlıcan"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0013",
+      "image": {
+        "filename": "vg0013.webp",
+        "path": "images/vocabulary/vegetables/vg0013.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Zucchini"
+        },
+        "ar": {
+          "word": "كوسا"
+        },
+        "tr": {
+          "word": "Kabak"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0014",
+      "image": {
+        "filename": "vg0014.webp",
+        "path": "images/vocabulary/vegetables/vg0014.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Pumpkin"
+        },
+        "ar": {
+          "word": "يقطين"
+        },
+        "tr": {
+          "word": "Balkabağı"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0015",
+      "image": {
+        "filename": "vg0015.webp",
+        "path": "images/vocabulary/vegetables/vg0015.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Bell pepper"
+        },
+        "ar": {
+          "word": "فليفلة"
+        },
+        "tr": {
+          "word": "Dolmalık biber"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0016",
+      "image": {
+        "filename": "vg0016.webp",
+        "path": "images/vocabulary/vegetables/vg0016.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Chili pepper"
+        },
+        "ar": {
+          "word": "فلفل حار"
+        },
+        "tr": {
+          "word": "Acı biber"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0017",
+      "image": {
+        "filename": "vg0017.webp",
+        "path": "images/vocabulary/vegetables/vg0017.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Peas"
+        },
+        "ar": {
+          "word": "بازلاء"
+        },
+        "tr": {
+          "word": "Bezelye"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0018",
+      "image": {
+        "filename": "vg0018.webp",
+        "path": "images/vocabulary/vegetables/vg0018.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Green beans"
+        },
+        "ar": {
+          "word": "فاصولياء خضراء"
+        },
+        "tr": {
+          "word": "Yeşil fasulye"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0019",
+      "image": {
+        "filename": "vg0019.webp",
+        "path": "images/vocabulary/vegetables/vg0019.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Corn"
+        },
+        "ar": {
+          "word": "ذرة"
+        },
+        "tr": {
+          "word": "Mısır"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0020",
+      "image": {
+        "filename": "vg0020.webp",
+        "path": "images/vocabulary/vegetables/vg0020.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Radish"
+        },
+        "ar": {
+          "word": "فجل"
+        },
+        "tr": {
+          "word": "Turp"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0021",
+      "image": {
+        "filename": "vg0021.webp",
+        "path": "images/vocabulary/vegetables/vg0021.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Beetroot"
+        },
+        "ar": {
+          "word": "شمندر"
+        },
+        "tr": {
+          "word": "Pancar"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0022",
+      "image": {
+        "filename": "vg0022.webp",
+        "path": "images/vocabulary/vegetables/vg0022.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Turnip"
+        },
+        "ar": {
+          "word": "لفت"
+        },
+        "tr": {
+          "word": "Şalgam"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0023",
+      "image": {
+        "filename": "vg0023.webp",
+        "path": "images/vocabulary/vegetables/vg0023.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Celery"
+        },
+        "ar": {
+          "word": "كرفس"
+        },
+        "tr": {
+          "word": "Kereviz"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0024",
+      "image": {
+        "filename": "vg0024.webp",
+        "path": "images/vocabulary/vegetables/vg0024.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Leek"
+        },
+        "ar": {
+          "word": "كراث"
+        },
+        "tr": {
+          "word": "Pırasa"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0025",
+      "image": {
+        "filename": "vg0025.webp",
+        "path": "images/vocabulary/vegetables/vg0025.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Parsley"
+        },
+        "ar": {
+          "word": "بقدونس"
+        },
+        "tr": {
+          "word": "Maydanoz"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0026",
+      "image": {
+        "filename": "vg0026.webp",
+        "path": "images/vocabulary/vegetables/vg0026.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Coriander"
+        },
+        "ar": {
+          "word": "كزبرة"
+        },
+        "tr": {
+          "word": "Kişniş"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0027",
+      "image": {
+        "filename": "vg0027.webp",
+        "path": "images/vocabulary/vegetables/vg0027.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Mint"
+        },
+        "ar": {
+          "word": "نعناع"
+        },
+        "tr": {
+          "word": "Nane"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0028",
+      "image": {
+        "filename": "vg0028.webp",
+        "path": "images/vocabulary/vegetables/vg0028.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Mushroom"
+        },
+        "ar": {
+          "word": "فطر"
+        },
+        "tr": {
+          "word": "Mantar"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0029",
+      "image": {
+        "filename": "vg0029.webp",
+        "path": "images/vocabulary/vegetables/vg0029.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Asparagus"
+        },
+        "ar": {
+          "word": "هليون"
+        },
+        "tr": {
+          "word": "Kuşkonmaz"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0030",
+      "image": {
+        "filename": "vg0030.webp",
+        "path": "images/vocabulary/vegetables/vg0030.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Artichoke"
+        },
+        "ar": {
+          "word": "خرشوف"
+        },
+        "tr": {
+          "word": "Enginar"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0031",
+      "image": {
+        "filename": "vg0031.webp",
+        "path": "images/vocabulary/vegetables/vg0031.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Sweet potato"
+        },
+        "ar": {
+          "word": "بطاطا حلوة"
+        },
+        "tr": {
+          "word": "Tatlı patates"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0032",
+      "image": {
+        "filename": "vg0032.webp",
+        "path": "images/vocabulary/vegetables/vg0032.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Okra"
+        },
+        "ar": {
+          "word": "بامية"
+        },
+        "tr": {
+          "word": "Bamya"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0033",
+      "image": {
+        "filename": "vg0033.webp",
+        "path": "images/vocabulary/vegetables/vg0033.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Arugula"
+        },
+        "ar": {
+          "word": "جرجير"
+        },
+        "tr": {
+          "word": "Roka"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0034",
+      "image": {
+        "filename": "vg0034.webp",
+        "path": "images/vocabulary/vegetables/vg0034.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Dill"
+        },
+        "ar": {
+          "word": "شبت"
+        },
+        "tr": {
+          "word": "Dereotu"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0035",
+      "image": {
+        "filename": "vg0035.webp",
+        "path": "images/vocabulary/vegetables/vg0035.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Ginger"
+        },
+        "ar": {
+          "word": "زنجبيل"
+        },
+        "tr": {
+          "word": "Zencefil"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0036",
+      "image": {
+        "filename": "vg0036.webp",
+        "path": "images/vocabulary/vegetables/vg0036.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Fennel"
+        },
+        "ar": {
+          "word": "شمر"
+        },
+        "tr": {
+          "word": "Rezene"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0037",
+      "image": {
+        "filename": "vg0037.webp",
+        "path": "images/vocabulary/vegetables/vg0037.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Brussels sprouts"
+        },
+        "ar": {
+          "word": "كرنب بروكسل"
+        },
+        "tr": {
+          "word": "Brüksel lahanası"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0038",
+      "image": {
+        "filename": "vg0038.webp",
+        "path": "images/vocabulary/vegetables/vg0038.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Kale"
+        },
+        "ar": {
+          "word": "كرنب أجعد"
+        },
+        "tr": {
+          "word": "Kale"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0039",
+      "image": {
+        "filename": "vg0039.webp",
+        "path": "images/vocabulary/vegetables/vg0039.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Chard"
+        },
+        "ar": {
+          "word": "سلق"
+        },
+        "tr": {
+          "word": "Pazı"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    },
+    {
+      "id": "vg0040",
+      "image": {
+        "filename": "vg0040.webp",
+        "path": "images/vocabulary/vegetables/vg0040.webp",
+        "status": "not_created",
+        "width": null,
+        "height": null
+      },
+      "translations": {
+        "en": {
+          "word": "Olive"
+        },
+        "ar": {
+          "word": "زيتون"
+        },
+        "tr": {
+          "word": "Zeytin"
+        }
+      },
+      "tags": [
+        "vegetable"
+      ],
+      "difficulty": null
+    }
+  ]
+}

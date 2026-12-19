@@ -1,0 +1,806 @@
+{
+  "schemaVersion": 1,
+  "id": "go",
+  "title": {
+    "en": "Go",
+    "ar": "جو"
+  },
+  "description": {
+    "en": "خوادم متزامنة من جوجل",
+    "ar": ""
+  },
+  "presentation": {
+    "icon": "🐹",
+    "colorValue": 4278234584
+  },
+  "levels": [
+    {
+      "id": "go_l0",
+      "title": {
+        "en": "أساسيات",
+        "ar": "أساسيات"
+      },
+      "description": {
+        "en": "أساسيات",
+        "ar": ""
+      },
+      "order": 0,
+      "requiredExamId": null,
+      "lessons": [
+        {
+          "id": "go_ls0a",
+          "title": {
+            "en": "مقدمة Go",
+            "ar": "مقدمة Go"
+          },
+          "content": {
+            "en": "مقدمة",
+            "ar": "لغة بسيطة وسريعة مع goroutines."
+          },
+          "codeExamples": [
+            "package main",
+            "fmt.Println(\"Hi\")"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_go_ls0a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "من طور Go؟",
+                  "ar": "من طور Go؟"
+                },
+                "options": {
+                  "en": [
+                    "جوجل",
+                    "أبل"
+                  ],
+                  "ar": [
+                    "جوجل",
+                    "أبل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "جوجل",
+                  "ar": "جوجل"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "go_ls0b",
+          "title": {
+            "en": "تمرين أساسيات",
+            "ar": "تمرين أساسيات"
+          },
+          "content": {
+            "en": "تمرين",
+            "ar": "اكتب main."
+          },
+          "codeExamples": [
+            "func main() {}"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_go_ls0b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "t",
+                "prompt": {
+                  "en": "هدف؟",
+                  "ar": "هدف؟"
+                },
+                "options": {
+                  "en": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ],
+                  "ar": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تطبيق عملي",
+                  "ar": "تطبيق عملي"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": [
+              "missing_or_very_short_content"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "go_l1",
+      "title": {
+        "en": "مبتدئ",
+        "ar": "مبتدئ"
+      },
+      "description": {
+        "en": "مبتدئ",
+        "ar": ""
+      },
+      "order": 1,
+      "requiredExamId": "go_q1",
+      "lessons": [
+        {
+          "id": "go_ls1a",
+          "title": {
+            "en": "المتغيرات",
+            "ar": "المتغيرات"
+          },
+          "content": {
+            "en": "متغيرات",
+            "ar": ":= للإعلان القصير."
+          },
+          "codeExamples": [
+            "x := 10",
+            "import \"fmt\""
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_go_ls1a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "إعلان قصير؟",
+                  "ar": "إعلان قصير؟"
+                },
+                "options": {
+                  "en": [
+                    ":=",
+                    "==="
+                  ],
+                  "ar": [
+                    ":=",
+                    "==="
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": ":=",
+                  "ar": ":="
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "go_ls1b",
+          "title": {
+            "en": "تمرين مبتدئ",
+            "ar": "تمرين مبتدئ"
+          },
+          "content": {
+            "en": "تمرين",
+            "ar": "أعلن متغيرات."
+          },
+          "codeExamples": [
+            "y := \"hi\""
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_go_ls1b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "t",
+                "prompt": {
+                  "en": "هدف؟",
+                  "ar": "هدف؟"
+                },
+                "options": {
+                  "en": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ],
+                  "ar": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تطبيق عملي",
+                  "ar": "تطبيق عملي"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": [
+              "missing_or_very_short_content"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "go_l2",
+      "title": {
+        "en": "متوسط",
+        "ar": "متوسط"
+      },
+      "description": {
+        "en": "متوسط",
+        "ar": ""
+      },
+      "order": 2,
+      "requiredExamId": "go_q1",
+      "lessons": [
+        {
+          "id": "go_ls2a",
+          "title": {
+            "en": "الهياكل",
+            "ar": "الهياكل"
+          },
+          "content": {
+            "en": "struct",
+            "ar": "struct بدل class."
+          },
+          "codeExamples": [
+            "type User struct { Name string }"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_go_ls2a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "هيكل؟",
+                  "ar": "هيكل؟"
+                },
+                "options": {
+                  "en": [
+                    "struct",
+                    "class فقط"
+                  ],
+                  "ar": [
+                    "struct",
+                    "class فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "struct",
+                  "ar": "struct"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "go_ls2b",
+          "title": {
+            "en": "تمرين متوسط",
+            "ar": "تمرين متوسط"
+          },
+          "content": {
+            "en": "تمرين",
+            "ar": "عرّف struct."
+          },
+          "codeExamples": [
+            "u := User{Name: \"Ali\"}"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_go_ls2b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "t",
+                "prompt": {
+                  "en": "هدف؟",
+                  "ar": "هدف؟"
+                },
+                "options": {
+                  "en": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ],
+                  "ar": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تطبيق عملي",
+                  "ar": "تطبيق عملي"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": [
+              "missing_or_very_short_content"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "go_l3",
+      "title": {
+        "en": "متقدم",
+        "ar": "متقدم"
+      },
+      "description": {
+        "en": "متقدم",
+        "ar": ""
+      },
+      "order": 3,
+      "requiredExamId": "go_q2",
+      "lessons": [
+        {
+          "id": "go_ls3a",
+          "title": {
+            "en": "الواجهات",
+            "ar": "الواجهات"
+          },
+          "content": {
+            "en": "interface",
+            "ar": "interface ضمنية في Go."
+          },
+          "codeExamples": [
+            "type Reader interface { Read([]byte) (int, error) }"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_go_ls3a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "واجهة؟",
+                  "ar": "واجهة؟"
+                },
+                "options": {
+                  "en": [
+                    "interface",
+                    "goto"
+                  ],
+                  "ar": [
+                    "interface",
+                    "goto"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "interface",
+                  "ar": "interface"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "go_ls3b",
+          "title": {
+            "en": "تمرين متقدم",
+            "ar": "تمرين متقدم"
+          },
+          "content": {
+            "en": "تمرين",
+            "ar": "عرّف interface."
+          },
+          "codeExamples": [
+            "var r Reader"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_go_ls3b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "t",
+                "prompt": {
+                  "en": "هدف؟",
+                  "ar": "هدف؟"
+                },
+                "options": {
+                  "en": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ],
+                  "ar": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تطبيق عملي",
+                  "ar": "تطبيق عملي"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "go_l4",
+      "title": {
+        "en": "احترافي",
+        "ar": "احترافي"
+      },
+      "description": {
+        "en": "احترافي",
+        "ar": ""
+      },
+      "order": 4,
+      "requiredExamId": "go_q3",
+      "lessons": [
+        {
+          "id": "go_ls4a",
+          "title": {
+            "en": "Goroutines",
+            "ar": "Goroutines"
+          },
+          "content": {
+            "en": "goroutine",
+            "ar": "توازي خفيف مع go و channel."
+          },
+          "codeExamples": [
+            "go doWork()",
+            "ch := make(chan int)"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_go_ls4a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "توازي؟",
+                  "ar": "توازي؟"
+                },
+                "options": {
+                  "en": [
+                    "go func",
+                    "sleep only"
+                  ],
+                  "ar": [
+                    "go func",
+                    "sleep only"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "go func",
+                  "ar": "go func"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "go_ls4b",
+          "title": {
+            "en": "تمرين احترافي",
+            "ar": "تمرين احترافي"
+          },
+          "content": {
+            "en": "تمرين",
+            "ar": "شغّل goroutine."
+          },
+          "codeExamples": [
+            "go func(){ ch <- 1 }()"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_go_ls4b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "t",
+                "prompt": {
+                  "en": "هدف؟",
+                  "ar": "هدف؟"
+                },
+                "options": {
+                  "en": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ],
+                  "ar": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تطبيق عملي",
+                  "ar": "تطبيق عملي"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "go_q1",
+      "title": {
+        "en": "q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "type": "q1",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "go_l0"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "Go؟",
+            "ar": "Go؟"
+          },
+          "options": {
+            "en": [
+              "جوجل",
+              "أبل"
+            ],
+            "ar": [
+              "جوجل",
+              "أبل"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "جوجل",
+            "ar": "جوجل"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "go_q2",
+      "title": {
+        "en": "q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "type": "q2",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "go_l1",
+        "go_l2"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": ":= ؟",
+            "ar": ":= ؟"
+          },
+          "options": {
+            "en": [
+              "إعلان",
+              "مقارنة"
+            ],
+            "ar": [
+              "إعلان",
+              "مقارنة"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "إعلان",
+            "ar": "إعلان"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "go_q3",
+      "title": {
+        "en": "q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "type": "q3",
+      "passPercent": 65,
+      "requiredLevelIds": [
+        "go_l3"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "struct؟",
+            "ar": "struct؟"
+          },
+          "options": {
+            "en": [
+              "هيكل",
+              "لون"
+            ],
+            "ar": [
+              "هيكل",
+              "لون"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "هيكل",
+            "ar": "هيكل"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "go_final",
+      "title": {
+        "en": "final",
+        "ar": "الاختبار النهائي"
+      },
+      "type": "final",
+      "passPercent": 70,
+      "requiredLevelIds": [
+        "go_l4"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "goroutine؟",
+            "ar": "goroutine؟"
+          },
+          "options": {
+            "en": [
+              "توازي",
+              "رسم"
+            ],
+            "ar": [
+              "توازي",
+              "رسم"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "توازي",
+            "ar": "توازي"
+          },
+          "reviewIssues": []
+        }
+      ]
+    }
+  ],
+  "source": {
+    "repository": "ibrahemsy/flutter-programming-academy",
+    "branch": "main",
+    "commit": "bbcbf66c8871420d384e7faa986c585e6edeaaa9",
+    "path": "assets/courses/go.json",
+    "blobSha": "d73513468b9bcba7d7ca9fa558fe92f7d712a0de",
+    "licenseStatus": "not_declared_in_source_repository"
+  },
+  "review": {
+    "status": "draft",
+    "issues": [],
+    "requiresHumanReview": true
+  }
+}

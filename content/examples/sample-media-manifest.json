@@ -1,0 +1,57 @@
+{
+  "schemaVersion": 1,
+  "courseId": "sample-computer-basics",
+  "assets": [
+    {
+      "assetId": "video-level-intro-001",
+      "kind": "video",
+      "placement": {
+        "scope": "level",
+        "id": "level-1"
+      },
+      "title": {
+        "ar": "مقدمة المستوى",
+        "en": "Level introduction"
+      },
+      "storageObjectKey": "private/tenant/course/level/video-001",
+      "sha256": null,
+      "mimeType": "video/mp4",
+      "durationSeconds": null,
+      "transcodingStatus": "pending",
+      "playback": {
+        "protocol": "hls",
+        "requiresEntitlement": true,
+        "signedUrlTtlSeconds": 300,
+        "visibleWatermark": true,
+        "downloadAllowed": false
+      },
+      "captions": []
+    },
+    {
+      "assetId": "pdf-lesson-handout-001",
+      "kind": "pdf",
+      "placement": {
+        "scope": "lesson",
+        "id": "lesson-1"
+      },
+      "title": {
+        "ar": "ملزمة الدرس",
+        "en": "Lesson handout"
+      },
+      "storageObjectKey": "private/tenant/course/lesson/handout-001",
+      "sha256": null,
+      "mimeType": "application/pdf",
+      "pageCount": null,
+      "processingStatus": "pending",
+      "viewer": {
+        "requiresEntitlement": true,
+        "downloadAllowed": false,
+        "watermark": true
+      }
+    }
+  ],
+  "rightsReview": {
+    "status": "pending",
+    "reviewerId": null
+  }
+}

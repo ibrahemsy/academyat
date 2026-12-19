@@ -1,0 +1,644 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "ai_advanced",
+  "courseId": "ai",
+  "title": {
+    "en": "Advanced",
+    "ar": "متقدم"
+  },
+  "description": {
+    "en": "NLP",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "ai_advanced-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "ai_a1",
+          "title": {
+            "en": "معالجة اللغة الطبيعية",
+            "ar": "معالجة اللغة الطبيعية"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 18,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "معالجة اللغة الطبيعية",
+                  "ar": "تعالج NLP النصوص والكلام لاستخراج المعنى أو التصنيف أو الترجمة أو التلخيص أو التوليد. تشمل المهام tokenization والتعرف على الكيانات وتحليل المشاعر، وتستخدم النماذج الحديثة تمثيلات سياقية بدلاً من الاعتماد على قواعد ثابتة فقط.\n\nتؤثر اللغة واللهجة والسياق وجودة البيانات في النتيجة. اختبر النظام على أمثلة عربية متنوعة، بما فيها التشكيل والكتابة المختلطة والأخطاء الإملائية، ولا تعتمد على مقياس واحد لتقييم جودة النص أو سلامته."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# tokenize -> encode -> model -> decode"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "qai_a1"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ai_advanced_transformers",
+          "title": {
+            "en": "بنية Transformers",
+            "ar": "بنية Transformers"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 17,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "بنية Transformers",
+                  "ar": "تعتمد Transformers على آلية attention لتمثيل العلاقات بين الرموز، ويمكنها معالجة السياق عبر طبقات متعددة. تستخدم في النماذج اللغوية والترجمة والرؤية ومهام متعددة الوسائط. تختلف بنية encoder وdecoder وencoder-decoder بحسب المهمة.\n\nلا يعني حجم النموذج أنه يفهم كل سياق أو يضمن صحة المخرجات. انتبه إلى طول السياق وكلفة الذاكرة والحوسبة، واختبر جودة الاستجابة على حالات المجال المستهدف."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# attention weights context tokens"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ai_advanced_transformers"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ai_advanced_embeddings",
+          "title": {
+            "en": "التمثيلات المتجهية",
+            "ar": "التمثيلات المتجهية"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 17,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "التمثيلات المتجهية",
+                  "ar": "تحول Embeddings النصوص أو الصور أو العناصر إلى متجهات رقمية تمثل خصائصها الدلالية أو البنيوية. يمكن مقارنة المتجهات بمقاييس مثل cosine similarity للعثور على عناصر متقاربة، وتستخدم في البحث الدلالي والتوصية والاسترجاع.\n\nاختيار نموذج التضمين ومقياس التشابه وحجم المتجه يؤثر في الجودة والتكلفة. اختبر نتائج البحث على استعلامات حقيقية، ولا تفترض أن التشابه العددي يساوي دائماً تطابقاً في المعنى أو صحة المعلومة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# cosine_similarity(vector_a, vector_b)"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ai_advanced_embeddings"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ai_advanced_prompting",
+          "title": {
+            "en": "تصميم التعليمات للنماذج",
+            "ar": "تصميم التعليمات للنماذج"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 17,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تصميم التعليمات للنماذج",
+                  "ar": "تحدد التعليمات الجيدة المهمة والسياق والقيود وشكل المخرجات المطلوب. قدم أمثلة عند الحاجة، وافصل بيانات المستخدم عن التعليمات الموثوقة، واطلب من النموذج التصريح بعدم كفاية المعلومات بدلاً من اختلاق الإجابة.\n\nلا تعتبر صياغة prompt بديلاً عن التحقق من المدخلات والمخرجات. اختبر التعليمات على حالات طبيعية وحدية وعدائية، وراقب تغير النتائج عند تعديل النموذج أو إصدار الخدمة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# specify role, task, context, constraints and output"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ai_advanced_prompting"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ai_advanced_rag",
+          "title": {
+            "en": "الاسترجاع المعزز بالتوليد RAG",
+            "ar": "الاسترجاع المعزز بالتوليد RAG"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 17,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الاسترجاع المعزز بالتوليد RAG",
+                  "ar": "يجمع RAG بين استرجاع مقاطع من مصادر محددة وتزويد النموذج بها عند توليد الإجابة. يتضمن المسار عادةً تقسيم المستندات وتضمينها وفهرستها واسترجاع المقاطع المناسبة ثم صياغة الرد مع إحالات للمصادر.\n\nتعتمد الجودة على حداثة المستندات وتقسيمها وصلاحيات الوصول ودقة الاسترجاع. لا تسمح للمستخدم باسترجاع مستندات لا يملك صلاحية رؤيتها، واختبر الإجابة مقابل المصدر وتأكد من أن النموذج لا يضيف ادعاءات غير مدعومة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# retrieve relevant passages before generation"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ai_advanced_rag"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ai_advanced_fine_tuning",
+          "title": {
+            "en": "الضبط الدقيق Fine-tuning",
+            "ar": "الضبط الدقيق Fine-tuning"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 17,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الضبط الدقيق Fine-tuning",
+                  "ar": "يعدل Fine-tuning أوزان نموذج مدرب مسبقاً باستخدام بيانات إضافية لتكييفه مع مهمة أو أسلوب أو مجال. يختلف عن RAG؛ فالاسترجاع يضيف سياقاً من مصادر خارجية وقت الطلب، بينما الضبط الدقيق يغير أوزان النموذج. اختر الطريقة وفق الحاجة إلى معرفة حديثة أو سلوك متخصص.\n\nتحتاج بيانات الضبط إلى جودة وتنوع وحقوق استخدام واضحة. قارن النموذج قبل الضبط وبعده على مجموعة تقييم ثابتة، وراقب التراجع في قدرات عامة أو ظهور تحيزات جديدة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# fine-tuning changes model weights"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ai_advanced_fine_tuning"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "qai_a1",
+      "title": {
+        "en": "اختبار: معالجة اللغة",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "NLP؟",
+            "ar": "NLP؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "لغة طبيعية",
+                "ar": "لغة طبيعية"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "صور فقط",
+                "ar": "صور فقط"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لغة طبيعية",
+            "ar": "لغة طبيعية"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ai_a1"
+    },
+    {
+      "id": "quiz_ai_advanced_transformers",
+      "title": {
+        "en": "اختبار: بنية Transformers",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ai_advanced_transformers",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الآلية المحورية في Transformers؟",
+            "ar": "ما الآلية المحورية في Transformers؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Attention",
+                "ar": "Attention"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "SQL joins",
+                "ar": "SQL joins"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "Rasterization",
+                "ar": "Rasterization"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Attention",
+            "ar": "الإجابة الصحيحة: Attention"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ai_advanced_transformers"
+    },
+    {
+      "id": "quiz_ai_advanced_embeddings",
+      "title": {
+        "en": "اختبار: التمثيلات المتجهية",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ai_advanced_embeddings",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أين تستخدم embeddings غالباً؟",
+            "ar": "أين تستخدم embeddings غالباً؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "البحث الدلالي",
+                "ar": "البحث الدلالي"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تشفير الملفات فقط",
+                "ar": "تشفير الملفات فقط"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إدارة كلمات المرور",
+                "ar": "إدارة كلمات المرور"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "البحث الدلالي",
+            "ar": "الإجابة الصحيحة: البحث الدلالي"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ai_advanced_embeddings"
+    },
+    {
+      "id": "quiz_ai_advanced_prompting",
+      "title": {
+        "en": "اختبار: تصميم التعليمات للنماذج",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ai_advanced_prompting",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الذي يحسن وضوح مخرجات النموذج؟",
+            "ar": "ما الذي يحسن وضوح مخرجات النموذج؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تحديد المهمة والقيود وشكل النتيجة",
+                "ar": "تحديد المهمة والقيود وشكل النتيجة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "زيادة طول prompt بلا هدف",
+                "ar": "زيادة طول prompt بلا هدف"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إخفاء السياق",
+                "ar": "إخفاء السياق"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تحديد المهمة والقيود وشكل النتيجة",
+            "ar": "الإجابة الصحيحة: تحديد المهمة والقيود وشكل النتيجة"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ai_advanced_prompting"
+    },
+    {
+      "id": "quiz_ai_advanced_rag",
+      "title": {
+        "en": "اختبار: الاسترجاع المعزز بالتوليد RAG",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ai_advanced_rag",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الهدف الأساسي من RAG؟",
+            "ar": "ما الهدف الأساسي من RAG؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "إسناد التوليد إلى مصادر مسترجعة",
+                "ar": "إسناد التوليد إلى مصادر مسترجعة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تدريب النموذج من الصفر دائماً",
+                "ar": "تدريب النموذج من الصفر دائماً"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إلغاء الحاجة إلى البيانات",
+                "ar": "إلغاء الحاجة إلى البيانات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "إسناد التوليد إلى مصادر مسترجعة",
+            "ar": "الإجابة الصحيحة: إسناد التوليد إلى مصادر مسترجعة"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ai_advanced_rag"
+    },
+    {
+      "id": "quiz_ai_advanced_fine_tuning",
+      "title": {
+        "en": "اختبار: الضبط الدقيق Fine-tuning",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ai_advanced_fine_tuning",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الفرق الأساسي بين RAG وFine-tuning؟",
+            "ar": "ما الفرق الأساسي بين RAG وFine-tuning؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "RAG يسترجع سياقاً، والضبط الدقيق يعدل الأوزان",
+                "ar": "RAG يسترجع سياقاً، والضبط الدقيق يعدل الأوزان"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "كلاهما يغير الأوزان بالطريقة نفسها",
+                "ar": "كلاهما يغير الأوزان بالطريقة نفسها"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "Fine-tuning لا يحتاج بيانات",
+                "ar": "Fine-tuning لا يحتاج بيانات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "RAG يسترجع سياقاً، والضبط الدقيق يعدل الأوزان",
+            "ar": "الإجابة الصحيحة: RAG يسترجع سياقاً، والضبط الدقيق يعدل الأوزان"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ai_advanced_fine_tuning"
+    },
+    {
+      "id": "ai_q3",
+      "title": {
+        "en": "Q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 65,
+      "questions": [
+        {
+          "id": "e1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "NLP؟",
+            "ar": "NLP؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "لغة",
+                "ar": "لغة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "صور",
+                "ar": "صور"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لغة",
+            "ar": "لغة"
+          },
+          "points": 1
+        }
+      ],
+      "levelId": "ai_advanced"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/ai.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

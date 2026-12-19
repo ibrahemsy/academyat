@@ -1,0 +1,805 @@
+{
+  "schemaVersion": 1,
+  "id": "python_libs",
+  "title": {
+    "en": "Python Libraries",
+    "ar": "مكتبات بايثون"
+  },
+  "description": {
+    "en": "NumPy و Pandas و ML",
+    "ar": ""
+  },
+  "presentation": {
+    "icon": "📚",
+    "colorValue": 4281878187
+  },
+  "levels": [
+    {
+      "id": "pl_l0",
+      "title": {
+        "en": "أساسيات",
+        "ar": "أساسيات"
+      },
+      "description": {
+        "en": "أساسيات",
+        "ar": ""
+      },
+      "order": 0,
+      "requiredExamId": null,
+      "lessons": [
+        {
+          "id": "pl_01",
+          "title": {
+            "en": "pip والبيئات",
+            "ar": "pip والبيئات"
+          },
+          "content": {
+            "en": "pip",
+            "ar": "ثبّت الحزم في بيئة افتراضية نظيفة."
+          },
+          "codeExamples": [
+            "python -m venv .venv",
+            "pip install requests"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_pl_01",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "تثبيت حزمة؟",
+                  "ar": "تثبيت حزمة؟"
+                },
+                "options": {
+                  "en": [
+                    "pip install",
+                    "npm only"
+                  ],
+                  "ar": [
+                    "pip install",
+                    "npm only"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "pip install",
+                  "ar": "pip install"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "pl_02",
+          "title": {
+            "en": "requests",
+            "ar": "requests"
+          },
+          "content": {
+            "en": "requests",
+            "ar": "طلبات HTTP بسيطة."
+          },
+          "codeExamples": [
+            "r = requests.get(url)",
+            "r.json()"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_pl_02",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "جلب ويب؟",
+                  "ar": "جلب ويب؟"
+                },
+                "options": {
+                  "en": [
+                    "requests",
+                    "os.remove"
+                  ],
+                  "ar": [
+                    "requests",
+                    "os.remove"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "requests",
+                  "ar": "requests"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "pl_l1",
+      "title": {
+        "en": "مبتدئ",
+        "ar": "مبتدئ"
+      },
+      "description": {
+        "en": "مبتدئ",
+        "ar": ""
+      },
+      "order": 1,
+      "requiredExamId": "pl_q1",
+      "lessons": [
+        {
+          "id": "pl_11",
+          "title": {
+            "en": "NumPy",
+            "ar": "NumPy"
+          },
+          "content": {
+            "en": "NumPy",
+            "ar": "مصفوفات رقمية سريعة."
+          },
+          "codeExamples": [
+            "import numpy as np",
+            "np.array([1,2,3])"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_pl_11",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "مصفوفات؟",
+                  "ar": "مصفوفات؟"
+                },
+                "options": {
+                  "en": [
+                    "NumPy",
+                    "Flask فقط"
+                  ],
+                  "ar": [
+                    "NumPy",
+                    "Flask فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "NumPy",
+                  "ar": "NumPy"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "pl_12",
+          "title": {
+            "en": "Pandas",
+            "ar": "Pandas"
+          },
+          "content": {
+            "en": "Pandas",
+            "ar": "جداول DataFrame لتحليل البيانات."
+          },
+          "codeExamples": [
+            "import pandas as pd",
+            "df = pd.read_csv('data.csv')"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_pl_12",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "جداول بيانات؟",
+                  "ar": "جداول بيانات؟"
+                },
+                "options": {
+                  "en": [
+                    "Pandas",
+                    "HTML"
+                  ],
+                  "ar": [
+                    "Pandas",
+                    "HTML"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Pandas",
+                  "ar": "Pandas"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "pl_l2",
+      "title": {
+        "en": "متوسط",
+        "ar": "متوسط"
+      },
+      "description": {
+        "en": "متوسط",
+        "ar": ""
+      },
+      "order": 2,
+      "requiredExamId": "pl_q1",
+      "lessons": [
+        {
+          "id": "pl_21",
+          "title": {
+            "en": "Matplotlib",
+            "ar": "Matplotlib"
+          },
+          "content": {
+            "en": "رسم",
+            "ar": "رسوم بيانية."
+          },
+          "codeExamples": [
+            "import matplotlib.pyplot as plt",
+            "plt.plot(x,y); plt.show()"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_pl_21",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "رسم؟",
+                  "ar": "رسم؟"
+                },
+                "options": {
+                  "en": [
+                    "Matplotlib",
+                    "Django admin"
+                  ],
+                  "ar": [
+                    "Matplotlib",
+                    "Django admin"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Matplotlib",
+                  "ar": "Matplotlib"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": [
+              "missing_or_very_short_content"
+            ]
+          }
+        },
+        {
+          "id": "pl_22",
+          "title": {
+            "en": "تنظيف البيانات",
+            "ar": "تنظيف البيانات"
+          },
+          "content": {
+            "en": "تنظيف",
+            "ar": "قيم ناقصة وأنواع وتصفية."
+          },
+          "codeExamples": [
+            "df.dropna()"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_pl_22",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "حذف فراغات؟",
+                  "ar": "حذف فراغات؟"
+                },
+                "options": {
+                  "en": [
+                    "dropna",
+                    "explode"
+                  ],
+                  "ar": [
+                    "dropna",
+                    "explode"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "dropna",
+                  "ar": "dropna"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "pl_l3",
+      "title": {
+        "en": "متقدم",
+        "ar": "متقدم"
+      },
+      "description": {
+        "en": "متقدم",
+        "ar": ""
+      },
+      "order": 3,
+      "requiredExamId": "pl_q2",
+      "lessons": [
+        {
+          "id": "pl_31",
+          "title": {
+            "en": "Scikit-learn",
+            "ar": "Scikit-learn"
+          },
+          "content": {
+            "en": "sklearn",
+            "ar": "تصنيف وانحدار وتجميع."
+          },
+          "codeExamples": [
+            "from sklearn.model_selection import train_test_split"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_pl_31",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "ML كلاسيكي؟",
+                  "ar": "ML كلاسيكي؟"
+                },
+                "options": {
+                  "en": [
+                    "sklearn",
+                    "CSS"
+                  ],
+                  "ar": [
+                    "sklearn",
+                    "CSS"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "sklearn",
+                  "ar": "sklearn"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "pl_32",
+          "title": {
+            "en": "تقييم النموذج",
+            "ar": "تقييم النموذج"
+          },
+          "content": {
+            "en": "تقييم",
+            "ar": "دقة وتقسيم تدريب/اختبار."
+          },
+          "codeExamples": [
+            "accuracy_score(y_true, y_pred)"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_pl_32",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "لماذا تقسيم البيانات؟",
+                  "ar": "لماذا تقسيم البيانات؟"
+                },
+                "options": {
+                  "en": [
+                    "تقييم عادل",
+                    "حذف"
+                  ],
+                  "ar": [
+                    "تقييم عادل",
+                    "حذف"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تقييم عادل",
+                  "ar": "تقييم عادل"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "pl_l4",
+      "title": {
+        "en": "احترافي",
+        "ar": "احترافي"
+      },
+      "description": {
+        "en": "احترافي",
+        "ar": ""
+      },
+      "order": 4,
+      "requiredExamId": "pl_q3",
+      "lessons": [
+        {
+          "id": "pl_41",
+          "title": {
+            "en": "PyTorch / TensorFlow",
+            "ar": "PyTorch / TensorFlow"
+          },
+          "content": {
+            "en": "Deep Learning",
+            "ar": "شبكات عصبية عميقة."
+          },
+          "codeExamples": [
+            "import torch",
+            "tensor = torch.tensor([1.,2.])"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_pl_41",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "تعلم عميق؟",
+                  "ar": "تعلم عميق؟"
+                },
+                "options": {
+                  "en": [
+                    "PyTorch",
+                    "Notepad"
+                  ],
+                  "ar": [
+                    "PyTorch",
+                    "Notepad"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "PyTorch",
+                  "ar": "PyTorch"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "pl_42",
+          "title": {
+            "en": "حفظ النماذج",
+            "ar": "حفظ النماذج"
+          },
+          "content": {
+            "en": "حفظ",
+            "ar": "torch.save لإعادة الاستخدام."
+          },
+          "codeExamples": [
+            "torch.save(model.state_dict(), 'm.pt')"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_pl_42",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "حفظ نموذج؟",
+                  "ar": "حفظ نموذج؟"
+                },
+                "options": {
+                  "en": [
+                    "save state",
+                    "حذف الكود"
+                  ],
+                  "ar": [
+                    "save state",
+                    "حذف الكود"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "save state",
+                  "ar": "save state"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "pl_q1",
+      "title": {
+        "en": "q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "type": "q1",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "pl_l0"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "pip؟",
+            "ar": "pip؟"
+          },
+          "options": {
+            "en": [
+              "تثبيت حزم",
+              "حذف نظام"
+            ],
+            "ar": [
+              "تثبيت حزم",
+              "حذف نظام"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "تثبيت حزم",
+            "ar": "تثبيت حزم"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "pl_q2",
+      "title": {
+        "en": "q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "type": "q2",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "pl_l1",
+        "pl_l2"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "Pandas؟",
+            "ar": "Pandas؟"
+          },
+          "options": {
+            "en": [
+              "جداول بيانات",
+              "متصفح"
+            ],
+            "ar": [
+              "جداول بيانات",
+              "متصفح"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "جداول بيانات",
+            "ar": "جداول بيانات"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "pl_q3",
+      "title": {
+        "en": "q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "type": "q3",
+      "passPercent": 65,
+      "requiredLevelIds": [
+        "pl_l3"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "sklearn؟",
+            "ar": "sklearn؟"
+          },
+          "options": {
+            "en": [
+              "تعلم آلي",
+              "رسم فقط"
+            ],
+            "ar": [
+              "تعلم آلي",
+              "رسم فقط"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "تعلم آلي",
+            "ar": "تعلم آلي"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "pl_final",
+      "title": {
+        "en": "final",
+        "ar": "الاختبار النهائي"
+      },
+      "type": "final",
+      "passPercent": 70,
+      "requiredLevelIds": [
+        "pl_l4"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "PyTorch؟",
+            "ar": "PyTorch؟"
+          },
+          "options": {
+            "en": [
+              "تعلم عميق",
+              "Excel"
+            ],
+            "ar": [
+              "تعلم عميق",
+              "Excel"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "تعلم عميق",
+            "ar": "تعلم عميق"
+          },
+          "reviewIssues": []
+        }
+      ]
+    }
+  ],
+  "source": {
+    "repository": "ibrahemsy/flutter-programming-academy",
+    "branch": "main",
+    "commit": "bbcbf66c8871420d384e7faa986c585e6edeaaa9",
+    "path": "assets/courses/python_libs.json",
+    "blobSha": "e0a7e59de1ac1bff32de020c9c387574685773c2",
+    "licenseStatus": "not_declared_in_source_repository"
+  },
+  "review": {
+    "status": "draft",
+    "issues": [],
+    "requiresHumanReview": true
+  }
+}

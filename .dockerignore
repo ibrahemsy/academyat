@@ -1,0 +1,14 @@
+.git
+.github
+**/bin
+**/obj
+**/.dart_tool
+**/build
+private-media/
+**/.idea
+**/.vscode
+.env
+.env.*
+!.env.example
+
+**/private-media/

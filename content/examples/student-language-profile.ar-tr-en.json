@@ -1,0 +1,15 @@
+{
+  "studentId": "student-example-001",
+  "languageProfile": {
+    "nativeLanguage": "ar",
+    "targetLanguage": "tr",
+    "bridgeLanguage": "en",
+    "visibleLanguages": [
+      "ar",
+      "tr",
+      "en"
+    ],
+    "learningDirection": "native_to_target",
+    "showBridgeLanguage": true
+  }
+}

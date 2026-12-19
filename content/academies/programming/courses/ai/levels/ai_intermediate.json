@@ -1,0 +1,644 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "ai_intermediate",
+  "courseId": "ai",
+  "title": {
+    "en": "Intermediate",
+    "ar": "متوسط"
+  },
+  "description": {
+    "en": "الشبكات العصبية",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "ai_intermediate-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "ai_i1",
+          "title": {
+            "en": "الشبكات العصبية",
+            "ar": "الشبكات العصبية"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 18,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الشبكات العصبية",
+                  "ar": "الشبكة العصبية نموذج يتكون من طبقات تحوّل المدخلات عبر أوزان ودوال تنشيط. أثناء التدريب تقارن التوقعات بالقيم الصحيحة وتحسب دالة خسارة، ثم تعدّل الأوزان باستخدام الانتشار العكسي وخوارزمية تحسين مثل Gradient Descent.\n\nزيادة عدد الطبقات أو المعاملات لا تضمن أداء أفضل. تحتاج الشبكة إلى بيانات مناسبة وضبط للتعلم ومراقبة overfitting. افهم دور batch size وlearning rate وepochs، وقارن النتائج على بيانات لم تستخدم في التدريب."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# prediction -> loss -> backpropagation -> update weights"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "qai_i1"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ai_intermediate_overfitting",
+          "title": {
+            "en": "فرط التكيّف",
+            "ar": "فرط التكيّف"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 17,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "فرط التكيّف",
+                  "ar": "يحدث overfitting عندما يتعلم النموذج تفاصيل وضوضاء بيانات التدريب بدلاً من الأنماط القابلة للتعميم. يظهر عادةً عندما يكون أداء التدريب مرتفعاً وأداء التحقق أضعف. قد تساعد زيادة البيانات أو regularization أو تقليل تعقيد النموذج أو early stopping.\n\nلا تكرر فحص مجموعة الاختبار أثناء ضبط النموذج؛ استخدم validation لذلك واحتفظ بالاختبار لتقييم نهائي مستقل. راقب الفجوة بين التدريب والتحقق بدلاً من الاكتفاء برقم واحد."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# compare training and validation loss"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ai_intermediate_overfitting"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ai_intermediate_linear_models",
+          "title": {
+            "en": "النماذج الخطية",
+            "ar": "النماذج الخطية"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 17,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "النماذج الخطية",
+                  "ar": "تربط النماذج الخطية المدخلات بالمخرج عبر أوزان، وتستخدم للانحدار أو التصنيف وفق دالة الربط. تتميز بالبساطة وسرعة التدريب وسهولة تفسير الأوزان نسبياً، وتعد خط أساس جيداً قبل تجربة نماذج أكثر تعقيداً.\n\nقد لا تلتقط العلاقات غير الخطية دون تحويل الخصائص. افحص افتراضات النموذج وتوزيع البواقي، وقارن أداءه بنموذج بسيط أو قاعدة ثابتة لمعرفة هل التعقيد الإضافي يقدم قيمة فعلية."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# y = w1*x1 + w2*x2 + b"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ai_intermediate_linear_models"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ai_intermediate_trees",
+          "title": {
+            "en": "أشجار القرار",
+            "ar": "أشجار القرار"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 17,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "أشجار القرار",
+                  "ar": "تقسم شجرة القرار البيانات إلى فروع وفق شروط على الخصائص، وتنتج تنبؤاً عند الوصول إلى ورقة. يسهل شرح مسارات القرار نسبياً، لكن الأشجار العميقة قد تفرط في التكيّف. يمكن ضبط العمق والحد الأدنى للعينات واستخدام ensembles مثل Random Forest أو Gradient Boosting.\n\nراجع أهمية الخصائص بحذر؛ قد تكون منحازة لأنواع معينة من البيانات. اختبر النموذج على بيانات مستقلة، وقارن أثر تغيير الإعدادات على الأداء والاستقرار."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# limit max_depth to control complexity"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ai_intermediate_trees"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ai_intermediate_validation",
+          "title": {
+            "en": "تقسيم البيانات والتحقق",
+            "ar": "تقسيم البيانات والتحقق"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 17,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تقسيم البيانات والتحقق",
+                  "ar": "يساعد تقسيم البيانات إلى train وvalidation وtest على قياس قدرة النموذج على التعميم. يتعلم النموذج من train، وتستخدم validation لاختيار الإعدادات، ثم يستخدم test مرة أخيرة لتقدير الأداء على بيانات لم تشارك في التطوير.\n\nعند البيانات الزمنية، لا تخلط الماضي والمستقبل عشوائياً إذا كان ذلك يسبب تسرباً. استخدم تقسيمات تحافظ على الزمن أو المجموعات عندما تتكرر هوية الشخص أو الجهاز عبر السجلات."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# train -> validation -> test"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ai_intermediate_validation"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ai_intermediate_ensembles",
+          "title": {
+            "en": "نماذج التجميع Ensembles",
+            "ar": "نماذج التجميع Ensembles"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 17,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "نماذج التجميع Ensembles",
+                  "ar": "تجمع نماذج Ensembles تنبؤات عدة متعلمين لتحسين الاستقرار أو الأداء. يستخدم Bagging عينات متعددة لتقليل التباين، بينما يبني Boosting نماذج متتابعة تركز على الأخطاء السابقة. من الأمثلة Random Forest وGradient Boosting.\n\nلا تضمن زيادة عدد النماذج تحسناً دائماً؛ قد تزيد التكلفة وصعوبة التفسير. قارن الأداء على مجموعة تحقق مستقلة، وراقب اختلاف الأخطاء بين النماذج قبل اعتماد التجميع."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# random forest combines multiple decision trees"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ai_intermediate_ensembles"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "qai_i1",
+      "title": {
+        "en": "اختبار: الشبكات العصبية",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "طبقة مخفية؟",
+            "ar": "طبقة مخفية؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "hidden",
+                "ar": "hidden"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "print",
+                "ar": "print"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "hidden",
+            "ar": "hidden"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ai_i1"
+    },
+    {
+      "id": "quiz_ai_intermediate_overfitting",
+      "title": {
+        "en": "اختبار: فرط التكيّف",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ai_intermediate_overfitting",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما العلامة الشائعة لفرط التكيّف؟",
+            "ar": "ما العلامة الشائعة لفرط التكيّف؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "أداء تدريب قوي وتحقق أضعف",
+                "ar": "أداء تدريب قوي وتحقق أضعف"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "فشل تحميل البيانات",
+                "ar": "فشل تحميل البيانات"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "عدم وجود معاملات",
+                "ar": "عدم وجود معاملات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "أداء تدريب قوي وتحقق أضعف",
+            "ar": "الإجابة الصحيحة: أداء تدريب قوي وتحقق أضعف"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ai_intermediate_overfitting"
+    },
+    {
+      "id": "quiz_ai_intermediate_linear_models",
+      "title": {
+        "en": "اختبار: النماذج الخطية",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ai_intermediate_linear_models",
+          "type": "single_choice",
+          "prompt": {
+            "en": "لماذا نبدأ أحياناً بنموذج خطي بسيط؟",
+            "ar": "لماذا نبدأ أحياناً بنموذج خطي بسيط؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "كخط أساس قابل للتفسير",
+                "ar": "كخط أساس قابل للتفسير"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "لأنه الأفضل دائماً",
+                "ar": "لأنه الأفضل دائماً"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "لأنه لا يحتاج بيانات",
+                "ar": "لأنه لا يحتاج بيانات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "كخط أساس قابل للتفسير",
+            "ar": "الإجابة الصحيحة: كخط أساس قابل للتفسير"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ai_intermediate_linear_models"
+    },
+    {
+      "id": "quiz_ai_intermediate_trees",
+      "title": {
+        "en": "اختبار: أشجار القرار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ai_intermediate_trees",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الإعداد الذي يحد من عمق شجرة القرار؟",
+            "ar": "ما الإعداد الذي يحد من عمق شجرة القرار؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "max_depth",
+                "ar": "max_depth"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "learning_rate فقط",
+                "ar": "learning_rate فقط"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "batch_size",
+                "ar": "batch_size"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "max_depth",
+            "ar": "الإجابة الصحيحة: max_depth"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ai_intermediate_trees"
+    },
+    {
+      "id": "quiz_ai_intermediate_validation",
+      "title": {
+        "en": "اختبار: تقسيم البيانات والتحقق",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ai_intermediate_validation",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الغرض من مجموعة الاختبار؟",
+            "ar": "ما الغرض من مجموعة الاختبار؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تقدير نهائي مستقل للأداء",
+                "ar": "تقدير نهائي مستقل للأداء"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تعديل الأوزان يومياً",
+                "ar": "تعديل الأوزان يومياً"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "توليد بيانات التدريب",
+                "ar": "توليد بيانات التدريب"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تقدير نهائي مستقل للأداء",
+            "ar": "الإجابة الصحيحة: تقدير نهائي مستقل للأداء"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ai_intermediate_validation"
+    },
+    {
+      "id": "quiz_ai_intermediate_ensembles",
+      "title": {
+        "en": "اختبار: نماذج التجميع Ensembles",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ai_intermediate_ensembles",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الفكرة الأساسية في Ensemble؟",
+            "ar": "ما الفكرة الأساسية في Ensemble؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "دمج تنبؤات عدة نماذج",
+                "ar": "دمج تنبؤات عدة نماذج"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "استخدام نموذج واحد دون تقييم",
+                "ar": "استخدام نموذج واحد دون تقييم"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "حذف مجموعة الاختبار",
+                "ar": "حذف مجموعة الاختبار"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "دمج تنبؤات عدة نماذج",
+            "ar": "الإجابة الصحيحة: دمج تنبؤات عدة نماذج"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ai_intermediate_ensembles"
+    },
+    {
+      "id": "ai_q2",
+      "title": {
+        "en": "Q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 60,
+      "questions": [
+        {
+          "id": "e1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ML؟",
+            "ar": "ML؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تعلم من بيانات",
+                "ar": "تعلم من بيانات"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "قواعد فقط",
+                "ar": "قواعد فقط"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تعلم من بيانات",
+            "ar": "تعلم من بيانات"
+          },
+          "points": 1
+        }
+      ],
+      "levelId": "ai_intermediate"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/ai.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

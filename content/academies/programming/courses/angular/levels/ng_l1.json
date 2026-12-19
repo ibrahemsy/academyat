@@ -1,0 +1,637 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "ng_l1",
+  "courseId": "angular",
+  "title": {
+    "en": "مبتدئ",
+    "ar": "مبتدئ"
+  },
+  "description": {
+    "en": "مبتدئ",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "ng_l1-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "ng_11",
+          "title": {
+            "en": "المكونات Components",
+            "ar": "المكونات Components"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "المكونات Components",
+                  "ar": "المكون وحدة واجهة تجمع class وtemplate وstyles وmetadata. يمكن للمكون استقبال بيانات من الأب وإرسال أحداث إلى الخارج، ويجب أن تكون مسؤوليته محددة. استخدم standalone components في المشاريع الحديثة عندما يناسب نمط التطبيق، ونظم الاعتماديات التي يحتاجها القالب.\n\nقسّم الشاشات الكبيرة إلى مكونات صغيرة قابلة لإعادة الاستخدام. لا تجعل المكون مسؤولاً عن كل طلبات الشبكة وقواعد الأعمال؛ انقل العمليات المشتركة إلى services حتى يسهل اختبارها."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "@Component({\n  selector: 'app-course-card',\n  standalone: true,\n  template: '<h2>{{ title }}</h2>'\n})"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ng_11"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_12",
+          "title": {
+            "en": "الربط Binding",
+            "ar": "الربط Binding"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الربط Binding",
+                  "ar": "يوفر Angular interpolation لعرض القيم، وproperty binding لربط خصائص العناصر، وevent binding للاستجابة للأحداث، وtwo-way binding لمزامنة القيمة عند الحاجة. استخدم الصيغة المناسبة حتى يبقى اتجاه البيانات واضحاً.\n\nلا تستخدم two-way binding لكل شيء؛ قد يجعل مصدر التغيير صعب التتبع. عالج الأحداث في component class، وحافظ على القالب بسيطاً، وتجنب تنفيذ دوال مكلفة تتكرر أثناء فحص التغييرات."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "<input [value]=\"name\" (input)=\"onNameChange($event)\">"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ng_12"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l1_inputs_outputs",
+          "title": {
+            "en": "Inputs وOutputs",
+            "ar": "Inputs وOutputs"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Inputs وOutputs",
+                  "ar": "تستقبل المكونات الأبناء بيانات عبر Inputs، وترسل أحداثاً إلى الأب عبر Outputs أو آليات الأحداث المناسبة. اجعل تدفق البيانات واضحاً من الأعلى إلى الأسفل، والأحداث من الطفل إلى الأب. استخدم أسماء تصف معنى القيمة أو الحدث بدلاً من أسماء عامة مثل data أو event.\n\nلا تجعل المكون الطفل يعدل كائناً مشتركاً بصمت؛ أرسل حدثاً واضحاً حتى يبقى مصدر التغيير معروفاً. اختبر تحديث القيمة وإطلاق الحدث عند تفاعل المستخدم."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "@Input() title = '';\n@Output() selected = new EventEmitter<string>();"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ng_l1_inputs_outputs"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l1_directives",
+          "title": {
+            "en": "التوجيهات Directives",
+            "ar": "التوجيهات Directives"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "التوجيهات Directives",
+                  "ar": "تغير Directives سلوك أو بنية عناصر DOM. تشمل structural directives التي تضيف أو تزيل أجزاء من القالب، وattribute directives التي تغير المظهر أو السلوك. يمكن إنشاء directive مخصصة عندما يكون السلوك قابلاً لإعادة الاستخدام عبر عدة مكونات.\n\nلا تنشئ directive لمجرد نقل بضعة أسطر؛ يجب أن تقدم مفهوماً واضحاً. احرص على تنظيف listeners والموارد عند تدمير التوجيه، واختبرها ضمن القالب الذي تستخدم فيه."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "@HostListener('click') onClick() { this.activate(); }"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ng_l1_directives"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l1_pipes",
+          "title": {
+            "en": "Pipes",
+            "ar": "Pipes"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Pipes",
+                  "ar": "تحول Pipes القيم في القالب إلى صيغة عرض، مثل التاريخ والعملات والنصوص. يمكن إنشاء pipe مخصصة عندما تحتاج إلى تحويل متكرر وواضح، ويجب أن تكون التحويلات خفيفة لأن القالب قد يعاد تقييمه كثيراً.\n\nلا تستخدم pipe لتنفيذ طلب شبكة أو منطق عمل معقد. افصل تنسيق العرض عن البيانات الأصلية، وتأكد من أن التحويل لا يغير القيمة المخزنة أو يسبب أثراً جانبياً."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "{{ price | currency }}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ng_l1_pipes"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l1_lifecycle",
+          "title": {
+            "en": "دورة حياة المكون",
+            "ar": "دورة حياة المكون"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "دورة حياة المكون",
+                  "ar": "توفر Angular lifecycle hooks مثل ngOnInit وngOnChanges وngOnDestroy لتنفيذ أعمال في مراحل حياة المكون. استخدم ngOnInit للتهيئة بعد إعداد المدخلات، وngOnChanges لمراقبة تغير Inputs، وngOnDestroy لتنظيف الاشتراكات والموارد.\n\nلا تضع عمليات ثقيلة في ngDoCheck لأنها قد تستدعى كثيراً. استخدم takeUntilDestroyed أو async pipe عندما يناسب ذلك لإدارة الاشتراكات، وتحقق من أن الموارد لا تبقى بعد إزالة المكون."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "ngOnInit() { this.loadCourses(); }"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ng_l1_lifecycle"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_ng_11",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أساس Angular؟",
+            "ar": "أساس Angular؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Component",
+                "ar": "Component"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "Servlet",
+                "ar": "Servlet"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Component",
+            "ar": "Component"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ng_11"
+    },
+    {
+      "id": "quiz_ng_12",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "عرض قيمة؟",
+            "ar": "عرض قيمة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "{{ }}",
+                "ar": "{{ }}"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "##",
+                "ar": "##"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "{{ }}",
+            "ar": "{{ }}"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ng_12"
+    },
+    {
+      "id": "quiz_ng_l1_inputs_outputs",
+      "title": {
+        "en": "اختبار: Inputs وOutputs",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ng_l1_inputs_outputs",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما وظيفة Output؟",
+            "ar": "ما وظيفة Output؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "إرسال حدث من المكون الابن إلى الأب",
+                "ar": "إرسال حدث من المكون الابن إلى الأب"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تحميل CSS",
+                "ar": "تحميل CSS"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إنشاء Route",
+                "ar": "إنشاء Route"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "إرسال حدث من المكون الابن إلى الأب",
+            "ar": "الإجابة الصحيحة: إرسال حدث من المكون الابن إلى الأب"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ng_l1_inputs_outputs"
+    },
+    {
+      "id": "quiz_ng_l1_directives",
+      "title": {
+        "en": "اختبار: التوجيهات Directives",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ng_l1_directives",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما وظيفة Attribute Directive؟",
+            "ar": "ما وظيفة Attribute Directive؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تغيير سلوك أو مظهر عنصر موجود",
+                "ar": "تغيير سلوك أو مظهر عنصر موجود"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "إضافة قاعدة بيانات",
+                "ar": "إضافة قاعدة بيانات"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "تغيير مسار الخادم",
+                "ar": "تغيير مسار الخادم"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تغيير سلوك أو مظهر عنصر موجود",
+            "ar": "الإجابة الصحيحة: تغيير سلوك أو مظهر عنصر موجود"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ng_l1_directives"
+    },
+    {
+      "id": "quiz_ng_l1_pipes",
+      "title": {
+        "en": "اختبار: Pipes",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ng_l1_pipes",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الغرض من Pipe؟",
+            "ar": "ما الغرض من Pipe؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تنسيق قيمة للعرض في القالب",
+                "ar": "تنسيق قيمة للعرض في القالب"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تخزين كلمة المرور",
+                "ar": "تخزين كلمة المرور"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إرسال طلب POST",
+                "ar": "إرسال طلب POST"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تنسيق قيمة للعرض في القالب",
+            "ar": "الإجابة الصحيحة: تنسيق قيمة للعرض في القالب"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ng_l1_pipes"
+    },
+    {
+      "id": "quiz_ng_l1_lifecycle",
+      "title": {
+        "en": "اختبار: دورة حياة المكون",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ng_l1_lifecycle",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي hook مناسب لتنظيف الموارد عند إزالة المكون؟",
+            "ar": "أي hook مناسب لتنظيف الموارد عند إزالة المكون؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "ngOnDestroy",
+                "ar": "ngOnDestroy"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "ngOnInit",
+                "ar": "ngOnInit"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "ngAfterViewInit دائماً",
+                "ar": "ngAfterViewInit دائماً"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "ngOnDestroy",
+            "ar": "الإجابة الصحيحة: ngOnDestroy"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ng_l1_lifecycle"
+    },
+    {
+      "id": "ng_q2",
+      "title": {
+        "en": "q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 60,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Component؟",
+            "ar": "Component؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "أساس الواجهة",
+                "ar": "أساس الواجهة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "قاعدة بيانات",
+                "ar": "قاعدة بيانات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "أساس الواجهة",
+            "ar": "أساس الواجهة"
+          },
+          "points": 1
+        }
+      ],
+      "levelId": "ng_l1"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/angular.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

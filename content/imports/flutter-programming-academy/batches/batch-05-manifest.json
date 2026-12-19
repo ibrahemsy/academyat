@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "sourceRepository": "ibrahemsy/flutter-programming-academy",
+  "sourceBranch": "main",
+  "sourceCommit": "bbcbf66c8871420d384e7faa986c585e6edeaaa9",
+  "importedAt": "2026-12-04",
+  "licenseStatus": "No LICENSE/COPYING file found in inspected source tree; transfer is based on repository owner's explicit consolidation request. Reconfirm third-party content rights before public redistribution.",
+  "qualityStatus": "not-yet-editorially-reviewed",
+  "files": [
+    {
+      "name": "python_libs.json",
+      "sourceBlobSha": "e0a7e59de1ac1bff32de020c9c387574685773c2",
+      "commitSha": "336b4dab35b7602bdb24b22f10a7512bdf012ab9"
+    },
+    {
+      "name": "sql.json",
+      "sourceBlobSha": "2294f21ef36086620e4138e0340e1c3b087a0e98",
+      "commitSha": "9f0afc24e239b39fe7ac840965f9c6abddd57d5e"
+    },
+    {
+      "name": "typescript.json",
+      "sourceBlobSha": "c7ae4d95526526a6f299c36a42705b1e04844f47",
+      "commitSha": "415c8a75cd37d758a7ed74ce13261a9f211c99d6"
+    },
+    {
+      "name": "windows.json",
+      "sourceBlobSha": "998f51159a7afb64f965360d6eaef6f5cb2949a1",
+      "commitSha": "9f586f126761febe6ed902b289c37584b5877dea"
+    }
+  ]
+}

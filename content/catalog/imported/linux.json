@@ -1,0 +1,856 @@
+{
+  "schemaVersion": 1,
+  "id": "linux",
+  "title": {
+    "en": "Linux",
+    "ar": "لينكس"
+  },
+  "description": {
+    "en": "نظام تشغيل مفتوح المصدر والخوادم",
+    "ar": ""
+  },
+  "presentation": {
+    "icon": "🐧",
+    "colorValue": 4294822948
+  },
+  "levels": [
+    {
+      "id": "linux_l0",
+      "title": {
+        "en": "أساسيات",
+        "ar": "أساسيات"
+      },
+      "description": {
+        "en": "أساسيات",
+        "ar": ""
+      },
+      "order": 0,
+      "requiredExamId": null,
+      "lessons": [
+        {
+          "id": "lx_01",
+          "title": {
+            "en": "ما هو Linux؟",
+            "ar": "ما هو Linux؟"
+          },
+          "content": {
+            "en": "ما هو Linux؟",
+            "ar": "نظام تشغيل مفتوح المصدر. توزيعات: Ubuntu، Debian، CentOS، Fedora."
+          },
+          "codeExamples": [
+            "uname -a",
+            "cat /etc/os-release"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_lx_01",
+            "title": {
+              "en": "اختبار: ما هو Linux؟",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "Linux؟",
+                  "ar": "Linux؟"
+                },
+                "options": {
+                  "en": [
+                    "نظام تشغيل",
+                    "متصفح"
+                  ],
+                  "ar": [
+                    "نظام تشغيل",
+                    "متصفح"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "نظام تشغيل",
+                  "ar": "نظام تشغيل"
+                },
+                "reviewIssues": []
+              },
+              {
+                "id": "b",
+                "prompt": {
+                  "en": "توزيعة شائعة؟",
+                  "ar": "توزيعة شائعة؟"
+                },
+                "options": {
+                  "en": [
+                    "Ubuntu",
+                    "Photoshop"
+                  ],
+                  "ar": [
+                    "Ubuntu",
+                    "Photoshop"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Ubuntu",
+                  "ar": "Ubuntu"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "lx_02",
+          "title": {
+            "en": "نظام الملفات",
+            "ar": "نظام الملفات"
+          },
+          "content": {
+            "en": "نظام الملفات",
+            "ar": "/ الجذر، /home للمستخدمين، /etc للإعدادات، /var للسجلات."
+          },
+          "codeExamples": [
+            "cd /",
+            "ls /home",
+            "ls /etc"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_lx_02",
+            "title": {
+              "en": "اختبار: نظام الملفات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "مجلد المستخدمين؟",
+                  "ar": "مجلد المستخدمين؟"
+                },
+                "options": {
+                  "en": [
+                    "/home",
+                    "/tmp فقط"
+                  ],
+                  "ar": [
+                    "/home",
+                    "/tmp فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "/home",
+                  "ar": "/home"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "linux_l1",
+      "title": {
+        "en": "مبتدئ",
+        "ar": "مبتدئ"
+      },
+      "description": {
+        "en": "مبتدئ",
+        "ar": ""
+      },
+      "order": 1,
+      "requiredExamId": "linux_q1",
+      "lessons": [
+        {
+          "id": "lx_11",
+          "title": {
+            "en": "أوامر أساسية",
+            "ar": "أوامر أساسية"
+          },
+          "content": {
+            "en": "أوامر أساسية",
+            "ar": "ls عرض، cd تنقل، mkdir إنشاء، cp نسخ، mv نقل، rm حذف."
+          },
+          "codeExamples": [
+            "ls -la",
+            "mkdir project",
+            "cp a.txt b.txt",
+            "rm file"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_lx_11",
+            "title": {
+              "en": "اختبار: أوامر أساسية",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "عرض الملفات؟",
+                  "ar": "عرض الملفات؟"
+                },
+                "options": {
+                  "en": [
+                    "ls",
+                    "dirwin فقط"
+                  ],
+                  "ar": [
+                    "ls",
+                    "dirwin فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "ls",
+                  "ar": "ls"
+                },
+                "reviewIssues": []
+              },
+              {
+                "id": "b",
+                "prompt": {
+                  "en": "نسخ؟",
+                  "ar": "نسخ؟"
+                },
+                "options": {
+                  "en": [
+                    "cp",
+                    "del"
+                  ],
+                  "ar": [
+                    "cp",
+                    "del"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "cp",
+                  "ar": "cp"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "lx_12",
+          "title": {
+            "en": "الصلاحيات",
+            "ar": "الصلاحيات"
+          },
+          "content": {
+            "en": "الصلاحيات",
+            "ar": "rwx للمالك والمجموعة والآخرين. chmod 755، chown للمالك."
+          },
+          "codeExamples": [
+            "chmod 755 script.sh",
+            "chown user:group file"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_lx_12",
+            "title": {
+              "en": "اختبار: الصلاحيات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "تغيير صلاحيات؟",
+                  "ar": "تغيير صلاحيات؟"
+                },
+                "options": {
+                  "en": [
+                    "chmod",
+                    "paint"
+                  ],
+                  "ar": [
+                    "chmod",
+                    "paint"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "chmod",
+                  "ar": "chmod"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "linux_l2",
+      "title": {
+        "en": "متوسط",
+        "ar": "متوسط"
+      },
+      "description": {
+        "en": "متوسط",
+        "ar": ""
+      },
+      "order": 2,
+      "requiredExamId": "linux_q1",
+      "lessons": [
+        {
+          "id": "lx_21",
+          "title": {
+            "en": "المستخدمون والعمليات",
+            "ar": "المستخدمون والعمليات"
+          },
+          "content": {
+            "en": "المستخدمون والعمليات",
+            "ar": "whoami، ps، top، kill."
+          },
+          "codeExamples": [
+            "ps aux",
+            "top",
+            "kill -9 PID"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_lx_21",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "عرض العمليات؟",
+                  "ar": "عرض العمليات؟"
+                },
+                "options": {
+                  "en": [
+                    "ps",
+                    "mkdir"
+                  ],
+                  "ar": [
+                    "ps",
+                    "mkdir"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "ps",
+                  "ar": "ps"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "lx_22",
+          "title": {
+            "en": "الحزم",
+            "ar": "الحزم"
+          },
+          "content": {
+            "en": "الحزم",
+            "ar": "apt في Debian/Ubuntu، dnf في Fedora."
+          },
+          "codeExamples": [
+            "sudo apt update && sudo apt install nginx"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_lx_22",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "تثبيت على Ubuntu؟",
+                  "ar": "تثبيت على Ubuntu؟"
+                },
+                "options": {
+                  "en": [
+                    "apt",
+                    "exe فقط"
+                  ],
+                  "ar": [
+                    "apt",
+                    "exe فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "apt",
+                  "ar": "apt"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "linux_l3",
+      "title": {
+        "en": "متقدم",
+        "ar": "متقدم"
+      },
+      "description": {
+        "en": "متقدم",
+        "ar": ""
+      },
+      "order": 3,
+      "requiredExamId": "linux_q2",
+      "lessons": [
+        {
+          "id": "lx_31",
+          "title": {
+            "en": "الخدمات systemd",
+            "ar": "الخدمات systemd"
+          },
+          "content": {
+            "en": "الخدمات systemd",
+            "ar": "systemctl start/stop/status/enable."
+          },
+          "codeExamples": [
+            "systemctl status nginx",
+            "systemctl enable docker"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_lx_31",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "إدارة خدمات؟",
+                  "ar": "إدارة خدمات؟"
+                },
+                "options": {
+                  "en": [
+                    "systemctl",
+                    "notepad"
+                  ],
+                  "ar": [
+                    "systemctl",
+                    "notepad"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "systemctl",
+                  "ar": "systemctl"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "lx_32",
+          "title": {
+            "en": "السجلات",
+            "ar": "السجلات"
+          },
+          "content": {
+            "en": "السجلات",
+            "ar": "journalctl و /var/log."
+          },
+          "codeExamples": [
+            "journalctl -u nginx",
+            "tail -f /var/log/syslog"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_lx_32",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "سجلات systemd؟",
+                  "ar": "سجلات systemd؟"
+                },
+                "options": {
+                  "en": [
+                    "journalctl",
+                    "Paint"
+                  ],
+                  "ar": [
+                    "journalctl",
+                    "Paint"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "journalctl",
+                  "ar": "journalctl"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "linux_l4",
+      "title": {
+        "en": "احترافي",
+        "ar": "احترافي"
+      },
+      "description": {
+        "en": "احترافي",
+        "ar": ""
+      },
+      "order": 4,
+      "requiredExamId": "linux_q3",
+      "lessons": [
+        {
+          "id": "lx_41",
+          "title": {
+            "en": "SSH",
+            "ar": "SSH"
+          },
+          "content": {
+            "en": "SSH",
+            "ar": "اتصال آمن بالخوادم. مفاتيح ssh-keygen."
+          },
+          "codeExamples": [
+            "ssh user@host",
+            "ssh-keygen -t ed25519"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_lx_41",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "اتصال آمن؟",
+                  "ar": "اتصال آمن؟"
+                },
+                "options": {
+                  "en": [
+                    "ssh",
+                    "telnet غير آمن"
+                  ],
+                  "ar": [
+                    "ssh",
+                    "telnet غير آمن"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "ssh",
+                  "ar": "ssh"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "lx_42",
+          "title": {
+            "en": "الأمان الأساسي",
+            "ar": "الأمان الأساسي"
+          },
+          "content": {
+            "en": "الأمان الأساسي",
+            "ar": "جدار ufw، تعطيل root login، تحديثات."
+          },
+          "codeExamples": [
+            "ufw allow 22",
+            "ufw enable"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_lx_42",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "جدار في أوبونتو؟",
+                  "ar": "جدار في أوبونتو؟"
+                },
+                "options": {
+                  "en": [
+                    "ufw",
+                    "Word"
+                  ],
+                  "ar": [
+                    "ufw",
+                    "Word"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "ufw",
+                  "ar": "ufw"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "linux_q1",
+      "title": {
+        "en": "q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "type": "q1",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "linux_l0"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "Linux؟",
+            "ar": "Linux؟"
+          },
+          "options": {
+            "en": [
+              "نظام تشغيل",
+              "متصفح"
+            ],
+            "ar": [
+              "نظام تشغيل",
+              "متصفح"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "نظام تشغيل",
+            "ar": "نظام تشغيل"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "linux_q2",
+      "title": {
+        "en": "q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "type": "q2",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "linux_l1",
+        "linux_l2"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "عرض العمليات؟",
+            "ar": "عرض العمليات؟"
+          },
+          "options": {
+            "en": [
+              "ps",
+              "mkdir"
+            ],
+            "ar": [
+              "ps",
+              "mkdir"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "ps",
+            "ar": "ps"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "linux_q3",
+      "title": {
+        "en": "q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "type": "q3",
+      "passPercent": 65,
+      "requiredLevelIds": [
+        "linux_l3"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "إدارة خدمات؟",
+            "ar": "إدارة خدمات؟"
+          },
+          "options": {
+            "en": [
+              "systemctl",
+              "notepad"
+            ],
+            "ar": [
+              "systemctl",
+              "notepad"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "systemctl",
+            "ar": "systemctl"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "linux_final",
+      "title": {
+        "en": "final",
+        "ar": "الاختبار النهائي"
+      },
+      "type": "final",
+      "passPercent": 70,
+      "requiredLevelIds": [
+        "linux_l4"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "اتصال آمن؟",
+            "ar": "اتصال آمن؟"
+          },
+          "options": {
+            "en": [
+              "ssh",
+              "telnet غير آمن"
+            ],
+            "ar": [
+              "ssh",
+              "telnet غير آمن"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "ssh",
+            "ar": "ssh"
+          },
+          "reviewIssues": []
+        }
+      ]
+    }
+  ],
+  "source": {
+    "repository": "ibrahemsy/flutter-programming-academy",
+    "branch": "main",
+    "commit": "bbcbf66c8871420d384e7faa986c585e6edeaaa9",
+    "path": "assets/courses/linux.json",
+    "blobSha": "66d2238f9679a48b7cf2d9eacea7caaf881cab75",
+    "licenseStatus": "not_declared_in_source_repository"
+  },
+  "review": {
+    "status": "draft",
+    "issues": [],
+    "requiresHumanReview": true
+  }
+}
