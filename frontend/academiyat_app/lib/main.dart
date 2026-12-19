@@ -979,7 +979,7 @@ class _EducatorProfilePageState extends State<EducatorProfilePage> {
                     onPressed:_saving?null:()=>_submitCredential(item),
                     icon:const Icon(Icons.send_outlined),label:const Text('إرسال للتحقق'))),
                 if((item['reviewerNote']?.toString()??'').trim().isNotEmpty)
-                  Align(alignment:AlignmentDirectional.centerRight,child:Text('ملاحظة المراجع: ${item['reviewerNote']}')),
+                  Align(alignment:AlignmentDirectional.centerEnd,child:Text('ملاحظة المراجع: ${item['reviewerNote']}')),
               ]))),
           ]),
           _section('الانتساب إلى أكاديمية',[
@@ -6643,7 +6643,7 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                                             || course['reviewStatus'] == 'rejected'))
                                     || (widget.role == 'instructor'
                                         && (course['reviewStatus'] == 'needs_review'
-                                            || course['reviewStatus'] == 'rejected')))
+                                            || course['reviewStatus'] == 'rejected'))))))
                               IconButton(
                                 tooltip: 'إرسال للمراجعة',
                                 onPressed: _savingMember ? null : () => _submitCourseForReview(course),
