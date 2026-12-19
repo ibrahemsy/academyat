@@ -780,16 +780,18 @@ public sealed class ContentAuthoringStore(
 
     public Task<ContentWriteResult> AttachMediaAssetAsync(
         string academyId, string courseId, string levelId, string? unitId, string? lessonId,
-        Guid assetId, string kind, int expectedVersion, CancellationToken cancellationToken) =>
-        MutateLevelAsync(LevelPath(academyId, courseId, levelId), academyId, courseId, levelId, expectedVersion, root =>
-        {
-            if (kind is not ("video" or "pdf")
+        Guid assetId, string kind, int expectedVersion, CancellationToken cancellationToken)
+    {
+        if (!Safe(academyId) || !Safe(courseId) || !Safe(levelId)
+            || kind is not ("video" or "pdf")
                 || (unitId is not null && !Safe(unitId))
                 || (lessonId is not null && !Safe(lessonId))
                 || (unitId is not null && lessonId is not null)
-                || assetId == Guid.Empty
-                || expectedVersion < 1)
-                return "invalid_media_target";
+            || assetId == Guid.Empty || expectedVersion < 1)
+            return Task.FromResult(Fail("invalid_media_target"));
+
+        return MutateLevelAsync(LevelPath(academyId, courseId, levelId), academyId, courseId, levelId, expectedVersion, root =>
+        {
             JsonObject target = root;
             var placement = "level_resource";
             if (lessonId is not null)
@@ -851,6 +853,7 @@ public sealed class ContentAuthoringStore(
             }
             return null;
         }, cancellationToken);
+    }
 
     public Task<ContentWriteResult> AddLiveSessionAsync(
         string academyId, string courseId, string levelId, JsonObject session,
