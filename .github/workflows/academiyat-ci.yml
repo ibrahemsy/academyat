@@ -47,6 +47,7 @@ jobs:
 
 
   build-api:
+    needs: validate-json
     runs-on: ubuntu-latest
     services:
       postgres:
