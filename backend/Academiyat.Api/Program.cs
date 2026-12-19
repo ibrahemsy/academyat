@@ -6,6 +6,7 @@ using System.Text.Json.Nodes;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -968,7 +969,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
         sha256 = stored.Sha256,
         attachedDocumentVersion = attached.Document?["version"]?.GetValue<int>()
     });
-}).RequireAuthorization().RequireRateLimiting("media-upload").WithRequestSizeLimit(maxMediaUploadBytes).DisableAntiforgery();
+}).RequireAuthorization().RequireRateLimiting("media-upload").WithMetadata(new RequestSizeLimitAttribute(maxMediaUploadBytes)).DisableAntiforgery();
 
 
 
