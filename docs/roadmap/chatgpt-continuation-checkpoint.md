@@ -78,3 +78,11 @@ CI has been executed during this session. Workflow run 7123 (commit d39eacb) con
 - Flutter structural repair commit: `fe01d1064d1661d587906bacacc1ec9ae8f98258`.
 - Workflow run 7134 was triggered against an API-only intermediate commit; workflow run 7137 was queued for the Flutter structural repair commit. Their final job results must be inspected before reporting any pass.
 - The curriculum generated-file tracking issue and missing production `ACADEMIYAT_API_URL` remain unresolved. The app is not yet release-ready.
+
+
+## CI curriculum packaging and final compile triage — 2026-12-19
+- The importer generates 360 missing split course/level JSON files while preserving 48 existing documents. Rather than suppressing the validation failure or adding hundreds of generated files by hand, CI now uploads the fully validated `content/` tree as `academiyat-curriculum-json`.
+- The API build job now depends on successful curriculum validation, downloads that artifact, and copies it into `artifacts/api/content` after publish so the published API package carries the JSON catalogue and course documents required by `ContentAuthoringStore`.
+- A later API build against an intermediate commit confirmed the earlier media-store, request-size metadata, multipart nullable-header, and assessment-ID fixes no longer appeared in compiler errors. It still exposed two remaining calls to `Fail(error, statusCode)` for version conflicts and a second nullable question-ID path; both were corrected in commits `8569f1bcefe590b9815a857eb79708a8fda7518c` and `57133ac39f41d5abcfccd94b18314f6c70f86f37`.
+- Workflow runs 7142–7146 were queued during this update. Their final results are not yet known; verify the latest run before asserting the API build or Flutter tests pass.
+- Windows and iOS release jobs still require the actual production HTTPS `ACADEMIYAT_API_URL` Actions variable. This is an environment configuration dependency, not a reason to insert a placeholder endpoint.
