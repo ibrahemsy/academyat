@@ -6770,7 +6770,6 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                       },
                       child: const Text('إنشاء الدورة كمسودة'),
                     ),
-                  ],
                   if (widget.role == 'academy_admin') ...[
                     const Divider(height: 32),
                     Text('أعضاء الأكاديمية وطلبات الانضمام', style: Theme.of(context).textTheme.titleLarge),
