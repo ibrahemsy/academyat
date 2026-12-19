@@ -767,6 +767,7 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
       await _showMessage(error.toString().replaceFirst('Exception: ', ''), error: true);
     }
   }
+  Future<void> _addMember() async {
     final email = TextEditingController();
     var role = 'institution_academic_manager';
     final result = await showDialog<Map<String, String>>(
