@@ -1,0 +1,798 @@
+{
+  "schemaVersion": 1,
+  "id": "ai_tools",
+  "title": {
+    "en": "AI Tools",
+    "ar": "أدوات الذكاء الاصطناعي"
+  },
+  "description": {
+    "en": "ChatGPT و Copilot والإنتاجية",
+    "ar": ""
+  },
+  "presentation": {
+    "icon": "🛠️",
+    "colorValue": 4286463914
+  },
+  "levels": [
+    {
+      "id": "ait_l0",
+      "title": {
+        "en": "أساسيات",
+        "ar": "أساسيات"
+      },
+      "description": {
+        "en": "أساسيات",
+        "ar": ""
+      },
+      "order": 0,
+      "requiredExamId": null,
+      "lessons": [
+        {
+          "id": "ait_01",
+          "title": {
+            "en": "ما هي أدوات الذكاء الاصطناعي؟",
+            "ar": "ما هي أدوات الذكاء الاصطناعي؟"
+          },
+          "content": {
+            "en": "أدوات AI",
+            "ar": "برامج تستخدم نماذج AI للمساعدة في الكتابة والكود والصور."
+          },
+          "codeExamples": [
+            "ChatGPT",
+            "GitHub Copilot"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_ait_01",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "مثال أداة؟",
+                  "ar": "مثال أداة؟"
+                },
+                "options": {
+                  "en": [
+                    "ChatGPT",
+                    "Paint فقط"
+                  ],
+                  "ar": [
+                    "ChatGPT",
+                    "Paint فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "ChatGPT",
+                  "ar": "ChatGPT"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ait_02",
+          "title": {
+            "en": "هندسة الأوامر Prompt",
+            "ar": "هندسة الأوامر Prompt"
+          },
+          "content": {
+            "en": "Prompt",
+            "ar": "كن واضحاً: الدور، المهمة، القيود، شكل المخرجات."
+          },
+          "codeExamples": [
+            "You are a teacher. Explain X in simple Arabic."
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_ait_02",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "تحسين النتيجة؟",
+                  "ar": "تحسين النتيجة؟"
+                },
+                "options": {
+                  "en": [
+                    "Prompt واضح",
+                    "تجاهل الوصف"
+                  ],
+                  "ar": [
+                    "Prompt واضح",
+                    "تجاهل الوصف"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Prompt واضح",
+                  "ar": "Prompt واضح"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "ait_l1",
+      "title": {
+        "en": "مبتدئ",
+        "ar": "مبتدئ"
+      },
+      "description": {
+        "en": "مبتدئ",
+        "ar": ""
+      },
+      "order": 1,
+      "requiredExamId": "ait_q1",
+      "lessons": [
+        {
+          "id": "ait_11",
+          "title": {
+            "en": "الكتابة والتلخيص",
+            "ar": "الكتابة والتلخيص"
+          },
+          "content": {
+            "en": "تلخيص",
+            "ar": "تلخيص مقالات وإعادة صياغة بمساعدة النموذج."
+          },
+          "codeExamples": [
+            "Summarize this text in 5 bullets"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_ait_11",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "استخدام شائع؟",
+                  "ar": "استخدام شائع؟"
+                },
+                "options": {
+                  "en": [
+                    "تلخيص",
+                    "كسر أنظمة"
+                  ],
+                  "ar": [
+                    "تلخيص",
+                    "كسر أنظمة"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تلخيص",
+                  "ar": "تلخيص"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ait_12",
+          "title": {
+            "en": "المساعدة في التعلم",
+            "ar": "المساعدة في التعلم"
+          },
+          "content": {
+            "en": "تعلم",
+            "ar": "اطلب أمثلة وتمارين وشرحاً خطوة بخطوة."
+          },
+          "codeExamples": [
+            "Explain like I'm a beginner"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_ait_12",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "للتعلم؟",
+                  "ar": "للتعلم؟"
+                },
+                "options": {
+                  "en": [
+                    "أمثلة وتمارين",
+                    "نسخ أعمى فقط"
+                  ],
+                  "ar": [
+                    "أمثلة وتمارين",
+                    "نسخ أعمى فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "أمثلة وتمارين",
+                  "ar": "أمثلة وتمارين"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "ait_l2",
+      "title": {
+        "en": "متوسط",
+        "ar": "متوسط"
+      },
+      "description": {
+        "en": "متوسط",
+        "ar": ""
+      },
+      "order": 2,
+      "requiredExamId": "ait_q1",
+      "lessons": [
+        {
+          "id": "ait_21",
+          "title": {
+            "en": "GitHub Copilot",
+            "ar": "GitHub Copilot"
+          },
+          "content": {
+            "en": "Copilot",
+            "ar": "اقتراحات كود داخل المحرر."
+          },
+          "codeExamples": [
+            "Copilot autocomplete"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_ait_21",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "Copilot؟",
+                  "ar": "Copilot؟"
+                },
+                "options": {
+                  "en": [
+                    "مساعدة كود",
+                    "متصفح"
+                  ],
+                  "ar": [
+                    "مساعدة كود",
+                    "متصفح"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "مساعدة كود",
+                  "ar": "مساعدة كود"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ait_22",
+          "title": {
+            "en": "مراجعة الكود",
+            "ar": "مراجعة الكود"
+          },
+          "content": {
+            "en": "مراجعة",
+            "ar": "اطلب شرح فروقات أو اكتشاف أخطاء."
+          },
+          "codeExamples": [
+            "Review this function for bugs"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_ait_22",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "مراجعة؟",
+                  "ar": "مراجعة؟"
+                },
+                "options": {
+                  "en": [
+                    "تحليل أخطاء",
+                    "حذف المشروع"
+                  ],
+                  "ar": [
+                    "تحليل أخطاء",
+                    "حذف المشروع"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تحليل أخطاء",
+                  "ar": "تحليل أخطاء"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "ait_l3",
+      "title": {
+        "en": "متقدم",
+        "ar": "متقدم"
+      },
+      "description": {
+        "en": "متقدم",
+        "ar": ""
+      },
+      "order": 3,
+      "requiredExamId": "ait_q2",
+      "lessons": [
+        {
+          "id": "ait_31",
+          "title": {
+            "en": "توليد الصور",
+            "ar": "توليد الصور"
+          },
+          "content": {
+            "en": "صور",
+            "ar": "وصف دقيق للأسلوب في أدوات مثل DALL·E."
+          },
+          "codeExamples": [
+            "A minimal logo of a blue rocket"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_ait_31",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "توليد صور؟",
+                  "ar": "توليد صور؟"
+                },
+                "options": {
+                  "en": [
+                    "DALL·E ونحوه",
+                    "Excel"
+                  ],
+                  "ar": [
+                    "DALL·E ونحوه",
+                    "Excel"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "DALL·E ونحوه",
+                  "ar": "DALL·E ونحوه"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ait_32",
+          "title": {
+            "en": "الصوت والنسخ",
+            "ar": "الصوت والنسخ"
+          },
+          "content": {
+            "en": "صوت",
+            "ar": "تحويل صوت لنص (Whisper)."
+          },
+          "codeExamples": [
+            "Speech-to-text"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_ait_32",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "صوت إلى نص؟",
+                  "ar": "صوت إلى نص؟"
+                },
+                "options": {
+                  "en": [
+                    "Whisper",
+                    "CSS"
+                  ],
+                  "ar": [
+                    "Whisper",
+                    "CSS"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Whisper",
+                  "ar": "Whisper"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "ait_l4",
+      "title": {
+        "en": "احترافي",
+        "ar": "احترافي"
+      },
+      "description": {
+        "en": "احترافي",
+        "ar": ""
+      },
+      "order": 4,
+      "requiredExamId": "ait_q3",
+      "lessons": [
+        {
+          "id": "ait_41",
+          "title": {
+            "en": "واجهات API",
+            "ar": "واجهات API"
+          },
+          "content": {
+            "en": "API",
+            "ar": "استدعاء النماذج برمجياً."
+          },
+          "codeExamples": [
+            "OpenAI API key in env"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_ait_41",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "استدعاء برمجي؟",
+                  "ar": "استدعاء برمجي؟"
+                },
+                "options": {
+                  "en": [
+                    "API",
+                    "يدوياً فقط"
+                  ],
+                  "ar": [
+                    "API",
+                    "يدوياً فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "API",
+                  "ar": "API"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ait_42",
+          "title": {
+            "en": "الأخلاقيات والأمان",
+            "ar": "الأخلاقيات والأمان"
+          },
+          "content": {
+            "en": "أمان",
+            "ar": "لا تشارك أسراراً. تحقق من المخرجات."
+          },
+          "codeExamples": [
+            "Never paste secrets"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_ait_42",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "مفتاح API؟",
+                  "ar": "مفتاح API؟"
+                },
+                "options": {
+                  "en": [
+                    "في متغيرات البيئة",
+                    "في Git عام"
+                  ],
+                  "ar": [
+                    "في متغيرات البيئة",
+                    "في Git عام"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "في متغيرات البيئة",
+                  "ar": "في متغيرات البيئة"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "ait_q1",
+      "title": {
+        "en": "q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "type": "q1",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "ait_l0"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "ChatGPT؟",
+            "ar": "ChatGPT؟"
+          },
+          "options": {
+            "en": [
+              "أداة AI",
+              "متصفح فقط"
+            ],
+            "ar": [
+              "أداة AI",
+              "متصفح فقط"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "أداة AI",
+            "ar": "أداة AI"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "ait_q2",
+      "title": {
+        "en": "q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "type": "q2",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "ait_l1",
+        "ait_l2"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "Copilot؟",
+            "ar": "Copilot؟"
+          },
+          "options": {
+            "en": [
+              "مساعدة كود",
+              "رسم"
+            ],
+            "ar": [
+              "مساعدة كود",
+              "رسم"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "مساعدة كود",
+            "ar": "مساعدة كود"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "ait_q3",
+      "title": {
+        "en": "q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "type": "q3",
+      "passPercent": 65,
+      "requiredLevelIds": [
+        "ait_l3"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "توليد صور؟",
+            "ar": "توليد صور؟"
+          },
+          "options": {
+            "en": [
+              "DALL·E",
+              "Excel"
+            ],
+            "ar": [
+              "DALL·E",
+              "Excel"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "DALL·E",
+            "ar": "DALL·E"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "ait_final",
+      "title": {
+        "en": "final",
+        "ar": "الاختبار النهائي"
+      },
+      "type": "final",
+      "passPercent": 70,
+      "requiredLevelIds": [
+        "ait_l4"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "API key؟",
+            "ar": "API key؟"
+          },
+          "options": {
+            "en": [
+              "بيئة آمنة",
+              "Git عام"
+            ],
+            "ar": [
+              "بيئة آمنة",
+              "Git عام"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "بيئة آمنة",
+            "ar": "بيئة آمنة"
+          },
+          "reviewIssues": []
+        }
+      ]
+    }
+  ],
+  "source": {
+    "repository": "ibrahemsy/flutter-programming-academy",
+    "branch": "main",
+    "commit": "bbcbf66c8871420d384e7faa986c585e6edeaaa9",
+    "path": "assets/courses/ai_tools.json",
+    "blobSha": "cf87121ea461f89a4dcc335156aeaff5dc670c8e",
+    "licenseStatus": "not_declared_in_source_repository"
+  },
+  "review": {
+    "status": "draft",
+    "issues": [],
+    "requiresHumanReview": true
+  }
+}

@@ -1,0 +1,1980 @@
+{
+  "schemaVersion": 1,
+  "id": "javascript",
+  "title": {
+    "en": "JavaScript",
+    "ar": "جافاسكريبت"
+  },
+  "description": {
+    "en": "لغة الويب من الصفر للاحتراف",
+    "ar": ""
+  },
+  "category": {
+    "en": "",
+    "ar": ""
+  },
+  "presentation": {
+    "icon": "⚡",
+    "colorValue": 4294491934
+  },
+  "levels": [
+    {
+      "id": "js_l0",
+      "title": {
+        "en": "أساسيات",
+        "ar": "أساسيات"
+      },
+      "description": {
+        "en": "أساسيات",
+        "ar": ""
+      },
+      "order": 0,
+      "requiredExamId": null,
+      "lessons": [
+        {
+          "id": "j0a",
+          "title": {
+            "en": "مقدمة JavaScript",
+            "ar": "مقدمة JavaScript"
+          },
+          "content": {
+            "en": "مقدمة JavaScript",
+            "ar": "JavaScript لغة برمجة أساسية للويب، تعمل داخل المتصفح للتعامل مع الصفحة والأحداث، ويمكن تشغيلها على الخادم باستخدام Node.js. تُستخدم لبناء واجهات تفاعلية وتطبيقات ويب وخدمات خلفية. يفسر المتصفح الشيفرة وينفذها ضمن بيئة لها صلاحيات وحدود أمنية محددة.\n\nابدأ بكتابة تعليمات بسيطة باستخدام console.log، ثم جرّب تشغيلها في أدوات المطور. افصل بين JavaScript وHTML وCSS: الأولى للسلوك والمنطق، والثانية لبنية الصفحة، والثالثة للمظهر. لا تتعامل مع الشيفرة التي تصل إلى المتصفح على أنها سرية؛ يستطيع المستخدم فحصها."
+          },
+          "codeExamples": [
+            "console.log('Hello, JavaScript');"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_j0a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "1",
+                "prompt": {
+                  "en": "أين تعمل JS؟",
+                  "ar": "أين تعمل JS؟"
+                },
+                "options": {
+                  "en": [
+                    "المتصفح والخادم",
+                    "الطابعة فقط"
+                  ],
+                  "ar": [
+                    "المتصفح والخادم",
+                    "الطابعة فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "المتصفح والخادم",
+                  "ar": "المتصفح والخادم"
+                },
+                "reviewIssues": []
+              },
+              {
+                "id": "2",
+                "prompt": {
+                  "en": "طباعة في المتصفح؟",
+                  "ar": "طباعة في المتصفح؟"
+                },
+                "options": {
+                  "en": [
+                    "console.log",
+                    "print"
+                  ],
+                  "ar": [
+                    "console.log",
+                    "print"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "console.log",
+                  "ar": "console.log"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "j0b",
+          "title": {
+            "en": "المتغيرات",
+            "ar": "المتغيرات"
+          },
+          "content": {
+            "en": "المتغيرات",
+            "ar": "تخزن المتغيرات قيماً يمكن استخدامها لاحقاً. استخدم const عندما لا تحتاج إلى إعادة إسناد المتغير، وlet عندما تتغير القيمة، وتجنب var في الشيفرة الحديثة بسبب نطاقه المختلف. تذكر أن const يمنع إعادة إسناد المرجع لكنه لا يجعل محتوى الكائن أو المصفوفة غير قابل للتعديل.\n\nاختر أسماء تصف المعنى مثل totalPrice بدلاً من x. عرّف المتغير قريباً من موضع استخدامه، ولا تعتمد على متغيرات عامة مشتركة بين أجزاء كثيرة من التطبيق. هذا يجعل تتبع التغيير والاختبار أسهل."
+          },
+          "codeExamples": [
+            "const academyName = 'SPA Programming';\nlet completedLessons = 0;\ncompletedLessons += 1;"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_j0b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "1",
+                "prompt": {
+                  "en": "ثابت؟",
+                  "ar": "ثابت؟"
+                },
+                "options": {
+                  "en": [
+                    "const",
+                    "let"
+                  ],
+                  "ar": [
+                    "const",
+                    "let"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "const",
+                  "ar": "const"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "j0c",
+          "title": {
+            "en": "الأنواع",
+            "ar": "الأنواع"
+          },
+          "content": {
+            "en": "الأنواع",
+            "ar": "تتضمن الأنواع الأساسية في JavaScript string وnumber وboolean وundefined وnull، كما توجد object وsymbol وbigint. تستخدم typeof لفحص النوع في حالات كثيرة، لكن انتبه إلى أن typeof null يعيد object لأسباب تاريخية. استخدم Number.isNaN للتحقق من NaN بدلاً من المقارنة المباشرة.\n\nلا تفترض أن كل قيمة رقمية صالحة للحساب؛ تحقق من المدخلات التي تأتي من النماذج أو واجهات API. التحويل الصريح مثل Number وString أوضح من الاعتماد على التحويل الضمني، خاصة عند مقارنة قيم من مصادر مختلفة."
+          },
+          "codeExamples": [
+            "const title = 'درس';\nconst score = 95;\nconst passed = true;\nconsole.log(typeof score);"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_j0c",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "1",
+                "prompt": {
+                  "en": "فحص النوع؟",
+                  "ar": "فحص النوع؟"
+                },
+                "options": {
+                  "en": [
+                    "typeof",
+                    "type only"
+                  ],
+                  "ar": [
+                    "typeof",
+                    "type only"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "typeof",
+                  "ar": "typeof"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "js_l0_operators",
+          "title": {
+            "en": "العوامل والتعبيرات",
+            "ar": "العوامل والتعبيرات"
+          },
+          "content": {
+            "en": "العوامل والتعبيرات",
+            "ar": "تستخدم JavaScript عوامل حسابية ومقارنة ومنطقية. ينتج عن المقارنة قيمة Boolean، ويمكن دمج الشروط باستخدام && و|| وعكسها باستخدام !. افهم الفرق بين == و===؛ المقارنة الصارمة تتجنب التحويل الضمني للنوع وتكون الخيار الأكثر وضوحاً في معظم الشيفرات.\n\nاستخدم الأقواس لتوضيح أولوية العمليات، ولا تخلط بين = للإسناد و=== للمقارنة. جرّب الحالات الحدية مثل 0 و'' وnull وundefined لتتعرف إلى القيم falsy وسلوك التحويل."
+          },
+          "codeExamples": [
+            "const isAdult = age >= 18;\nconst canEnter = isAdult && hasTicket;"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_js_l0_operators",
+            "title": {
+              "en": "اختبار: العوامل والتعبيرات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_js_l0_operators",
+                "prompt": {
+                  "en": "ما المقارنة التي تتحقق من القيمة والنوع دون تحويل ضمني؟",
+                  "ar": "ما المقارنة التي تتحقق من القيمة والنوع دون تحويل ضمني؟"
+                },
+                "options": {
+                  "en": [
+                    "===",
+                    "==",
+                    "="
+                  ],
+                  "ar": [
+                    "===",
+                    "==",
+                    "="
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "===",
+                  "ar": "الإجابة الصحيحة: ==="
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "js_l0_conditionals",
+          "title": {
+            "en": "الشروط وتفرعات التنفيذ",
+            "ar": "الشروط وتفرعات التنفيذ"
+          },
+          "content": {
+            "en": "الشروط وتفرعات التنفيذ",
+            "ar": "تسمح if وelse if وelse باختيار مسار تنفيذ بناءً على شرط. استخدم switch عندما تقارن قيمة واحدة بعدة حالات واضحة، واستخدم العامل الثلاثي للتعبير القصير فقط. اجعل الشروط قابلة للقراءة بتسمية القيم المنطقية بدلاً من كتابة تعبيرات طويلة متداخلة.\n\nتذكر أن كتلة if تنفذ عند تحقق الشرط truthy، وليس فقط عندما تكون القيمة true حرفياً. تحقق من المدخلات قبل استخدامها في قرارات حساسة، ولا تعتمد على إخفاء عنصر في الواجهة باعتباره تحققاً أمنياً."
+          },
+          "codeExamples": [
+            "if (score >= 90) {\n  grade = 'A';\n} else if (score >= 70) {\n  grade = 'B';\n} else {\n  grade = 'C';\n}"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_js_l0_conditionals",
+            "title": {
+              "en": "اختبار: الشروط وتفرعات التنفيذ",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_js_l0_conditionals",
+                "prompt": {
+                  "en": "أي كلمة تنفذ عند عدم تحقق أي شرط سابق؟",
+                  "ar": "أي كلمة تنفذ عند عدم تحقق أي شرط سابق؟"
+                },
+                "options": {
+                  "en": [
+                    "else",
+                    "case",
+                    "break"
+                  ],
+                  "ar": [
+                    "else",
+                    "case",
+                    "break"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "else",
+                  "ar": "الإجابة الصحيحة: else"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "js_l0_loops",
+          "title": {
+            "en": "الحلقات والتكرار",
+            "ar": "الحلقات والتكرار"
+          },
+          "content": {
+            "en": "الحلقات والتكرار",
+            "ar": "تكرر for وwhile وfor...of التعليمات وفق الحاجة. استخدم for...of للتعامل مع قيم المصفوفة مباشرة، وfor...in لمفاتيح الكائنات مع الانتباه إلى الخصائص الموروثة. لا تغير طول المصفوفة أثناء الدوران عليها بطريقة غير واضحة.\n\nاختر حلقة تنتهي بشرط واضح، وتجنب الحلقات اللانهائية. عند الحاجة إلى إنشاء مصفوفة جديدة من قيم قديمة، تكون map أو filter أو reduce غالباً أوضح من حلقة تغير متغيرات كثيرة."
+          },
+          "codeExamples": [
+            "for (const item of items) {\n  console.log(item);\n}"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_js_l0_loops",
+            "title": {
+              "en": "اختبار: الحلقات والتكرار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_js_l0_loops",
+                "prompt": {
+                  "en": "أي حلقة تمر على قيم عناصر المصفوفة مباشرة؟",
+                  "ar": "أي حلقة تمر على قيم عناصر المصفوفة مباشرة؟"
+                },
+                "options": {
+                  "en": [
+                    "for...of",
+                    "for...in",
+                    "while(true)"
+                  ],
+                  "ar": [
+                    "for...of",
+                    "for...in",
+                    "while(true)"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "for...of",
+                  "ar": "الإجابة الصحيحة: for...of"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "js_l1",
+      "title": {
+        "en": "مبتدئ",
+        "ar": "مبتدئ"
+      },
+      "description": {
+        "en": "مبتدئ",
+        "ar": ""
+      },
+      "order": 1,
+      "requiredExamId": "js_q1",
+      "lessons": [
+        {
+          "id": "j1a",
+          "title": {
+            "en": "الدوال",
+            "ar": "الدوال"
+          },
+          "content": {
+            "en": "الدوال",
+            "ar": "تجمع الدالة مجموعة تعليمات قابلة لإعادة الاستخدام، ويمكن أن تستقبل معاملات وتعيد نتيجة. تتيح function declaration تعريف دالة مسماة، بينما Arrow Function صياغة مختصرة وتختلف في تعاملها مع this. اختر الصيغة التي تجعل المقصود واضحاً، ولا تكتب دوالاً طويلة تنفذ مسؤوليات متعددة.\n\nحدد المدخلات والمخرجات بوضوح، وتجنب تعديل متغيرات خارجية دون حاجة. استخدم return لإرجاع النتيجة، وتذكر أن الدالة التي لا تحتوي return تعيد undefined. اختبر الدالة بقيم عادية وحدية وغير صالحة."
+          },
+          "codeExamples": [
+            "function calculateTotal(price, quantity) {\n  return price * quantity;\n}\nconst total = calculateTotal(12, 3);"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_j1a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "1",
+                "prompt": {
+                  "en": "صيغة السهم؟",
+                  "ar": "صيغة السهم؟"
+                },
+                "options": {
+                  "en": [
+                    "() => {}",
+                    "function =>"
+                  ],
+                  "ar": [
+                    "() => {}",
+                    "function =>"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "() => {}",
+                  "ar": "() => {}"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "j1b",
+          "title": {
+            "en": "المصفوفات",
+            "ar": "المصفوفات"
+          },
+          "content": {
+            "en": "المصفوفات",
+            "ar": "المصفوفة بنية مرتبة لتجميع القيم. استخدم map لإنشاء مصفوفة محولة، وfilter لاختيار عناصر تحقق شرطاً، وfind لإيجاد أول عنصر مطابق، وreduce لاختزال القيم إلى نتيجة واحدة. هذه الدوال لا تغير المصفوفة الأصلية عادةً، مما يساعد على كتابة منطق يمكن توقعه.\n\nانتبه إلى الفرق بين الدوال التي تعيد مصفوفة جديدة والدوال التي تعدل الأصل مثل push وsplice. لا تستخدم reduce لكل شيء؛ اختر الطريقة الأكثر وضوحاً للقارئ، وسمّ المعاملات بما يوضح دور كل عنصر."
+          },
+          "codeExamples": [
+            "const prices = [10, 20, 30];\nconst discounted = prices.map(price => price * 0.9);\nconst expensive = prices.filter(price => price > 15);"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_j1b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "1",
+                "prompt": {
+                  "en": "تحويل كل عنصر؟",
+                  "ar": "تحويل كل عنصر؟"
+                },
+                "options": {
+                  "en": [
+                    "map",
+                    "deleteAll"
+                  ],
+                  "ar": [
+                    "map",
+                    "deleteAll"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "map",
+                  "ar": "map"
+                },
+                "reviewIssues": []
+              },
+              {
+                "id": "2",
+                "prompt": {
+                  "en": "تصفية؟",
+                  "ar": "تصفية؟"
+                },
+                "options": {
+                  "en": [
+                    "filter",
+                    "paint"
+                  ],
+                  "ar": [
+                    "filter",
+                    "paint"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "filter",
+                  "ar": "filter"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "j1c",
+          "title": {
+            "en": "الكائنات",
+            "ar": "الكائنات"
+          },
+          "content": {
+            "en": "الكائنات",
+            "ar": "الكائن يجمع خصائص على هيئة أزواج مفتاح وقيمة، ويمكن أن يحتوي دوالاً تسمى methods. تصل إلى الخاصية باستخدام النقطة أو الأقواس المربعة عندما يكون اسم المفتاح ديناميكياً. يساعد Destructuring على استخراج الخصائص، ويمكن استخدام spread لنسخ الخصائص إلى كائن جديد.\n\nتذكر أن النسخ باستخدام spread سطحي؛ الكائنات المتداخلة قد تبقى مشتركة بين النسختين. تحقق من وجود الخاصية قبل استخدامها، ولا تفترض أن بيانات الخادم تطابق الشكل الذي تتوقعه دون تحقق."
+          },
+          "codeExamples": [
+            "const student = { name: 'Sara', level: 2 };\nconst { name, level } = student;"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_j1c",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "1",
+                "prompt": {
+                  "en": "تفكيك؟",
+                  "ar": "تفكيك؟"
+                },
+                "options": {
+                  "en": [
+                    "const { name } = user",
+                    "only user.name"
+                  ],
+                  "ar": [
+                    "const { name } = user",
+                    "only user.name"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "const { name } = user",
+                  "ar": "const { name } = user"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "js_l1_scope",
+          "title": {
+            "en": "النطاق ورفع التصريحات",
+            "ar": "النطاق ورفع التصريحات"
+          },
+          "content": {
+            "en": "النطاق ورفع التصريحات",
+            "ar": "يحدد Scope الأماكن التي يمكن منها الوصول إلى المتغير. يملك let وconst نطاق كتلة، بينما var يملك نطاق دالة وقد يسبب سلوكاً مربكاً داخل الحلقات والشروط. تجنب الاعتماد على hoisting في تصميم الكود؛ عرّف المتغير قبل استخدامه لزيادة الوضوح.\n\nلا تعِد استخدام أسماء عامة مثل data وvalue في نطاقات متداخلة دون داعٍ. قسّم الوظائف إلى وحدات صغيرة، ومرر القيم كوسائط بدلاً من الاعتماد على متغيرات عامة يصعب تتبع مصدرها."
+          },
+          "codeExamples": [
+            "function createCounter() {\n  let count = 0;\n  return () => ++count;\n}"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_js_l1_scope",
+            "title": {
+              "en": "اختبار: النطاق ورفع التصريحات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_js_l1_scope",
+                "prompt": {
+                  "en": "أي تصريح يملك نطاق كتلة؟",
+                  "ar": "أي تصريح يملك نطاق كتلة؟"
+                },
+                "options": {
+                  "en": [
+                    "let",
+                    "var",
+                    "window"
+                  ],
+                  "ar": [
+                    "let",
+                    "var",
+                    "window"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "let",
+                  "ar": "الإجابة الصحيحة: let"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "js_l1_destructuring",
+          "title": {
+            "en": "تفكيك المصفوفات والكائنات",
+            "ar": "تفكيك المصفوفات والكائنات"
+          },
+          "content": {
+            "en": "تفكيك المصفوفات والكائنات",
+            "ar": "يسمح Destructuring باستخراج خصائص الكائن أو عناصر المصفوفة إلى متغيرات. يمكن إعطاء قيمة افتراضية عند غياب الخاصية، وإعادة تسمية المتغير المستخرج. هذه الصياغة تقلل التكرار عند التعامل مع بيانات API أو خيارات الدوال.\n\nلا تفترض أن القيمة الافتراضية تعالج null؛ فهي تستخدم عند undefined. افحص شكل البيانات القادمة من الخارج، واستخدم optional chaining عندما تكون بعض المستويات غير موجودة لتجنب أخطاء قراءة الخصائص."
+          },
+          "codeExamples": [
+            "const { name, role = 'student' } = user;\nconst [first, second] = colors;"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_js_l1_destructuring",
+            "title": {
+              "en": "اختبار: تفكيك المصفوفات والكائنات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_js_l1_destructuring",
+                "prompt": {
+                  "en": "كيف تعطي قيمة افتراضية لخاصية مفقودة أثناء التفكيك؟",
+                  "ar": "كيف تعطي قيمة افتراضية لخاصية مفقودة أثناء التفكيك؟"
+                },
+                "options": {
+                  "en": [
+                    "role = 'student'",
+                    "role == 'student'",
+                    "role: default()"
+                  ],
+                  "ar": [
+                    "role = 'student'",
+                    "role == 'student'",
+                    "role: default()"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "role = 'student'",
+                  "ar": "الإجابة الصحيحة: role = 'student'"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "js_l1_modules",
+          "title": {
+            "en": "تنظيم الشيفرة بالوحدات",
+            "ar": "تنظيم الشيفرة بالوحدات"
+          },
+          "content": {
+            "en": "تنظيم الشيفرة بالوحدات",
+            "ar": "تسمح ES Modules بتقسيم التطبيق إلى ملفات مستقلة عبر export وimport. استخدم named exports عندما يحتوي الملف على عدة عناصر واضحة، وdefault export عندما يكون هناك عنصر رئيسي واحد. اجعل اتجاه الاعتماديات بسيطاً لتجنب الدورات بين الوحدات.\n\nفي بيئة المتصفح، حمّل ملفات الوحدات عبر type=module أو استخدم أداة بناء للمشاريع الأكبر. لا تخلط CommonJS وES Modules دون فهم إعدادات بيئة التشغيل، خصوصاً في Node.js."
+          },
+          "codeExamples": [
+            "export function formatPrice(value) {\n  return value.toFixed(2);\n}\nimport { formatPrice } from './money.js';"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_js_l1_modules",
+            "title": {
+              "en": "اختبار: تنظيم الشيفرة بالوحدات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_js_l1_modules",
+                "prompt": {
+                  "en": "ما الكلمة المستخدمة لتصدير دالة مسماة؟",
+                  "ar": "ما الكلمة المستخدمة لتصدير دالة مسماة؟"
+                },
+                "options": {
+                  "en": [
+                    "export",
+                    "include",
+                    "module"
+                  ],
+                  "ar": [
+                    "export",
+                    "include",
+                    "module"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "export",
+                  "ar": "الإجابة الصحيحة: export"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "js_l2",
+      "title": {
+        "en": "متوسط",
+        "ar": "متوسط"
+      },
+      "description": {
+        "en": "متوسط",
+        "ar": ""
+      },
+      "order": 2,
+      "requiredExamId": "js_q1",
+      "lessons": [
+        {
+          "id": "j2a",
+          "title": {
+            "en": "DOM",
+            "ar": "DOM"
+          },
+          "content": {
+            "en": "DOM",
+            "ar": "يمثل DOM شجرة عناصر الصفحة التي ينشئها المتصفح من HTML. تستطيع JavaScript اختيار العناصر باستخدام querySelector أو querySelectorAll، ثم تعديل النصوص والخصائص وإضافة مستمعات الأحداث. افصل تعديل DOM عن منطق البيانات قدر الإمكان حتى يسهل اختبار التطبيق.\n\nعند عرض نص المستخدم، استخدم textContent بدلاً من إدخاله عبر innerHTML دون تنقية لتقليل خطر XSS. لا تبحث عن العناصر مراراً دون حاجة؛ احتفظ بالمرجع عندما يكون ذلك مناسباً، وتأكد من أن العنصر موجود قبل تعديل خصائصه."
+          },
+          "codeExamples": [
+            "const heading = document.querySelector('h1');\nif (heading) heading.textContent = 'مرحباً';"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_j2a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "1",
+                "prompt": {
+                  "en": "اختيار عنصر؟",
+                  "ar": "اختيار عنصر؟"
+                },
+                "options": {
+                  "en": [
+                    "querySelector",
+                    "SQL"
+                  ],
+                  "ar": [
+                    "querySelector",
+                    "SQL"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "querySelector",
+                  "ar": "querySelector"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "j2b",
+          "title": {
+            "en": "غير المتزامن",
+            "ar": "غير المتزامن"
+          },
+          "content": {
+            "en": "غير المتزامن",
+            "ar": "تتعامل JavaScript مع عمليات مثل الشبكة والمؤقتات بصورة غير متزامنة حتى لا تضطر الشيفرة إلى الانتظار بشكل متزامن. يمثل Promise نتيجة قد تنجح أو تفشل لاحقاً، وتوفر async وawait صياغة مقروءة للتعامل معها. عالج الأخطاء باستخدام try/catch ولا تفترض أن الطلب سينجح دائماً.\n\nعند تنفيذ عدة طلبات مستقلة، يمكن استخدام Promise.all لتشغيلها بالتوازي، بينما Promise.allSettled يعرض نتيجة كل طلب حتى عند فشل بعضها. أضف حالات تحميل وفشل وإعادة محاولة إلى واجهة المستخدم."
+          },
+          "codeExamples": [
+            "async function loadCourses() {\n  try {\n    const response = await fetch('/api/courses');\n    if (!response.ok) throw new Error('HTTP error');\n    return await response.json();\n  } catch (error) {\n    console.error(error);\n    return [];\n  }\n}"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_j2b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "1",
+                "prompt": {
+                  "en": "جلب API؟",
+                  "ar": "جلب API؟"
+                },
+                "options": {
+                  "en": [
+                    "fetch",
+                    "mkdir"
+                  ],
+                  "ar": [
+                    "fetch",
+                    "mkdir"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "fetch",
+                  "ar": "fetch"
+                },
+                "reviewIssues": []
+              },
+              {
+                "id": "2",
+                "prompt": {
+                  "en": "انتظار؟",
+                  "ar": "انتظار؟"
+                },
+                "options": {
+                  "en": [
+                    "await",
+                    "wait()"
+                  ],
+                  "ar": [
+                    "await",
+                    "wait()"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "await",
+                  "ar": "await"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "j2c",
+          "title": {
+            "en": "وحدات ES",
+            "ar": "وحدات ES"
+          },
+          "content": {
+            "en": "وحدات ES",
+            "ar": "تقسم وحدات ES التطبيق إلى ملفات يمكن استيرادها وتصديرها. استخدم export لتوفير الدوال أو القيم التي تحتاجها الملفات الأخرى، وimport لاستهلاكها. تساعد الوحدات على تحديد واجهة كل ملف وتقليل المتغيرات العامة، وتجعل الاختبارات وإعادة الاستخدام أسهل.\n\nفضّل named exports عند مشاركة عدة عناصر من ملف واحد، واستخدم default export عندما يمثل الملف مكوناً رئيسياً واحداً. تجنب الدورات بين الوحدات لأنها قد تجعل ترتيب التهيئة معقداً. في المتصفح استخدم type=module أو أداة بناء تدير الاعتماديات."
+          },
+          "codeExamples": [
+            "export const APP_VERSION = '1.0.0';\nexport function greet(name) { return `مرحباً ${name}`; }"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_j2c",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "1",
+                "prompt": {
+                  "en": "تصدير؟",
+                  "ar": "تصدير؟"
+                },
+                "options": {
+                  "en": [
+                    "export",
+                    "require فقط"
+                  ],
+                  "ar": [
+                    "export",
+                    "require فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "export",
+                  "ar": "export"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "js_l2_event_loop",
+          "title": {
+            "en": "حلقة الأحداث",
+            "ar": "حلقة الأحداث"
+          },
+          "content": {
+            "en": "حلقة الأحداث",
+            "ar": "تعتمد JavaScript في بيئة المتصفح وNode.js على حلقة أحداث لإدارة العمل غير المتزامن. ينفذ الكود المتزامن أولاً، ثم تُعالج مهام microtask مثل استكمال Promise قبل بعض مهام الطابور الأخرى. فهم الترتيب يساعدك على تفسير اختلاف ترتيب console.log.\n\nلا يعني ذلك أن كل عمل ثقيل يصبح غير حاجب تلقائياً؛ الحسابات المكثفة قد تجمد واجهة المتصفح. استخدم Web Workers أو Workers في Node.js عندما تحتاج معالجة منفصلة، وصمم الواجهة لتستجيب أثناء انتظار عمليات الإدخال والإخراج."
+          },
+          "codeExamples": [
+            "console.log('A');\nPromise.resolve().then(() => console.log('B'));\nconsole.log('C');"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_js_l2_event_loop",
+            "title": {
+              "en": "اختبار: حلقة الأحداث",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_js_l2_event_loop",
+                "prompt": {
+                  "en": "أي ترتيب يظهر عادةً في المثال؟",
+                  "ar": "أي ترتيب يظهر عادةً في المثال؟"
+                },
+                "options": {
+                  "en": [
+                    "A ثم C ثم B",
+                    "A ثم B ثم C",
+                    "B ثم A ثم C"
+                  ],
+                  "ar": [
+                    "A ثم C ثم B",
+                    "A ثم B ثم C",
+                    "B ثم A ثم C"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "A ثم C ثم B",
+                  "ar": "الإجابة الصحيحة: A ثم C ثم B"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "js_l2_fetch_api",
+          "title": {
+            "en": "استخدام Fetch API",
+            "ar": "استخدام Fetch API"
+          },
+          "content": {
+            "en": "استخدام Fetch API",
+            "ar": "تستخدم fetch لإرسال طلبات HTTP وإرجاع Promise للاستجابة. لا تعتبر وصول Response نجاحاً تلقائياً؛ افحص response.ok أو status لأن حالات مثل 404 لا ترفض Promise وحدها. بعد ذلك حلل JSON مع معالجة احتمال فشل التحويل أو غياب الحقول.\n\nضع عنوان الخدمة في إعداد مناسب للبيئة، ولا تخزن أسراراً في شيفرة المتصفح. أضف معالجة لانقطاع الشبكة ومهلة الطلب، واعرض حالة تحميل ورسالة قابلة للفهم بدلاً من ترك المستخدم ينتظر دون تفسير."
+          },
+          "codeExamples": [
+            "const response = await fetch('/api/courses');\nif (!response.ok) throw new Error('Request failed');\nconst courses = await response.json();"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_js_l2_fetch_api",
+            "title": {
+              "en": "اختبار: استخدام Fetch API",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_js_l2_fetch_api",
+                "prompt": {
+                  "en": "هل ترفض fetch تلقائياً عند استجابة HTTP 404؟",
+                  "ar": "هل ترفض fetch تلقائياً عند استجابة HTTP 404؟"
+                },
+                "options": {
+                  "en": [
+                    "لا، يجب فحص response.ok",
+                    "نعم دائماً",
+                    "فقط إذا كان JSON فارغاً"
+                  ],
+                  "ar": [
+                    "لا، يجب فحص response.ok",
+                    "نعم دائماً",
+                    "فقط إذا كان JSON فارغاً"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "لا، يجب فحص response.ok",
+                  "ar": "الإجابة الصحيحة: لا، يجب فحص response.ok"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "js_l2_storage",
+          "title": {
+            "en": "التخزين في المتصفح",
+            "ar": "التخزين في المتصفح"
+          },
+          "content": {
+            "en": "التخزين في المتصفح",
+            "ar": "يوفر localStorage تخزيناً نصياً يبقى بعد إغلاق المتصفح، بينما sessionStorage مرتبط بجلسة التصفح. كلاهما متزامن ومناسب لقيم صغيرة غير حساسة، وليس لملفات كبيرة أو أسرار. استخدم JSON.stringify وJSON.parse عند تخزين بنى بيانات بسيطة.\n\nقد يمنع المتصفح التخزين أو يمسحه المستخدم، لذلك تعامل مع فشل القراءة والكتابة. لا تحفظ رموز وصول طويلة العمر أو بيانات شخصية حساسة دون دراسة مخاطر XSS وسياسة حماية مناسبة."
+          },
+          "codeExamples": [
+            "localStorage.setItem('theme', 'dark');\nconst theme = localStorage.getItem('theme');"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_js_l2_storage",
+            "title": {
+              "en": "اختبار: التخزين في المتصفح",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_js_l2_storage",
+                "prompt": {
+                  "en": "ما نوع القيم الذي يخزنه localStorage مباشرة؟",
+                  "ar": "ما نوع القيم الذي يخزنه localStorage مباشرة؟"
+                },
+                "options": {
+                  "en": [
+                    "نصوص",
+                    "كائنات JavaScript مباشرة",
+                    "دوال"
+                  ],
+                  "ar": [
+                    "نصوص",
+                    "كائنات JavaScript مباشرة",
+                    "دوال"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "نصوص",
+                  "ar": "الإجابة الصحيحة: نصوص"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "js_l3",
+      "title": {
+        "en": "متقدم",
+        "ar": "متقدم"
+      },
+      "description": {
+        "en": "متقدم",
+        "ar": ""
+      },
+      "order": 3,
+      "requiredExamId": "js_q2",
+      "lessons": [
+        {
+          "id": "j3a",
+          "title": {
+            "en": "الأخطاء",
+            "ar": "الأخطاء"
+          },
+          "content": {
+            "en": "الأخطاء",
+            "ar": "تساعد try/catch/finally على معالجة الاستثناءات. ضع داخل try العملية التي قد تفشل، واستخدم catch للتعامل مع نوع الخطأ أو تسجيله، واستخدم finally لتنظيف الموارد أو إعادة حالة التحميل. لا تضع كتلة try ضخمة حول كل التطبيق لأنها تخفي مصدر المشكلة.\n\nأنشئ رسائل للمستخدم لا تكشف تفاصيل داخلية، واحتفظ بسجل تقني مفيد للمطور دون تضمين كلمات مرور أو رموز وصول. عندما لا تستطيع الطبقة الحالية معالجة الخطأ، أعد رميه مع سياق إضافي حتى تتعامل معه الطبقة المناسبة."
+          },
+          "codeExamples": [
+            "try {\n  await saveProfile();\n} catch (error) {\n  showMessage('تعذر حفظ الملف الشخصي');\n} finally {\n  setSaving(false);\n}"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_j3a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "1",
+                "prompt": {
+                  "en": "التقاط؟",
+                  "ar": "التقاط؟"
+                },
+                "options": {
+                  "en": [
+                    "catch",
+                    "ignore always"
+                  ],
+                  "ar": [
+                    "catch",
+                    "ignore always"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "catch",
+                  "ar": "catch"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "j3b",
+          "title": {
+            "en": "this والربط",
+            "ar": "this والربط"
+          },
+          "content": {
+            "en": "this والربط",
+            "ar": "تختلف قيمة this بحسب طريقة استدعاء الدالة. في method عادية تشير غالباً إلى الكائن الذي استدعاها، أما Arrow Function فلا تنشئ this خاصاً بها بل تلتقطه من النطاق المحيط. قد يؤدي تمرير method كـ callback إلى فقدان السياق المتوقع إذا لم تربطها أو تستخدم صياغة مناسبة.\n\nلا تفترض أن this تشير دائماً إلى window؛ الوضع الصارم والوحدات وطريقة الاستدعاء تؤثر في النتيجة. استخدم Arrow Functions عندما تريد الاحتفاظ بسياق النطاق الخارجي، واستخدم method عادية عندما تحتاج this إلى الكائن المستدعي."
+          },
+          "codeExamples": [
+            "const user = {\n  name: 'Ali',\n  sayLater() {\n    setTimeout(() => console.log(this.name), 0);\n  }\n};"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_j3b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "1",
+                "prompt": {
+                  "en": "arrow و this؟",
+                  "ar": "arrow و this؟"
+                },
+                "options": {
+                  "en": [
+                    "لا تربط this خاص",
+                    "دائماً window"
+                  ],
+                  "ar": [
+                    "لا تربط this خاص",
+                    "دائماً window"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "لا تربط this خاص",
+                  "ar": "لا تربط this خاص"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "j3c",
+          "title": {
+            "en": "الأدوات",
+            "ar": "الأدوات"
+          },
+          "content": {
+            "en": "الأدوات",
+            "ar": "تساعد أدوات النظام البيئي على إدارة الحزم وتشغيل الاختبارات وبناء المشروع. يستخدم npm ملف package.json لتعريف scripts والاعتماديات، بينما يحتفظ package-lock.json بإصدارات دقيقة لتحسين قابلية إعادة البناء. نفّذ npm install لإضافة اعتماديات، وnpm ci في بيئات CI لتثبيت النسخ المقفلة.\n\nراجع الاعتماديات قبل إضافتها، وحدّثها بانتظام، ولا تثبت حزمة مجهولة لمجرد أنها توفر دالة صغيرة. ضع أوامر التطوير والاختبار والبناء في scripts موحدة حتى يعمل الفريق بالطريقة نفسها."
+          },
+          "codeExamples": [
+            "{\n  \"scripts\": {\n    \"test\": \"vitest run\",\n    \"build\": \"vite build\"\n  }\n}"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_j3c",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "1",
+                "prompt": {
+                  "en": "مدير حزم؟",
+                  "ar": "مدير حزم؟"
+                },
+                "options": {
+                  "en": [
+                    "npm",
+                    "pip only"
+                  ],
+                  "ar": [
+                    "npm",
+                    "pip only"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "npm",
+                  "ar": "npm"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "js_l3_prototypes",
+          "title": {
+            "en": "النماذج الأولية وسلاسل الوراثة",
+            "ar": "النماذج الأولية وسلاسل الوراثة"
+          },
+          "content": {
+            "en": "النماذج الأولية وسلاسل الوراثة",
+            "ar": "تعتمد كائنات JavaScript على سلسلة Prototype للبحث عن الخصائص والأساليب غير الموجودة مباشرة في الكائن. يمكن إنشاء كائنات باستخدام class، وهي صياغة أوضح فوق آلية النماذج الأولية. افهم الفرق بين الخاصية own والخاصية الموروثة عند فحص الكائنات.\n\nلا تعدّل النماذج الأولية العامة للمكتبات أو الأنواع المدمجة في تطبيق عادي؛ قد يؤدي ذلك إلى تعارضات غير متوقعة. فضّل التركيب Composition عندما يكون أنسب من وراثة عميقة يصعب فهمها."
+          },
+          "codeExamples": [
+            "class Animal {\n  speak() { return 'sound'; }\n}\nclass Dog extends Animal {}"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_js_l3_prototypes",
+            "title": {
+              "en": "اختبار: النماذج الأولية وسلاسل الوراثة",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_js_l3_prototypes",
+                "prompt": {
+                  "en": "أين يبحث JavaScript عن خاصية غير موجودة مباشرة في الكائن؟",
+                  "ar": "أين يبحث JavaScript عن خاصية غير موجودة مباشرة في الكائن؟"
+                },
+                "options": {
+                  "en": [
+                    "سلسلة Prototype",
+                    "ملف HTML",
+                    "localStorage"
+                  ],
+                  "ar": [
+                    "سلسلة Prototype",
+                    "ملف HTML",
+                    "localStorage"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "سلسلة Prototype",
+                  "ar": "الإجابة الصحيحة: سلسلة Prototype"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "js_l3_errors",
+          "title": {
+            "en": "الأخطاء والاستثناءات",
+            "ar": "الأخطاء والاستثناءات"
+          },
+          "content": {
+            "en": "الأخطاء والاستثناءات",
+            "ar": "تستخدم try/catch لمعالجة الاستثناءات المتوقعة، ويمكن استخدام finally لتنفيذ تنظيف سواء نجحت العملية أم فشلت. لا تلتقط كل الأخطاء ثم تتجاهلها؛ أضف سياقاً مفيداً للسجل وأعد رمي الخطأ إذا لم تستطع معالجته في الطبقة الحالية.\n\nأنشئ أخطاء مخصصة عندما تحتاج إلى التمييز بين فشل التحقق وفشل الشبكة. لا تعرض stack trace أو تفاصيل داخلية للمستخدم النهائي، ولا تسجل بيانات اعتماد أو معلومات شخصية في رسائل الخطأ."
+          },
+          "codeExamples": [
+            "try {\n  await saveRecord();\n} catch (error) {\n  showMessage('تعذر الحفظ');\n} finally {\n  setLoading(false);\n}"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_js_l3_errors",
+            "title": {
+              "en": "اختبار: الأخطاء والاستثناءات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_js_l3_errors",
+                "prompt": {
+                  "en": "ما الغرض من finally؟",
+                  "ar": "ما الغرض من finally؟"
+                },
+                "options": {
+                  "en": [
+                    "تنفيذ تنظيف في جميع الحالات",
+                    "التقاط أخطاء الشبكة فقط",
+                    "إعادة تشغيل الدالة"
+                  ],
+                  "ar": [
+                    "تنفيذ تنظيف في جميع الحالات",
+                    "التقاط أخطاء الشبكة فقط",
+                    "إعادة تشغيل الدالة"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تنفيذ تنظيف في جميع الحالات",
+                  "ar": "الإجابة الصحيحة: تنفيذ تنظيف في جميع الحالات"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "js_l3_testing",
+          "title": {
+            "en": "اختبار JavaScript",
+            "ar": "اختبار JavaScript"
+          },
+          "content": {
+            "en": "اختبار JavaScript",
+            "ar": "تساعد اختبارات الوحدة على التحقق من دوال صغيرة دون تشغيل التطبيق كاملاً. اختبر النتيجة المتوقعة والحالات الحدية والمدخلات غير الصالحة. يمكن استخدام أطر مثل Vitest أو Jest بحسب بيئة المشروع، واستخدم mocks عندما تحتاج عزل اعتماد خارجي.\n\nلا تكتب اختباراً يكرر تنفيذ الكود نفسه دون فحص النتيجة. اجعل الاختبارات مستقلة ويمكن تشغيلها بأي ترتيب، وتجنب الاعتماد على الوقت أو الشبكة الحقيقية. أضف اختبارات regression لكل خطأ تم إصلاحه حتى لا يعود لاحقاً."
+          },
+          "codeExamples": [
+            "expect(sum(2, 3)).toBe(5);"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_js_l3_testing",
+            "title": {
+              "en": "اختبار: اختبار JavaScript",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_js_l3_testing",
+                "prompt": {
+                  "en": "ما الذي ينبغي أن يتحقق منه اختبار الوحدة؟",
+                  "ar": "ما الذي ينبغي أن يتحقق منه اختبار الوحدة؟"
+                },
+                "options": {
+                  "en": [
+                    "سلوك دالة محددة ونتيجتها",
+                    "لون شاشة المطور فقط",
+                    "سرعة الإنترنت فقط"
+                  ],
+                  "ar": [
+                    "سلوك دالة محددة ونتيجتها",
+                    "لون شاشة المطور فقط",
+                    "سرعة الإنترنت فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "سلوك دالة محددة ونتيجتها",
+                  "ar": "الإجابة الصحيحة: سلوك دالة محددة ونتيجتها"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "js_l4",
+      "title": {
+        "en": "احترافي",
+        "ar": "احترافي"
+      },
+      "description": {
+        "en": "احترافي",
+        "ar": ""
+      },
+      "order": 4,
+      "requiredExamId": "js_q3",
+      "lessons": [
+        {
+          "id": "j4a",
+          "title": {
+            "en": "الإغلاقات Closures",
+            "ar": "الإغلاقات Closures"
+          },
+          "content": {
+            "en": "الإغلاقات Closures",
+            "ar": "يحدث Closure عندما تحتفظ دالة بإمكانية الوصول إلى متغيرات النطاق الذي أنشئت فيه حتى بعد انتهاء تنفيذ الدالة الخارجية. تستخدم الإغلاقات لبناء عدادات خاصة، وإنشاء دوال مهيأة، وحفظ حالة داخلية دون كشفها كمتغير عام.\n\nانتبه إلى أن الإغلاق يحتفظ بالمراجع التي يحتاجها؛ لذلك قد يؤدي الاحتفاظ بدالة لفترة طويلة إلى إبقاء بيانات كبيرة في الذاكرة. استخدمه عندما يحسن العزل والوضوح، ولا تحوله إلى بديل معقد عن كائن بسيط أو وحدة واضحة."
+          },
+          "codeExamples": [
+            "function makeCounter() {\n  let count = 0;\n  return () => ++count;\n}\nconst next = makeCounter();"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_j4a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "1",
+                "prompt": {
+                  "en": "Closure؟",
+                  "ar": "Closure؟"
+                },
+                "options": {
+                  "en": [
+                    "نطاق محفوظ",
+                    "خطأ نحوي"
+                  ],
+                  "ar": [
+                    "نطاق محفوظ",
+                    "خطأ نحوي"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "نطاق محفوظ",
+                  "ar": "نطاق محفوظ"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "j4b",
+          "title": {
+            "en": "Node.js",
+            "ar": "Node.js"
+          },
+          "content": {
+            "en": "Node.js",
+            "ar": "Node.js بيئة تشغيل JavaScript خارج المتصفح، وتستخدم لبناء خدمات HTTP وأدوات سطر الأوامر والمهام الخلفية. توفر وحدات مثل fs وpath وhttp، كما يتيح npm استخدام مكتبات النظام البيئي. افهم نموذج الإدخال والإخراج غير المتزامن، ولا تنفذ حسابات ثقيلة على حلقة الأحداث الرئيسية.\n\nابدأ بخادم صغير، ثم أضف معالجة للطلبات والتحقق من المدخلات وتسجيل الأخطاء. لا تعرض أسرار البيئة أو stack traces للعميل. استخدم إصدارات مدعومة من Node.js، وثبّت الاعتماديات بإصدار مقفل في بيئة الإنتاج."
+          },
+          "codeExamples": [
+            "import { createServer } from 'node:http';\ncreateServer((req, res) => {\n  res.end('Hello from Node.js');\n}).listen(3000);"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_j4b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "1",
+                "prompt": {
+                  "en": "JS على الخادم؟",
+                  "ar": "JS على الخادم؟"
+                },
+                "options": {
+                  "en": [
+                    "Node.js",
+                    "only browser"
+                  ],
+                  "ar": [
+                    "Node.js",
+                    "only browser"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Node.js",
+                  "ar": "Node.js"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "j4c",
+          "title": {
+            "en": "الأمان في الواجهة",
+            "ar": "الأمان في الواجهة"
+          },
+          "content": {
+            "en": "الأمان في الواجهة",
+            "ar": "يجب اعتبار كل مدخل من المستخدم أو الخادم غير موثوق حتى يتم التحقق منه. تجنب eval وinnerHTML مع النصوص غير المنقحة، ولا تخزن مفاتيح API السرية في ملفات JavaScript التي تصل إلى المتصفح. تحقق من الصلاحيات على الخادم؛ إخفاء زر في الواجهة لا يمنع استدعاء endpoint مباشرة.\n\nافهم مخاطر XSS وCSRF وتسريب الجلسات، واستخدم HTTPS وخصائص Cookie المناسبة مثل HttpOnly وSecure وSameSite بحسب تصميم المصادقة. حدّث الاعتماديات وراجع تقارير الثغرات، واختبر مدخلات غير متوقعة وحالات الفشل."
+          },
+          "codeExamples": [
+            "element.textContent = untrustedText;"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_j4c",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "1",
+                "prompt": {
+                  "en": "أسرار في الفرونت؟",
+                  "ar": "أسرار في الفرونت؟"
+                },
+                "options": {
+                  "en": [
+                    "لا",
+                    "نعم دائماً"
+                  ],
+                  "ar": [
+                    "لا",
+                    "نعم دائماً"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "لا",
+                  "ar": "لا"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "js_l4_security",
+          "title": {
+            "en": "أمن تطبيقات JavaScript",
+            "ar": "أمن تطبيقات JavaScript"
+          },
+          "content": {
+            "en": "أمن تطبيقات JavaScript",
+            "ar": "تبدأ حماية التطبيق بالتحقق من المدخلات على الخادم وعدم الثقة ببيانات المتصفح. تجنب إدخال نص المستخدم عبر innerHTML دون تنقية، واستخدم textContent عند عرض نص عادي. افهم مخاطر XSS وCSRF وإدارة الجلسات، وطبّق سياسات CSP وخصائص الكوكيز المناسبة بحسب بنية التطبيق.\n\nلا تضع مفاتيح API السرية في ملفات JavaScript العامة، فكل ما يصل إلى المتصفح يمكن للمستخدم قراءته. خزّن الأسرار في الخادم، وقلل صلاحيات الرموز، وحدّث الاعتماديات باستمرار."
+          },
+          "codeExamples": [
+            "element.textContent = userInput;"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_js_l4_security",
+            "title": {
+              "en": "اختبار: أمن تطبيقات JavaScript",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_js_l4_security",
+                "prompt": {
+                  "en": "ما الطريقة الأكثر أماناً لعرض نص مستخدم عادي؟",
+                  "ar": "ما الطريقة الأكثر أماناً لعرض نص مستخدم عادي؟"
+                },
+                "options": {
+                  "en": [
+                    "textContent",
+                    "innerHTML مباشرة",
+                    "eval"
+                  ],
+                  "ar": [
+                    "textContent",
+                    "innerHTML مباشرة",
+                    "eval"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "textContent",
+                  "ar": "الإجابة الصحيحة: textContent"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "js_l4_typescript",
+          "title": {
+            "en": "الانتقال إلى TypeScript",
+            "ar": "الانتقال إلى TypeScript"
+          },
+          "content": {
+            "en": "الانتقال إلى TypeScript",
+            "ar": "تضيف TypeScript نظام أنواع ساكناً يساعد على اكتشاف أخطاء كثيرة قبل التشغيل، ثم تُحوّل الشيفرة إلى JavaScript. ابدأ بتحديد أنواع البيانات والواجهات، واستفد من strict mode لتقليل القيم غير المحددة. الأنواع لا تتحقق تلقائياً من بيانات API وقت التشغيل؛ تحتاج تحققاً فعلياً عند حدود النظام.\n\nتجنب استخدام any كحل سريع دائم، واستخدم unknown عندما تكون البيانات غير موثوقة ثم تحقق منها قبل الاستعمال. اجعل أنواع الدوال والنماذج واضحة، ولا تخلط بين type checking والتحقق من صحة البيانات الفعلية."
+          },
+          "codeExamples": [
+            "type Course = { id: string; title: string };\nconst course: Course = { id: 'js', title: 'JavaScript' };"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_js_l4_typescript",
+            "title": {
+              "en": "اختبار: الانتقال إلى TypeScript",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_js_l4_typescript",
+                "prompt": {
+                  "en": "هل تتحقق TypeScript من بيانات API وقت التشغيل تلقائياً؟",
+                  "ar": "هل تتحقق TypeScript من بيانات API وقت التشغيل تلقائياً؟"
+                },
+                "options": {
+                  "en": [
+                    "لا، يلزم تحقق وقت التشغيل",
+                    "نعم دائماً",
+                    "فقط في وضع التطوير"
+                  ],
+                  "ar": [
+                    "لا، يلزم تحقق وقت التشغيل",
+                    "نعم دائماً",
+                    "فقط في وضع التطوير"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "لا، يلزم تحقق وقت التشغيل",
+                  "ar": "الإجابة الصحيحة: لا، يلزم تحقق وقت التشغيل"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "js_l4_build_deploy",
+          "title": {
+            "en": "البناء والنشر",
+            "ar": "البناء والنشر"
+          },
+          "content": {
+            "en": "البناء والنشر",
+            "ar": "تستخدم أدوات البناء مثل Vite أو Webpack لتحويل الشيفرة وإدارة الأصول وتحسين الحزم. افصل إعدادات التطوير والإنتاج، وقلل حجم الملفات عبر إزالة الشيفرة غير المستخدمة وتقسيم الحزم عند الحاجة. لا تعتبر نجاح البناء دليلاً على صحة كل مسار استخدام؛ شغّل الاختبارات واختبر النسخة الناتجة.\n\nاضبط متغيرات البيئة وفق منصة النشر، ولا تضع أسراراً في متغيرات عامة تصل إلى العميل. راجع خرائط المصدر وسجلات الأخطاء وسياسة التخزين المؤقت، واختبر التحديثات والرجوع إلى إصدار سابق عند حدوث مشكلة."
+          },
+          "codeExamples": [
+            "npm run build\nnpm run preview"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_js_l4_build_deploy",
+            "title": {
+              "en": "اختبار: البناء والنشر",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_js_l4_build_deploy",
+                "prompt": {
+                  "en": "ما الهدف الأساسي من build؟",
+                  "ar": "ما الهدف الأساسي من build؟"
+                },
+                "options": {
+                  "en": [
+                    "إنتاج ملفات جاهزة للنشر",
+                    "حذف ملفات المصدر عشوائياً",
+                    "تثبيت نظام التشغيل"
+                  ],
+                  "ar": [
+                    "إنتاج ملفات جاهزة للنشر",
+                    "حذف ملفات المصدر عشوائياً",
+                    "تثبيت نظام التشغيل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "إنتاج ملفات جاهزة للنشر",
+                  "ar": "الإجابة الصحيحة: إنتاج ملفات جاهزة للنشر"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "js_q1",
+      "title": {
+        "en": "q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "type": "q1",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "js_l0"
+      ],
+      "questions": [
+        {
+          "id": "1",
+          "prompt": {
+            "en": "أين تعمل JS؟",
+            "ar": "أين تعمل JS؟"
+          },
+          "options": {
+            "en": [
+              "المتصفح والخادم",
+              "الطابعة"
+            ],
+            "ar": [
+              "المتصفح والخادم",
+              "الطابعة"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "المتصفح والخادم",
+            "ar": "المتصفح والخادم"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "js_q2",
+      "title": {
+        "en": "q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "type": "q2",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "js_l1",
+        "js_l2"
+      ],
+      "questions": [
+        {
+          "id": "1",
+          "prompt": {
+            "en": "fetch؟",
+            "ar": "fetch؟"
+          },
+          "options": {
+            "en": [
+              "جلب API",
+              "حذف ملفات"
+            ],
+            "ar": [
+              "جلب API",
+              "حذف ملفات"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "جلب API",
+            "ar": "جلب API"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "js_q3",
+      "title": {
+        "en": "q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "type": "q3",
+      "passPercent": 65,
+      "requiredLevelIds": [
+        "js_l3"
+      ],
+      "questions": [
+        {
+          "id": "1",
+          "prompt": {
+            "en": "npm؟",
+            "ar": "npm؟"
+          },
+          "options": {
+            "en": [
+              "مدير حزم",
+              "متصفح"
+            ],
+            "ar": [
+              "مدير حزم",
+              "متصفح"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "مدير حزم",
+            "ar": "مدير حزم"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "js_final",
+      "title": {
+        "en": "final",
+        "ar": "الاختبار النهائي"
+      },
+      "type": "final",
+      "passPercent": 70,
+      "requiredLevelIds": [
+        "js_l4"
+      ],
+      "questions": [
+        {
+          "id": "1",
+          "prompt": {
+            "en": "Closure؟",
+            "ar": "Closure؟"
+          },
+          "options": {
+            "en": [
+              "نطاق محفوظ",
+              "خطأ"
+            ],
+            "ar": [
+              "نطاق محفوظ",
+              "خطأ"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "نطاق محفوظ",
+            "ar": "نطاق محفوظ"
+          },
+          "reviewIssues": []
+        }
+      ]
+    }
+  ],
+  "source": {
+    "repository": "ibrahemsy/flutter-programming-academy",
+    "branch": "develop/unified-curriculum",
+    "commit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "path": "assets/courses/javascript.json",
+    "blobSha": "220a4ab2a9f74daa3529bbdd0261a41b309e5b08",
+    "licenseStatus": "not_declared_in_source_repository"
+  },
+  "review": {
+    "status": "draft",
+    "issues": [],
+    "requiresHumanReview": true
+  }
+}

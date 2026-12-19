@@ -1,0 +1,261 @@
+name: Academiyat CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [feature/platform-multitenant-foundation]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: academiyat-ci-${{ github.event.pull_request.head.ref || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-json:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Convert legacy curriculum into split course and level files
+        run: python tools/content/import_legacy_curriculum.py
+      - name: Test curriculum conversion
+        run: python -m unittest discover -s tools/content -p 'test_*.py'
+      - name: Validate split curriculum files and references
+        run: python tools/content/validate_curriculum.py --expected-programming-courses 68 --expected-programming-levels 340
+      - name: Validate source and generated JSON files
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          files = list(Path("content").rglob("*.json"))
+          for path in files:
+              with path.open(encoding="utf-8") as f:
+                  json.load(f)
+          courses = list(Path("content/academies/programming/courses").glob("*/course.json"))
+          levels = list(Path("content/academies/programming/courses").glob("*/levels/*.json"))
+          if len(courses) != 68:
+              raise SystemExit(f"Expected 68 split course documents, found {len(courses)}")
+          if len(levels) != 340:
+              raise SystemExit(f"Expected 340 split level documents, found {len(levels)}")
+          print(f"Validated {len(files)} JSON files, {len(courses)} courses and {len(levels)} levels")
+          PY
+      - name: Package validated curriculum JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: academiyat-curriculum-json
+          path: content/
+          if-no-files-found: error
+
+
+  build-api:
+    needs: validate-json
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: academiyat_test
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d academiyat_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      ACADEMIYAT_TEST_CONNECTION_STRING: Host=localhost;Port=5432;Database=academiyat_test;Username=postgres;Password=postgres
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download validated curriculum JSON
+        uses: actions/download-artifact@v4
+        with:
+          name: academiyat-curriculum-json
+          path: content/
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build API
+        run: dotnet build backend/Academiyat.Api/Academiyat.Api.csproj --configuration Release
+      - name: Run API security and grading tests
+        run: dotnet test backend/Academiyat.Api.Tests/Academiyat.Api.Tests.csproj --configuration Release
+      - name: Publish API
+        run: dotnet publish backend/Academiyat.Api/Academiyat.Api.csproj --configuration Release --output artifacts/api
+      - name: Include curriculum files in API deployment package
+        run: |
+          mkdir -p artifacts/api/content
+          cp -R content/. artifacts/api/content/
+      - name: Upload API artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: academiyat-api-linux
+          path: artifacts/api/
+          if-no-files-found: error
+
+  analyze-flutter:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Verify Flutter entry point and class declarations
+        run: python tools/mobile/verify_flutter_source.py
+      - name: Resolve Flutter packages at build time (bundled into app artifacts)
+        working-directory: frontend/academiyat_app
+        run: flutter pub get
+      - name: Audit built-in runtime dependency policy
+        run: python tools/mobile/verify_builtin_runtime.py
+      - name: Run Flutter tests
+        working-directory: frontend/academiyat_app
+        run: flutter test
+      - name: Analyze Flutter client
+        working-directory: frontend/academiyat_app
+        run: flutter analyze
+      - name: Build Flutter Web release
+        working-directory: frontend/academiyat_app
+        env:
+          ACADEMIYAT_API_URL: ${{ vars.ACADEMIYAT_API_URL }}
+        run: |
+          python - <<'PY'
+          import os
+          from urllib.parse import urlparse
+          value = os.environ.get("ACADEMIYAT_API_URL", "").strip()
+          if urlparse(value).scheme != "https" or not urlparse(value).netloc:
+              raise SystemExit("Set the repository Actions variable ACADEMIYAT_API_URL to the real HTTPS API origin before building release clients.")
+          PY
+          flutter build web --release --dart-define=ACADEMIYAT_API_URL="$ACADEMIYAT_API_URL"
+      - name: Verify generated Web executable assets are bundled locally
+        run: python tools/mobile/verify_web_bundle.py
+      - name: Include the verified certificate page in the web artifact
+        working-directory: frontend/academiyat_app
+        run: cp ../../certificate.html build/web/certificate.html
+      - name: Upload Flutter Web artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: academiyat-web
+          path: frontend/academiyat_app/build/web/
+          if-no-files-found: error
+      - name: Generate Android platform scaffolding
+        working-directory: frontend/academiyat_app
+        run: flutter create --platforms=android --project-name academiyat_app --org com.academiyat .
+      - name: Allow local HTTP only for the Android debug QA build
+        working-directory: frontend/academiyat_app
+        run: python ../../tools/mobile/configure_android_debug_manifest.py
+      - name: Build Android QA APK
+        working-directory: frontend/academiyat_app
+        run: flutter build apk --debug --dart-define=ACADEMIYAT_API_URL=http://10.0.2.2:8080
+      - name: Upload Android QA APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: academiyat-android-qa
+          path: frontend/academiyat_app/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+      - name: Build Android release-mode APK (unsigned distribution candidate)
+        working-directory: frontend/academiyat_app
+        env:
+          ACADEMIYAT_API_URL: ${{ vars.ACADEMIYAT_API_URL }}
+        run: |
+          python - <<'PY'
+          import os
+          from urllib.parse import urlparse
+          value = os.environ.get("ACADEMIYAT_API_URL", "").strip()
+          if urlparse(value).scheme != "https" or not urlparse(value).netloc:
+              raise SystemExit("Set the repository Actions variable ACADEMIYAT_API_URL to the real HTTPS API origin before building release clients.")
+          PY
+          flutter build apk --release --dart-define=ACADEMIYAT_API_URL="$ACADEMIYAT_API_URL"
+      - name: Upload Android release-mode APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: academiyat-android-release-unsigned
+          path: frontend/academiyat_app/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+
+  test-learning-ai:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/learning-ai
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: services/learning-ai/requirements-dev.txt
+      - name: Install service dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Run learning-intelligence service tests
+        run: python -m pytest -q
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Generate Windows desktop scaffolding
+        working-directory: frontend/academiyat_app
+        run: flutter create --platforms=windows --project-name academiyat_app --org com.academiyat .
+      - name: Resolve build-time packages
+        working-directory: frontend/academiyat_app
+        run: flutter pub get
+      - name: Verify built-in runtime dependency policy
+        run: python tools/mobile/verify_builtin_runtime.py
+      - name: Build Windows release
+        working-directory: frontend/academiyat_app
+        env:
+          ACADEMIYAT_API_URL: ${{ vars.ACADEMIYAT_API_URL }}
+        run: |
+          if (-not $env:ACADEMIYAT_API_URL.StartsWith("https://")) {
+            throw "Set the ACADEMIYAT_API_URL repository variable to the production HTTPS API origin."
+          }
+          flutter build windows --release --dart-define=ACADEMIYAT_API_URL="$env:ACADEMIYAT_API_URL"
+      - name: Upload Windows release
+        uses: actions/upload-artifact@v4
+        with:
+          name: academiyat-windows-release
+          path: frontend/academiyat_app/build/windows/x64/runner/Release/
+          if-no-files-found: error
+
+  build-ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Generate iOS scaffolding
+        working-directory: frontend/academiyat_app
+        run: flutter create --platforms=ios --project-name academiyat_app --org com.academiyat .
+      - name: Resolve build-time packages
+        working-directory: frontend/academiyat_app
+        run: flutter pub get
+      - name: Verify built-in runtime dependency policy
+        run: python tools/mobile/verify_builtin_runtime.py
+      - name: Build iOS release (unsigned)
+        working-directory: frontend/academiyat_app
+        env:
+          ACADEMIYAT_API_URL: ${{ vars.ACADEMIYAT_API_URL }}
+        run: |
+          if [[ ! "$ACADEMIYAT_API_URL" =~ ^https:// ]]; then
+            echo "Set the ACADEMIYAT_API_URL repository variable to the production HTTPS API origin."
+            exit 1
+          fi
+          flutter build ios --release --no-codesign --dart-define=ACADEMIYAT_API_URL="$ACADEMIYAT_API_URL"
+      - name: Upload iOS app bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: academiyat-ios-release-unsigned
+          path: frontend/academiyat_app/build/ios/iphoneos/Runner.app/
+          if-no-files-found: error

@@ -1,0 +1,1144 @@
+{
+  "schemaVersion": 1,
+  "id": "javascript",
+  "title": {
+    "en": "JavaScript",
+    "ar": "جافاسكريبت"
+  },
+  "description": {
+    "en": "لغة الويب من الصفر للاحتراف",
+    "ar": ""
+  },
+  "presentation": {
+    "icon": "⚡",
+    "colorValue": 4294491934
+  },
+  "levels": [
+    {
+      "id": "js_l0",
+      "title": {
+        "en": "أساسيات",
+        "ar": "أساسيات"
+      },
+      "description": {
+        "en": "أساسيات",
+        "ar": ""
+      },
+      "order": 0,
+      "requiredExamId": null,
+      "lessons": [
+        {
+          "id": "j0a",
+          "title": {
+            "en": "مقدمة JavaScript",
+            "ar": "مقدمة JavaScript"
+          },
+          "content": {
+            "en": "مقدمة",
+            "ar": "JS لغة الويب في المتصفح، وتعمل أيضاً على الخادم عبر Node.js. تُستخدم لبناء واجهات تفاعلية وتطبيقات كاملة."
+          },
+          "codeExamples": [
+            "console.log('مرحباً');"
+          ],
+          "durationMinutes": 14,
+          "assessment": {
+            "id": "quiz_j0a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "1",
+                "prompt": {
+                  "en": "أين تعمل JS؟",
+                  "ar": "أين تعمل JS؟"
+                },
+                "options": {
+                  "en": [
+                    "المتصفح والخادم",
+                    "الطابعة فقط"
+                  ],
+                  "ar": [
+                    "المتصفح والخادم",
+                    "الطابعة فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "المتصفح والخادم",
+                  "ar": "المتصفح والخادم"
+                },
+                "reviewIssues": []
+              },
+              {
+                "id": "2",
+                "prompt": {
+                  "en": "طباعة في المتصفح؟",
+                  "ar": "طباعة في المتصفح؟"
+                },
+                "options": {
+                  "en": [
+                    "console.log",
+                    "print"
+                  ],
+                  "ar": [
+                    "console.log",
+                    "print"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "console.log",
+                  "ar": "console.log"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "j0b",
+          "title": {
+            "en": "المتغيرات",
+            "ar": "المتغيرات"
+          },
+          "content": {
+            "en": "متغيرات",
+            "ar": "prefer const ثم let. تجنب var بسبب نطاق الدالة الغريب."
+          },
+          "codeExamples": [
+            "const pi = 3.14;",
+            "let count = 0;"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_j0b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "1",
+                "prompt": {
+                  "en": "ثابت؟",
+                  "ar": "ثابت؟"
+                },
+                "options": {
+                  "en": [
+                    "const",
+                    "let"
+                  ],
+                  "ar": [
+                    "const",
+                    "let"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "const",
+                  "ar": "const"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "j0c",
+          "title": {
+            "en": "الأنواع",
+            "ar": "الأنواع"
+          },
+          "content": {
+            "en": "أنواع",
+            "ar": "number, string, boolean, null, undefined, object."
+          },
+          "codeExamples": [
+            "typeof 1",
+            "typeof 'a'"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_j0c",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "1",
+                "prompt": {
+                  "en": "فحص النوع؟",
+                  "ar": "فحص النوع؟"
+                },
+                "options": {
+                  "en": [
+                    "typeof",
+                    "type only"
+                  ],
+                  "ar": [
+                    "typeof",
+                    "type only"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "typeof",
+                  "ar": "typeof"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "js_l1",
+      "title": {
+        "en": "مبتدئ",
+        "ar": "مبتدئ"
+      },
+      "description": {
+        "en": "مبتدئ",
+        "ar": ""
+      },
+      "order": 1,
+      "requiredExamId": "js_q1",
+      "lessons": [
+        {
+          "id": "j1a",
+          "title": {
+            "en": "الدوال",
+            "ar": "الدوال"
+          },
+          "content": {
+            "en": "دوال",
+            "ar": "function التقليدية و Arrow functions."
+          },
+          "codeExamples": [
+            "const add = (a, b) => a + b;"
+          ],
+          "durationMinutes": 14,
+          "assessment": {
+            "id": "quiz_j1a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "1",
+                "prompt": {
+                  "en": "صيغة السهم؟",
+                  "ar": "صيغة السهم؟"
+                },
+                "options": {
+                  "en": [
+                    "() => {}",
+                    "function =>"
+                  ],
+                  "ar": [
+                    "() => {}",
+                    "function =>"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "() => {}",
+                  "ar": "() => {}"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "j1b",
+          "title": {
+            "en": "المصفوفات",
+            "ar": "المصفوفات"
+          },
+          "content": {
+            "en": "مصفوفات",
+            "ar": "map, filter, find, reduce."
+          },
+          "codeExamples": [
+            "[1,2,3].map(x => x * 2)",
+            "[1,2,3].filter(x => x > 1)"
+          ],
+          "durationMinutes": 14,
+          "assessment": {
+            "id": "quiz_j1b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "1",
+                "prompt": {
+                  "en": "تحويل كل عنصر؟",
+                  "ar": "تحويل كل عنصر؟"
+                },
+                "options": {
+                  "en": [
+                    "map",
+                    "deleteAll"
+                  ],
+                  "ar": [
+                    "map",
+                    "deleteAll"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "map",
+                  "ar": "map"
+                },
+                "reviewIssues": []
+              },
+              {
+                "id": "2",
+                "prompt": {
+                  "en": "تصفية؟",
+                  "ar": "تصفية؟"
+                },
+                "options": {
+                  "en": [
+                    "filter",
+                    "paint"
+                  ],
+                  "ar": [
+                    "filter",
+                    "paint"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "filter",
+                  "ar": "filter"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "j1c",
+          "title": {
+            "en": "الكائنات",
+            "ar": "الكائنات"
+          },
+          "content": {
+            "en": "كائنات",
+            "ar": "مفاتيح وقيم. التفكيك destructuring شائع."
+          },
+          "codeExamples": [
+            "const user = { name: 'Ali' };",
+            "const { name } = user;"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_j1c",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "1",
+                "prompt": {
+                  "en": "تفكيك؟",
+                  "ar": "تفكيك؟"
+                },
+                "options": {
+                  "en": [
+                    "const { name } = user",
+                    "only user.name"
+                  ],
+                  "ar": [
+                    "const { name } = user",
+                    "only user.name"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "const { name } = user",
+                  "ar": "const { name } = user"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "js_l2",
+      "title": {
+        "en": "متوسط",
+        "ar": "متوسط"
+      },
+      "description": {
+        "en": "متوسط",
+        "ar": ""
+      },
+      "order": 2,
+      "requiredExamId": "js_q1",
+      "lessons": [
+        {
+          "id": "j2a",
+          "title": {
+            "en": "DOM",
+            "ar": "DOM"
+          },
+          "content": {
+            "en": "DOM",
+            "ar": "تغيير صفحة الويب من JS."
+          },
+          "codeExamples": [
+            "document.querySelector('#id')",
+            "el.addEventListener('click', fn)"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_j2a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "1",
+                "prompt": {
+                  "en": "اختيار عنصر؟",
+                  "ar": "اختيار عنصر؟"
+                },
+                "options": {
+                  "en": [
+                    "querySelector",
+                    "SQL"
+                  ],
+                  "ar": [
+                    "querySelector",
+                    "SQL"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "querySelector",
+                  "ar": "querySelector"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "j2b",
+          "title": {
+            "en": "غير المتزامن",
+            "ar": "غير المتزامن"
+          },
+          "content": {
+            "en": "async",
+            "ar": "Promise و async/await و fetch."
+          },
+          "codeExamples": [
+            "const r = await fetch(url);",
+            "const data = await r.json();"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_j2b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "1",
+                "prompt": {
+                  "en": "جلب API؟",
+                  "ar": "جلب API؟"
+                },
+                "options": {
+                  "en": [
+                    "fetch",
+                    "mkdir"
+                  ],
+                  "ar": [
+                    "fetch",
+                    "mkdir"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "fetch",
+                  "ar": "fetch"
+                },
+                "reviewIssues": []
+              },
+              {
+                "id": "2",
+                "prompt": {
+                  "en": "انتظار؟",
+                  "ar": "انتظار؟"
+                },
+                "options": {
+                  "en": [
+                    "await",
+                    "wait()"
+                  ],
+                  "ar": [
+                    "await",
+                    "wait()"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "await",
+                  "ar": "await"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "j2c",
+          "title": {
+            "en": "وحدات ES",
+            "ar": "وحدات ES"
+          },
+          "content": {
+            "en": "modules",
+            "ar": "import/export لتنظيم الكود."
+          },
+          "codeExamples": [
+            "export const x = 1;",
+            "import { x } from './m.js';"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_j2c",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "1",
+                "prompt": {
+                  "en": "تصدير؟",
+                  "ar": "تصدير؟"
+                },
+                "options": {
+                  "en": [
+                    "export",
+                    "require فقط"
+                  ],
+                  "ar": [
+                    "export",
+                    "require فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "export",
+                  "ar": "export"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "js_l3",
+      "title": {
+        "en": "متقدم",
+        "ar": "متقدم"
+      },
+      "description": {
+        "en": "متقدم",
+        "ar": ""
+      },
+      "order": 3,
+      "requiredExamId": "js_q2",
+      "lessons": [
+        {
+          "id": "j3a",
+          "title": {
+            "en": "الأخطاء",
+            "ar": "الأخطاء"
+          },
+          "content": {
+            "en": "errors",
+            "ar": "try/catch/finally."
+          },
+          "codeExamples": [
+            "try { JSON.parse(text); } catch (e) { console.error(e); }"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_j3a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "1",
+                "prompt": {
+                  "en": "التقاط؟",
+                  "ar": "التقاط؟"
+                },
+                "options": {
+                  "en": [
+                    "catch",
+                    "ignore always"
+                  ],
+                  "ar": [
+                    "catch",
+                    "ignore always"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "catch",
+                  "ar": "catch"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "j3b",
+          "title": {
+            "en": "this والربط",
+            "ar": "this والربط"
+          },
+          "content": {
+            "en": "this",
+            "ar": "arrow functions لا تربط this خاصاً بها."
+          },
+          "codeExamples": [
+            "const obj = { n: 1, f(){ return this.n; } };"
+          ],
+          "durationMinutes": 14,
+          "assessment": {
+            "id": "quiz_j3b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "1",
+                "prompt": {
+                  "en": "arrow و this؟",
+                  "ar": "arrow و this؟"
+                },
+                "options": {
+                  "en": [
+                    "لا تربط this خاص",
+                    "دائماً window"
+                  ],
+                  "ar": [
+                    "لا تربط this خاص",
+                    "دائماً window"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "لا تربط this خاص",
+                  "ar": "لا تربط this خاص"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "j3c",
+          "title": {
+            "en": "الأدوات",
+            "ar": "الأدوات"
+          },
+          "content": {
+            "en": "npm",
+            "ar": "npm لإدارة الحزم."
+          },
+          "codeExamples": [
+            "npm init -y",
+            "npm install lodash"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_j3c",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "1",
+                "prompt": {
+                  "en": "مدير حزم؟",
+                  "ar": "مدير حزم؟"
+                },
+                "options": {
+                  "en": [
+                    "npm",
+                    "pip only"
+                  ],
+                  "ar": [
+                    "npm",
+                    "pip only"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "npm",
+                  "ar": "npm"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "js_l4",
+      "title": {
+        "en": "احترافي",
+        "ar": "احترافي"
+      },
+      "description": {
+        "en": "احترافي",
+        "ar": ""
+      },
+      "order": 4,
+      "requiredExamId": "js_q3",
+      "lessons": [
+        {
+          "id": "j4a",
+          "title": {
+            "en": "الإغلاقات Closures",
+            "ar": "الإغلاقات Closures"
+          },
+          "content": {
+            "en": "closures",
+            "ar": "الدالة الداخلية تحتفظ بنطاق الخارجية."
+          },
+          "codeExamples": [
+            "function counter(){ let n=0; return () => ++n; }"
+          ],
+          "durationMinutes": 14,
+          "assessment": {
+            "id": "quiz_j4a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "1",
+                "prompt": {
+                  "en": "Closure؟",
+                  "ar": "Closure؟"
+                },
+                "options": {
+                  "en": [
+                    "نطاق محفوظ",
+                    "خطأ نحوي"
+                  ],
+                  "ar": [
+                    "نطاق محفوظ",
+                    "خطأ نحوي"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "نطاق محفوظ",
+                  "ar": "نطاق محفوظ"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "j4b",
+          "title": {
+            "en": "Node.js",
+            "ar": "Node.js"
+          },
+          "content": {
+            "en": "node",
+            "ar": "تشغيل JS خارج المتصفح لبناء APIs."
+          },
+          "codeExamples": [
+            "node app.js"
+          ],
+          "durationMinutes": 14,
+          "assessment": {
+            "id": "quiz_j4b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "1",
+                "prompt": {
+                  "en": "JS على الخادم؟",
+                  "ar": "JS على الخادم؟"
+                },
+                "options": {
+                  "en": [
+                    "Node.js",
+                    "only browser"
+                  ],
+                  "ar": [
+                    "Node.js",
+                    "only browser"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Node.js",
+                  "ar": "Node.js"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "j4c",
+          "title": {
+            "en": "الأمان في الواجهة",
+            "ar": "الأمان في الواجهة"
+          },
+          "content": {
+            "en": "security",
+            "ar": "لا تثق بمدخلات المستخدم، لا تخزّن أسراراً في الفرونت."
+          },
+          "codeExamples": [
+            "// never put API secret keys in frontend"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_j4c",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "1",
+                "prompt": {
+                  "en": "أسرار في الفرونت؟",
+                  "ar": "أسرار في الفرونت؟"
+                },
+                "options": {
+                  "en": [
+                    "لا",
+                    "نعم دائماً"
+                  ],
+                  "ar": [
+                    "لا",
+                    "نعم دائماً"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "لا",
+                  "ar": "لا"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "js_q1",
+      "title": {
+        "en": "q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "type": "q1",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "js_l0"
+      ],
+      "questions": [
+        {
+          "id": "1",
+          "prompt": {
+            "en": "أين تعمل JS؟",
+            "ar": "أين تعمل JS؟"
+          },
+          "options": {
+            "en": [
+              "المتصفح والخادم",
+              "الطابعة"
+            ],
+            "ar": [
+              "المتصفح والخادم",
+              "الطابعة"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "المتصفح والخادم",
+            "ar": "المتصفح والخادم"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "js_q2",
+      "title": {
+        "en": "q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "type": "q2",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "js_l1",
+        "js_l2"
+      ],
+      "questions": [
+        {
+          "id": "1",
+          "prompt": {
+            "en": "fetch؟",
+            "ar": "fetch؟"
+          },
+          "options": {
+            "en": [
+              "جلب API",
+              "حذف ملفات"
+            ],
+            "ar": [
+              "جلب API",
+              "حذف ملفات"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "جلب API",
+            "ar": "جلب API"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "js_q3",
+      "title": {
+        "en": "q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "type": "q3",
+      "passPercent": 65,
+      "requiredLevelIds": [
+        "js_l3"
+      ],
+      "questions": [
+        {
+          "id": "1",
+          "prompt": {
+            "en": "npm؟",
+            "ar": "npm؟"
+          },
+          "options": {
+            "en": [
+              "مدير حزم",
+              "متصفح"
+            ],
+            "ar": [
+              "مدير حزم",
+              "متصفح"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "مدير حزم",
+            "ar": "مدير حزم"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "js_final",
+      "title": {
+        "en": "final",
+        "ar": "الاختبار النهائي"
+      },
+      "type": "final",
+      "passPercent": 70,
+      "requiredLevelIds": [
+        "js_l4"
+      ],
+      "questions": [
+        {
+          "id": "1",
+          "prompt": {
+            "en": "Closure؟",
+            "ar": "Closure؟"
+          },
+          "options": {
+            "en": [
+              "نطاق محفوظ",
+              "خطأ"
+            ],
+            "ar": [
+              "نطاق محفوظ",
+              "خطأ"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "نطاق محفوظ",
+            "ar": "نطاق محفوظ"
+          },
+          "reviewIssues": []
+        }
+      ]
+    }
+  ],
+  "source": {
+    "repository": "ibrahemsy/flutter-programming-academy",
+    "branch": "main",
+    "commit": "bbcbf66c8871420d384e7faa986c585e6edeaaa9",
+    "path": "assets/courses/javascript.json",
+    "blobSha": "32feb4915c833a2f04b2233028c53067265a186f",
+    "licenseStatus": "not_declared_in_source_repository"
+  },
+  "review": {
+    "status": "draft",
+    "issues": [],
+    "requiresHumanReview": true
+  }
+}

@@ -1,0 +1,802 @@
+{
+  "schemaVersion": 1,
+  "id": "cloud_db",
+  "title": {
+    "en": "Cloud Databases",
+    "ar": "قواعد البيانات السحابية"
+  },
+  "description": {
+    "en": "Firebase و AWS و Atlas",
+    "ar": ""
+  },
+  "presentation": {
+    "icon": "☁️",
+    "colorValue": 4278229201
+  },
+  "levels": [
+    {
+      "id": "cdb_l0",
+      "title": {
+        "en": "أساسيات",
+        "ar": "أساسيات"
+      },
+      "description": {
+        "en": "أساسيات",
+        "ar": ""
+      },
+      "order": 0,
+      "requiredExamId": null,
+      "lessons": [
+        {
+          "id": "cdb_01",
+          "title": {
+            "en": "قواعد سحابية",
+            "ar": "قواعد سحابية"
+          },
+          "content": {
+            "en": "قواعد سحابية",
+            "ar": "قاعدة تُدار على السحابة: توفر ونسخ وتوسع."
+          },
+          "codeExamples": [
+            "Firebase",
+            "AWS RDS",
+            "MongoDB Atlas"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_cdb_01",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "مثال؟",
+                  "ar": "مثال؟"
+                },
+                "options": {
+                  "en": [
+                    "Firebase",
+                    "Notepad"
+                  ],
+                  "ar": [
+                    "Firebase",
+                    "Notepad"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Firebase",
+                  "ar": "Firebase"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cdb_02",
+          "title": {
+            "en": "SQL مقابل NoSQL",
+            "ar": "SQL مقابل NoSQL"
+          },
+          "content": {
+            "en": "SQL NoSQL",
+            "ar": "جداول وعلاقات vs مستندات مرنة."
+          },
+          "codeExamples": [
+            "PostgreSQL",
+            "Firestore"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_cdb_02",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "مستندات؟",
+                  "ar": "مستندات؟"
+                },
+                "options": {
+                  "en": [
+                    "NoSQL",
+                    "Excel فقط"
+                  ],
+                  "ar": [
+                    "NoSQL",
+                    "Excel فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "NoSQL",
+                  "ar": "NoSQL"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "cdb_l1",
+      "title": {
+        "en": "مبتدئ",
+        "ar": "مبتدئ"
+      },
+      "description": {
+        "en": "مبتدئ",
+        "ar": ""
+      },
+      "order": 1,
+      "requiredExamId": "cdb_q1",
+      "lessons": [
+        {
+          "id": "cdb_11",
+          "title": {
+            "en": "Firebase Firestore",
+            "ar": "Firebase Firestore"
+          },
+          "content": {
+            "en": "Firestore",
+            "ar": "NoSQL من جوجل متزامن مع التطبيقات."
+          },
+          "codeExamples": [
+            "collection('users').doc(id).set({name: 'Ali'})"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_cdb_11",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "Firestore؟",
+                  "ar": "Firestore؟"
+                },
+                "options": {
+                  "en": [
+                    "NoSQL",
+                    "Photoshop"
+                  ],
+                  "ar": [
+                    "NoSQL",
+                    "Photoshop"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "NoSQL",
+                  "ar": "NoSQL"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cdb_12",
+          "title": {
+            "en": "القراءة والاستماع",
+            "ar": "القراءة والاستماع"
+          },
+          "content": {
+            "en": "قراءة",
+            "ar": "get مرة واحدة أو onSnapshot للتحديث الحي."
+          },
+          "codeExamples": [
+            "onSnapshot(query, (snap) => {...})"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_cdb_12",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "تحديث حي؟",
+                  "ar": "تحديث حي؟"
+                },
+                "options": {
+                  "en": [
+                    "onSnapshot",
+                    "print once"
+                  ],
+                  "ar": [
+                    "onSnapshot",
+                    "print once"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "onSnapshot",
+                  "ar": "onSnapshot"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "cdb_l2",
+      "title": {
+        "en": "متوسط",
+        "ar": "متوسط"
+      },
+      "description": {
+        "en": "متوسط",
+        "ar": ""
+      },
+      "order": 2,
+      "requiredExamId": "cdb_q1",
+      "lessons": [
+        {
+          "id": "cdb_21",
+          "title": {
+            "en": "AWS RDS",
+            "ar": "AWS RDS"
+          },
+          "content": {
+            "en": "RDS",
+            "ar": "قواعد علائقية مُدارة."
+          },
+          "codeExamples": [
+            "Create DB instance"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_cdb_21",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "RDS؟",
+                  "ar": "RDS؟"
+                },
+                "options": {
+                  "en": [
+                    "قواعد مُدارة",
+                    "محرر نصوص"
+                  ],
+                  "ar": [
+                    "قواعد مُدارة",
+                    "محرر نصوص"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "قواعد مُدارة",
+                  "ar": "قواعد مُدارة"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cdb_22",
+          "title": {
+            "en": "الاتصال من التطبيق",
+            "ar": "الاتصال من التطبيق"
+          },
+          "content": {
+            "en": "اتصال",
+            "ar": "سلسلة اتصال آمنة في الأسرار."
+          },
+          "codeExamples": [
+            "Connection string in secrets"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_cdb_22",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "سلسلة الاتصال؟",
+                  "ar": "سلسلة الاتصال؟"
+                },
+                "options": {
+                  "en": [
+                    "أسرار البيئة",
+                    "Git عام"
+                  ],
+                  "ar": [
+                    "أسرار البيئة",
+                    "Git عام"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "أسرار البيئة",
+                  "ar": "أسرار البيئة"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "cdb_l3",
+      "title": {
+        "en": "متقدم",
+        "ar": "متقدم"
+      },
+      "description": {
+        "en": "متقدم",
+        "ar": ""
+      },
+      "order": 3,
+      "requiredExamId": "cdb_q2",
+      "lessons": [
+        {
+          "id": "cdb_31",
+          "title": {
+            "en": "MongoDB Atlas",
+            "ar": "MongoDB Atlas"
+          },
+          "content": {
+            "en": "MongoDB",
+            "ar": "MongoDB سحابي."
+          },
+          "codeExamples": [
+            "mongoose.connect(uri)"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_cdb_31",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "MongoDB؟",
+                  "ar": "MongoDB؟"
+                },
+                "options": {
+                  "en": [
+                    "مستندات",
+                    "جداول فقط"
+                  ],
+                  "ar": [
+                    "مستندات",
+                    "جداول فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "مستندات",
+                  "ar": "مستندات"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": [
+              "missing_or_very_short_content"
+            ]
+          }
+        },
+        {
+          "id": "cdb_32",
+          "title": {
+            "en": "الفهارس والأداء",
+            "ar": "الفهارس والأداء"
+          },
+          "content": {
+            "en": "فهارس",
+            "ar": "فهرسة الحقول المستخدمة في البحث."
+          },
+          "codeExamples": [
+            "createIndex({ email: 1 })"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_cdb_32",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "تسريع بحث؟",
+                  "ar": "تسريع بحث؟"
+                },
+                "options": {
+                  "en": [
+                    "Index",
+                    "حذف الكل"
+                  ],
+                  "ar": [
+                    "Index",
+                    "حذف الكل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Index",
+                  "ar": "Index"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "cdb_l4",
+      "title": {
+        "en": "احترافي",
+        "ar": "احترافي"
+      },
+      "description": {
+        "en": "احترافي",
+        "ar": ""
+      },
+      "order": 4,
+      "requiredExamId": "cdb_q3",
+      "lessons": [
+        {
+          "id": "cdb_41",
+          "title": {
+            "en": "النسخ والأمان",
+            "ar": "النسخ والأمان"
+          },
+          "content": {
+            "en": "نسخ",
+            "ar": "نسخ تلقائي وتشفير."
+          },
+          "codeExamples": [
+            "automated backups"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_cdb_41",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "نسخ احتياطي؟",
+                  "ar": "نسخ احتياطي؟"
+                },
+                "options": {
+                  "en": [
+                    "Backup",
+                    "Delete"
+                  ],
+                  "ar": [
+                    "Backup",
+                    "Delete"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Backup",
+                  "ar": "Backup"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "cdb_42",
+          "title": {
+            "en": "التوسع",
+            "ar": "التوسع"
+          },
+          "content": {
+            "en": "توسع",
+            "ar": "قراءة موزعة و Sharding."
+          },
+          "codeExamples": [
+            "read replicas"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_cdb_42",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "نسخ قراءة؟",
+                  "ar": "نسخ قراءة؟"
+                },
+                "options": {
+                  "en": [
+                    "Replicas",
+                    "CSS"
+                  ],
+                  "ar": [
+                    "Replicas",
+                    "CSS"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Replicas",
+                  "ar": "Replicas"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "cdb_q1",
+      "title": {
+        "en": "q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "type": "q1",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "cdb_l0"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "Firebase؟",
+            "ar": "Firebase؟"
+          },
+          "options": {
+            "en": [
+              "قاعدة سحابية",
+              "متصفح"
+            ],
+            "ar": [
+              "قاعدة سحابية",
+              "متصفح"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "قاعدة سحابية",
+            "ar": "قاعدة سحابية"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "cdb_q2",
+      "title": {
+        "en": "q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "type": "q2",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "cdb_l1",
+        "cdb_l2"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "Firestore؟",
+            "ar": "Firestore؟"
+          },
+          "options": {
+            "en": [
+              "NoSQL",
+              "Excel"
+            ],
+            "ar": [
+              "NoSQL",
+              "Excel"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "NoSQL",
+            "ar": "NoSQL"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "cdb_q3",
+      "title": {
+        "en": "q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "type": "q3",
+      "passPercent": 65,
+      "requiredLevelIds": [
+        "cdb_l3"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "MongoDB؟",
+            "ar": "MongoDB؟"
+          },
+          "options": {
+            "en": [
+              "مستندات",
+              "جداول فقط"
+            ],
+            "ar": [
+              "مستندات",
+              "جداول فقط"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "مستندات",
+            "ar": "مستندات"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "cdb_final",
+      "title": {
+        "en": "final",
+        "ar": "الاختبار النهائي"
+      },
+      "type": "final",
+      "passPercent": 70,
+      "requiredLevelIds": [
+        "cdb_l4"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "Backup؟",
+            "ar": "Backup؟"
+          },
+          "options": {
+            "en": [
+              "نسخ احتياطي",
+              "حذف"
+            ],
+            "ar": [
+              "نسخ احتياطي",
+              "حذف"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "نسخ احتياطي",
+            "ar": "نسخ احتياطي"
+          },
+          "reviewIssues": []
+        }
+      ]
+    }
+  ],
+  "source": {
+    "repository": "ibrahemsy/flutter-programming-academy",
+    "branch": "main",
+    "commit": "bbcbf66c8871420d384e7faa986c585e6edeaaa9",
+    "path": "assets/courses/cloud_db.json",
+    "blobSha": "cfe069ede7be7bf627b0b35cdb82619563ce41b7",
+    "licenseStatus": "not_declared_in_source_repository"
+  },
+  "review": {
+    "status": "draft",
+    "issues": [],
+    "requiresHumanReview": true
+  }
+}

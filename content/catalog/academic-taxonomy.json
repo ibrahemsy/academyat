@@ -1,0 +1,270 @@
+{
+  "schemaVersion": 1,
+  "stages": [
+    {
+      "id": "basic",
+      "title": {
+        "ar": "التعليم الأساسي",
+        "en": "Basic Education"
+      },
+      "tracks": [
+        "early_years",
+        "primary",
+        "lower_basic",
+        "upper_basic"
+      ]
+    },
+    {
+      "id": "secondary",
+      "title": {
+        "ar": "التعليم الثانوي",
+        "en": "Secondary Education"
+      },
+      "tracks": [
+        "general",
+        "scientific",
+        "literary",
+        "vocational",
+        "technical"
+      ]
+    },
+    {
+      "id": "university",
+      "title": {
+        "ar": "التعليم الجامعي",
+        "en": "University Education"
+      },
+      "tracks": [
+        "undergraduate",
+        "postgraduate_diploma",
+        "masters",
+        "doctorate",
+        "continuing_education"
+      ]
+    },
+    {
+      "id": "professional",
+      "title": {
+        "ar": "التعليم المهني والتدريب",
+        "en": "Professional Education"
+      },
+      "tracks": [
+        "short_course",
+        "microcredential",
+        "professional_development"
+      ]
+    }
+  ],
+  "disciplines": [
+    {
+      "id": "languages",
+      "title": {
+        "ar": "اللغات والآداب",
+        "en": "Languages and Literature"
+      },
+      "enabled": true
+    },
+    {
+      "id": "mathematics",
+      "title": {
+        "ar": "الرياضيات والإحصاء",
+        "en": "Mathematics and Statistics"
+      },
+      "enabled": true
+    },
+    {
+      "id": "physics",
+      "title": {
+        "ar": "الفيزياء",
+        "en": "Physics"
+      },
+      "enabled": true
+    },
+    {
+      "id": "chemistry",
+      "title": {
+        "ar": "الكيمياء",
+        "en": "Chemistry"
+      },
+      "enabled": true
+    },
+    {
+      "id": "biology",
+      "title": {
+        "ar": "الأحياء وعلوم الحياة",
+        "en": "Biology and Life Sciences"
+      },
+      "enabled": true
+    },
+    {
+      "id": "earth_environment",
+      "title": {
+        "ar": "علوم الأرض والبيئة والمناخ",
+        "en": "Earth, Environment and Climate"
+      },
+      "enabled": true
+    },
+    {
+      "id": "computer_science",
+      "title": {
+        "ar": "علوم الحاسوب وهندسة البرمجيات",
+        "en": "Computer Science and Software Engineering"
+      },
+      "enabled": true
+    },
+    {
+      "id": "information_security",
+      "title": {
+        "ar": "نظم المعلومات والشبكات والأمن السيبراني",
+        "en": "Information Systems, Networks and Cybersecurity"
+      },
+      "enabled": true
+    },
+    {
+      "id": "ai_data",
+      "title": {
+        "ar": "الذكاء الاصطناعي وعلوم البيانات",
+        "en": "AI and Data Science"
+      },
+      "enabled": true
+    },
+    {
+      "id": "engineering",
+      "title": {
+        "ar": "الهندسة بفروعها",
+        "en": "Engineering"
+      },
+      "enabled": true
+    },
+    {
+      "id": "medicine",
+      "title": {
+        "ar": "الطب والعلوم الصحية",
+        "en": "Medicine and Health Sciences"
+      },
+      "enabled": true
+    },
+    {
+      "id": "nursing",
+      "title": {
+        "ar": "التمريض والعلوم الصحية المساندة",
+        "en": "Nursing and Allied Health"
+      },
+      "enabled": true
+    },
+    {
+      "id": "pharmacy",
+      "title": {
+        "ar": "الصيدلة",
+        "en": "Pharmacy"
+      },
+      "enabled": true
+    },
+    {
+      "id": "agriculture",
+      "title": {
+        "ar": "الزراعة والطب البيطري والغذاء",
+        "en": "Agriculture, Veterinary and Food Sciences"
+      },
+      "enabled": true
+    },
+    {
+      "id": "business",
+      "title": {
+        "ar": "إدارة الأعمال والريادة",
+        "en": "Business and Entrepreneurship"
+      },
+      "enabled": true
+    },
+    {
+      "id": "accounting_finance",
+      "title": {
+        "ar": "المحاسبة والتمويل والاقتصاد",
+        "en": "Accounting, Finance and Economics"
+      },
+      "enabled": true
+    },
+    {
+      "id": "law_policy",
+      "title": {
+        "ar": "القانون والسياسات العامة",
+        "en": "Law and Public Policy"
+      },
+      "enabled": true
+    },
+    {
+      "id": "education",
+      "title": {
+        "ar": "التربية وطرائق التدريس",
+        "en": "Education and Pedagogy"
+      },
+      "enabled": true
+    },
+    {
+      "id": "social_sciences",
+      "title": {
+        "ar": "علم النفس والعلوم الاجتماعية",
+        "en": "Psychology and Social Sciences"
+      },
+      "enabled": true
+    },
+    {
+      "id": "humanities",
+      "title": {
+        "ar": "التاريخ والجغرافيا والفلسفة والاجتماع",
+        "en": "Humanities and Social Sciences"
+      },
+      "enabled": true
+    },
+    {
+      "id": "media",
+      "title": {
+        "ar": "الإعلام والصحافة والاتصال",
+        "en": "Media, Journalism and Communication"
+      },
+      "enabled": true
+    },
+    {
+      "id": "architecture_design",
+      "title": {
+        "ar": "العمارة والتخطيط والتصميم",
+        "en": "Architecture, Planning and Design"
+      },
+      "enabled": true
+    },
+    {
+      "id": "arts",
+      "title": {
+        "ar": "الفنون والموسيقى والمسرح",
+        "en": "Arts, Music and Theatre"
+      },
+      "enabled": true
+    },
+    {
+      "id": "tourism",
+      "title": {
+        "ar": "السياحة والفندقة",
+        "en": "Tourism and Hospitality"
+      },
+      "enabled": true
+    },
+    {
+      "id": "vocational",
+      "title": {
+        "ar": "المهن والحرف والتقنيات التطبيقية",
+        "en": "Vocational and Applied Technical Studies"
+      },
+      "enabled": true
+    },
+    {
+      "id": "islamic_cultural",
+      "title": {
+        "ar": "الدراسات الإسلامية والثقافية",
+        "en": "Islamic and Cultural Studies"
+      },
+      "enabled": true
+    }
+  ],
+  "countryCurriculaAreConfigurable": true,
+  "note": "Starter taxonomy; each country and institution configures grade labels, prerequisites, credits, standards and accreditation."
+}

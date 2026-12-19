@@ -1,0 +1,637 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "ng_l2",
+  "courseId": "angular",
+  "title": {
+    "en": "متوسط",
+    "ar": "متوسط"
+  },
+  "description": {
+    "en": "متوسط",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "ng_l2-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "ng_21",
+          "title": {
+            "en": "الخدمات و DI",
+            "ar": "الخدمات و DI"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الخدمات و DI",
+                  "ar": "تجمع Services منطقاً أو بيانات مشتركة بعيداً عن القوالب. يوفر Angular Dependency Injection لإنشاء الخدمات وتوفيرها للمكونات والخدمات الأخرى. استخدم providedIn: 'root' للخدمات المشتركة على مستوى التطبيق عندما يكون ذلك مناسباً، وحقنها في constructor أو عبر inject وفق نمط المشروع.\n\nلا تضع حالة عالمية في خدمة واحدة ضخمة. حدد عمر الخدمة ونطاقها، واستخدم interfaces أو abstractions عندما تحتاج إلى استبدال التنفيذ في الاختبارات."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "@Injectable({ providedIn: 'root' })\nexport class CourseService {}"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ng_21"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_22",
+          "title": {
+            "en": "التوجيه Router",
+            "ar": "التوجيه Router"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "التوجيه Router",
+                  "ar": "يدير Angular Router الانتقال بين views دون إعادة تحميل الصفحة بالكامل. عرّف المسارات واربطها بالمكونات، واستخدم route parameters لتمرير معرفات الموارد. يمكن استخدام lazy loading لتحميل أجزاء التطبيق عند الحاجة وتقليل الحزمة الأولية.\n\nاحمِ المسارات عبر guards لتحسين تجربة التنقل، لكن لا تعتمد عليها وحدها لفرض الأمان؛ يجب أن يتحقق الخادم من الصلاحيات أيضاً. اختبر الروابط العميقة وزر الرجوع والمسارات غير الموجودة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "{ path: 'courses/:id', component: CourseDetailsComponent }"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ng_22"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l2_guards",
+          "title": {
+            "en": "Route Guards",
+            "ar": "Route Guards"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "Route Guards",
+                  "ar": "تساعد Route Guards على التحكم في التنقل بحسب حالة المستخدم أو البيانات المطلوبة. يمكن استخدامها لمنع فتح صفحة قبل تحميل بيانات أو إعادة توجيه المستخدم إلى تسجيل الدخول. لكنها لا تحمي API من الاستدعاء المباشر؛ يجب أن يفرض الخادم المصادقة والتفويض.\n\nاجعل guard قصيرة وتعتمد على خدمة واضحة، وتعامل مع انتهاء الجلسة أو فشل الشبكة. اختبر التنقل المسموح والمرفوض والعودة إلى المسار المقصود بعد تسجيل الدخول."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "canActivate: [authGuard]"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ng_l2_guards"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l2_interceptors",
+          "title": {
+            "en": "HTTP Interceptors",
+            "ar": "HTTP Interceptors"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "HTTP Interceptors",
+                  "ar": "تعترض Interceptors طلبات HTTP واستجاباتها لمعالجة أمور مشتركة مثل إضافة headers أو تسجيل معلومات أو التعامل مع أخطاء عامة. استخدمها بحذر حتى لا تخفي سلوكاً خاصاً بكل خدمة أو تسجل بيانات حساسة.\n\nلا تضف رمز وصول إلى كل نطاق عشوائي؛ تحقق من وجهة الطلب قبل إرفاق بيانات المصادقة. اجعل إعادة المحاولة محدودة ومناسبة لطبيعة العملية، ولا تعِد إرسال طلبات غير آمنة تلقائياً دون فهم أثرها."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "req.clone({ setHeaders: { 'X-App-Version': '1.0' } })"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ng_l2_interceptors"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l2_state",
+          "title": {
+            "en": "إدارة الحالة",
+            "ar": "إدارة الحالة"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "إدارة الحالة",
+                  "ar": "تحتاج التطبيقات إلى إدارة بيانات مشتركة مثل المستخدم الحالي وسلة المشتريات ونتائج البحث. يمكن استخدام services وSignals أو مكتبات مثل NgRx بحسب تعقيد الحالة. ابدأ بأبسط نمط يوضح مصدر الحقيقة وتدفق التحديثات.\n\nلا تنقل كل متغير إلى مخزن عالمي؛ الحالة المحلية تبقى في المكون عندما لا يحتاجها غيره. افصل بيانات الخادم عن حالة الواجهة، وحدد سياسة تحديث وتخزين مؤقت عند تغير البيانات."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "const selectedCourse = signal<Course | null>(null);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ng_l2_state"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l2_lazy",
+          "title": {
+            "en": "التحميل الكسول",
+            "ar": "التحميل الكسول"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "التحميل الكسول",
+                  "ar": "يؤجل Lazy Loading تحميل أجزاء من التطبيق حتى يحتاج المستخدم إليها، مما يقلل حجم الحزمة الأولية ويحسن بدء التشغيل في التطبيقات الكبيرة. يمكن تحميل route components أو feature areas عند التنقل إليها.\n\nلا تقسم التطبيق إلى وحدات صغيرة بلا داعٍ؛ كل جزء إضافي قد يزيد طلبات التحميل وتعقيد الشبكة. قس حجم الحزم وزمن التحميل، واختبر الروابط العميقة والتوجيه بعد النشر."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "loadComponent: () => import('./admin.page')"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ng_l2_lazy"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_ng_21",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "DI؟",
+            "ar": "DI؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "حقن اعتماديات",
+                "ar": "حقن اعتماديات"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تصميم",
+                "ar": "تصميم"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "حقن اعتماديات",
+            "ar": "حقن اعتماديات"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ng_21"
+    },
+    {
+      "id": "quiz_ng_22",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "التوجيه؟",
+            "ar": "التوجيه؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "Router",
+                "ar": "Router"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "Paint",
+                "ar": "Paint"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "Router",
+            "ar": "Router"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ng_22"
+    },
+    {
+      "id": "quiz_ng_l2_guards",
+      "title": {
+        "en": "اختبار: Route Guards",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ng_l2_guards",
+          "type": "single_choice",
+          "prompt": {
+            "en": "هل Route Guard بديل عن تفويض الخادم؟",
+            "ar": "هل Route Guard بديل عن تفويض الخادم؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "لا، الحماية الحقيقية على الخادم",
+                "ar": "لا، الحماية الحقيقية على الخادم"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "نعم دائماً",
+                "ar": "نعم دائماً"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "فقط في وضع الإنتاج",
+                "ar": "فقط في وضع الإنتاج"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لا، الحماية الحقيقية على الخادم",
+            "ar": "الإجابة الصحيحة: لا، الحماية الحقيقية على الخادم"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ng_l2_guards"
+    },
+    {
+      "id": "quiz_ng_l2_interceptors",
+      "title": {
+        "en": "اختبار: HTTP Interceptors",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ng_l2_interceptors",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الاستخدام الشائع لـ Interceptor؟",
+            "ar": "ما الاستخدام الشائع لـ Interceptor؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "إضافة headers مشتركة للطلبات",
+                "ar": "إضافة headers مشتركة للطلبات"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "إنشاء قاعدة بيانات",
+                "ar": "إنشاء قاعدة بيانات"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "رسم المكونات",
+                "ar": "رسم المكونات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "إضافة headers مشتركة للطلبات",
+            "ar": "الإجابة الصحيحة: إضافة headers مشتركة للطلبات"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ng_l2_interceptors"
+    },
+    {
+      "id": "quiz_ng_l2_state",
+      "title": {
+        "en": "اختبار: إدارة الحالة",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ng_l2_state",
+          "type": "single_choice",
+          "prompt": {
+            "en": "متى نستخدم مخزن حالة مشتركاً؟",
+            "ar": "متى نستخدم مخزن حالة مشتركاً؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "عندما تحتاج عدة أجزاء إلى حالة مشتركة منظمة",
+                "ar": "عندما تحتاج عدة أجزاء إلى حالة مشتركة منظمة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "لكل متغير محلي صغير",
+                "ar": "لكل متغير محلي صغير"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "بدلاً من كل اختبار",
+                "ar": "بدلاً من كل اختبار"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "عندما تحتاج عدة أجزاء إلى حالة مشتركة منظمة",
+            "ar": "الإجابة الصحيحة: عندما تحتاج عدة أجزاء إلى حالة مشتركة منظمة"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ng_l2_state"
+    },
+    {
+      "id": "quiz_ng_l2_lazy",
+      "title": {
+        "en": "اختبار: التحميل الكسول",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ng_l2_lazy",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما فائدة Lazy Loading؟",
+            "ar": "ما فائدة Lazy Loading؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تقليل التحميل الأولي للأجزاء غير المستخدمة",
+                "ar": "تقليل التحميل الأولي للأجزاء غير المستخدمة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "تشفير API",
+                "ar": "تشفير API"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "إلغاء التوجيه",
+                "ar": "إلغاء التوجيه"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تقليل التحميل الأولي للأجزاء غير المستخدمة",
+            "ar": "الإجابة الصحيحة: تقليل التحميل الأولي للأجزاء غير المستخدمة"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ng_l2_lazy"
+    },
+    {
+      "id": "ng_q2",
+      "title": {
+        "en": "q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 60,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "Component؟",
+            "ar": "Component؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "أساس الواجهة",
+                "ar": "أساس الواجهة"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "قاعدة بيانات",
+                "ar": "قاعدة بيانات"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "أساس الواجهة",
+            "ar": "أساس الواجهة"
+          },
+          "points": 1
+        }
+      ],
+      "levelId": "ng_l2"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/angular.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

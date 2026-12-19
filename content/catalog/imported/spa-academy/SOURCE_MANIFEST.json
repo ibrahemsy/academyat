@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "sourceRepository": "meteo2026net-oss/spa-academy",
+  "sourceBranch": "work/curriculum-catalog-coverage",
+  "sourceCommit": "11dba658242006913855d54cae5388ab33ec01c8",
+  "sourceFile": "lib/features/lessons/lesson_experience.dart",
+  "importedAt": "2026-12-04",
+  "qualityStatus": "draft-original-sample-content",
+  "courses": [
+    {
+      "courseId": "english_a1",
+      "units": 5,
+      "lessons": 16,
+      "commit": "fb527c1fd86263d65dfb79f6f2f8f47cfed74707"
+    },
+    {
+      "courseId": "grammar_basics",
+      "units": 3,
+      "lessons": 10,
+      "commit": "3063fb31a6cd41a96df47e1609beb1facf08d20b"
+    },
+    {
+      "courseId": "conversation",
+      "units": 3,
+      "lessons": 9,
+      "commit": "2cf26eaf31390dae478ed2e7fb4e39a5e17140c1"
+    }
+  ],
+  "notes": [
+    "35 documented sample lessons extracted from the Dart lessonCatalog.",
+    "24-word vocabulary review is preserved separately in legacy-imports/spa-academy/lib/features/vocabulary/vocabulary_review.dart and has not yet been normalized.",
+    "No publisher textbook content was imported."
+  ]
+}

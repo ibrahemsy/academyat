@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "sourceRepository": "ibrahemsy/flutter-programming-academy",
+  "sourceBranch": "main",
+  "sourceCommit": "bbcbf66c8871420d384e7faa986c585e6edeaaa9",
+  "importedAt": "2026-12-04",
+  "licenseStatus": "No LICENSE/COPYING file found in inspected source tree; transfer is based on repository owner's explicit consolidation request. Reconfirm third-party content rights before public redistribution.",
+  "qualityStatus": "not-yet-editorially-reviewed",
+  "files": [
+    {
+      "name": "dotnet.json",
+      "sourceBlobSha": "eb6ee21e9473c3bd9aa61b9d61ceec68340f0860",
+      "commitSha": "4fca27afdb4a2bc1198239234b38710933e00a9a"
+    },
+    {
+      "name": "electronics.json",
+      "sourceBlobSha": "4212d56803092e3c26d00af5b294e732f35caad4",
+      "commitSha": "18f8df1a791c1de9683bbfdad55dee9d4e03f773"
+    },
+    {
+      "name": "github.json",
+      "sourceBlobSha": "c4878f1e338db1d7bd4d4e87193bf57111a1b85d",
+      "commitSha": "70fb3c68f8c124246628a14c46630d8697e83548"
+    },
+    {
+      "name": "go.json",
+      "sourceBlobSha": "d73513468b9bcba7d7ca9fa558fe92f7d712a0de",
+      "commitSha": "29e18ae4e4b95e3ae79bd02c7638c6846c59b5df"
+    },
+    {
+      "name": "icdl.json",
+      "sourceBlobSha": "8c2932fdc68760abb6e69cd32e8de8bd106edd36",
+      "commitSha": "647a34a86b73ecca68a2e9c6cba88e3f6d63c9f9"
+    }
+  ]
+}

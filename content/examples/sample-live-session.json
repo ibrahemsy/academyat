@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "id": "live-session-example-001",
+  "courseId": "sample-computer-basics",
+  "levelId": "level-1",
+  "title": {
+    "ar": "جلسة مباشرة للمستوى الأول",
+    "en": "Level 1 live session"
+  },
+  "provider": "google_meet",
+  "startUtc": "2027-01-15T15:00:00Z",
+  "endUtc": "2027-01-15T16:00:00Z",
+  "timezone": "Europe/London",
+  "calendarEventId": null,
+  "conferenceId": null,
+  "joinUrl": null,
+  "joinPolicy": "enrolled_only",
+  "organizerReference": null,
+  "visibility": "hidden_until_enrollment_and_start_window",
+  "status": "draft",
+  "note": "The backend creates the actual Meet conference after an authorized organizer connects Google Calendar. Never place OAuth refresh tokens in this JSON file."
+}

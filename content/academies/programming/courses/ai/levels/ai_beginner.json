@@ -1,0 +1,644 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "ai_beginner",
+  "courseId": "ai",
+  "title": {
+    "en": "Beginner",
+    "ar": "مبتدئ"
+  },
+  "description": {
+    "en": "تعلم آلي",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "ai_beginner-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "ai_b1",
+          "title": {
+            "en": "مقدمة التعلم الآلي",
+            "ar": "مقدمة التعلم الآلي"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 18,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "مقدمة التعلم الآلي",
+                  "ar": "التعلم الآلي فرع من الذكاء الاصطناعي يتعلم أنماطاً من البيانات بدلاً من كتابة كل قاعدة يدوياً. في التعلم الخاضع للإشراف تتوفر أمثلة مع إجابات، وفي غير الخاضع للإشراف نبحث عن بنية أو مجموعات، أما التعلم المعزز فيتعلم سياسة عبر المكافآت والتفاعل.\n\nتبدأ العملية بتحديد الهدف وجمع بيانات مناسبة وتقسيمها إلى تدريب وتحقق واختبار. لا تستخدم بيانات الاختبار لضبط النموذج مراراً، لأن ذلك يجعل قياس الأداء متفائلاً وغير ممثل للحالات الجديدة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# supervised: examples include labels\n# unsupervised: discover structure"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "qai_b1"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ai_beginner_supervised",
+          "title": {
+            "en": "التعلم الخاضع للإشراف",
+            "ar": "التعلم الخاضع للإشراف"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 17,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "التعلم الخاضع للإشراف",
+                  "ar": "يتعلم النموذج الخاضع للإشراف من أمثلة تحتوي مدخلات وتسميات أو قيم مستهدفة. التصنيف يتنبأ بفئة مثل spam أو not spam، والانحدار يتنبأ بقيمة رقمية مثل السعر. يعتمد النجاح على جودة التسميات وتمثيل الأمثلة للحالات المستقبلية.\n\nقسّم البيانات إلى تدريب وتحقق واختبار قبل بناء النموذج. افحص تسرب البيانات، ولا تجعل معلومات لا تتوفر وقت التنبؤ تدخل إلى التدريب، لأن ذلك يعطي نتيجة اختبار غير واقعية."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# classification: predict a class\n# regression: predict a number"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ai_beginner_supervised"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ai_beginner_unsupervised",
+          "title": {
+            "en": "التعلم غير الخاضع للإشراف",
+            "ar": "التعلم غير الخاضع للإشراف"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 17,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "التعلم غير الخاضع للإشراف",
+                  "ar": "يبحث التعلم غير الخاضع للإشراف عن بنية في بيانات لا تحتوي عادةً على تسميات جاهزة. من أمثلته clustering لتجميع العناصر المتشابهة وتقليل الأبعاد لاختصار التمثيلات. تحتاج النتائج إلى تفسير في سياق المجال؛ فالمجموعات الحسابية لا تعني تلقائياً وجود فئات حقيقية.\n\nاختر مقياس تشابه مناسباً، وطبّع الخصائص عندما تختلف مقاييسها، وافحص استقرار التجميع عند تغيير الإعدادات أو عينة البيانات."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# clustering groups similar observations"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ai_beginner_unsupervised"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ai_beginner_features",
+          "title": {
+            "en": "الخصائص Feature Engineering",
+            "ar": "الخصائص Feature Engineering"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 17,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "الخصائص Feature Engineering",
+                  "ar": "الخصائص هي المدخلات التي يستخدمها النموذج للتعلم. قد تحتاج إلى معالجة القيم المفقودة وترميز الفئات وتوحيد المقاييس واستخراج معلومات مفيدة من التاريخ أو النص. ينبغي أن تعتمد التحويلات على معلومات متاحة وقت التنبؤ فقط.\n\nنفذ التحويلات ضمن pipeline واحد حتى لا تختلف معالجة بيانات التدريب عن بيانات الإنتاج. راقب الخصائص التي تسبب تسرباً أو تحيزاً، ووثق معنى كل حقل ومصدره."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# scale numeric features and encode categories"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ai_beginner_features"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ai_beginner_metrics",
+          "title": {
+            "en": "مقاييس تقييم النماذج",
+            "ar": "مقاييس تقييم النماذج"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 17,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "مقاييس تقييم النماذج",
+                  "ar": "لا يكفي استخدام accuracy في كل مشكلة. عند عدم توازن الفئات، قد يبدو النموذج دقيقاً رغم فشله في اكتشاف الفئة النادرة. تساعد precision وrecall وF1 وconfusion matrix على فهم أنواع الأخطاء، بينما تستخدم MAE أو RMSE لمهام الانحدار.\n\nاختر المقياس وفق تكلفة الخطأ. في كشف الاحتيال قد يكون تفويت حالة خطرة مختلفاً عن إنذار كاذب، لذلك يجب تحديد الأولويات مع أصحاب المصلحة قبل اعتماد حد القرار."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# inspect precision, recall and confusion matrix"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ai_beginner_metrics"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ai_beginner_preprocessing",
+          "title": {
+            "en": "تنظيف البيانات وتجهيزها",
+            "ar": "تنظيف البيانات وتجهيزها"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 17,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "تنظيف البيانات وتجهيزها",
+                  "ar": "يتضمن تجهيز البيانات معالجة القيم المفقودة والتكرارات والأخطاء وتوحيد التنسيقات. يجب تعلم قواعد التنظيف من بيانات التدريب فقط ثم تطبيقها على التحقق والاختبار، حتى لا تتسرب معلومات من مجموعات التقييم إلى التدريب.\n\nوثق كل تحويل وأثره في حجم البيانات وتوزيعها. لا تحذف القيم النادرة تلقائياً؛ قد تمثل حالات مهمة مثل الاحتيال أو الأعطال. استعن بمعرفة المجال لتحديد ما إذا كانت القيمة خطأ أم حالة حقيقية غير شائعة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "# fit preprocessing on train data only"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ai_beginner_preprocessing"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "qai_b1",
+      "title": {
+        "en": "اختبار: مقدمة التعلم الآلي",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ML؟",
+            "ar": "ML؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تعلم من البيانات",
+                "ar": "تعلم من البيانات"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "قواعد ثابتة فقط",
+                "ar": "قواعد ثابتة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تعلم من البيانات",
+            "ar": "تعلم من البيانات"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ai_b1"
+    },
+    {
+      "id": "quiz_ai_beginner_supervised",
+      "title": {
+        "en": "اختبار: التعلم الخاضع للإشراف",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ai_beginner_supervised",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي مهمة تتنبأ بقيمة رقمية؟",
+            "ar": "أي مهمة تتنبأ بقيمة رقمية؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "الانحدار",
+                "ar": "الانحدار"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "التصنيف",
+                "ar": "التصنيف"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "التجميع",
+                "ar": "التجميع"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "الانحدار",
+            "ar": "الإجابة الصحيحة: الانحدار"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ai_beginner_supervised"
+    },
+    {
+      "id": "quiz_ai_beginner_unsupervised",
+      "title": {
+        "en": "اختبار: التعلم غير الخاضع للإشراف",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ai_beginner_unsupervised",
+          "type": "single_choice",
+          "prompt": {
+            "en": "هل يحتاج clustering إلى تسميات جاهزة لكل مثال؟",
+            "ar": "هل يحتاج clustering إلى تسميات جاهزة لكل مثال؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "لا عادةً",
+                "ar": "لا عادةً"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "نعم دائماً",
+                "ar": "نعم دائماً"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "يحتاج صوراً فقط",
+                "ar": "يحتاج صوراً فقط"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لا عادةً",
+            "ar": "الإجابة الصحيحة: لا عادةً"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ai_beginner_unsupervised"
+    },
+    {
+      "id": "quiz_ai_beginner_features",
+      "title": {
+        "en": "اختبار: الخصائص Feature Engineering",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ai_beginner_features",
+          "type": "single_choice",
+          "prompt": {
+            "en": "لماذا نستخدم pipeline لمعالجة الخصائص؟",
+            "ar": "لماذا نستخدم pipeline لمعالجة الخصائص؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "لضمان تطبيق التحويلات نفسها على التدريب والإنتاج",
+                "ar": "لضمان تطبيق التحويلات نفسها على التدريب والإنتاج"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "لزيادة حجم الملف",
+                "ar": "لزيادة حجم الملف"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "لإلغاء التقييم",
+                "ar": "لإلغاء التقييم"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لضمان تطبيق التحويلات نفسها على التدريب والإنتاج",
+            "ar": "الإجابة الصحيحة: لضمان تطبيق التحويلات نفسها على التدريب والإنتاج"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ai_beginner_features"
+    },
+    {
+      "id": "quiz_ai_beginner_metrics",
+      "title": {
+        "en": "اختبار: مقاييس تقييم النماذج",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ai_beginner_metrics",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي مقياس يوازن بين precision وrecall؟",
+            "ar": "أي مقياس يوازن بين precision وrecall؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "F1",
+                "ar": "F1"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "R-squared فقط",
+                "ar": "R-squared فقط"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "عدد epochs",
+                "ar": "عدد epochs"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "F1",
+            "ar": "الإجابة الصحيحة: F1"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ai_beginner_metrics"
+    },
+    {
+      "id": "quiz_ai_beginner_preprocessing",
+      "title": {
+        "en": "اختبار: تنظيف البيانات وتجهيزها",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ai_beginner_preprocessing",
+          "type": "single_choice",
+          "prompt": {
+            "en": "لماذا نتعلم خطوات المعالجة من بيانات التدريب فقط؟",
+            "ar": "لماذا نتعلم خطوات المعالجة من بيانات التدريب فقط؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "لتجنب تسرب بيانات التحقق والاختبار",
+                "ar": "لتجنب تسرب بيانات التحقق والاختبار"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "لزيادة عدد الصفوف",
+                "ar": "لزيادة عدد الصفوف"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "لإخفاء القيم النادرة",
+                "ar": "لإخفاء القيم النادرة"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "لتجنب تسرب بيانات التحقق والاختبار",
+            "ar": "الإجابة الصحيحة: لتجنب تسرب بيانات التحقق والاختبار"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ai_beginner_preprocessing"
+    },
+    {
+      "id": "ai_q2",
+      "title": {
+        "en": "Q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 60,
+      "questions": [
+        {
+          "id": "e1",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ML؟",
+            "ar": "ML؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تعلم من بيانات",
+                "ar": "تعلم من بيانات"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "قواعد فقط",
+                "ar": "قواعد فقط"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تعلم من بيانات",
+            "ar": "تعلم من بيانات"
+          },
+          "points": 1
+        }
+      ],
+      "levelId": "ai_beginner"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/ai.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

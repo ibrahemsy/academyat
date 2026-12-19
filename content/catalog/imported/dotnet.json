@@ -1,0 +1,825 @@
+{
+  "schemaVersion": 1,
+  "id": "dotnet",
+  "title": {
+    "en": ".NET",
+    "ar": "دوت نت"
+  },
+  "description": {
+    "en": "بيئة مايكروسوفت و C#",
+    "ar": ""
+  },
+  "presentation": {
+    "icon": "🔷",
+    "colorValue": 4283534292
+  },
+  "levels": [
+    {
+      "id": "dn_l0",
+      "title": {
+        "en": "أساسيات",
+        "ar": "أساسيات"
+      },
+      "description": {
+        "en": "أساسيات",
+        "ar": ""
+      },
+      "order": 0,
+      "requiredExamId": null,
+      "lessons": [
+        {
+          "id": "dn_01",
+          "title": {
+            "en": "ما هو .NET؟",
+            "ar": "ما هو .NET؟"
+          },
+          "content": {
+            "en": "ما هو .NET؟",
+            "ar": "منصة مايكروسوفت مفتوحة لتطوير ويب وموبايل وسطح مكتب بلغة C#."
+          },
+          "codeExamples": [
+            "dotnet --version",
+            "dotnet new console"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_dn_01",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "من طور .NET؟",
+                  "ar": "من طور .NET؟"
+                },
+                "options": {
+                  "en": [
+                    "مايكروسوفت",
+                    "جوجل"
+                  ],
+                  "ar": [
+                    "مايكروسوفت",
+                    "جوجل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "مايكروسوفت",
+                  "ar": "مايكروسوفت"
+                },
+                "reviewIssues": []
+              },
+              {
+                "id": "b",
+                "prompt": {
+                  "en": "لغة أساسية؟",
+                  "ar": "لغة أساسية؟"
+                },
+                "options": {
+                  "en": [
+                    "C#",
+                    "PHP فقط"
+                  ],
+                  "ar": [
+                    "C#",
+                    "PHP فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "C#",
+                  "ar": "C#"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_02",
+          "title": {
+            "en": "أول برنامج",
+            "ar": "أول برنامج"
+          },
+          "content": {
+            "en": "أول برنامج",
+            "ar": "مشروع Console وطباعة نص."
+          },
+          "codeExamples": [
+            "Console.WriteLine(\"مرحباً\");",
+            "dotnet run"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_dn_02",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "طباعة؟",
+                  "ar": "طباعة؟"
+                },
+                "options": {
+                  "en": [
+                    "Console.WriteLine",
+                    "print"
+                  ],
+                  "ar": [
+                    "Console.WriteLine",
+                    "print"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Console.WriteLine",
+                  "ar": "Console.WriteLine"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "dn_l1",
+      "title": {
+        "en": "مبتدئ",
+        "ar": "مبتدئ"
+      },
+      "description": {
+        "en": "مبتدئ",
+        "ar": ""
+      },
+      "order": 1,
+      "requiredExamId": "dn_q1",
+      "lessons": [
+        {
+          "id": "dn_11",
+          "title": {
+            "en": "أنواع C#",
+            "ar": "أنواع C#"
+          },
+          "content": {
+            "en": "أنواع",
+            "ar": "int, string, bool, var, List<T>."
+          },
+          "codeExamples": [
+            "int x = 5;",
+            "List<int> nums = new();"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_dn_11",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "قائمة؟",
+                  "ar": "قائمة؟"
+                },
+                "options": {
+                  "en": [
+                    "List<T>",
+                    "HTML"
+                  ],
+                  "ar": [
+                    "List<T>",
+                    "HTML"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "List<T>",
+                  "ar": "List<T>"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_12",
+          "title": {
+            "en": "الدوال والأصناف",
+            "ar": "الدوال والأصناف"
+          },
+          "content": {
+            "en": "أصناف",
+            "ar": "class و methods وخصائص."
+          },
+          "codeExamples": [
+            "class Person { public string Name { get; set; } }"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_dn_12",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "خاصية؟",
+                  "ar": "خاصية؟"
+                },
+                "options": {
+                  "en": [
+                    "get; set;",
+                    "css only"
+                  ],
+                  "ar": [
+                    "get; set;",
+                    "css only"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "get; set;",
+                  "ar": "get; set;"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "dn_l2",
+      "title": {
+        "en": "متوسط",
+        "ar": "متوسط"
+      },
+      "description": {
+        "en": "متوسط",
+        "ar": ""
+      },
+      "order": 2,
+      "requiredExamId": "dn_q1",
+      "lessons": [
+        {
+          "id": "dn_21",
+          "title": {
+            "en": "ASP.NET Core",
+            "ar": "ASP.NET Core"
+          },
+          "content": {
+            "en": "ASP.NET",
+            "ar": "بناء Web API و MVC."
+          },
+          "codeExamples": [
+            "dotnet new webapi",
+            "app.MapGet(\"/\", () => \"Hello\");"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_dn_21",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "إطار ويب؟",
+                  "ar": "إطار ويب؟"
+                },
+                "options": {
+                  "en": [
+                    "ASP.NET",
+                    "Django only"
+                  ],
+                  "ar": [
+                    "ASP.NET",
+                    "Django only"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "ASP.NET",
+                  "ar": "ASP.NET"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_22",
+          "title": {
+            "en": "الاعتماديات DI",
+            "ar": "الاعتماديات DI"
+          },
+          "content": {
+            "en": "DI",
+            "ar": "حقن الخدمات في البناء."
+          },
+          "codeExamples": [
+            "builder.Services.AddScoped<IMyService, MyService>();"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_dn_22",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "DI؟",
+                  "ar": "DI؟"
+                },
+                "options": {
+                  "en": [
+                    "حقن اعتماديات",
+                    "تصميم CSS"
+                  ],
+                  "ar": [
+                    "حقن اعتماديات",
+                    "تصميم CSS"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "حقن اعتماديات",
+                  "ar": "حقن اعتماديات"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "dn_l3",
+      "title": {
+        "en": "متقدم",
+        "ar": "متقدم"
+      },
+      "description": {
+        "en": "متقدم",
+        "ar": ""
+      },
+      "order": 3,
+      "requiredExamId": "dn_q2",
+      "lessons": [
+        {
+          "id": "dn_31",
+          "title": {
+            "en": "Entity Framework",
+            "ar": "Entity Framework"
+          },
+          "content": {
+            "en": "EF",
+            "ar": "ORM للتعامل مع قواعد البيانات."
+          },
+          "codeExamples": [
+            "db.Users.Where(u => u.Age > 18).ToList();"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_dn_31",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "ORM في .NET؟",
+                  "ar": "ORM في .NET؟"
+                },
+                "options": {
+                  "en": [
+                    "EF Core",
+                    "JDBC فقط"
+                  ],
+                  "ar": [
+                    "EF Core",
+                    "JDBC فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "EF Core",
+                  "ar": "EF Core"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_32",
+          "title": {
+            "en": "المصادقة",
+            "ar": "المصادقة"
+          },
+          "content": {
+            "en": "Auth",
+            "ar": "Identity و JWT."
+          },
+          "codeExamples": [
+            "AddAuthentication().AddJwtBearer(...)"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_dn_32",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "رمز مصادقة؟",
+                  "ar": "رمز مصادقة؟"
+                },
+                "options": {
+                  "en": [
+                    "JWT",
+                    "CSS"
+                  ],
+                  "ar": [
+                    "JWT",
+                    "CSS"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "JWT",
+                  "ar": "JWT"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "dn_l4",
+      "title": {
+        "en": "احترافي",
+        "ar": "احترافي"
+      },
+      "description": {
+        "en": "احترافي",
+        "ar": ""
+      },
+      "order": 4,
+      "requiredExamId": "dn_q3",
+      "lessons": [
+        {
+          "id": "dn_41",
+          "title": {
+            "en": "Microservices",
+            "ar": "Microservices"
+          },
+          "content": {
+            "en": "Microservices",
+            "ar": "خدمات مستقلة وحاويات Docker."
+          },
+          "codeExamples": [
+            "docker build",
+            "dotnet publish"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_dn_41",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "خدمات مصغّرة؟",
+                  "ar": "خدمات مصغّرة؟"
+                },
+                "options": {
+                  "en": [
+                    "Microservices",
+                    "ملف واحد فقط"
+                  ],
+                  "ar": [
+                    "Microservices",
+                    "ملف واحد فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Microservices",
+                  "ar": "Microservices"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dn_42",
+          "title": {
+            "en": "الاختبارات",
+            "ar": "الاختبارات"
+          },
+          "content": {
+            "en": "Tests",
+            "ar": "xUnit للاختبار الوحدوي."
+          },
+          "codeExamples": [
+            "[Fact] public void Test1() { Assert.True(true); }"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_dn_42",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "اختبار .NET؟",
+                  "ar": "اختبار .NET؟"
+                },
+                "options": {
+                  "en": [
+                    "xUnit",
+                    "Paint"
+                  ],
+                  "ar": [
+                    "xUnit",
+                    "Paint"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "xUnit",
+                  "ar": "xUnit"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "dn_q1",
+      "title": {
+        "en": "q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "type": "q1",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "dn_l0"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "من طور .NET؟",
+            "ar": "من طور .NET؟"
+          },
+          "options": {
+            "en": [
+              "مايكروسوفت",
+              "جوجل"
+            ],
+            "ar": [
+              "مايكروسوفت",
+              "جوجل"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "مايكروسوفت",
+            "ar": "مايكروسوفت"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "dn_q2",
+      "title": {
+        "en": "q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "type": "q2",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "dn_l1",
+        "dn_l2"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "ASP.NET؟",
+            "ar": "ASP.NET؟"
+          },
+          "options": {
+            "en": [
+              "إطار ويب",
+              "لعبة"
+            ],
+            "ar": [
+              "إطار ويب",
+              "لعبة"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "إطار ويب",
+            "ar": "إطار ويب"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "dn_q3",
+      "title": {
+        "en": "q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "type": "q3",
+      "passPercent": 65,
+      "requiredLevelIds": [
+        "dn_l3"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "EF Core؟",
+            "ar": "EF Core؟"
+          },
+          "options": {
+            "en": [
+              "ORM",
+              "CSS"
+            ],
+            "ar": [
+              "ORM",
+              "CSS"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "ORM",
+            "ar": "ORM"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "dn_final",
+      "title": {
+        "en": "final",
+        "ar": "الاختبار النهائي"
+      },
+      "type": "final",
+      "passPercent": 70,
+      "requiredLevelIds": [
+        "dn_l4"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "Microservices؟",
+            "ar": "Microservices؟"
+          },
+          "options": {
+            "en": [
+              "خدمات مستقلة",
+              "ملف واحد"
+            ],
+            "ar": [
+              "خدمات مستقلة",
+              "ملف واحد"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "خدمات مستقلة",
+            "ar": "خدمات مستقلة"
+          },
+          "reviewIssues": []
+        }
+      ]
+    }
+  ],
+  "source": {
+    "repository": "ibrahemsy/flutter-programming-academy",
+    "branch": "main",
+    "commit": "bbcbf66c8871420d384e7faa986c585e6edeaaa9",
+    "path": "assets/courses/dotnet.json",
+    "blobSha": "eb6ee21e9473c3bd9aa61b9d61ceec68340f0860",
+    "licenseStatus": "not_declared_in_source_repository"
+  },
+  "review": {
+    "status": "draft",
+    "issues": [],
+    "requiresHumanReview": true
+  }
+}

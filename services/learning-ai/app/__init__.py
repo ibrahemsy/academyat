@@ -1,0 +1,1 @@
+"""Academiyat learning-intelligence service."""

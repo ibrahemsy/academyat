@@ -1,0 +1,989 @@
+{
+  "schemaVersion": 1,
+  "id": "english_a1",
+  "languageTag": "en",
+  "title": {
+    "en": "English A1",
+    "ar": "اللغة الإنجليزية A1"
+  },
+  "description": {
+    "en": "Original starter sample lessons from SPA Academy; not a complete or accredited curriculum.",
+    "ar": "دروس تجريبية أصلية من SPA Academy؛ ليست منهجاً كاملاً أو معتمداً."
+  },
+  "levels": [
+    {
+      "id": "english_a1_foundation",
+      "title": {
+        "en": "A1",
+        "ar": "المستوى A1"
+      },
+      "order": 1,
+      "units": [
+        {
+          "id": "english_a1_unit_01",
+          "title": {
+            "en": "",
+            "ar": "البداية والتعارف"
+          },
+          "order": 1,
+          "lessons": [
+            {
+              "id": "english_a1_u01_l01",
+              "title": {
+                "en": "",
+                "ar": "التحية والتعريف بالنفس"
+              },
+              "content": {
+                "en": "",
+                "ar": "تتعلم إلقاء التحية وذكر اسمك والسؤال عن اسم شخص آخر."
+              },
+              "keyPoints": [
+                "Hello و Hi للتحية اليومية",
+                "My name is… لذكر الاسم",
+                "What is your name? للسؤال عن الاسم"
+              ],
+              "example": {
+                "en": "Hello! My name is Lina. What is your name? — I am Omar.",
+                "ar": ""
+              },
+              "durationMinutes": 8,
+              "assessment": {
+                "id": "english_a1_u01_l01_quiz",
+                "title": {
+                  "en": "Quick check",
+                  "ar": "اختبر فهمك"
+                },
+                "type": "lesson_quiz",
+                "questions": [
+                  {
+                    "id": "english_a1_u01_l01_q1",
+                    "prompt": {
+                      "en": "",
+                      "ar": "ما العبارة المناسبة لقول «اسمي سارة»؟"
+                    },
+                    "options": {
+                      "en": [],
+                      "ar": [
+                        "My name is Sara.",
+                        "How are you?",
+                        "Good night."
+                      ]
+                    },
+                    "correctIndex": 0,
+                    "explanation": {
+                      "en": "",
+                      "ar": "نستخدم My name is ثم الاسم للتعريف بالنفس."
+                    },
+                    "reviewIssues": []
+                  }
+                ]
+              },
+              "review": {
+                "status": "draft",
+                "issues": []
+              }
+            },
+            {
+              "id": "english_a1_u01_l02",
+              "title": {
+                "en": "",
+                "ar": "الأبجدية الإنجليزية والأصوات"
+              },
+              "content": {
+                "en": "",
+                "ar": "تتعرف على الحروف الإنجليزية الكبيرة والصغيرة وبعض أصواتها."
+              },
+              "keyPoints": [
+                "تتكون الأبجدية من 26 حرفاً",
+                "لكل حرف اسم وقد تكون له أصوات مختلفة",
+                "استمع إلى الحرف ثم كرر نطقه"
+              ],
+              "example": {
+                "en": "A a — B b — C c — D d",
+                "ar": ""
+              },
+              "durationMinutes": 10,
+              "assessment": {
+                "id": "english_a1_u01_l02_quiz",
+                "title": {
+                  "en": "Quick check",
+                  "ar": "اختبر فهمك"
+                },
+                "type": "lesson_quiz",
+                "questions": [
+                  {
+                    "id": "english_a1_u01_l02_q1",
+                    "prompt": {
+                      "en": "",
+                      "ar": "كم عدد حروف الأبجدية الإنجليزية؟"
+                    },
+                    "options": {
+                      "en": [],
+                      "ar": [
+                        "24",
+                        "26",
+                        "28"
+                      ]
+                    },
+                    "correctIndex": 1,
+                    "explanation": {
+                      "en": "",
+                      "ar": "تتكون الأبجدية الإنجليزية من 26 حرفاً."
+                    },
+                    "reviewIssues": []
+                  }
+                ]
+              },
+              "review": {
+                "status": "draft",
+                "issues": []
+              }
+            },
+            {
+              "id": "english_a1_u01_l03",
+              "title": {
+                "en": "",
+                "ar": "الأرقام من 1 إلى 20"
+              },
+              "content": {
+                "en": "",
+                "ar": "تتعلم قراءة الأرقام واستخدامها في العمر والأعداد."
+              },
+              "keyPoints": [
+                "One = 1 و Two = 2 و Three = 3",
+                "Eleven و Twelve لهما شكل خاص",
+                "How many? للسؤال عن العدد"
+              ],
+              "example": {
+                "en": "I have three books.",
+                "ar": ""
+              },
+              "durationMinutes": 9,
+              "assessment": {
+                "id": "english_a1_u01_l03_quiz",
+                "title": {
+                  "en": "Quick check",
+                  "ar": "اختبر فهمك"
+                },
+                "type": "lesson_quiz",
+                "questions": [
+                  {
+                    "id": "english_a1_u01_l03_q1",
+                    "prompt": {
+                      "en": "",
+                      "ar": "ما معنى Seven؟"
+                    },
+                    "options": {
+                      "en": [],
+                      "ar": [
+                        "خمسة",
+                        "سبعة",
+                        "تسعة"
+                      ]
+                    },
+                    "correctIndex": 1,
+                    "explanation": {
+                      "en": "",
+                      "ar": "Seven تعني سبعة."
+                    },
+                    "reviewIssues": []
+                  }
+                ]
+              },
+              "review": {
+                "status": "draft",
+                "issues": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "english_a1_unit_02",
+          "title": {
+            "en": "",
+            "ar": "الجمل اليومية"
+          },
+          "order": 2,
+          "lessons": [
+            {
+              "id": "english_a1_u02_l01",
+              "title": {
+                "en": "",
+                "ar": "الضمائر وفعل be"
+              },
+              "content": {
+                "en": "",
+                "ar": "تستخدم الضمائر مع am و is و are لبناء جمل بسيطة."
+              },
+              "keyPoints": [
+                "I am",
+                "He is / She is",
+                "You are / We are / They are"
+              ],
+              "example": {
+                "en": "She is a teacher.",
+                "ar": ""
+              },
+              "durationMinutes": 12,
+              "assessment": {
+                "id": "english_a1_u02_l01_quiz",
+                "title": {
+                  "en": "Quick check",
+                  "ar": "اختبر فهمك"
+                },
+                "type": "lesson_quiz",
+                "questions": [
+                  {
+                    "id": "english_a1_u02_l01_q1",
+                    "prompt": {
+                      "en": "",
+                      "ar": "They ___ students."
+                    },
+                    "options": {
+                      "en": [],
+                      "ar": [
+                        "am",
+                        "is",
+                        "are"
+                      ]
+                    },
+                    "correctIndex": 2,
+                    "explanation": {
+                      "en": "",
+                      "ar": "نستخدم are مع They."
+                    },
+                    "reviewIssues": []
+                  }
+                ]
+              },
+              "review": {
+                "status": "draft",
+                "issues": []
+              }
+            },
+            {
+              "id": "english_a1_u02_l02",
+              "title": {
+                "en": "",
+                "ar": "تقديم المعلومات الشخصية"
+              },
+              "content": {
+                "en": "",
+                "ar": "تكوّن جملاً عن بلدك وسكنك واللغات التي تتحدثها."
+              },
+              "keyPoints": [
+                "I am from… للبلد",
+                "I live in… للسكن",
+                "I speak… للغات"
+              ],
+              "example": {
+                "en": "I am from Syria. I speak Arabic.",
+                "ar": ""
+              },
+              "durationMinutes": 10,
+              "assessment": {
+                "id": "english_a1_u02_l02_quiz",
+                "title": {
+                  "en": "Quick check",
+                  "ar": "اختبر فهمك"
+                },
+                "type": "lesson_quiz",
+                "questions": [
+                  {
+                    "id": "english_a1_u02_l02_q1",
+                    "prompt": {
+                      "en": "",
+                      "ar": "أي جملة تعني «أعيش في لندن»؟"
+                    },
+                    "options": {
+                      "en": [],
+                      "ar": [
+                        "I live in London.",
+                        "I am London.",
+                        "I speak London."
+                      ]
+                    },
+                    "correctIndex": 0,
+                    "explanation": {
+                      "en": "",
+                      "ar": "I live in تعني أعيش في."
+                    },
+                    "reviewIssues": []
+                  }
+                ]
+              },
+              "review": {
+                "status": "draft",
+                "issues": []
+              }
+            },
+            {
+              "id": "english_a1_u02_l03",
+              "title": {
+                "en": "",
+                "ar": "أدوات السؤال الأساسية"
+              },
+              "content": {
+                "en": "",
+                "ar": "تستخدم What و Where و Who لصياغة أسئلة بسيطة."
+              },
+              "keyPoints": [
+                "What للأشياء",
+                "Where للمكان",
+                "Who للأشخاص"
+              ],
+              "example": {
+                "en": "Where are you from? — I am from Aleppo.",
+                "ar": ""
+              },
+              "durationMinutes": 11,
+              "assessment": {
+                "id": "english_a1_u02_l03_quiz",
+                "title": {
+                  "en": "Quick check",
+                  "ar": "اختبر فهمك"
+                },
+                "type": "lesson_quiz",
+                "questions": [
+                  {
+                    "id": "english_a1_u02_l03_q1",
+                    "prompt": {
+                      "en": "",
+                      "ar": "أي أداة نسأل بها عن المكان؟"
+                    },
+                    "options": {
+                      "en": [],
+                      "ar": [
+                        "Who",
+                        "Where",
+                        "What"
+                      ]
+                    },
+                    "correctIndex": 1,
+                    "explanation": {
+                      "en": "",
+                      "ar": "Where هي أداة السؤال عن المكان."
+                    },
+                    "reviewIssues": []
+                  }
+                ]
+              },
+              "review": {
+                "status": "draft",
+                "issues": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "english_a1_unit_03",
+          "title": {
+            "en": "",
+            "ar": "الحياة اليومية والمراجعة"
+          },
+          "order": 3,
+          "lessons": [
+            {
+              "id": "english_a1_u03_l01",
+              "title": {
+                "en": "",
+                "ar": "أيام الأسبوع والوقت"
+              },
+              "content": {
+                "en": "",
+                "ar": "تتعلم أيام الأسبوع والتعبير عن المواعيد."
+              },
+              "keyPoints": [
+                "Monday إلى Sunday",
+                "What day is it? للسؤال عن اليوم",
+                "at مع الساعة المحددة"
+              ],
+              "example": {
+                "en": "My class is on Monday at nine.",
+                "ar": ""
+              },
+              "durationMinutes": 10,
+              "assessment": {
+                "id": "english_a1_u03_l01_quiz",
+                "title": {
+                  "en": "Quick check",
+                  "ar": "اختبر فهمك"
+                },
+                "type": "lesson_quiz",
+                "questions": [
+                  {
+                    "id": "english_a1_u03_l01_q1",
+                    "prompt": {
+                      "en": "",
+                      "ar": "ما اليوم الذي يأتي بعد Tuesday؟"
+                    },
+                    "options": {
+                      "en": [],
+                      "ar": [
+                        "Monday",
+                        "Wednesday",
+                        "Friday"
+                      ]
+                    },
+                    "correctIndex": 1,
+                    "explanation": {
+                      "en": "",
+                      "ar": "Wednesday يأتي بعد Tuesday."
+                    },
+                    "reviewIssues": []
+                  }
+                ]
+              },
+              "review": {
+                "status": "draft",
+                "issues": []
+              }
+            },
+            {
+              "id": "english_a1_u03_l02",
+              "title": {
+                "en": "",
+                "ar": "مراجعة المستوى الأول"
+              },
+              "content": {
+                "en": "",
+                "ar": "تراجع التحية والتعريف بالنفس والضمائر والأسئلة الأساسية."
+              },
+              "keyPoints": [
+                "ابدأ بالتحية ثم عرّف بنفسك",
+                "استخدم am و is و are بشكل صحيح",
+                "اختر أداة السؤال المناسبة"
+              ],
+              "example": {
+                "en": "Hello, I am Noor. I live in Amman and I speak Arabic.",
+                "ar": ""
+              },
+              "durationMinutes": 12,
+              "assessment": {
+                "id": "english_a1_u03_l02_quiz",
+                "title": {
+                  "en": "Quick check",
+                  "ar": "اختبر فهمك"
+                },
+                "type": "lesson_quiz",
+                "questions": [
+                  {
+                    "id": "english_a1_u03_l02_q1",
+                    "prompt": {
+                      "en": "",
+                      "ar": "اختر الجملة الصحيحة."
+                    },
+                    "options": {
+                      "en": [],
+                      "ar": [
+                        "He are happy.",
+                        "I am ready.",
+                        "They is here."
+                      ]
+                    },
+                    "correctIndex": 1,
+                    "explanation": {
+                      "en": "",
+                      "ar": "I am هي الصيغة الصحيحة مع I."
+                    },
+                    "reviewIssues": []
+                  }
+                ]
+              },
+              "review": {
+                "status": "draft",
+                "issues": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "english_a1_unit_04",
+          "title": {
+            "en": "",
+            "ar": "الأسرة والمنزل والتسوّق"
+          },
+          "order": 4,
+          "lessons": [
+            {
+              "id": "english_a1_u04_l01",
+              "title": {
+                "en": "",
+                "ar": "أفراد الأسرة"
+              },
+              "content": {
+                "en": "",
+                "ar": "تتعلم أسماء أفراد الأسرة وكيف تصف علاقتك بهم بجمل قصيرة."
+              },
+              "keyPoints": [
+                "mother = الأم و father = الأب",
+                "sister = الأخت و brother = الأخ",
+                "my family تعني عائلتي"
+              ],
+              "example": {
+                "en": "I have one brother and two sisters.",
+                "ar": ""
+              },
+              "durationMinutes": 9,
+              "assessment": {
+                "id": "english_a1_u04_l01_quiz",
+                "title": {
+                  "en": "Quick check",
+                  "ar": "اختبر فهمك"
+                },
+                "type": "lesson_quiz",
+                "questions": [
+                  {
+                    "id": "english_a1_u04_l01_q1",
+                    "prompt": {
+                      "en": "",
+                      "ar": "ما معنى كلمة parents؟"
+                    },
+                    "options": {
+                      "en": [],
+                      "ar": [
+                        "الأصدقاء",
+                        "الوالدان",
+                        "الأطفال"
+                      ]
+                    },
+                    "correctIndex": 1,
+                    "explanation": {
+                      "en": "",
+                      "ar": "Parents تعني الوالدين: الأم والأب."
+                    },
+                    "reviewIssues": []
+                  }
+                ]
+              },
+              "review": {
+                "status": "draft",
+                "issues": []
+              }
+            },
+            {
+              "id": "english_a1_u04_l02",
+              "title": {
+                "en": "",
+                "ar": "وصف المنزل والغرف"
+              },
+              "content": {
+                "en": "",
+                "ar": "تتعرف على مفردات المنزل وتصف مكان الأشياء."
+              },
+              "keyPoints": [
+                "kitchen = المطبخ و bedroom = غرفة النوم",
+                "living room = غرفة الجلوس",
+                "There is للمفرد و There are للجمع"
+              ],
+              "example": {
+                "en": "There are two bedrooms in my house.",
+                "ar": ""
+              },
+              "durationMinutes": 10,
+              "assessment": {
+                "id": "english_a1_u04_l02_quiz",
+                "title": {
+                  "en": "Quick check",
+                  "ar": "اختبر فهمك"
+                },
+                "type": "lesson_quiz",
+                "questions": [
+                  {
+                    "id": "english_a1_u04_l02_q1",
+                    "prompt": {
+                      "en": "",
+                      "ar": "أي كلمة تعني المطبخ؟"
+                    },
+                    "options": {
+                      "en": [],
+                      "ar": [
+                        "Kitchen",
+                        "Garden",
+                        "Bathroom"
+                      ]
+                    },
+                    "correctIndex": 0,
+                    "explanation": {
+                      "en": "",
+                      "ar": "Kitchen تعني المطبخ."
+                    },
+                    "reviewIssues": []
+                  }
+                ]
+              },
+              "review": {
+                "status": "draft",
+                "issues": []
+              }
+            },
+            {
+              "id": "english_a1_u04_l03",
+              "title": {
+                "en": "",
+                "ar": "الطعام والشراب"
+              },
+              "content": {
+                "en": "",
+                "ar": "تستخدم أسماء أطعمة ومشروبات شائعة للتحدث عن وجباتك."
+              },
+              "keyPoints": [
+                "bread = خبز و water = ماء",
+                "fruit = فاكهة و vegetables = خضروات",
+                "I like… للتعبير عن الإعجاب"
+              ],
+              "example": {
+                "en": "I like fruit, but I do not like coffee.",
+                "ar": ""
+              },
+              "durationMinutes": 10,
+              "assessment": {
+                "id": "english_a1_u04_l03_quiz",
+                "title": {
+                  "en": "Quick check",
+                  "ar": "اختبر فهمك"
+                },
+                "type": "lesson_quiz",
+                "questions": [
+                  {
+                    "id": "english_a1_u04_l03_q1",
+                    "prompt": {
+                      "en": "",
+                      "ar": "ما معنى vegetables؟"
+                    },
+                    "options": {
+                      "en": [],
+                      "ar": [
+                        "الفواكه",
+                        "الخضروات",
+                        "المشروبات"
+                      ]
+                    },
+                    "correctIndex": 1,
+                    "explanation": {
+                      "en": "",
+                      "ar": "Vegetables تعني الخضروات."
+                    },
+                    "reviewIssues": []
+                  }
+                ]
+              },
+              "review": {
+                "status": "draft",
+                "issues": []
+              }
+            },
+            {
+              "id": "english_a1_u04_l04",
+              "title": {
+                "en": "",
+                "ar": "التسوّق والأسعار"
+              },
+              "content": {
+                "en": "",
+                "ar": "تسأل عن سعر منتج وتفهم الأرقام والتعبيرات البسيطة في المتجر."
+              },
+              "keyPoints": [
+                "How much is it? للسؤال عن السعر",
+                "It costs… لذكر السعر",
+                "cheap = رخيص و expensive = غالٍ"
+              ],
+              "example": {
+                "en": "How much is this bag? — It is ten pounds.",
+                "ar": ""
+              },
+              "durationMinutes": 11,
+              "assessment": {
+                "id": "english_a1_u04_l04_quiz",
+                "title": {
+                  "en": "Quick check",
+                  "ar": "اختبر فهمك"
+                },
+                "type": "lesson_quiz",
+                "questions": [
+                  {
+                    "id": "english_a1_u04_l04_q1",
+                    "prompt": {
+                      "en": "",
+                      "ar": "ما العبارة المناسبة للسؤال عن السعر؟"
+                    },
+                    "options": {
+                      "en": [],
+                      "ar": [
+                        "How old are you?",
+                        "How much is it?",
+                        "Where do you live?"
+                      ]
+                    },
+                    "correctIndex": 1,
+                    "explanation": {
+                      "en": "",
+                      "ar": "How much is it? هي العبارة الشائعة للسؤال عن السعر."
+                    },
+                    "reviewIssues": []
+                  }
+                ]
+              },
+              "review": {
+                "status": "draft",
+                "issues": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "english_a1_unit_05",
+          "title": {
+            "en": "",
+            "ar": "الروتين والوقت والطقس"
+          },
+          "order": 5,
+          "lessons": [
+            {
+              "id": "english_a1_u05_l01",
+              "title": {
+                "en": "",
+                "ar": "الروتين اليومي"
+              },
+              "content": {
+                "en": "",
+                "ar": "تصف أنشطتك المعتادة خلال اليوم باستخدام أفعال بسيطة."
+              },
+              "keyPoints": [
+                "wake up = أستيقظ و have breakfast = أتناول الفطور",
+                "go to work / school = أذهب إلى العمل أو المدرسة",
+                "usually تعني عادةً"
+              ],
+              "example": {
+                "en": "I usually wake up at seven and have breakfast.",
+                "ar": ""
+              },
+              "durationMinutes": 10,
+              "assessment": {
+                "id": "english_a1_u05_l01_quiz",
+                "title": {
+                  "en": "Quick check",
+                  "ar": "اختبر فهمك"
+                },
+                "type": "lesson_quiz",
+                "questions": [
+                  {
+                    "id": "english_a1_u05_l01_q1",
+                    "prompt": {
+                      "en": "",
+                      "ar": "ما معنى usually؟"
+                    },
+                    "options": {
+                      "en": [],
+                      "ar": [
+                        "نادراً",
+                        "عادةً",
+                        "غداً"
+                      ]
+                    },
+                    "correctIndex": 1,
+                    "explanation": {
+                      "en": "",
+                      "ar": "Usually تعني عادةً، وتصف ما يحدث بشكل متكرر."
+                    },
+                    "reviewIssues": []
+                  }
+                ]
+              },
+              "review": {
+                "status": "draft",
+                "issues": []
+              }
+            },
+            {
+              "id": "english_a1_u05_l02",
+              "title": {
+                "en": "",
+                "ar": "الساعة والمواعيد اليومية"
+              },
+              "content": {
+                "en": "",
+                "ar": "تسأل عن الوقت وتذكر موعداً بسيطاً خلال يومك."
+              },
+              "keyPoints": [
+                "What time is it? للسؤال عن الوقت",
+                "o’clock للساعة الكاملة",
+                "at eight تعني عند الساعة الثامنة"
+              ],
+              "example": {
+                "en": "My English lesson starts at nine o’clock.",
+                "ar": ""
+              },
+              "durationMinutes": 10,
+              "assessment": {
+                "id": "english_a1_u05_l02_quiz",
+                "title": {
+                  "en": "Quick check",
+                  "ar": "اختبر فهمك"
+                },
+                "type": "lesson_quiz",
+                "questions": [
+                  {
+                    "id": "english_a1_u05_l02_q1",
+                    "prompt": {
+                      "en": "",
+                      "ar": "أي عبارة تعني «كم الساعة؟»"
+                    },
+                    "options": {
+                      "en": [],
+                      "ar": [
+                        "What time is it?",
+                        "What is your job?",
+                        "Where is the bus?"
+                      ]
+                    },
+                    "correctIndex": 0,
+                    "explanation": {
+                      "en": "",
+                      "ar": "What time is it? هي صيغة السؤال عن الوقت."
+                    },
+                    "reviewIssues": []
+                  }
+                ]
+              },
+              "review": {
+                "status": "draft",
+                "issues": []
+              }
+            },
+            {
+              "id": "english_a1_u05_l03",
+              "title": {
+                "en": "",
+                "ar": "الطقس والفصول"
+              },
+              "content": {
+                "en": "",
+                "ar": "تصف حالة الطقس وتتعرف على كلمات شائعة للفصول."
+              },
+              "keyPoints": [
+                "sunny = مشمس و rainy = ماطر",
+                "cold = بارد و hot = حار",
+                "spring و summer و autumn و winter هي الفصول"
+              ],
+              "example": {
+                "en": "It is sunny and warm today.",
+                "ar": ""
+              },
+              "durationMinutes": 9,
+              "assessment": {
+                "id": "english_a1_u05_l03_quiz",
+                "title": {
+                  "en": "Quick check",
+                  "ar": "اختبر فهمك"
+                },
+                "type": "lesson_quiz",
+                "questions": [
+                  {
+                    "id": "english_a1_u05_l03_q1",
+                    "prompt": {
+                      "en": "",
+                      "ar": "ما معنى rainy؟"
+                    },
+                    "options": {
+                      "en": [],
+                      "ar": [
+                        "مشمس",
+                        "ماطر",
+                        "عاصف"
+                      ]
+                    },
+                    "correctIndex": 1,
+                    "explanation": {
+                      "en": "",
+                      "ar": "Rainy تعني ماطر."
+                    },
+                    "reviewIssues": []
+                  }
+                ]
+              },
+              "review": {
+                "status": "draft",
+                "issues": []
+              }
+            },
+            {
+              "id": "english_a1_u05_l04",
+              "title": {
+                "en": "",
+                "ar": "الملابس والألوان"
+              },
+              "content": {
+                "en": "",
+                "ar": "تسمي قطع ملابس وألواناً وتصف ما ترتديه."
+              },
+              "keyPoints": [
+                "shirt = قميص و jacket = سترة",
+                "trousers = بنطال و shoes = حذاء",
+                "ضع اللون قبل اسم الشيء: a blue shirt"
+              ],
+              "example": {
+                "en": "I am wearing a black jacket and blue jeans.",
+                "ar": ""
+              },
+              "durationMinutes": 10,
+              "assessment": {
+                "id": "english_a1_u05_l04_quiz",
+                "title": {
+                  "en": "Quick check",
+                  "ar": "اختبر فهمك"
+                },
+                "type": "lesson_quiz",
+                "questions": [
+                  {
+                    "id": "english_a1_u05_l04_q1",
+                    "prompt": {
+                      "en": "",
+                      "ar": "أين نضع اللون في عبارة a red bag؟"
+                    },
+                    "options": {
+                      "en": [],
+                      "ar": [
+                        "بعد كلمة bag",
+                        "قبل كلمة bag",
+                        "لا نستخدم اللون"
+                      ]
+                    },
+                    "correctIndex": 1,
+                    "explanation": {
+                      "en": "",
+                      "ar": "في الإنجليزية يأتي اللون عادةً قبل الاسم: a red bag."
+                    },
+                    "reviewIssues": []
+                  }
+                ]
+              },
+              "review": {
+                "status": "draft",
+                "issues": []
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "assessments": [],
+  "source": {
+    "repository": "meteo2026net-oss/spa-academy",
+    "branch": "work/curriculum-catalog-coverage",
+    "commit": "11dba658242006913855d54cae5388ab33ec01c8",
+    "path": "lib/features/lessons/lesson_experience.dart",
+    "blobSha": "4d14d68212d53c6ba501afca96bb17e6854b54a5",
+    "licenseStatus": "source_repository_has_no_publisher_textbook_import; verify third-party rights before redistribution"
+  },
+  "review": {
+    "status": "draft",
+    "requiresHumanReview": true,
+    "notes": [
+      "Original sample material only.",
+      "Stable lesson IDs were assigned from the original unit and lesson order.",
+      "Arabic explanations and source answer choices were preserved."
+    ]
+  }
+}

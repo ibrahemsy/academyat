@@ -1,0 +1,577 @@
+{
+  "schemaVersion": 1,
+  "id": "conversation",
+  "languageTag": "en",
+  "title": {
+    "en": "English Conversation",
+    "ar": "المحادثة الإنجليزية"
+  },
+  "description": {
+    "en": "Original starter sample lessons from SPA Academy; not a complete or accredited curriculum.",
+    "ar": "دروس تجريبية أصلية من SPA Academy؛ ليست منهجاً كاملاً أو معتمداً."
+  },
+  "levels": [
+    {
+      "id": "conversation_foundation",
+      "title": {
+        "en": "Foundation",
+        "ar": "المستوى التأسيسي"
+      },
+      "order": 1,
+      "units": [
+        {
+          "id": "conversation_unit_01",
+          "title": {
+            "en": "",
+            "ar": "بدء المحادثة"
+          },
+          "order": 1,
+          "lessons": [
+            {
+              "id": "conversation_u01_l01",
+              "title": {
+                "en": "",
+                "ar": "بدء الحديث والتحية"
+              },
+              "content": {
+                "en": "",
+                "ar": "تتعلم بدء محادثة قصيرة بطريقة مهذبة وطبيعية."
+              },
+              "keyPoints": [
+                "Hello و Good morning",
+                "How are you? للسؤال عن الحال",
+                "Nice to meet you عند التعارف"
+              ],
+              "example": {
+                "en": "A: Good morning! B: Good morning! How are you?",
+                "ar": ""
+              },
+              "durationMinutes": 8,
+              "assessment": {
+                "id": "conversation_u01_l01_quiz",
+                "title": {
+                  "en": "Quick check",
+                  "ar": "اختبر فهمك"
+                },
+                "type": "lesson_quiz",
+                "questions": [
+                  {
+                    "id": "conversation_u01_l01_q1",
+                    "prompt": {
+                      "en": "",
+                      "ar": "ما الرد المناسب على How are you؟"
+                    },
+                    "options": {
+                      "en": [],
+                      "ar": [
+                        "I am fine, thank you.",
+                        "My name is Ali.",
+                        "I live in Paris."
+                      ]
+                    },
+                    "correctIndex": 0,
+                    "explanation": {
+                      "en": "",
+                      "ar": "I am fine, thank you رد شائع ومناسب."
+                    },
+                    "reviewIssues": []
+                  }
+                ]
+              },
+              "review": {
+                "status": "draft",
+                "issues": []
+              }
+            },
+            {
+              "id": "conversation_u01_l02",
+              "title": {
+                "en": "",
+                "ar": "طرح الأسئلة ومتابعة الحديث"
+              },
+              "content": {
+                "en": "",
+                "ar": "تستخدم أسئلة مفتوحة لمتابعة الحديث وإظهار الاهتمام."
+              },
+              "keyPoints": [
+                "What do you do?",
+                "What do you like?",
+                "Can you tell me more?"
+              ],
+              "example": {
+                "en": "What do you like doing at weekends?",
+                "ar": ""
+              },
+              "durationMinutes": 10,
+              "assessment": {
+                "id": "conversation_u01_l02_quiz",
+                "title": {
+                  "en": "Quick check",
+                  "ar": "اختبر فهمك"
+                },
+                "type": "lesson_quiz",
+                "questions": [
+                  {
+                    "id": "conversation_u01_l02_q1",
+                    "prompt": {
+                      "en": "",
+                      "ar": "أي عبارة تطلب مزيداً من التفاصيل؟"
+                    },
+                    "options": {
+                      "en": [],
+                      "ar": [
+                        "Goodbye.",
+                        "Can you tell me more?",
+                        "I am twelve."
+                      ]
+                    },
+                    "correctIndex": 1,
+                    "explanation": {
+                      "en": "",
+                      "ar": "Can you tell me more? تطلب تفاصيل إضافية."
+                    },
+                    "reviewIssues": []
+                  }
+                ]
+              },
+              "review": {
+                "status": "draft",
+                "issues": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "conversation_unit_02",
+          "title": {
+            "en": "",
+            "ar": "مواقف الحياة اليومية"
+          },
+          "order": 2,
+          "lessons": [
+            {
+              "id": "conversation_u02_l01",
+              "title": {
+                "en": "",
+                "ar": "في المقهى والمطعم"
+              },
+              "content": {
+                "en": "",
+                "ar": "تتدرب على طلب الطعام والشراب والتعبير عن رغبتك بأدب."
+              },
+              "keyPoints": [
+                "I would like… للطلب المهذب",
+                "Can I have…? لطلب شيء",
+                "The bill, please لطلب الفاتورة"
+              ],
+              "example": {
+                "en": "I would like a cup of tea, please.",
+                "ar": ""
+              },
+              "durationMinutes": 10,
+              "assessment": {
+                "id": "conversation_u02_l01_quiz",
+                "title": {
+                  "en": "Quick check",
+                  "ar": "اختبر فهمك"
+                },
+                "type": "lesson_quiz",
+                "questions": [
+                  {
+                    "id": "conversation_u02_l01_q1",
+                    "prompt": {
+                      "en": "",
+                      "ar": "أي عبارة مناسبة لطلب كوب ماء؟"
+                    },
+                    "options": {
+                      "en": [],
+                      "ar": [
+                        "Can I have a glass of water, please?",
+                        "Where are you from?",
+                        "I am going home."
+                      ]
+                    },
+                    "correctIndex": 0,
+                    "explanation": {
+                      "en": "",
+                      "ar": "Can I have…? صيغة مهذبة للطلب."
+                    },
+                    "reviewIssues": []
+                  }
+                ]
+              },
+              "review": {
+                "status": "draft",
+                "issues": []
+              }
+            },
+            {
+              "id": "conversation_u02_l02",
+              "title": {
+                "en": "",
+                "ar": "التحدث عبر الهاتف"
+              },
+              "content": {
+                "en": "",
+                "ar": "تتعلم بدء مكالمة هاتفية بسيطة وطلب التحدث إلى شخص."
+              },
+              "keyPoints": [
+                "Hello, this is… للتعريف بنفسك",
+                "May I speak to…? لطلب شخص",
+                "Please call me back لطلب معاودة الاتصال"
+              ],
+              "example": {
+                "en": "Hello, this is Adam. May I speak to Sara, please?",
+                "ar": ""
+              },
+              "durationMinutes": 9,
+              "assessment": {
+                "id": "conversation_u02_l02_quiz",
+                "title": {
+                  "en": "Quick check",
+                  "ar": "اختبر فهمك"
+                },
+                "type": "lesson_quiz",
+                "questions": [
+                  {
+                    "id": "conversation_u02_l02_q1",
+                    "prompt": {
+                      "en": "",
+                      "ar": "ما العبارة المناسبة لطلب التحدث إلى سارة؟"
+                    },
+                    "options": {
+                      "en": [],
+                      "ar": [
+                        "May I speak to Sara?",
+                        "Where is the station?",
+                        "I would like a sandwich."
+                      ]
+                    },
+                    "correctIndex": 0,
+                    "explanation": {
+                      "en": "",
+                      "ar": "May I speak to Sara? طلب مهذب للتحدث إلى سارة."
+                    },
+                    "reviewIssues": []
+                  }
+                ]
+              },
+              "review": {
+                "status": "draft",
+                "issues": []
+              }
+            },
+            {
+              "id": "conversation_u02_l03",
+              "title": {
+                "en": "",
+                "ar": "السؤال عن الاتجاهات"
+              },
+              "content": {
+                "en": "",
+                "ar": "تتعلم السؤال عن مكان والوصول إليه بتعبيرات واضحة."
+              },
+              "keyPoints": [
+                "Where is the…?",
+                "How can I get to…?",
+                "Turn left و Turn right"
+              ],
+              "example": {
+                "en": "Excuse me, how can I get to the station?",
+                "ar": ""
+              },
+              "durationMinutes": 11,
+              "assessment": {
+                "id": "conversation_u02_l03_quiz",
+                "title": {
+                  "en": "Quick check",
+                  "ar": "اختبر فهمك"
+                },
+                "type": "lesson_quiz",
+                "questions": [
+                  {
+                    "id": "conversation_u02_l03_q1",
+                    "prompt": {
+                      "en": "",
+                      "ar": "ما معنى Turn left؟"
+                    },
+                    "options": {
+                      "en": [],
+                      "ar": [
+                        "انعطف يميناً",
+                        "انعطف يساراً",
+                        "تابع إلى الخلف"
+                      ]
+                    },
+                    "correctIndex": 1,
+                    "explanation": {
+                      "en": "",
+                      "ar": "Turn left تعني انعطف يساراً."
+                    },
+                    "reviewIssues": []
+                  }
+                ]
+              },
+              "review": {
+                "status": "draft",
+                "issues": []
+              }
+            },
+            {
+              "id": "conversation_u02_l04",
+              "title": {
+                "en": "",
+                "ar": "طلب المساعدة بأدب"
+              },
+              "content": {
+                "en": "",
+                "ar": "تستخدم عبارات بسيطة لطلب المساعدة وفهم الاستجابة."
+              },
+              "keyPoints": [
+                "Could you help me, please?",
+                "Can you repeat that, please?",
+                "Thank you for your help"
+              ],
+              "example": {
+                "en": "Excuse me, could you help me?",
+                "ar": ""
+              },
+              "durationMinutes": 9,
+              "assessment": {
+                "id": "conversation_u02_l04_quiz",
+                "title": {
+                  "en": "Quick check",
+                  "ar": "اختبر فهمك"
+                },
+                "type": "lesson_quiz",
+                "questions": [
+                  {
+                    "id": "conversation_u02_l04_q1",
+                    "prompt": {
+                      "en": "",
+                      "ar": "أي عبارة تطلب إعادة الكلام؟"
+                    },
+                    "options": {
+                      "en": [],
+                      "ar": [
+                        "Can you repeat that, please?",
+                        "I live near here.",
+                        "See you tomorrow."
+                      ]
+                    },
+                    "correctIndex": 0,
+                    "explanation": {
+                      "en": "",
+                      "ar": "Can you repeat that, please? تطلب إعادة الكلام."
+                    },
+                    "reviewIssues": []
+                  }
+                ]
+              },
+              "review": {
+                "status": "draft",
+                "issues": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "conversation_unit_03",
+          "title": {
+            "en": "",
+            "ar": "التحدث بثقة"
+          },
+          "order": 3,
+          "lessons": [
+            {
+              "id": "conversation_u03_l01",
+              "title": {
+                "en": "",
+                "ar": "التعبير عن الرأي والتفضيل"
+              },
+              "content": {
+                "en": "",
+                "ar": "تعبر عن رأيك وما تحبه أو لا تحبه بجمل قصيرة."
+              },
+              "keyPoints": [
+                "I think… للرأي",
+                "I prefer… للتفضيل",
+                "I like / I do not like للتفضيلات"
+              ],
+              "example": {
+                "en": "I prefer studying in the morning.",
+                "ar": ""
+              },
+              "durationMinutes": 10,
+              "assessment": {
+                "id": "conversation_u03_l01_quiz",
+                "title": {
+                  "en": "Quick check",
+                  "ar": "اختبر فهمك"
+                },
+                "type": "lesson_quiz",
+                "questions": [
+                  {
+                    "id": "conversation_u03_l01_q1",
+                    "prompt": {
+                      "en": "",
+                      "ar": "أي عبارة تعني «أفضل»؟"
+                    },
+                    "options": {
+                      "en": [],
+                      "ar": [
+                        "I prefer",
+                        "I forget",
+                        "I arrive"
+                      ]
+                    },
+                    "correctIndex": 0,
+                    "explanation": {
+                      "en": "",
+                      "ar": "I prefer تعني أفضل."
+                    },
+                    "reviewIssues": []
+                  }
+                ]
+              },
+              "review": {
+                "status": "draft",
+                "issues": []
+              }
+            },
+            {
+              "id": "conversation_u03_l02",
+              "title": {
+                "en": "",
+                "ar": "اقتراح موعد وترتيب لقاء"
+              },
+              "content": {
+                "en": "",
+                "ar": "تتعلم اقتراح وقت للقاء والرد على الدعوات البسيطة."
+              },
+              "keyPoints": [
+                "Would you like to…? للاقتراح",
+                "Are you free on…? للسؤال عن التفرغ",
+                "That sounds great! لقبول الاقتراح"
+              ],
+              "example": {
+                "en": "Would you like to meet on Saturday?",
+                "ar": ""
+              },
+              "durationMinutes": 10,
+              "assessment": {
+                "id": "conversation_u03_l02_quiz",
+                "title": {
+                  "en": "Quick check",
+                  "ar": "اختبر فهمك"
+                },
+                "type": "lesson_quiz",
+                "questions": [
+                  {
+                    "id": "conversation_u03_l02_q1",
+                    "prompt": {
+                      "en": "",
+                      "ar": "ما الرد الذي يقبل الاقتراح؟"
+                    },
+                    "options": {
+                      "en": [],
+                      "ar": [
+                        "That sounds great!",
+                        "I am from Spain.",
+                        "Turn right."
+                      ]
+                    },
+                    "correctIndex": 0,
+                    "explanation": {
+                      "en": "",
+                      "ar": "That sounds great! تعبير طبيعي عن قبول الاقتراح."
+                    },
+                    "reviewIssues": []
+                  }
+                ]
+              },
+              "review": {
+                "status": "draft",
+                "issues": []
+              }
+            },
+            {
+              "id": "conversation_u03_l03",
+              "title": {
+                "en": "",
+                "ar": "محادثة متكاملة ومراجعة"
+              },
+              "content": {
+                "en": "",
+                "ar": "تجمع التحية وطرح الأسئلة والطلب والتعبير عن الرأي في حوار."
+              },
+              "keyPoints": [
+                "ابدأ بتحية مناسبة",
+                "استمع ثم اطرح سؤال متابعة",
+                "اختم بعبارة مهذبة"
+              ],
+              "example": {
+                "en": "A: Hi! What do you do? B: I am a student. And you?",
+                "ar": ""
+              },
+              "durationMinutes": 12,
+              "assessment": {
+                "id": "conversation_u03_l03_quiz",
+                "title": {
+                  "en": "Quick check",
+                  "ar": "اختبر فهمك"
+                },
+                "type": "lesson_quiz",
+                "questions": [
+                  {
+                    "id": "conversation_u03_l03_q1",
+                    "prompt": {
+                      "en": "",
+                      "ar": "ما العبارة المناسبة لإنهاء محادثة بأدب؟"
+                    },
+                    "options": {
+                      "en": [],
+                      "ar": [
+                        "Nice talking to you. Goodbye!",
+                        "What is your name?",
+                        "Can I have tea?"
+                      ]
+                    },
+                    "correctIndex": 0,
+                    "explanation": {
+                      "en": "",
+                      "ar": "Nice talking to you. Goodbye! خاتمة مهذبة."
+                    },
+                    "reviewIssues": []
+                  }
+                ]
+              },
+              "review": {
+                "status": "draft",
+                "issues": []
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "assessments": [],
+  "source": {
+    "repository": "meteo2026net-oss/spa-academy",
+    "branch": "work/curriculum-catalog-coverage",
+    "commit": "11dba658242006913855d54cae5388ab33ec01c8",
+    "path": "lib/features/lessons/lesson_experience.dart",
+    "blobSha": "4d14d68212d53c6ba501afca96bb17e6854b54a5",
+    "licenseStatus": "source_repository_has_no_publisher_textbook_import; verify third-party rights before redistribution"
+  },
+  "review": {
+    "status": "draft",
+    "requiresHumanReview": true,
+    "notes": [
+      "Original sample material only.",
+      "Stable lesson IDs were assigned from the original unit and lesson order.",
+      "Arabic explanations and source answer choices were preserved."
+    ]
+  }
+}

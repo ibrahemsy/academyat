@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "sourceRepository": "ibrahemsy/flutter-programming-academy",
+  "sourceBranch": "main",
+  "sourceCommit": "bbcbf66c8871420d384e7faa986c585e6edeaaa9",
+  "importedAt": "2026-12-04",
+  "licenseStatus": "No LICENSE/COPYING file was present in the inspected source tree; imported under the repository owner's explicit consolidation request. Reconfirm third-party content rights before public redistribution.",
+  "importStatus": "verbatim-source-snapshot",
+  "qualityStatus": "not-yet-editorially-reviewed",
+  "files": [
+    {
+      "path": "assets/courses/index.json",
+      "sourcePath": "assets/courses/index.json",
+      "sourceBlobSha": "129f058fd2f8d36a3153982fcfc0f8b62ff2fb49",
+      "sha256": null,
+      "notes": "Copied without altering lesson text or assessment answers."
+    },
+    {
+      "path": "assets/courses/ai.json",
+      "sourcePath": "assets/courses/ai.json",
+      "sourceBlobSha": "11aa02e6aa0e4d4a43c0e97ae740404c275cecef",
+      "sha256": null,
+      "notes": "Copied without altering lesson text or assessment answers."
+    },
+    {
+      "path": "assets/courses/cybersecurity.json",
+      "sourcePath": "assets/courses/cybersecurity.json",
+      "sourceBlobSha": "fc05dd52a538989a82fe23313fa215729d1e58a6",
+      "sha256": null,
+      "notes": "Copied without altering lesson text or assessment answers."
+    },
+    {
+      "path": "assets/courses/python.json",
+      "sourcePath": "assets/courses/python.json",
+      "sourceBlobSha": "12480b608a58e5e824379458f1f1cc6e2e4999bc",
+      "sha256": null,
+      "notes": "Copied without altering lesson text or assessment answers."
+    },
+    {
+      "path": "assets/courses/flutter.json",
+      "sourcePath": "assets/courses/flutter.json",
+      "sourceBlobSha": "f9ae7f7d59c6729fe4f3b0ca657899fea5571e5a",
+      "sha256": null,
+      "notes": "Copied without altering lesson text or assessment answers."
+    },
+    {
+      "path": "assets/courses/networking.json",
+      "sourcePath": "assets/courses/networking.json",
+      "sourceBlobSha": "73861f13641aaf75a91d3e79ab63d10006710d0b",
+      "sha256": null,
+      "notes": "Copied without altering lesson text or assessment answers."
+    }
+  ]
+}

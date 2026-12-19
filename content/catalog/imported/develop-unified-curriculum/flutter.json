@@ -1,0 +1,1931 @@
+{
+  "schemaVersion": 1,
+  "id": "flutter",
+  "title": {
+    "en": "Flutter",
+    "ar": "فلاتر"
+  },
+  "description": {
+    "en": "بناء تطبيقات موبايل وويب وسطح مكتب",
+    "ar": ""
+  },
+  "category": {
+    "en": "",
+    "ar": ""
+  },
+  "presentation": {
+    "icon": "📱",
+    "colorValue": 4278355611
+  },
+  "levels": [
+    {
+      "id": "flutter_l0",
+      "title": {
+        "en": "أساسيات",
+        "ar": "أساسيات"
+      },
+      "description": {
+        "en": "أساسيات",
+        "ar": ""
+      },
+      "order": 0,
+      "requiredExamId": null,
+      "lessons": [
+        {
+          "id": "flutter_ls0",
+          "title": {
+            "en": "ما هو Flutter؟",
+            "ar": "ما هو Flutter؟"
+          },
+          "content": {
+            "en": "ما هو Flutter؟",
+            "ar": "Flutter إطار واجهات مفتوح المصدر من Google لبناء تطبيقات Android وiOS والويب وسطح المكتب من قاعدة شيفرة مشتركة. يرسم Flutter واجهاته بنفسه عبر محرك العرض، لذلك يمكن الحفاظ على تصميم متقارب بين المنصات مع الاستفادة من خصائص كل منصة عند الحاجة. لا يعني ذلك أن كل ميزة تعمل تلقائياً على كل نظام؛ يجب التحقق من دعم الحزم والأذونات وسلوك الجهاز المستهدف.\n\nابدأ بفهم دورة التطوير: اكتب Widgets بلغة Dart، شغّل التطبيق على محاكي أو جهاز حقيقي، ثم استخدم Hot Reload لمعاينة تغييرات الواجهة بسرعة. قبل اختيار Flutter لمشروع فعلي، حدّد المنصات المطلوبة، تكاملات الجهاز، ومتطلبات الأداء وإمكانية الوصول."
+          },
+          "codeExamples": [
+            "flutter doctor\nflutter create hello_app\ncd hello_app\nflutter run"
+          ],
+          "durationMinutes": 18,
+          "assessment": {
+            "id": "quiz_flutter_ls0",
+            "title": {
+              "en": "اختبار: ما هو Flutter؟",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "ما هو Flutter؟",
+                  "ar": "ما هو Flutter؟"
+                },
+                "options": {
+                  "en": [
+                    "إطار UI",
+                    "نظام تشغيل"
+                  ],
+                  "ar": [
+                    "إطار UI",
+                    "نظام تشغيل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "إطار UI",
+                  "ar": "إطار UI"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l0_setup",
+          "title": {
+            "en": "تهيئة بيئة Flutter",
+            "ar": "تهيئة بيئة Flutter"
+          },
+          "content": {
+            "en": "تهيئة بيئة Flutter",
+            "ar": "تبدأ الرحلة بتثبيت Flutter SDK ثم التحقق من البيئة عبر flutter doctor. يوضح الأمر الأدوات الناقصة مثل Android SDK أو المحاكي أو إعدادات Xcode على macOS. لا تنتقل إلى كتابة التطبيق قبل معالجة التحذيرات المهمة، وثبّت إصداراً مستقراً وسجّل الإصدار المستخدم كي تكون نتائج الفريق متقاربة.\n\nأنشئ مشروعاً جديداً بالأمر flutter create hello_app، ثم ادخل إلى المجلد وشغّل flutter run. جرّب أيضاً flutter devices لمعرفة الأجهزة المتاحة. افصل بين SDK وأدوات المحرر: VS Code أو Android Studio محرر، أما Flutter SDK فيوفر أوامر البناء وأدوات Dart."
+          },
+          "codeExamples": [
+            "flutter doctor\nflutter create hello_app\ncd hello_app\nflutter run"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_flutter_l0_setup",
+            "title": {
+              "en": "اختبار: تهيئة بيئة Flutter",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_flutter_l0_setup",
+                "prompt": {
+                  "en": "ما الأمر الذي يفحص جاهزية بيئة Flutter؟",
+                  "ar": "ما الأمر الذي يفحص جاهزية بيئة Flutter؟"
+                },
+                "options": {
+                  "en": [
+                    "flutter doctor",
+                    "flutter clean",
+                    "dart format"
+                  ],
+                  "ar": [
+                    "flutter doctor",
+                    "flutter clean",
+                    "dart format"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "flutter doctor",
+                  "ar": "الإجابة الصحيحة: flutter doctor"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l0_dart_entry",
+          "title": {
+            "en": "بنية تطبيق Dart",
+            "ar": "بنية تطبيق Dart"
+          },
+          "content": {
+            "en": "بنية تطبيق Dart",
+            "ar": "يبدأ تنفيذ برنامج Dart من الدالة main. في تطبيق Flutter تستدعي main عادةً runApp لعرض جذر شجرة الواجهة. استخدم const عندما تكون القيم ثابتة وقت الترجمة لتقليل إعادة إنشاء الكائنات، وأضف نقطة توقف أو اطبع قيمة صغيرة لفهم مسار التنفيذ.\n\nافهم الفرق بين الأقواس المعقوفة والأنواع والتعليقات قبل الانتقال إلى بناء الواجهة. Dart لغة ذات أنواع ثابتة مع استدلال للنوع؛ لذلك يمكن كتابة final name = 'Sara' دون تكرار String إذا كان النوع واضحاً للمترجم."
+          },
+          "codeExamples": [
+            "void main() {\n  runApp(const MyApp());\n}"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_flutter_l0_dart_entry",
+            "title": {
+              "en": "اختبار: بنية تطبيق Dart",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_flutter_l0_dart_entry",
+                "prompt": {
+                  "en": "ما الدالة التي يبدأ منها تنفيذ Dart؟",
+                  "ar": "ما الدالة التي يبدأ منها تنفيذ Dart؟"
+                },
+                "options": {
+                  "en": [
+                    "main",
+                    "build",
+                    "initState"
+                  ],
+                  "ar": [
+                    "main",
+                    "build",
+                    "initState"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "main",
+                  "ar": "الإجابة الصحيحة: main"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l0_material",
+          "title": {
+            "en": "تطبيق MaterialApp",
+            "ar": "تطبيق MaterialApp"
+          },
+          "content": {
+            "en": "تطبيق MaterialApp",
+            "ar": "يعمل MaterialApp كنقطة إعداد للتطبيق الذي يستخدم تصميم Material. يمكن من خلاله تحديد العنوان والسمة والصفحة الرئيسية ومسارات التنقل واللغة. ضع إعدادات عامة مشتركة هنا بدلاً من تكرارها في كل شاشة، واجعل كل شاشة مسؤولة عن محتواها وسلوكها المحلي.\n\nيساعد ThemeData على توحيد الألوان والخطوط وأشكال الأزرار والبطاقات. عندما تتغير هوية التطبيق، يكفي تعديل السمة المركزية بدلاً من البحث عن لون ثابت داخل عشرات الملفات. استخدم ColorScheme.fromSeed لإنشاء مجموعة ألوان متناسقة كبداية."
+          },
+          "codeExamples": [
+            "MaterialApp(\n  title: 'My Academy',\n  theme: ThemeData(useMaterial3: true),\n  home: const HomePage(),\n)"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_flutter_l0_material",
+            "title": {
+              "en": "اختبار: تطبيق MaterialApp",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_flutter_l0_material",
+                "prompt": {
+                  "en": "ما الدور الأساسي لـ MaterialApp؟",
+                  "ar": "ما الدور الأساسي لـ MaterialApp؟"
+                },
+                "options": {
+                  "en": [
+                    "إعداد التطبيق والسمة والتنقل",
+                    "تخزين قاعدة البيانات",
+                    "تشغيل الخادم"
+                  ],
+                  "ar": [
+                    "إعداد التطبيق والسمة والتنقل",
+                    "تخزين قاعدة البيانات",
+                    "تشغيل الخادم"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "إعداد التطبيق والسمة والتنقل",
+                  "ar": "الإجابة الصحيحة: إعداد التطبيق والسمة والتنقل"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l0_scaffold",
+          "title": {
+            "en": "هيكل الشاشة باستخدام Scaffold",
+            "ar": "هيكل الشاشة باستخدام Scaffold"
+          },
+          "content": {
+            "en": "هيكل الشاشة باستخدام Scaffold",
+            "ar": "يوفر Scaffold الهيكل الشائع للشاشة مثل AppBar وbody وFloatingActionButton وDrawer وBottomNavigationBar. لا تضع كل عناصر التطبيق في Scaffold واحد ضخم؛ أنشئ شاشة مستقلة لكل مسار واضح، ثم مرّر البيانات المطلوبة إليها عبر constructor.\n\nاستخدم SafeArea عندما تحتاج إلى إبعاد المحتوى عن النتوءات ومناطق النظام. اختر AppBar بعنوان واضح وإجراءات محدودة، واجعل body مسؤولاً عن المحتوى القابل للتمرير. هذا التقسيم يجعل الشاشة أسهل في الاختبار والصيانة."
+          },
+          "codeExamples": [
+            "Scaffold(\n  appBar: AppBar(title: const Text('الرئيسية')),\n  body: const Center(child: Text('مرحباً')),\n)"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_flutter_l0_scaffold",
+            "title": {
+              "en": "اختبار: هيكل الشاشة باستخدام Scaffold",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_flutter_l0_scaffold",
+                "prompt": {
+                  "en": "أي Widget يوفر هيكل الشاشة المعتاد؟",
+                  "ar": "أي Widget يوفر هيكل الشاشة المعتاد؟"
+                },
+                "options": {
+                  "en": [
+                    "Scaffold",
+                    "Container",
+                    "Icon"
+                  ],
+                  "ar": [
+                    "Scaffold",
+                    "Container",
+                    "Icon"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Scaffold",
+                  "ar": "الإجابة الصحيحة: Scaffold"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l0_text_style",
+          "title": {
+            "en": "عرض النصوص وتنسيقها",
+            "ar": "عرض النصوص وتنسيقها"
+          },
+          "content": {
+            "en": "عرض النصوص وتنسيقها",
+            "ar": "يستخدم Text لعرض النص، وتتحكم TextStyle بحجم الخط ووزنه ولونه وارتفاع السطر. لا تعتمد على تكبير الخط وحده لصنع تسلسل بصري؛ استخدم عناوين ونصوصاً وصفية متدرجة، وحافظ على تباين مناسب بين النص والخلفية.\n\nيمكن تحديد maxLines وoverflow للنصوص الطويلة، لكن لا تقطع معلومات مهمة دون توفير طريقة لعرضها كاملة. في الواجهات العربية، اختبر اتجاه النصوص المختلطة التي تحتوي كلمات عربية وأكواداً أو أرقاماً لاتينية حتى لا تختل القراءة."
+          },
+          "codeExamples": [
+            "Text(\n  'تعلم Flutter خطوة بخطوة',\n  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),\n)"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_flutter_l0_text_style",
+            "title": {
+              "en": "اختبار: عرض النصوص وتنسيقها",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_flutter_l0_text_style",
+                "prompt": {
+                  "en": "أي خاصية تضبط نمط الخط في Text؟",
+                  "ar": "أي خاصية تضبط نمط الخط في Text؟"
+                },
+                "options": {
+                  "en": [
+                    "style",
+                    "padding",
+                    "alignment"
+                  ],
+                  "ar": [
+                    "style",
+                    "padding",
+                    "alignment"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "style",
+                  "ar": "الإجابة الصحيحة: style"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "flutter_l1",
+      "title": {
+        "en": "مبتدئ",
+        "ar": "مبتدئ"
+      },
+      "description": {
+        "en": "مبتدئ",
+        "ar": ""
+      },
+      "order": 1,
+      "requiredExamId": "flutter_q1",
+      "lessons": [
+        {
+          "id": "flutter_ls1",
+          "title": {
+            "en": "Widgets",
+            "ar": "Widgets"
+          },
+          "content": {
+            "en": "Widgets",
+            "ar": "كل عنصر مرئي أو جزء من تخطيط Flutter هو Widget؛ من النص والأيقونة إلى الصفحات الكاملة. Widgets غالباً غير قابلة للتغيير، وعند تغير البيانات يعيد Flutter بناء الجزء المطلوب من شجرة الواجهة. يساعد تقسيم الشاشة إلى Widgets صغيرة ذات مسؤوليات واضحة على إعادة الاستخدام والاختبار والصيانة.\n\nاستخدم StatelessWidget عندما تعتمد الواجهة على بيانات ثابتة تأتي من constructor، واستخدم StatefulWidget عندما تحتاج إلى حالة محلية تتغير أثناء الاستخدام. لا تجعل كل المشروع Widget واحدة كبيرة؛ افصل العناصر المتكررة مثل بطاقة الدرس وزر الإجراء ومؤشر التقدم."
+          },
+          "codeExamples": [
+            "class Greeting extends StatelessWidget {\n  const Greeting({super.key});\n\n  @override\n  Widget build(BuildContext context) {\n    return const Text('مرحباً بك');\n  }\n}"
+          ],
+          "durationMinutes": 18,
+          "assessment": {
+            "id": "quiz_flutter_ls1",
+            "title": {
+              "en": "اختبار: Widgets",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "أساس الواجهة؟",
+                  "ar": "أساس الواجهة؟"
+                },
+                "options": {
+                  "en": [
+                    "Widget",
+                    "Activity"
+                  ],
+                  "ar": [
+                    "Widget",
+                    "Activity"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Widget",
+                  "ar": "Widget"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l1_layout",
+          "title": {
+            "en": "التخطيط باستخدام Row وColumn",
+            "ar": "التخطيط باستخدام Row وColumn"
+          },
+          "content": {
+            "en": "التخطيط باستخدام Row وColumn",
+            "ar": "تضع Column العناصر رأسياً وتضع Row العناصر أفقياً. تحكم في توزيع المساحة باستخدام mainAxisAlignment وcrossAxisAlignment، وتذكر أن المحور الرئيسي يختلف حسب اتجاه التخطيط. استخدم Expanded عندما تريد لعنصر أن يشغل المساحة المتبقية، وFlexible عندما تسمح له بالتمدد دون فرض ملء المساحة كلها.\n\nتظهر أخطاء overflow عندما تتجاوز العناصر المساحة المتاحة. عالج السبب بتصميم مرن أو قابل للتمرير بدلاً من تصغير الخط عشوائياً. اختبر التخطيط على شاشة ضيقة ومع تكبير حجم النص في إعدادات النظام."
+          },
+          "codeExamples": [
+            "Row(\n  children: const [Icon(Icons.star), SizedBox(width: 8), Text('مميز')],\n)"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_flutter_l1_layout",
+            "title": {
+              "en": "اختبار: التخطيط باستخدام Row وColumn",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_flutter_l1_layout",
+                "prompt": {
+                  "en": "أي Widget يرتب أبناءه عمودياً؟",
+                  "ar": "أي Widget يرتب أبناءه عمودياً؟"
+                },
+                "options": {
+                  "en": [
+                    "Column",
+                    "Row",
+                    "Stack"
+                  ],
+                  "ar": [
+                    "Column",
+                    "Row",
+                    "Stack"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Column",
+                  "ar": "الإجابة الصحيحة: Column"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l1_container",
+          "title": {
+            "en": "المسافات والديكورات",
+            "ar": "المسافات والديكورات"
+          },
+          "content": {
+            "en": "المسافات والديكورات",
+            "ar": "يستخدم Padding لإضافة مساحة داخلية حول عنصر، وSizedBox لمسافة أو حجم محدد، وContainer عندما تحتاج إلى الجمع بين القيود والحشو والهوامش والديكور. لا تكثر من Containers المتداخلة إذا كان Padding أو DecoratedBox أبسط وأكثر وضوحاً.\n\nتُعرّف BoxDecoration اللون والحدود والزوايا والظل والصورة الخلفية. اجعل نصف قطر الزوايا والظلال متناسقاً عبر التطبيق، وابتعد عن الظلال القوية المتكررة لأنها تقلل وضوح المحتوى وتزيد التشويش البصري."
+          },
+          "codeExamples": [
+            "Container(\n  padding: const EdgeInsets.all(16),\n  decoration: BoxDecoration(\n    color: Colors.white,\n    borderRadius: BorderRadius.circular(12),\n  ),\n  child: const Text('بطاقة'),\n)"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_flutter_l1_container",
+            "title": {
+              "en": "اختبار: المسافات والديكورات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_flutter_l1_container",
+                "prompt": {
+                  "en": "أي Widget مناسب لإضافة حشو داخلي مباشرة؟",
+                  "ar": "أي Widget مناسب لإضافة حشو داخلي مباشرة؟"
+                },
+                "options": {
+                  "en": [
+                    "Padding",
+                    "Navigator",
+                    "FutureBuilder"
+                  ],
+                  "ar": [
+                    "Padding",
+                    "Navigator",
+                    "FutureBuilder"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Padding",
+                  "ar": "الإجابة الصحيحة: Padding"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l1_images",
+          "title": {
+            "en": "إضافة الصور والأيقونات",
+            "ar": "إضافة الصور والأيقونات"
+          },
+          "content": {
+            "en": "إضافة الصور والأيقونات",
+            "ar": "يعرض Image.asset الصور المضمنة في التطبيق بعد تعريف مساراتها في pubspec.yaml، بينما Image.network يحمل صورة من عنوان شبكي. حدّد width وheight وfit لتجنب تغير التخطيط أثناء التحميل، ووفر معالجة لحالة الخطأ أو الصورة البديلة عند فشل الشبكة.\n\nاستخدم Icon للأيقونات القياسية ولا تحول كل رمز إلى صورة. راعِ حقوق استخدام الصور ومصدرها قبل تضمينها في تطبيق منشور، وقلّل أحجام الصور لتقليل حجم الحزمة واستهلاك الذاكرة."
+          },
+          "codeExamples": [
+            "Image.asset(\n  'assets/images/lesson.png',\n  width: 160,\n  height: 100,\n  fit: BoxFit.cover,\n)"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_flutter_l1_images",
+            "title": {
+              "en": "اختبار: إضافة الصور والأيقونات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_flutter_l1_images",
+                "prompt": {
+                  "en": "أي Widget يعرض صورة من أصول التطبيق؟",
+                  "ar": "أي Widget يعرض صورة من أصول التطبيق؟"
+                },
+                "options": {
+                  "en": [
+                    "Image.asset",
+                    "Text.asset",
+                    "Icon.asset"
+                  ],
+                  "ar": [
+                    "Image.asset",
+                    "Text.asset",
+                    "Icon.asset"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Image.asset",
+                  "ar": "الإجابة الصحيحة: Image.asset"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l1_buttons",
+          "title": {
+            "en": "الأزرار والتفاعل",
+            "ar": "الأزرار والتفاعل"
+          },
+          "content": {
+            "en": "الأزرار والتفاعل",
+            "ar": "توفر ElevatedButton وTextButton وOutlinedButton أنماطاً مختلفة من الأزرار. اربط الضغط بدالة onPressed، واستخدم null لتعطيل الزر عندما لا يكون الإجراء متاحاً. يجب أن يصف نص الزر النتيجة المتوقعة مثل حفظ أو متابعة، لا أن يكتفي بعبارة عامة.\n\nلا تنفذ عملاً طويلاً مباشرة داخل callback متزامن؛ ابدأ عملية async واعرض حالة تحميل ورسالة نجاح أو خطأ. امنع الضغط المتكرر إذا كان الإجراء يرسل طلباً أو يحفظ بيانات حتى لا تتكرر العملية دون قصد."
+          },
+          "codeExamples": [
+            "ElevatedButton(\n  onPressed: () => saveLesson(),\n  child: const Text('حفظ الدرس'),\n)"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_flutter_l1_buttons",
+            "title": {
+              "en": "اختبار: الأزرار والتفاعل",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_flutter_l1_buttons",
+                "prompt": {
+                  "en": "ما الخاصية التي تستقبل إجراء الضغط؟",
+                  "ar": "ما الخاصية التي تستقبل إجراء الضغط؟"
+                },
+                "options": {
+                  "en": [
+                    "onPressed",
+                    "onBuild",
+                    "onColor"
+                  ],
+                  "ar": [
+                    "onPressed",
+                    "onBuild",
+                    "onColor"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "onPressed",
+                  "ar": "الإجابة الصحيحة: onPressed"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l1_input",
+          "title": {
+            "en": "حقول الإدخال والتحقق",
+            "ar": "حقول الإدخال والتحقق"
+          },
+          "content": {
+            "en": "حقول الإدخال والتحقق",
+            "ar": "يستخدم TextField أو TextFormField لاستقبال النص. احتفظ بـ TextEditingController عندما تحتاج قراءة القيمة أو تعديلها برمجياً، وتخلص منه في dispose. أما Form مع GlobalKey فيجمع التحقق من عدة حقول ويتيح عرض رسائل خطأ مرتبطة بكل حقل.\n\nتحقق من المدخلات عند الحفظ، ولا تعتمد على لون الحقل وحده لإظهار الخطأ. وضّح للمستخدم ما المطلوب، مثل بريد بصيغة صحيحة أو كلمة مرور بطول محدد. لا تطبع كلمات المرور أو البيانات الخاصة في السجلات أثناء التطوير أو الإنتاج."
+          },
+          "codeExamples": [
+            "TextFormField(\n  decoration: const InputDecoration(labelText: 'البريد الإلكتروني'),\n  validator: (value) => value == null || !value.contains('@')\n      ? 'أدخل بريداً صحيحاً' : null,\n)"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_flutter_l1_input",
+            "title": {
+              "en": "اختبار: حقول الإدخال والتحقق",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_flutter_l1_input",
+                "prompt": {
+                  "en": "ما الذي يجمع حقولاً متعددة للتحقق منها؟",
+                  "ar": "ما الذي يجمع حقولاً متعددة للتحقق منها؟"
+                },
+                "options": {
+                  "en": [
+                    "Form",
+                    "Scaffold",
+                    "Stack"
+                  ],
+                  "ar": [
+                    "Form",
+                    "Scaffold",
+                    "Stack"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Form",
+                  "ar": "الإجابة الصحيحة: Form"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "flutter_l2",
+      "title": {
+        "en": "متوسط",
+        "ar": "متوسط"
+      },
+      "description": {
+        "en": "متوسط",
+        "ar": ""
+      },
+      "order": 2,
+      "requiredExamId": "flutter_q1",
+      "lessons": [
+        {
+          "id": "flutter_ls2",
+          "title": {
+            "en": "State",
+            "ar": "State"
+          },
+          "content": {
+            "en": "State",
+            "ar": "الحالة State هي البيانات التي تؤثر في شكل الواجهة أو سلوكها. استخدم StatefulWidget للحالة المحلية البسيطة، ثم setState لإبلاغ Flutter بتغيرها. لا تستخدم setState لكل حالة مشتركة بين شاشات كثيرة؛ عند توسع التطبيق اختر نمط إدارة حالة مناسباً مثل ChangeNotifier أو Provider أو Riverpod أو Bloc بعد مقارنة احتياجات المشروع.\n\nتجنب تعديل الحالة بعد إزالة الشاشة. العمليات غير المتزامنة قد تنتهي بعد مغادرة المستخدم، لذلك تحقق من mounted قبل setState، وألغِ الاشتراكات والمؤقتات في dispose. اجعل حالات التحميل والنجاح والخطأ واضحة بدلاً من ترك الشاشة بلا استجابة."
+          },
+          "codeExamples": [
+            "setState(() {\n  counter++;\n});"
+          ],
+          "durationMinutes": 20,
+          "assessment": {
+            "id": "quiz_flutter_ls2",
+            "title": {
+              "en": "اختبار: State",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "تحديث الواجهة؟",
+                  "ar": "تحديث الواجهة؟"
+                },
+                "options": {
+                  "en": [
+                    "setState",
+                    "reload"
+                  ],
+                  "ar": [
+                    "setState",
+                    "reload"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "setState",
+                  "ar": "setState"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l2_stateful",
+          "title": {
+            "en": "دورة حياة StatefulWidget",
+            "ar": "دورة حياة StatefulWidget"
+          },
+          "content": {
+            "en": "دورة حياة StatefulWidget",
+            "ar": "يمثل StatefulWidget واجهة يمكن أن تتغير حالتها، ويحتفظ كائن State بالقيم المتغيرة. تنفذ initState مرة عند إنشاء الحالة، ويستخدم build لرسم الواجهة، بينما ينفذ dispose لتنظيف الموارد مثل controllers وsubscriptions. لا تضع عمليات الشبكة الثقيلة داخل build لأنها قد تتكرر مع إعادة البناء.\n\nاستعمل setState لإبلاغ Flutter بأن الحالة تغيرت وأن الواجهة تحتاج إلى إعادة بناء. اجعل التغيير صغيراً ومحدداً، ولا تعدّل الحالة بعد إزالة الشاشة؛ تحقق من mounted عند استكمال عمليات غير متزامنة قد تنتهي بعد مغادرة الصفحة."
+          },
+          "codeExamples": [
+            "@override\nvoid initState() {\n  super.initState();\n  loadItems();\n}\n\n@override\nvoid dispose() {\n  controller.dispose();\n  super.dispose();\n}"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_flutter_l2_stateful",
+            "title": {
+              "en": "اختبار: دورة حياة StatefulWidget",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_flutter_l2_stateful",
+                "prompt": {
+                  "en": "أين تهيئ الموارد عند إنشاء State؟",
+                  "ar": "أين تهيئ الموارد عند إنشاء State؟"
+                },
+                "options": {
+                  "en": [
+                    "initState",
+                    "build",
+                    "dispose"
+                  ],
+                  "ar": [
+                    "initState",
+                    "build",
+                    "dispose"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "initState",
+                  "ar": "الإجابة الصحيحة: initState"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l2_lists",
+          "title": {
+            "en": "القوائم الديناميكية",
+            "ar": "القوائم الديناميكية"
+          },
+          "content": {
+            "en": "القوائم الديناميكية",
+            "ar": "تستخدم ListView لعرض قائمة قابلة للتمرير. عندما تكون البيانات كبيرة أو تتغير، فضّل ListView.builder لأنه ينشئ العناصر عند الحاجة بدلاً من إنشاء كل العناصر دفعة واحدة. أعطِ كل عنصر مفتاحاً مستقراً عند وجود إعادة ترتيب أو تحديثات حتى يستطيع Flutter مطابقة العناصر بصورة صحيحة.\n\nاعرض حالات التحميل والقائمة الفارغة والخطأ بوضوح. لا تضع ListView داخل Column دون تقييد ارتفاعها؛ استخدم Expanded أو SliverList ضمن CustomScrollView بحسب بنية الصفحة."
+          },
+          "codeExamples": [
+            "ListView.builder(\n  itemCount: items.length,\n  itemBuilder: (context, index) => ListTile(\n    key: ValueKey(items[index].id),\n    title: Text(items[index].name),\n  ),\n)"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_flutter_l2_lists",
+            "title": {
+              "en": "اختبار: القوائم الديناميكية",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_flutter_l2_lists",
+                "prompt": {
+                  "en": "أي نمط ListView مناسب للقوائم الكبيرة؟",
+                  "ar": "أي نمط ListView مناسب للقوائم الكبيرة؟"
+                },
+                "options": {
+                  "en": [
+                    "ListView.builder",
+                    "ListView فقط مع كل العناصر",
+                    "Row"
+                  ],
+                  "ar": [
+                    "ListView.builder",
+                    "ListView فقط مع كل العناصر",
+                    "Row"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "ListView.builder",
+                  "ar": "الإجابة الصحيحة: ListView.builder"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l2_navigation",
+          "title": {
+            "en": "التنقل وإرجاع النتائج",
+            "ar": "التنقل وإرجاع النتائج"
+          },
+          "content": {
+            "en": "التنقل وإرجاع النتائج",
+            "ar": "يوفر Navigator دفع شاشة جديدة إلى المكدس عبر push وإزالة الشاشة الحالية عبر pop. مرّر المعرفات أو الكائنات المطلوبة إلى الشاشة التالية بدلاً من إعادة تحميل كل البيانات دون داعٍ. يمكن للشاشة إرجاع نتيجة إلى السابقة باستخدام القيمة المعادة من pop.\n\nفي التطبيقات الأكبر، عرّف مسارات واضحة أو استخدم حلاً منظماً للتوجيه. امنع التنقل المتكرر إلى الصفحة نفسها عند الضغط السريع، وتعامل مع زر الرجوع بما يحافظ على توقعات المستخدم والمنصة."
+          },
+          "codeExamples": [
+            "final result = await Navigator.push<String>(\n  context,\n  MaterialPageRoute(builder: (_) => const DetailsPage()),\n);\nif (result != null) debugPrint(result);"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_flutter_l2_navigation",
+            "title": {
+              "en": "اختبار: التنقل وإرجاع النتائج",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_flutter_l2_navigation",
+                "prompt": {
+                  "en": "ما الدالة التي تضيف شاشة إلى مكدس التنقل؟",
+                  "ar": "ما الدالة التي تضيف شاشة إلى مكدس التنقل؟"
+                },
+                "options": {
+                  "en": [
+                    "Navigator.push",
+                    "Navigator.pop",
+                    "setState"
+                  ],
+                  "ar": [
+                    "Navigator.push",
+                    "Navigator.pop",
+                    "setState"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Navigator.push",
+                  "ar": "الإجابة الصحيحة: Navigator.push"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l2_async",
+          "title": {
+            "en": "العمليات غير المتزامنة",
+            "ar": "العمليات غير المتزامنة"
+          },
+          "content": {
+            "en": "العمليات غير المتزامنة",
+            "ar": "تستخدم Future لتمثيل نتيجة ستتوفر لاحقاً، وتستخدم async وawait لكتابة تدفق غير متزامن واضح. لا تحجب واجهة المستخدم بعمليات طويلة، واعرض مؤشر تحميل حتى تكتمل العملية. تعامل مع الاستثناءات عبر try/catch، وتحقق من mounted قبل تحديث الحالة بعد await.\n\nاستخدم FutureBuilder عندما تكون الواجهة مرتبطة مباشرة بمستقبل واحد، لكن لا تنشئ Future جديداً في كل build. أنشئه في initState أو خزّنه في متغير حتى لا يعاد الطلب مع كل إعادة رسم."
+          },
+          "codeExamples": [
+            "Future<void> loadData() async {\n  try {\n    final data = await repository.fetch();\n    if (!mounted) return;\n    setState(() => items = data);\n  } catch (error) {\n    showError(error);\n  }\n}"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_flutter_l2_async",
+            "title": {
+              "en": "اختبار: العمليات غير المتزامنة",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_flutter_l2_async",
+                "prompt": {
+                  "en": "ما الكلمة التي تنتظر اكتمال Future داخل async؟",
+                  "ar": "ما الكلمة التي تنتظر اكتمال Future داخل async؟"
+                },
+                "options": {
+                  "en": [
+                    "await",
+                    "yield",
+                    "late"
+                  ],
+                  "ar": [
+                    "await",
+                    "yield",
+                    "late"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "await",
+                  "ar": "الإجابة الصحيحة: await"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l2_forms",
+          "title": {
+            "en": "بناء النماذج وإدارتها",
+            "ar": "بناء النماذج وإدارتها"
+          },
+          "content": {
+            "en": "بناء النماذج وإدارتها",
+            "ar": "يساعد Form وTextFormField على بناء نموذج قابل للتحقق قبل الإرسال. أنشئ GlobalKey<FormState> للنموذج، ثم استدع validate عند الضغط على الحفظ. اجعل قواعد التحقق قريبة من الحقول، وافصل تحويل النص إلى نموذج بيانات عن كود الواجهة.\n\nعند إرسال نموذج إلى خدمة خارجية، اعرض حالة إرسال وعطّل زر الحفظ مؤقتاً. إذا فشل الإرسال، احتفظ بالقيم التي أدخلها المستخدم وأظهر سبباً قابلاً للفهم مع إتاحة المحاولة مرة أخرى."
+          },
+          "codeExamples": [
+            "final formKey = GlobalKey<FormState>();\nif (formKey.currentState!.validate()) {\n  await submitForm();\n}"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_flutter_l2_forms",
+            "title": {
+              "en": "اختبار: بناء النماذج وإدارتها",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_flutter_l2_forms",
+                "prompt": {
+                  "en": "ما الدالة التي تشغّل Validators في Form؟",
+                  "ar": "ما الدالة التي تشغّل Validators في Form؟"
+                },
+                "options": {
+                  "en": [
+                    "validate",
+                    "saveAll",
+                    "rebuild"
+                  ],
+                  "ar": [
+                    "validate",
+                    "saveAll",
+                    "rebuild"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "validate",
+                  "ar": "الإجابة الصحيحة: validate"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "flutter_l3",
+      "title": {
+        "en": "متقدم",
+        "ar": "متقدم"
+      },
+      "description": {
+        "en": "متقدم",
+        "ar": ""
+      },
+      "order": 3,
+      "requiredExamId": "flutter_q2",
+      "lessons": [
+        {
+          "id": "flutter_ls3",
+          "title": {
+            "en": "Navigation",
+            "ar": "Navigation"
+          },
+          "content": {
+            "en": "Navigation",
+            "ar": "يسمح Navigator بالانتقال بين الشاشات وإدارة مكدس الصفحات. استخدم push لفتح شاشة جديدة وpop للعودة، ومرّر البيانات المطلوبة بوضوح. يمكن للشاشة الجديدة إعادة نتيجة إلى الشاشة السابقة، مثل اختيار عنصر أو تأكيد عملية. عند بناء تطبيق أكبر، نظّم المسارات بأسماء أو بحل توجيه declarative لتسهيل الروابط العميقة والتعامل مع الرجوع.\n\nلا تضع منطق العمل داخل callback التنقل؛ استدعِ خدمة أو controller ثم انتقل عند نجاح العملية. اختبر زر الرجوع على Android وiOS والويب لأن سلوك التنقل قد يختلف بحسب المنصة."
+          },
+          "codeExamples": [
+            "Navigator.push(\n  context,\n  MaterialPageRoute(builder: (_) => const DetailsPage()),\n);"
+          ],
+          "durationMinutes": 20,
+          "assessment": {
+            "id": "quiz_flutter_ls3",
+            "title": {
+              "en": "اختبار: Navigation",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "التنقل؟",
+                  "ar": "التنقل؟"
+                },
+                "options": {
+                  "en": [
+                    "Navigator",
+                    "Router فقط"
+                  ],
+                  "ar": [
+                    "Navigator",
+                    "Router فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Navigator",
+                  "ar": "Navigator"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l3_http",
+          "title": {
+            "en": "الاتصال بواجهات API",
+            "ar": "الاتصال بواجهات API"
+          },
+          "content": {
+            "en": "الاتصال بواجهات API",
+            "ar": "عند الاتصال بخدمة HTTP افصل طبقة الشبكة عن Widgets. أنشئ دوالاً تعيد نماذج بيانات واضحة، وتحقق من رمز الحالة قبل تحليل JSON. لا تفترض أن كل استجابة ناجحة أو أن الحقول المطلوبة موجودة دائماً؛ صمم رسائل خطأ وتحققاً من البيانات الواردة.\n\nلا تضع مفاتيح سرية داخل تطبيق الهاتف لأن ملفات التطبيق يمكن تحليلها. استخدم HTTPS، وحدد مهلة للطلبات، وتعامل مع انقطاع الشبكة وإلغاء الطلب عند مغادرة الشاشة إذا كانت المكتبة تدعم ذلك."
+          },
+          "codeExamples": [
+            "final response = await http.get(Uri.parse(url));\nif (response.statusCode != 200) {\n  throw Exception('فشل الطلب: ${response.statusCode}');\n}\nfinal data = jsonDecode(response.body);"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_flutter_l3_http",
+            "title": {
+              "en": "اختبار: الاتصال بواجهات API",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_flutter_l3_http",
+                "prompt": {
+                  "en": "ما الذي يجب فحصه قبل استخدام جسم استجابة API؟",
+                  "ar": "ما الذي يجب فحصه قبل استخدام جسم استجابة API؟"
+                },
+                "options": {
+                  "en": [
+                    "رمز الحالة وبنية البيانات",
+                    "لون AppBar",
+                    "عدد Widgets"
+                  ],
+                  "ar": [
+                    "رمز الحالة وبنية البيانات",
+                    "لون AppBar",
+                    "عدد Widgets"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "رمز الحالة وبنية البيانات",
+                  "ar": "الإجابة الصحيحة: رمز الحالة وبنية البيانات"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l3_json",
+          "title": {
+            "en": "تحويل JSON إلى نماذج",
+            "ar": "تحويل JSON إلى نماذج"
+          },
+          "content": {
+            "en": "تحويل JSON إلى نماذج",
+            "ar": "تأتي بيانات API غالباً بصيغة JSON. استخدم jsonDecode لتحويل النص إلى Map أو List، ثم حوّل الحقول إلى نموذج Dart بدلاً من نشر مفاتيح النصوص في كل الشاشة. تساعد fromJson وtoJson على توحيد التحويل وتسهيل الاختبار.\n\nتحقق من الحقول الاختيارية والقيم null والأنواع الرقمية؛ فقد ترجع بعض الخدمات int في استجابة وdouble في أخرى. عند تغير مخطط API، حدّث النموذج والاختبارات معاً حتى لا تتسبب استجابة جديدة في تعطل الشاشة."
+          },
+          "codeExamples": [
+            "final map = jsonDecode(response.body) as Map<String, dynamic>;\nfinal user = User.fromJson(map);"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_flutter_l3_json",
+            "title": {
+              "en": "اختبار: تحويل JSON إلى نماذج",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_flutter_l3_json",
+                "prompt": {
+                  "en": "ما وظيفة jsonDecode؟",
+                  "ar": "ما وظيفة jsonDecode؟"
+                },
+                "options": {
+                  "en": [
+                    "تحويل نص JSON إلى كائنات Dart",
+                    "تشفير كلمة المرور",
+                    "إرسال طلب HTTP"
+                  ],
+                  "ar": [
+                    "تحويل نص JSON إلى كائنات Dart",
+                    "تشفير كلمة المرور",
+                    "إرسال طلب HTTP"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تحويل نص JSON إلى كائنات Dart",
+                  "ar": "الإجابة الصحيحة: تحويل نص JSON إلى كائنات Dart"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l3_storage",
+          "title": {
+            "en": "التخزين المحلي",
+            "ar": "التخزين المحلي"
+          },
+          "content": {
+            "en": "التخزين المحلي",
+            "ar": "اختر التخزين بحسب طبيعة البيانات. SharedPreferences مناسب للإعدادات والقيم الصغيرة، أما البيانات العلائقية أو القابلة للاستعلام فتحتاج قاعدة محلية مثل SQLite أو Isar بحسب متطلبات المشروع. لا تعتبر التخزين المحلي مشفراً تلقائياً، ولا تحفظ أسراراً حساسة فيه دون تصميم حماية مناسب.\n\nصمم طبقة Repository تخفي تفاصيل التخزين عن الواجهة. اختبر سلوك الحفظ والقراءة والترحيل عند تحديث مخطط البيانات، ووثّق ما يحدث عند حذف التطبيق أو تغيير الجهاز حتى لا يتوقع المستخدم مزامنة غير موجودة."
+          },
+          "codeExamples": [
+            "await prefs.setBool('darkMode', true);\nfinal enabled = prefs.getBool('darkMode') ?? false;"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_flutter_l3_storage",
+            "title": {
+              "en": "اختبار: التخزين المحلي",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_flutter_l3_storage",
+                "prompt": {
+                  "en": "ما نوع البيانات الأنسب عادةً لـ SharedPreferences؟",
+                  "ar": "ما نوع البيانات الأنسب عادةً لـ SharedPreferences؟"
+                },
+                "options": {
+                  "en": [
+                    "إعدادات وقيم بسيطة",
+                    "ملفات فيديو ضخمة",
+                    "جداول مترابطة معقدة"
+                  ],
+                  "ar": [
+                    "إعدادات وقيم بسيطة",
+                    "ملفات فيديو ضخمة",
+                    "جداول مترابطة معقدة"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "إعدادات وقيم بسيطة",
+                  "ar": "الإجابة الصحيحة: إعدادات وقيم بسيطة"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l3_errors",
+          "title": {
+            "en": "إدارة الأخطاء وحالات الواجهة",
+            "ar": "إدارة الأخطاء وحالات الواجهة"
+          },
+          "content": {
+            "en": "إدارة الأخطاء وحالات الواجهة",
+            "ar": "قد تفشل عمليات الشبكة أو قراءة الملفات أو تحويل البيانات. لا تبتلع الاستثناءات بصمت؛ سجّل التفاصيل المناسبة للمطور دون كشف بيانات خاصة، واعرض للمستخدم رسالة مفهومة وإجراءً ممكناً مثل إعادة المحاولة. افصل أخطاء التحقق من أخطاء الاتصال ومن أخطاء غير متوقعة.\n\nصمم الواجهة بثلاث حالات على الأقل: loading وsuccess وerror، وأضف empty عندما لا توجد بيانات. هذا يمنع الشاشة البيضاء ويجعل سلوك التطبيق متوقعاً حتى في ظروف الاتصال الضعيف."
+          },
+          "codeExamples": [
+            "try {\n  await repository.refresh();\n} on TimeoutException {\n  showMessage('انتهت مهلة الاتصال');\n} catch (error, stack) {\n  logError(error, stack);\n}"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_flutter_l3_errors",
+            "title": {
+              "en": "اختبار: إدارة الأخطاء وحالات الواجهة",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_flutter_l3_errors",
+                "prompt": {
+                  "en": "لماذا لا ينبغي ابتلاع الاستثناء بصمت؟",
+                  "ar": "لماذا لا ينبغي ابتلاع الاستثناء بصمت؟"
+                },
+                "options": {
+                  "en": [
+                    "حتى يمكن تشخيص المشكلة وإبلاغ المستخدم",
+                    "لزيادة حجم التطبيق",
+                    "لمنع إعادة البناء"
+                  ],
+                  "ar": [
+                    "حتى يمكن تشخيص المشكلة وإبلاغ المستخدم",
+                    "لزيادة حجم التطبيق",
+                    "لمنع إعادة البناء"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "حتى يمكن تشخيص المشكلة وإبلاغ المستخدم",
+                  "ar": "الإجابة الصحيحة: حتى يمكن تشخيص المشكلة وإبلاغ المستخدم"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l3_testing",
+          "title": {
+            "en": "اختبار Widgets والخدمات",
+            "ar": "اختبار Widgets والخدمات"
+          },
+          "content": {
+            "en": "اختبار Widgets والخدمات",
+            "ar": "تختبر اختبارات الوحدات الدوال والخدمات بمعزل عن الواجهة، بينما تختبر Widget tests طريقة تفاعل المستخدم مع الشاشة. استخدم بيانات تجريبية ثابتة واستبدل الخدمات الخارجية بمصادر وهمية حتى تكون الاختبارات سريعة ومتكررة.\n\nاختبر المسارات الناجحة والفاشلة والحدود، مثل قائمة فارغة أو إدخال غير صالح أو استجابة شبكة متأخرة. لا تكتفِ باختبار أن الزر يظهر؛ اختبر النتيجة التي تحدث بعد الضغط، وتحقق من عدم فقدان الحالة عند التنقل."
+          },
+          "codeExamples": [
+            "testWidgets('shows title', (tester) async {\n  await tester.pumpWidget(const MaterialApp(home: HomePage()));\n  expect(find.text('الرئيسية'), findsOneWidget);\n});"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_flutter_l3_testing",
+            "title": {
+              "en": "اختبار: اختبار Widgets والخدمات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_flutter_l3_testing",
+                "prompt": {
+                  "en": "أي اختبار يفحص تفاعل واجهة Flutter؟",
+                  "ar": "أي اختبار يفحص تفاعل واجهة Flutter؟"
+                },
+                "options": {
+                  "en": [
+                    "Widget test",
+                    "اختبار DNS",
+                    "اختبار ضغط القرص"
+                  ],
+                  "ar": [
+                    "Widget test",
+                    "اختبار DNS",
+                    "اختبار ضغط القرص"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Widget test",
+                  "ar": "الإجابة الصحيحة: Widget test"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "flutter_l4",
+      "title": {
+        "en": "احترافي",
+        "ar": "احترافي"
+      },
+      "description": {
+        "en": "احترافي",
+        "ar": ""
+      },
+      "order": 4,
+      "requiredExamId": "flutter_q3",
+      "lessons": [
+        {
+          "id": "flutter_ls4",
+          "title": {
+            "en": "State Management",
+            "ar": "State Management"
+          },
+          "content": {
+            "en": "State Management",
+            "ar": "إدارة الحالة تنظّم مصدر البيانات وكيفية تحديث الواجهة عند تغيرها. ابدأ بالحالة المحلية عبر setState عندما تكون القيمة محصورة في Widget أو شاشة واحدة. عند مشاركة البيانات بين عدة شاشات، استخدم مستودعاً أو controller ونمطاً مثل Provider أو Riverpod أو Bloc بحسب حجم التطبيق والفريق.\n\nقارن الحلول وفق سهولة الاختبار ووضوح تدفق البيانات وحقن الاعتماديات، لا وفق الشهرة وحدها. تجنب تخزين كل شيء في حالة عالمية واحدة؛ احتفظ بالحالة في أقرب نطاق يحتاجها، وافصل بيانات الخادم عن حالة الواجهة مثل اختيار التبويب أو فتح مربع حوار."
+          },
+          "codeExamples": [
+            "class CounterController extends ChangeNotifier {\n  int value = 0;\n  void increment() {\n    value++;\n    notifyListeners();\n  }\n}"
+          ],
+          "durationMinutes": 22,
+          "assessment": {
+            "id": "quiz_flutter_ls4",
+            "title": {
+              "en": "اختبار: State Management",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "إدارة الحالة الشائعة؟",
+                  "ar": "إدارة الحالة الشائعة؟"
+                },
+                "options": {
+                  "en": [
+                    "Provider",
+                    "HTML"
+                  ],
+                  "ar": [
+                    "Provider",
+                    "HTML"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Provider",
+                  "ar": "Provider"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l4_architecture",
+          "title": {
+            "en": "تنظيم بنية التطبيق",
+            "ar": "تنظيم بنية التطبيق"
+          },
+          "content": {
+            "en": "تنظيم بنية التطبيق",
+            "ar": "تقلل البنية الواضحة اقتران الواجهة بالتخزين والشبكة. قسّم التطبيق إلى presentation للشاشات، وdomain لقواعد العمل عند الحاجة، وdata للمستودعات ومصادر البيانات. لا تنشئ طبقات كثيرة لمجرد اتباع نمط شائع؛ اختر مستوى التجريد الذي يحل مشكلة فعلية.\n\nاجعل Widgets تعرض الحالة وترسل أوامر، واترك الخدمات والمستودعات تنفذ العمليات. استخدم نماذج مستقلة عن JSON قدر الإمكان، وحقن الاعتماديات لتسهيل استبدال التنفيذ أثناء الاختبار."
+          },
+          "codeExamples": [
+            "class CourseRepository {\n  Future<List<Course>> loadCourses();\n}\n\nclass HomeController {\n  HomeController(this.repository);\n  final CourseRepository repository;\n}"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_flutter_l4_architecture",
+            "title": {
+              "en": "اختبار: تنظيم بنية التطبيق",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_flutter_l4_architecture",
+                "prompt": {
+                  "en": "ما فائدة فصل Repository عن الشاشة؟",
+                  "ar": "ما فائدة فصل Repository عن الشاشة؟"
+                },
+                "options": {
+                  "en": [
+                    "عزل مصدر البيانات وتسهيل الاختبار",
+                    "زيادة عدد الألوان",
+                    "إلغاء النماذج"
+                  ],
+                  "ar": [
+                    "عزل مصدر البيانات وتسهيل الاختبار",
+                    "زيادة عدد الألوان",
+                    "إلغاء النماذج"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "عزل مصدر البيانات وتسهيل الاختبار",
+                  "ar": "الإجابة الصحيحة: عزل مصدر البيانات وتسهيل الاختبار"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l4_state_patterns",
+          "title": {
+            "en": "اختيار نمط إدارة الحالة",
+            "ar": "اختيار نمط إدارة الحالة"
+          },
+          "content": {
+            "en": "اختيار نمط إدارة الحالة",
+            "ar": "تبدأ التطبيقات الصغيرة غالباً بـ setState أو ValueNotifier، وقد تستفيد التطبيقات الأكبر من Provider أو Riverpod أو Bloc بحسب حجم الحالة وطريقة تدفق الأحداث. لا يوجد نمط واحد مناسب لكل مشروع؛ قارن سهولة الاختبار ووضوح الاعتماديات وحجم الشيفرة المطلوبة.\n\nاحفظ الحالة المشتركة في نطاق مناسب، ولا تجعل كل تغيير صغير يعيد بناء شجرة كاملة. افصل حالة التحميل عن البيانات والخطأ، وعرّف انتقالات الحالة بوضوح حتى لا تظهر حالات متناقضة مثل عرض نجاح مع وجود خطأ قديم."
+          },
+          "codeExamples": [
+            "ChangeNotifierProvider(\n  create: (_) => CourseController(repository),\n  child: const CoursePage(),\n)"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_flutter_l4_state_patterns",
+            "title": {
+              "en": "اختبار: اختيار نمط إدارة الحالة",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_flutter_l4_state_patterns",
+                "prompt": {
+                  "en": "ما المعيار الأفضل لاختيار State Management؟",
+                  "ar": "ما المعيار الأفضل لاختيار State Management؟"
+                },
+                "options": {
+                  "en": [
+                    "حجم وتعقيد الحالة وقابلية الاختبار",
+                    "اسم المكتبة الأكثر شهرة فقط",
+                    "عدد ملفات المشروع"
+                  ],
+                  "ar": [
+                    "حجم وتعقيد الحالة وقابلية الاختبار",
+                    "اسم المكتبة الأكثر شهرة فقط",
+                    "عدد ملفات المشروع"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "حجم وتعقيد الحالة وقابلية الاختبار",
+                  "ar": "الإجابة الصحيحة: حجم وتعقيد الحالة وقابلية الاختبار"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l4_performance",
+          "title": {
+            "en": "تحسين الأداء والذاكرة",
+            "ar": "تحسين الأداء والذاكرة"
+          },
+          "content": {
+            "en": "تحسين الأداء والذاكرة",
+            "ar": "ابدأ بقياس الأداء عبر Flutter DevTools قبل إجراء التحسينات. راقب إطارات jank واستهلاك الذاكرة وإعادة بناء Widgets. استخدم const للقيم الثابتة، وقوائم builder للبيانات الكبيرة، وصوراً محسنة، وتجنب الأعمال الثقيلة على خيط الواجهة.\n\nلا تستخدم compute أو isolate لكل عملية صغيرة؛ تكلفة نقل البيانات وإنشاء العزل قد تتجاوز الفائدة. حرر Controllers والاشتراكات في dispose، وتأكد من عدم الاحتفاظ بمراجع غير لازمة تمنع جمع الذاكرة."
+          },
+          "codeExamples": [
+            "const SizedBox(height: 12)\n\nListView.builder(\n  itemCount: records.length,\n  itemBuilder: (_, i) => RecordTile(record: records[i]),\n)"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_flutter_l4_performance",
+            "title": {
+              "en": "اختبار: تحسين الأداء والذاكرة",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_flutter_l4_performance",
+                "prompt": {
+                  "en": "ما الأداة المناسبة لتحليل أداء Flutter؟",
+                  "ar": "ما الأداة المناسبة لتحليل أداء Flutter؟"
+                },
+                "options": {
+                  "en": [
+                    "Flutter DevTools",
+                    "pub.dev فقط",
+                    "Android Contacts"
+                  ],
+                  "ar": [
+                    "Flutter DevTools",
+                    "pub.dev فقط",
+                    "Android Contacts"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Flutter DevTools",
+                  "ar": "الإجابة الصحيحة: Flutter DevTools"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l4_accessibility",
+          "title": {
+            "en": "إتاحة الاستخدام للجميع",
+            "ar": "إتاحة الاستخدام للجميع"
+          },
+          "content": {
+            "en": "إتاحة الاستخدام للجميع",
+            "ar": "تجعل الإتاحة التطبيق قابلاً للاستخدام مع قارئات الشاشة وتكبير النص والتباين العالي والتنقل بوسائل مختلفة. أضف labels للأيقونات التي لا تحمل نصاً، ولا تعتمد على اللون وحده لتوضيح الحالة، واجعل مناطق اللمس مناسبة وسهلة الوصول.\n\nاختبر التطبيق مع تكبير حجم الخط ومع اتجاه RTL ومع شاشات صغيرة. استخدم Semantics عندما لا يكون معنى العنصر واضحاً تلقائياً، وتأكد أن ترتيب القراءة يتبع التسلسل المنطقي للمحتوى."
+          },
+          "codeExamples": [
+            "IconButton(\n  tooltip: 'إضافة إلى المفضلة',\n  onPressed: toggleFavorite,\n  icon: const Icon(Icons.favorite_border),\n)"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_flutter_l4_accessibility",
+            "title": {
+              "en": "اختبار: إتاحة الاستخدام للجميع",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_flutter_l4_accessibility",
+                "prompt": {
+                  "en": "ما الذي يضيف وصفاً لقارئ الشاشة إلى زر الأيقونة؟",
+                  "ar": "ما الذي يضيف وصفاً لقارئ الشاشة إلى زر الأيقونة؟"
+                },
+                "options": {
+                  "en": [
+                    "tooltip أو Semantics",
+                    "BoxShadow",
+                    "mainAxisSize"
+                  ],
+                  "ar": [
+                    "tooltip أو Semantics",
+                    "BoxShadow",
+                    "mainAxisSize"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "tooltip أو Semantics",
+                  "ar": "الإجابة الصحيحة: tooltip أو Semantics"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "flutter_l4_release",
+          "title": {
+            "en": "تجهيز التطبيق للإصدار",
+            "ar": "تجهيز التطبيق للإصدار"
+          },
+          "content": {
+            "en": "تجهيز التطبيق للإصدار",
+            "ar": "قبل الإصدار حدّث رقم النسخة، وراجع الأذونات والروابط وسياسة الخصوصية، واختبر التطبيق في وضع Release على أجهزة حقيقية. أنشئ Android App Bundle للنشر عبر Google Play، وتأكد من إعداد توقيع إنتاجي مستقل عن مفاتيح التطوير.\n\nلا تضع keystore أو كلمات مروره في Git. احفظ نسخة احتياطية آمنة، واختبر التوقيع قبل رفع الحزمة. راجع سجلات الأعطال بعد الإصدار وخطط لإصلاحات متوافقة مع بيانات المستخدمين والإصدارات السابقة."
+          },
+          "codeExamples": [
+            "flutter build appbundle --release\n\n# تحقق من التوقيع بأدوات Android SDK"
+          ],
+          "durationMinutes": 15,
+          "assessment": {
+            "id": "quiz_flutter_l4_release",
+            "title": {
+              "en": "اختبار: تجهيز التطبيق للإصدار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_flutter_l4_release",
+                "prompt": {
+                  "en": "أي حزمة تُستخدم عادةً لرفع تطبيق Android إلى Google Play؟",
+                  "ar": "أي حزمة تُستخدم عادةً لرفع تطبيق Android إلى Google Play؟"
+                },
+                "options": {
+                  "en": [
+                    "AAB",
+                    "ملف Dart منفرد",
+                    "ملف YAML فقط"
+                  ],
+                  "ar": [
+                    "AAB",
+                    "ملف Dart منفرد",
+                    "ملف YAML فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "AAB",
+                  "ar": "الإجابة الصحيحة: AAB"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "flutter_q1",
+      "title": {
+        "en": "q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "type": "q1",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "flutter_l0"
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": {
+            "en": "ما هو Flutter؟",
+            "ar": "ما هو Flutter؟"
+          },
+          "options": {
+            "en": [
+              "إطار UI",
+              "نظام تشغيل"
+            ],
+            "ar": [
+              "إطار UI",
+              "نظام تشغيل"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "إطار UI",
+            "ar": "إطار UI"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "flutter_q2",
+      "title": {
+        "en": "q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "type": "q2",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "flutter_l1",
+        "flutter_l2"
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": {
+            "en": "تحديث الواجهة؟",
+            "ar": "تحديث الواجهة؟"
+          },
+          "options": {
+            "en": [
+              "setState",
+              "reload"
+            ],
+            "ar": [
+              "setState",
+              "reload"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "setState",
+            "ar": "setState"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "flutter_q3",
+      "title": {
+        "en": "q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "type": "q3",
+      "passPercent": 65,
+      "requiredLevelIds": [
+        "flutter_l3"
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": {
+            "en": "التنقل؟",
+            "ar": "التنقل؟"
+          },
+          "options": {
+            "en": [
+              "Navigator",
+              "Router فقط"
+            ],
+            "ar": [
+              "Navigator",
+              "Router فقط"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "Navigator",
+            "ar": "Navigator"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "flutter_final",
+      "title": {
+        "en": "final",
+        "ar": "الاختبار النهائي"
+      },
+      "type": "final",
+      "passPercent": 70,
+      "requiredLevelIds": [
+        "flutter_l4"
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": {
+            "en": "إدارة الحالة الشائعة؟",
+            "ar": "إدارة الحالة الشائعة؟"
+          },
+          "options": {
+            "en": [
+              "Provider",
+              "HTML"
+            ],
+            "ar": [
+              "Provider",
+              "HTML"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "Provider",
+            "ar": "Provider"
+          },
+          "reviewIssues": []
+        }
+      ]
+    }
+  ],
+  "source": {
+    "repository": "ibrahemsy/flutter-programming-academy",
+    "branch": "develop/unified-curriculum",
+    "commit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "path": "assets/courses/flutter.json",
+    "blobSha": "d380ee57751a071f3937561b1be73712ccccf160",
+    "licenseStatus": "not_declared_in_source_repository"
+  },
+  "review": {
+    "status": "draft",
+    "issues": [],
+    "requiresHumanReview": true
+  }
+}

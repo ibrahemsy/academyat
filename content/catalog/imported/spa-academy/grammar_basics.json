@@ -1,0 +1,633 @@
+{
+  "schemaVersion": 1,
+  "id": "grammar_basics",
+  "languageTag": "en",
+  "title": {
+    "en": "English Grammar Basics",
+    "ar": "قواعد اللغة الإنجليزية الأساسية"
+  },
+  "description": {
+    "en": "Original starter sample lessons from SPA Academy; not a complete or accredited curriculum.",
+    "ar": "دروس تجريبية أصلية من SPA Academy؛ ليست منهجاً كاملاً أو معتمداً."
+  },
+  "levels": [
+    {
+      "id": "grammar_basics_foundation",
+      "title": {
+        "en": "Foundation",
+        "ar": "المستوى التأسيسي"
+      },
+      "order": 1,
+      "units": [
+        {
+          "id": "grammar_basics_unit_01",
+          "title": {
+            "en": "",
+            "ar": "بناء الجملة والأسماء"
+          },
+          "order": 1,
+          "lessons": [
+            {
+              "id": "grammar_basics_u01_l01",
+              "title": {
+                "en": "",
+                "ar": "ترتيب الكلمات في الجملة"
+              },
+              "content": {
+                "en": "",
+                "ar": "تتعرف على الترتيب الشائع: فاعل ثم فعل ثم مفعول أو تكملة."
+              },
+              "keyPoints": [
+                "ابدأ غالباً بالفاعل",
+                "يأتي الفعل بعد الفاعل",
+                "تأتي بقية المعلومات بعد الفعل"
+              ],
+              "example": {
+                "en": "Mona reads a book.",
+                "ar": ""
+              },
+              "durationMinutes": 9,
+              "assessment": {
+                "id": "grammar_basics_u01_l01_quiz",
+                "title": {
+                  "en": "Quick check",
+                  "ar": "اختبر فهمك"
+                },
+                "type": "lesson_quiz",
+                "questions": [
+                  {
+                    "id": "grammar_basics_u01_l01_q1",
+                    "prompt": {
+                      "en": "",
+                      "ar": "ما الترتيب الأساسي الصحيح؟"
+                    },
+                    "options": {
+                      "en": [],
+                      "ar": [
+                        "Verb + Subject + Object",
+                        "Subject + Verb + Object",
+                        "Object + Verb + Subject"
+                      ]
+                    },
+                    "correctIndex": 1,
+                    "explanation": {
+                      "en": "",
+                      "ar": "الترتيب الأساسي هو الفاعل ثم الفعل ثم المفعول."
+                    },
+                    "reviewIssues": []
+                  }
+                ]
+              },
+              "review": {
+                "status": "draft",
+                "issues": []
+              }
+            },
+            {
+              "id": "grammar_basics_u01_l02",
+              "title": {
+                "en": "",
+                "ar": "الأسماء المفردة والجمع"
+              },
+              "content": {
+                "en": "",
+                "ar": "تتعلم تكوين الجمع المنتظم وبعض صيغ الجمع الشائعة."
+              },
+              "keyPoints": [
+                "نضيف s في حالات كثيرة",
+                "نضيف es لبعض النهايات",
+                "توجد جموع غير منتظمة مثل children"
+              ],
+              "example": {
+                "en": "one book → two books",
+                "ar": ""
+              },
+              "durationMinutes": 10,
+              "assessment": {
+                "id": "grammar_basics_u01_l02_quiz",
+                "title": {
+                  "en": "Quick check",
+                  "ar": "اختبر فهمك"
+                },
+                "type": "lesson_quiz",
+                "questions": [
+                  {
+                    "id": "grammar_basics_u01_l02_q1",
+                    "prompt": {
+                      "en": "",
+                      "ar": "ما جمع كلمة box؟"
+                    },
+                    "options": {
+                      "en": [],
+                      "ar": [
+                        "boxs",
+                        "boxes",
+                        "boxies"
+                      ]
+                    },
+                    "correctIndex": 1,
+                    "explanation": {
+                      "en": "",
+                      "ar": "نضيف es إلى الكلمات المنتهية بـ x."
+                    },
+                    "reviewIssues": []
+                  }
+                ]
+              },
+              "review": {
+                "status": "draft",
+                "issues": []
+              }
+            },
+            {
+              "id": "grammar_basics_u01_l03",
+              "title": {
+                "en": "",
+                "ar": "أدوات التنكير والتعريف a و an و the"
+              },
+              "content": {
+                "en": "",
+                "ar": "تتعرف على الفرق بين a و an و the في الأسماء المفردة."
+              },
+              "keyPoints": [
+                "a قبل صوت ساكن: a book",
+                "an قبل صوت متحرك: an apple",
+                "the لشيء محدد أو معروف"
+              ],
+              "example": {
+                "en": "I have an umbrella and a bag. The bag is blue.",
+                "ar": ""
+              },
+              "durationMinutes": 10,
+              "assessment": {
+                "id": "grammar_basics_u01_l03_quiz",
+                "title": {
+                  "en": "Quick check",
+                  "ar": "اختبر فهمك"
+                },
+                "type": "lesson_quiz",
+                "questions": [
+                  {
+                    "id": "grammar_basics_u01_l03_q1",
+                    "prompt": {
+                      "en": "",
+                      "ar": "أي اختيار صحيح؟"
+                    },
+                    "options": {
+                      "en": [],
+                      "ar": [
+                        "a apple",
+                        "an apple",
+                        "the apple دائماً دون سياق"
+                      ]
+                    },
+                    "correctIndex": 1,
+                    "explanation": {
+                      "en": "",
+                      "ar": "نستخدم an قبل apple لأنها تبدأ بصوت متحرك."
+                    },
+                    "reviewIssues": []
+                  }
+                ]
+              },
+              "review": {
+                "status": "draft",
+                "issues": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "grammar_basics_unit_02",
+          "title": {
+            "en": "",
+            "ar": "الأزمنة الأساسية"
+          },
+          "order": 2,
+          "lessons": [
+            {
+              "id": "grammar_basics_u02_l01",
+              "title": {
+                "en": "",
+                "ar": "المضارع البسيط"
+              },
+              "content": {
+                "en": "",
+                "ar": "تستخدمه للعادات والحقائق والأمور المتكررة."
+              },
+              "keyPoints": [
+                "I work every day.",
+                "نضيف s غالباً مع he و she و it",
+                "نستخدم do و does في الأسئلة"
+              ],
+              "example": {
+                "en": "She works in a school.",
+                "ar": ""
+              },
+              "durationMinutes": 12,
+              "assessment": {
+                "id": "grammar_basics_u02_l01_quiz",
+                "title": {
+                  "en": "Quick check",
+                  "ar": "اختبر فهمك"
+                },
+                "type": "lesson_quiz",
+                "questions": [
+                  {
+                    "id": "grammar_basics_u02_l01_q1",
+                    "prompt": {
+                      "en": "",
+                      "ar": "He ___ coffee."
+                    },
+                    "options": {
+                      "en": [],
+                      "ar": [
+                        "drink",
+                        "drinks",
+                        "drinking"
+                      ]
+                    },
+                    "correctIndex": 1,
+                    "explanation": {
+                      "en": "",
+                      "ar": "نضيف s إلى الفعل مع He في المضارع البسيط."
+                    },
+                    "reviewIssues": []
+                  }
+                ]
+              },
+              "review": {
+                "status": "draft",
+                "issues": []
+              }
+            },
+            {
+              "id": "grammar_basics_u02_l02",
+              "title": {
+                "en": "",
+                "ar": "المضارع المستمر"
+              },
+              "content": {
+                "en": "",
+                "ar": "تستخدمه للتعبير عن حدث يجري الآن."
+              },
+              "keyPoints": [
+                "am / is / are + verb-ing",
+                "نستخدم now كثيراً",
+                "اختر be وفق الفاعل"
+              ],
+              "example": {
+                "en": "They are studying now.",
+                "ar": ""
+              },
+              "durationMinutes": 12,
+              "assessment": {
+                "id": "grammar_basics_u02_l02_quiz",
+                "title": {
+                  "en": "Quick check",
+                  "ar": "اختبر فهمك"
+                },
+                "type": "lesson_quiz",
+                "questions": [
+                  {
+                    "id": "grammar_basics_u02_l02_q1",
+                    "prompt": {
+                      "en": "",
+                      "ar": "I ___ reading."
+                    },
+                    "options": {
+                      "en": [],
+                      "ar": [
+                        "am",
+                        "is",
+                        "are"
+                      ]
+                    },
+                    "correctIndex": 0,
+                    "explanation": {
+                      "en": "",
+                      "ar": "نستخدم am مع I."
+                    },
+                    "reviewIssues": []
+                  }
+                ]
+              },
+              "review": {
+                "status": "draft",
+                "issues": []
+              }
+            },
+            {
+              "id": "grammar_basics_u02_l03",
+              "title": {
+                "en": "",
+                "ar": "الماضي البسيط"
+              },
+              "content": {
+                "en": "",
+                "ar": "تتعرف على الأحداث المنتهية في الماضي."
+              },
+              "keyPoints": [
+                "الأفعال المنتظمة غالباً تنتهي بـ ed",
+                "توجد أفعال غير منتظمة مثل went",
+                "نستخدم did في السؤال والنفي"
+              ],
+              "example": {
+                "en": "We visited our friends yesterday.",
+                "ar": ""
+              },
+              "durationMinutes": 13,
+              "assessment": {
+                "id": "grammar_basics_u02_l03_quiz",
+                "title": {
+                  "en": "Quick check",
+                  "ar": "اختبر فهمك"
+                },
+                "type": "lesson_quiz",
+                "questions": [
+                  {
+                    "id": "grammar_basics_u02_l03_q1",
+                    "prompt": {
+                      "en": "",
+                      "ar": "ما الماضي من go؟"
+                    },
+                    "options": {
+                      "en": [],
+                      "ar": [
+                        "goed",
+                        "went",
+                        "gone"
+                      ]
+                    },
+                    "correctIndex": 1,
+                    "explanation": {
+                      "en": "",
+                      "ar": "Went هو الماضي البسيط من go."
+                    },
+                    "reviewIssues": []
+                  }
+                ]
+              },
+              "review": {
+                "status": "draft",
+                "issues": []
+              }
+            },
+            {
+              "id": "grammar_basics_u02_l04",
+              "title": {
+                "en": "",
+                "ar": "المستقبل باستخدام will"
+              },
+              "content": {
+                "en": "",
+                "ar": "تستخدم will للتحدث عن قرارات وتوقعات مستقبلية بسيطة."
+              },
+              "keyPoints": [
+                "will + الفعل بصيغته الأساسية",
+                "will not أو won’t للنفي",
+                "Will you…? للسؤال"
+              ],
+              "example": {
+                "en": "I will call you tomorrow.",
+                "ar": ""
+              },
+              "durationMinutes": 10,
+              "assessment": {
+                "id": "grammar_basics_u02_l04_quiz",
+                "title": {
+                  "en": "Quick check",
+                  "ar": "اختبر فهمك"
+                },
+                "type": "lesson_quiz",
+                "questions": [
+                  {
+                    "id": "grammar_basics_u02_l04_q1",
+                    "prompt": {
+                      "en": "",
+                      "ar": "أكمل الجملة: She will ___ tomorrow."
+                    },
+                    "options": {
+                      "en": [],
+                      "ar": [
+                        "comes",
+                        "coming",
+                        "come"
+                      ]
+                    },
+                    "correctIndex": 2,
+                    "explanation": {
+                      "en": "",
+                      "ar": "بعد will نستخدم الفعل بصيغته الأساسية come."
+                    },
+                    "reviewIssues": []
+                  }
+                ]
+              },
+              "review": {
+                "status": "draft",
+                "issues": []
+              }
+            }
+          ]
+        },
+        {
+          "id": "grammar_basics_unit_03",
+          "title": {
+            "en": "",
+            "ar": "النفي والمراجعة"
+          },
+          "order": 3,
+          "lessons": [
+            {
+              "id": "grammar_basics_u03_l01",
+              "title": {
+                "en": "",
+                "ar": "النفي وتكوين الأسئلة"
+              },
+              "content": {
+                "en": "",
+                "ar": "تستخدم not و do و does و did في الجمل الأساسية."
+              },
+              "keyPoints": [
+                "do not مع I و you و we و they",
+                "does not مع he و she و it",
+                "did not للماضي"
+              ],
+              "example": {
+                "en": "She does not work on Friday.",
+                "ar": ""
+              },
+              "durationMinutes": 11,
+              "assessment": {
+                "id": "grammar_basics_u03_l01_quiz",
+                "title": {
+                  "en": "Quick check",
+                  "ar": "اختبر فهمك"
+                },
+                "type": "lesson_quiz",
+                "questions": [
+                  {
+                    "id": "grammar_basics_u03_l01_q1",
+                    "prompt": {
+                      "en": "",
+                      "ar": "They ___ play tennis."
+                    },
+                    "options": {
+                      "en": [],
+                      "ar": [
+                        "does not",
+                        "do not",
+                        "is not"
+                      ]
+                    },
+                    "correctIndex": 1,
+                    "explanation": {
+                      "en": "",
+                      "ar": "نستخدم do not مع They."
+                    },
+                    "reviewIssues": []
+                  }
+                ]
+              },
+              "review": {
+                "status": "draft",
+                "issues": []
+              }
+            },
+            {
+              "id": "grammar_basics_u03_l02",
+              "title": {
+                "en": "",
+                "ar": "اختبار مراجعة القواعد"
+              },
+              "content": {
+                "en": "",
+                "ar": "تطبق القواعد في ترتيب الجملة والأزمنة والنفي."
+              },
+              "keyPoints": [
+                "راجع الفاعل والفعل",
+                "حدد زمن الجملة من سياقها",
+                "تحقق من توافق الفعل مع الفاعل"
+              ],
+              "example": {
+                "en": "Yesterday, Ali watched a film.",
+                "ar": ""
+              },
+              "durationMinutes": 10,
+              "assessment": {
+                "id": "grammar_basics_u03_l02_quiz",
+                "title": {
+                  "en": "Quick check",
+                  "ar": "اختبر فهمك"
+                },
+                "type": "lesson_quiz",
+                "questions": [
+                  {
+                    "id": "grammar_basics_u03_l02_q1",
+                    "prompt": {
+                      "en": "",
+                      "ar": "أي جملة في الماضي البسيط؟"
+                    },
+                    "options": {
+                      "en": [],
+                      "ar": [
+                        "Ali watches TV.",
+                        "Ali is watching TV.",
+                        "Ali watched TV."
+                      ]
+                    },
+                    "correctIndex": 2,
+                    "explanation": {
+                      "en": "",
+                      "ar": "Watched صيغة الماضي البسيط للفعل watch."
+                    },
+                    "reviewIssues": []
+                  }
+                ]
+              },
+              "review": {
+                "status": "draft",
+                "issues": []
+              }
+            },
+            {
+              "id": "grammar_basics_u03_l03",
+              "title": {
+                "en": "",
+                "ar": "حروف الجر الأساسية للمكان"
+              },
+              "content": {
+                "en": "",
+                "ar": "تستخدم in و on و under و next to لوصف مكان الأشياء."
+              },
+              "keyPoints": [
+                "in = داخل",
+                "on = على سطح",
+                "under = تحت و next to = بجانب"
+              ],
+              "example": {
+                "en": "The keys are on the table.",
+                "ar": ""
+              },
+              "durationMinutes": 10,
+              "assessment": {
+                "id": "grammar_basics_u03_l03_quiz",
+                "title": {
+                  "en": "Quick check",
+                  "ar": "اختبر فهمك"
+                },
+                "type": "lesson_quiz",
+                "questions": [
+                  {
+                    "id": "grammar_basics_u03_l03_q1",
+                    "prompt": {
+                      "en": "",
+                      "ar": "أين المفاتيح في الجملة؟"
+                    },
+                    "options": {
+                      "en": [],
+                      "ar": [
+                        "تحت الطاولة",
+                        "على الطاولة",
+                        "داخل الحقيبة"
+                      ]
+                    },
+                    "correctIndex": 1,
+                    "explanation": {
+                      "en": "",
+                      "ar": "On the table تعني على الطاولة."
+                    },
+                    "reviewIssues": []
+                  }
+                ]
+              },
+              "review": {
+                "status": "draft",
+                "issues": []
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "assessments": [],
+  "source": {
+    "repository": "meteo2026net-oss/spa-academy",
+    "branch": "work/curriculum-catalog-coverage",
+    "commit": "11dba658242006913855d54cae5388ab33ec01c8",
+    "path": "lib/features/lessons/lesson_experience.dart",
+    "blobSha": "4d14d68212d53c6ba501afca96bb17e6854b54a5",
+    "licenseStatus": "source_repository_has_no_publisher_textbook_import; verify third-party rights before redistribution"
+  },
+  "review": {
+    "status": "draft",
+    "requiresHumanReview": true,
+    "notes": [
+      "Original sample material only.",
+      "Stable lesson IDs were assigned from the original unit and lesson order.",
+      "Arabic explanations and source answer choices were preserved."
+    ]
+  }
+}

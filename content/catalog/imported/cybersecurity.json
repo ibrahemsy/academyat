@@ -1,0 +1,527 @@
+{
+  "schemaVersion": 1,
+  "id": "cybersecurity",
+  "title": {
+    "en": "Cybersecurity",
+    "ar": "الأمن السيبراني"
+  },
+  "description": {
+    "en": "حماية الأنظمة والبيانات",
+    "ar": ""
+  },
+  "presentation": {
+    "icon": "🔐",
+    "colorValue": 4292030255
+  },
+  "levels": [
+    {
+      "id": "cyber_l0",
+      "title": {
+        "en": "أساسيات",
+        "ar": "أساسيات"
+      },
+      "description": {
+        "en": "أساسيات",
+        "ar": ""
+      },
+      "order": 0,
+      "requiredExamId": null,
+      "lessons": [
+        {
+          "id": "cyber_ls0",
+          "title": {
+            "en": "مفاهيم الأمن",
+            "ar": "مفاهيم الأمن"
+          },
+          "content": {
+            "en": "مفاهيم الأمن",
+            "ar": "السرية والسلامة والتوافر."
+          },
+          "codeExamples": [
+            "CIA Triad"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_cyber_ls0",
+            "title": {
+              "en": "اختبار: مفاهيم الأمن",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "مثلث الأمن؟",
+                  "ar": "مثلث الأمن؟"
+                },
+                "options": {
+                  "en": [
+                    "CIA",
+                    "ABC"
+                  ],
+                  "ar": [
+                    "CIA",
+                    "ABC"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "CIA",
+                  "ar": "CIA"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "cyber_l1",
+      "title": {
+        "en": "مبتدئ",
+        "ar": "مبتدئ"
+      },
+      "description": {
+        "en": "مبتدئ",
+        "ar": ""
+      },
+      "order": 1,
+      "requiredExamId": "cyber_q1",
+      "lessons": [
+        {
+          "id": "cyber_ls1",
+          "title": {
+            "en": "كلمات المرور والمصادقة",
+            "ar": "كلمات المرور والمصادقة"
+          },
+          "content": {
+            "en": "كلمات المرور والمصادقة",
+            "ar": "2FA وكلمات قوية."
+          },
+          "codeExamples": [
+            "2FA / MFA"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_cyber_ls1",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "مصادقة ثنائية؟",
+                  "ar": "مصادقة ثنائية؟"
+                },
+                "options": {
+                  "en": [
+                    "2FA",
+                    "CAPTCHA فقط"
+                  ],
+                  "ar": [
+                    "2FA",
+                    "CAPTCHA فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "2FA",
+                  "ar": "2FA"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "cyber_l2",
+      "title": {
+        "en": "متوسط",
+        "ar": "متوسط"
+      },
+      "description": {
+        "en": "متوسط",
+        "ar": ""
+      },
+      "order": 2,
+      "requiredExamId": "cyber_q1",
+      "lessons": [
+        {
+          "id": "cyber_ls2",
+          "title": {
+            "en": "التشفير",
+            "ar": "التشفير"
+          },
+          "content": {
+            "en": "التشفير",
+            "ar": "Symmetric و Asymmetric."
+          },
+          "codeExamples": [
+            "AES / RSA"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_cyber_ls2",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "تشفير شائع؟",
+                  "ar": "تشفير شائع؟"
+                },
+                "options": {
+                  "en": [
+                    "AES",
+                    "HTML"
+                  ],
+                  "ar": [
+                    "AES",
+                    "HTML"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "AES",
+                  "ar": "AES"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "cyber_l3",
+      "title": {
+        "en": "متقدم",
+        "ar": "متقدم"
+      },
+      "description": {
+        "en": "متقدم",
+        "ar": ""
+      },
+      "order": 3,
+      "requiredExamId": "cyber_q2",
+      "lessons": [
+        {
+          "id": "cyber_ls3",
+          "title": {
+            "en": "الثغرات الشائعة",
+            "ar": "الثغرات الشائعة"
+          },
+          "content": {
+            "en": "الثغرات الشائعة",
+            "ar": "OWASP Top 10."
+          },
+          "codeExamples": [
+            "XSS / SQL Injection"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_cyber_ls3",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "حقن SQL؟",
+                  "ar": "حقن SQL؟"
+                },
+                "options": {
+                  "en": [
+                    "SQL Injection",
+                    "CSS"
+                  ],
+                  "ar": [
+                    "SQL Injection",
+                    "CSS"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "SQL Injection",
+                  "ar": "SQL Injection"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "cyber_l4",
+      "title": {
+        "en": "احترافي",
+        "ar": "احترافي"
+      },
+      "description": {
+        "en": "احترافي",
+        "ar": ""
+      },
+      "order": 4,
+      "requiredExamId": "cyber_q3",
+      "lessons": [
+        {
+          "id": "cyber_ls4",
+          "title": {
+            "en": "الدفاع والمراقبة",
+            "ar": "الدفاع والمراقبة"
+          },
+          "content": {
+            "en": "الدفاع والمراقبة",
+            "ar": "SOC و Incident Response."
+          },
+          "codeExamples": [
+            "SIEM"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_cyber_ls4",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "مراقبة أمنية؟",
+                  "ar": "مراقبة أمنية؟"
+                },
+                "options": {
+                  "en": [
+                    "SIEM",
+                    "Paint"
+                  ],
+                  "ar": [
+                    "SIEM",
+                    "Paint"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "SIEM",
+                  "ar": "SIEM"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "cyber_q1",
+      "title": {
+        "en": "q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "type": "q1",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "cyber_l0"
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": {
+            "en": "مثلث الأمن؟",
+            "ar": "مثلث الأمن؟"
+          },
+          "options": {
+            "en": [
+              "CIA",
+              "ABC"
+            ],
+            "ar": [
+              "CIA",
+              "ABC"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "CIA",
+            "ar": "CIA"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "cyber_q2",
+      "title": {
+        "en": "q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "type": "q2",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "cyber_l1",
+        "cyber_l2"
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": {
+            "en": "تشفير شائع؟",
+            "ar": "تشفير شائع؟"
+          },
+          "options": {
+            "en": [
+              "AES",
+              "HTML"
+            ],
+            "ar": [
+              "AES",
+              "HTML"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "AES",
+            "ar": "AES"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "cyber_q3",
+      "title": {
+        "en": "q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "type": "q3",
+      "passPercent": 65,
+      "requiredLevelIds": [
+        "cyber_l3"
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": {
+            "en": "حقن SQL؟",
+            "ar": "حقن SQL؟"
+          },
+          "options": {
+            "en": [
+              "SQL Injection",
+              "CSS"
+            ],
+            "ar": [
+              "SQL Injection",
+              "CSS"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "SQL Injection",
+            "ar": "SQL Injection"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "cyber_final",
+      "title": {
+        "en": "final",
+        "ar": "الاختبار النهائي"
+      },
+      "type": "final",
+      "passPercent": 70,
+      "requiredLevelIds": [
+        "cyber_l4"
+      ],
+      "questions": [
+        {
+          "id": "q1",
+          "prompt": {
+            "en": "مراقبة أمنية؟",
+            "ar": "مراقبة أمنية؟"
+          },
+          "options": {
+            "en": [
+              "SIEM",
+              "Paint"
+            ],
+            "ar": [
+              "SIEM",
+              "Paint"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "SIEM",
+            "ar": "SIEM"
+          },
+          "reviewIssues": []
+        }
+      ]
+    }
+  ],
+  "source": {
+    "repository": "ibrahemsy/flutter-programming-academy",
+    "branch": "main",
+    "commit": "bbcbf66c8871420d384e7faa986c585e6edeaaa9",
+    "path": "assets/courses/cybersecurity.json",
+    "blobSha": "fc05dd52a538989a82fe23313fa215729d1e58a6",
+    "licenseStatus": "not_declared_in_source_repository"
+  },
+  "review": {
+    "status": "draft",
+    "issues": [],
+    "requiresHumanReview": true
+  }
+}

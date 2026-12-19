@@ -1,0 +1,1931 @@
+{
+  "schemaVersion": 1,
+  "id": "java",
+  "title": {
+    "en": "Java",
+    "ar": "جافا"
+  },
+  "description": {
+    "en": "من الصفر إلى احتراف جافا",
+    "ar": ""
+  },
+  "category": {
+    "en": "",
+    "ar": ""
+  },
+  "presentation": {
+    "icon": "☕",
+    "colorValue": 4293757696
+  },
+  "levels": [
+    {
+      "id": "java_foundation",
+      "title": {
+        "en": "Foundation",
+        "ar": "أساسيات"
+      },
+      "description": {
+        "en": "البداية",
+        "ar": ""
+      },
+      "order": 0,
+      "requiredExamId": null,
+      "lessons": [
+        {
+          "id": "java_f1",
+          "title": {
+            "en": "مقدمة Java",
+            "ar": "مقدمة Java"
+          },
+          "content": {
+            "en": "مقدمة Java",
+            "ar": "Java لغة كائنية الأنواع تعمل على JVM، وتُترجم ملفات المصدر إلى bytecode يمكن تشغيله على بيئات متوافقة. تحتاج إلى JDK لكتابة البرامج وتجميعها وتشغيل أدوات التطوير، بينما JRE مفهوم بيئة التشغيل التي توفر المكتبات اللازمة لتشغيل التطبيق.\n\nابدأ ببرنامج صغير يستخدم main وSystem.out.println، ثم تعلّم طريقة ترجمة الملف وتشغيله من سطر الأوامر. افهم أن اسم الملف يجب أن يطابق اسم الصنف public في الملفات التقليدية، وأن الأقواس والفواصل المنقوطة جزء من قواعد اللغة."
+          },
+          "codeExamples": [
+            "public class Main {\n  public static void main(String[] args) {\n    System.out.println(\"مرحباً\");\n  }\n}"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "qjv_f1",
+            "title": {
+              "en": "اختبار: مقدمة",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "JVM؟",
+                  "ar": "JVM؟"
+                },
+                "options": {
+                  "en": [
+                    "Java Virtual Machine",
+                    "Variable"
+                  ],
+                  "ar": [
+                    "آلة جافا الافتراضية",
+                    "متغير"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "آلة جافا",
+                  "ar": "آلة جافا"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_foundation_jdk",
+          "title": {
+            "en": "JDK وJVM",
+            "ar": "JDK وJVM"
+          },
+          "content": {
+            "en": "JDK وJVM",
+            "ar": "تتكون بيئة Java من أدوات التطوير والمترجم وبيئة تشغيل JVM. يترجم javac ملفات .java إلى bytecode في ملفات .class، ثم تنفذ JVM هذه التعليمات على النظام المستهدف. هذه الطبقات تفسر قابلية نقل البرامج بين الأنظمة عند توفر JVM متوافقة.\n\nتحقق من إصدار java وjavac قبل بدء المشروع، واستخدم إصدار LTS مناسباً لبيئة العمل. لا تخلط بين نسخة JDK المثبتة ونسخة اللغة التي يستهدفها المشروع؛ اضبط target compatibility بوضوح."
+          },
+          "codeExamples": [
+            "java -version\njavac -version"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_java_foundation_jdk",
+            "title": {
+              "en": "اختبار: JDK وJVM",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_java_foundation_jdk",
+                "prompt": {
+                  "en": "ما الأداة التي تترجم ملف Java إلى bytecode؟",
+                  "ar": "ما الأداة التي تترجم ملف Java إلى bytecode؟"
+                },
+                "options": {
+                  "en": [
+                    "javac",
+                    "javadoc",
+                    "jar"
+                  ],
+                  "ar": [
+                    "javac",
+                    "javadoc",
+                    "jar"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "javac",
+                  "ar": "الإجابة الصحيحة: javac"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_foundation_variables",
+          "title": {
+            "en": "المتغيرات والأنواع",
+            "ar": "المتغيرات والأنواع"
+          },
+          "content": {
+            "en": "المتغيرات والأنواع",
+            "ar": "تحدد الأنواع البدائية مثل int وdouble وboolean وchar نوع القيمة المخزنة، بينما String كائن يمثل النص. استخدم أسماء واضحة للمتغيرات، وتهيئة صريحة عند الحاجة. يمكن استخدام var في السياقات المحلية عندما يكون النوع واضحاً، لكنه لا يلغي نظام الأنواع الثابتة.\n\nافهم الفرق بين primitive وreference، وانتبه إلى القيم الافتراضية لحقول الكائنات مقابل المتغيرات المحلية التي يجب تهيئتها قبل القراءة. اختر النوع الذي يناسب مدى القيمة ودقتها."
+          },
+          "codeExamples": [
+            "int age = 21;\ndouble price = 19.95;\nboolean active = true;\nString name = \"Ali\";"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_java_foundation_variables",
+            "title": {
+              "en": "اختبار: المتغيرات والأنواع",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_java_foundation_variables",
+                "prompt": {
+                  "en": "أي نوع يمثل قيمة منطقية في Java؟",
+                  "ar": "أي نوع يمثل قيمة منطقية في Java؟"
+                },
+                "options": {
+                  "en": [
+                    "boolean",
+                    "String",
+                    "double"
+                  ],
+                  "ar": [
+                    "boolean",
+                    "String",
+                    "double"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "boolean",
+                  "ar": "الإجابة الصحيحة: boolean"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_foundation_conditions",
+          "title": {
+            "en": "الشروط والعوامل",
+            "ar": "الشروط والعوامل"
+          },
+          "content": {
+            "en": "الشروط والعوامل",
+            "ar": "تتحكم if وelse في مسار التنفيذ وفق قيمة منطقية، ويمكن استخدام switch لاختيار حالة من عدة حالات. استخدم && و|| و! للعمليات المنطقية، وميّز بين == لمقارنة القيم البدائية ومقارنة مراجع الكائنات، وبين equals لمقارنة محتوى النصوص عادةً.\n\nاكتب شروطاً واضحة وتجنب التعشيق العميق. عالج القيم null عند التعامل مع المراجع، واستخدم أدوات مثل Objects.equals عندما تحتاج مقارنة آمنة من null."
+          },
+          "codeExamples": [
+            "if (age >= 18) {\n  System.out.println(\"بالغ\");\n} else {\n  System.out.println(\"قاصر\");\n}"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_java_foundation_conditions",
+            "title": {
+              "en": "اختبار: الشروط والعوامل",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_java_foundation_conditions",
+                "prompt": {
+                  "en": "كيف تقارن محتوى نصين في Java عادةً؟",
+                  "ar": "كيف تقارن محتوى نصين في Java عادةً؟"
+                },
+                "options": {
+                  "en": [
+                    "equals()",
+                    "== دائماً",
+                    "compareTo() == 1 فقط"
+                  ],
+                  "ar": [
+                    "equals()",
+                    "== دائماً",
+                    "compareTo() == 1 فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "equals()",
+                  "ar": "الإجابة الصحيحة: equals()"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_foundation_loops",
+          "title": {
+            "en": "الحلقات",
+            "ar": "الحلقات"
+          },
+          "content": {
+            "en": "الحلقات",
+            "ar": "تكرر for وwhile وdo-while التعليمات. استخدم for عندما يكون عدد التكرارات أو نطاقها معروفاً، وwhile عندما يعتمد الاستمرار على شرط، وenhanced for للمرور على عناصر مجموعة دون إدارة الفهرس يدوياً.\n\nتأكد من أن شرط التوقف يتغير داخل الحلقة لتجنب التكرار اللانهائي. لا تعدل مجموعة أثناء المرور عليها إلا باستخدام طريقة آمنة مثل Iterator.remove عند الحاجة، لأن ذلك قد يؤدي إلى ConcurrentModificationException."
+          },
+          "codeExamples": [
+            "for (int i = 0; i < 5; i++) {\n  System.out.println(i);\n}"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_java_foundation_loops",
+            "title": {
+              "en": "اختبار: الحلقات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_java_foundation_loops",
+                "prompt": {
+                  "en": "أي حلقة تنفذ جسمها مرة واحدة على الأقل؟",
+                  "ar": "أي حلقة تنفذ جسمها مرة واحدة على الأقل؟"
+                },
+                "options": {
+                  "en": [
+                    "do-while",
+                    "while",
+                    "for"
+                  ],
+                  "ar": [
+                    "do-while",
+                    "while",
+                    "for"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "do-while",
+                  "ar": "الإجابة الصحيحة: do-while"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_foundation_arrays",
+          "title": {
+            "en": "المصفوفات",
+            "ar": "المصفوفات"
+          },
+          "content": {
+            "en": "المصفوفات",
+            "ar": "تخزن المصفوفة عدداً ثابتاً من العناصر من النوع نفسه، ويبدأ الفهرس من الصفر. تحصل على طولها عبر length، وتحتاج إلى التحقق من حدود الفهرس لتجنب ArrayIndexOutOfBoundsException. استخدم Arrays.toString عند طباعة مصفوفة لأغراض الفحص.\n\nعندما تحتاج حجماً متغيراً أو عمليات إضافة وحذف متكررة، استخدم Collection مثل ArrayList بدلاً من مصفوفة ثابتة. اختر البنية بحسب طبيعة الاستخدام ومتطلبات الأداء."
+          },
+          "codeExamples": [
+            "int[] scores = {80, 92, 75};\nSystem.out.println(scores[0]);"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_java_foundation_arrays",
+            "title": {
+              "en": "اختبار: المصفوفات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_java_foundation_arrays",
+                "prompt": {
+                  "en": "ما فهرس أول عنصر في مصفوفة Java؟",
+                  "ar": "ما فهرس أول عنصر في مصفوفة Java؟"
+                },
+                "options": {
+                  "en": [
+                    "0",
+                    "1",
+                    "-1"
+                  ],
+                  "ar": [
+                    "0",
+                    "1",
+                    "-1"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "0",
+                  "ar": "الإجابة الصحيحة: 0"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "java_beginner",
+      "title": {
+        "en": "Beginner",
+        "ar": "مبتدئ"
+      },
+      "description": {
+        "en": "كلاسات",
+        "ar": ""
+      },
+      "order": 1,
+      "requiredExamId": "java_q1",
+      "lessons": [
+        {
+          "id": "java_b1",
+          "title": {
+            "en": "الكلاسات والكائنات",
+            "ar": "الكلاسات والكائنات"
+          },
+          "content": {
+            "en": "الكلاسات والكائنات",
+            "ar": "يمثل class قالباً يحدد البيانات والسلوك، بينما object نسخة فعلية من ذلك القالب. يحتوي الصنف على حقول وmethods وconstructors. استخدم private لحماية الحالة، ووفّر دوالاً واضحة للتعامل معها بدلاً من جعل كل الحقول عامة.\n\nقسّم مسؤوليات الصنف واجعل أسماءه ودواله تصف المعنى. لا تنشئ صنفاً واحداً ينفذ التخزين والشبكة والعرض معاً؛ افصل المسؤوليات حتى يصبح الكود قابلاً للاختبار والتطوير."
+          },
+          "codeExamples": [
+            "class Person {\n  private String name;\n  Person(String name) { this.name = name; }\n  String getName() { return name; }\n}"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "qjv_b1",
+            "title": {
+              "en": "اختبار: الكلاسات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "new؟",
+                  "ar": "new؟"
+                },
+                "options": {
+                  "en": [
+                    "ينشئ كائن",
+                    "يحذف"
+                  ],
+                  "ar": [
+                    "ينشئ كائن",
+                    "يحذف"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "ينشئ كائن",
+                  "ar": "ينشئ كائن"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_beginner_constructors",
+          "title": {
+            "en": "المنشئات والتغليف",
+            "ar": "المنشئات والتغليف"
+          },
+          "content": {
+            "en": "المنشئات والتغليف",
+            "ar": "يهيئ constructor حالة الكائن عند إنشائه، ويمكن تحميله بأكثر من توقيع وفق المعاملات. استخدم this للتمييز بين الحقول والمعاملات أو لاستدعاء منشئ آخر. اجعل الحقول غالباً private ووفّر عمليات تحقق عند تعيين القيم حتى لا يدخل الكائن في حالة غير صالحة.\n\nالتغليف Encapsulation لا يعني إضافة getters وsetters لكل حقل دون تفكير؛ بل يعني حماية قواعد الكائن وتقديم واجهة مناسبة. اجعل التغيير يمر عبر دوال تحافظ على invariants."
+          },
+          "codeExamples": [
+            "class Account {\n  private double balance;\n  Account(double opening) { balance = Math.max(0, opening); }\n}"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_java_beginner_constructors",
+            "title": {
+              "en": "اختبار: المنشئات والتغليف",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_java_beginner_constructors",
+                "prompt": {
+                  "en": "ما وظيفة constructor؟",
+                  "ar": "ما وظيفة constructor؟"
+                },
+                "options": {
+                  "en": [
+                    "تهيئة الكائن عند إنشائه",
+                    "حذف الصنف",
+                    "تشغيل JVM"
+                  ],
+                  "ar": [
+                    "تهيئة الكائن عند إنشائه",
+                    "حذف الصنف",
+                    "تشغيل JVM"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تهيئة الكائن عند إنشائه",
+                  "ar": "الإجابة الصحيحة: تهيئة الكائن عند إنشائه"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_beginner_interfaces",
+          "title": {
+            "en": "الواجهات",
+            "ar": "الواجهات"
+          },
+          "content": {
+            "en": "الواجهات",
+            "ar": "تحدد interface عقداً للسلوك الذي يجب أن توفره الأصناف المنفذة. يستخدم implements لتطبيق الواجهة، ويمكن للصنف تنفيذ أكثر من interface. تساعد الواجهات على فصل المستهلك عن التنفيذ، وتسمح باستبدال خدمة حقيقية بخدمة وهمية في الاختبارات.\n\nصمم الواجهة حول السلوك الذي يحتاجه المستهلك، لا حول تفاصيل قاعدة البيانات أو إطار العمل. تجنب الواجهات الضخمة التي تجمع عمليات غير مترابطة، وفضّل عقوداً صغيرة واضحة."
+          },
+          "codeExamples": [
+            "interface Payable {\n  double amountDue();\n}\nclass Invoice implements Payable {\n  public double amountDue() { return 100; }\n}"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_java_beginner_interfaces",
+            "title": {
+              "en": "اختبار: الواجهات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_java_beginner_interfaces",
+                "prompt": {
+                  "en": "ما الكلمة المستخدمة لتطبيق interface؟",
+                  "ar": "ما الكلمة المستخدمة لتطبيق interface؟"
+                },
+                "options": {
+                  "en": [
+                    "implements",
+                    "extends فقط",
+                    "interfaceOf"
+                  ],
+                  "ar": [
+                    "implements",
+                    "extends فقط",
+                    "interfaceOf"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "implements",
+                  "ar": "الإجابة الصحيحة: implements"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_beginner_collections",
+          "title": {
+            "en": "مجموعات Java",
+            "ar": "مجموعات Java"
+          },
+          "content": {
+            "en": "مجموعات Java",
+            "ar": "توفر Collections واجهات مثل List وSet وMap لتنظيم البيانات. تحافظ List على الترتيب وتسمح بالتكرار، بينما تمنع Set العناصر المكررة، وتربط Map المفاتيح بالقيم. اختر التنفيذ المناسب مثل ArrayList أو HashSet أو HashMap بحسب نمط القراءة والكتابة.\n\nاستخدم الأنواع العامة Generics لتحديد نوع العناصر، ولا تعتمد على ترتيب HashMap. إذا كان الترتيب مهماً استخدم LinkedHashMap أو TreeMap وفق الحاجة، واختبر سلوك التكرار والمقارنة للمفاتيح."
+          },
+          "codeExamples": [
+            "Map<String, Integer> stock = new HashMap<>();\nstock.put(\"book\", 12);"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_java_beginner_collections",
+            "title": {
+              "en": "اختبار: مجموعات Java",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_java_beginner_collections",
+                "prompt": {
+                  "en": "أي مجموعة تربط مفتاحاً بقيمة؟",
+                  "ar": "أي مجموعة تربط مفتاحاً بقيمة؟"
+                },
+                "options": {
+                  "en": [
+                    "Map",
+                    "Set",
+                    "Queue فقط"
+                  ],
+                  "ar": [
+                    "Map",
+                    "Set",
+                    "Queue فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Map",
+                  "ar": "الإجابة الصحيحة: Map"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_beginner_exceptions",
+          "title": {
+            "en": "الاستثناءات",
+            "ar": "الاستثناءات"
+          },
+          "content": {
+            "en": "الاستثناءات",
+            "ar": "تستخدم try/catch لمعالجة الاستثناءات، وfinally لتنفيذ التنظيف، ويمكن استخدام try-with-resources لإغلاق الموارد تلقائياً. تختلف checked exceptions التي يفرض المترجم التعامل معها عن unchecked exceptions التي ترث من RuntimeException.\n\nلا تستخدم الاستثناءات للتحكم في التدفق الطبيعي للبرنامج. التقط النوع الذي تستطيع معالجته فقط، وأضف سياقاً عند إعادة الرمي. لا تبتلع الخطأ أو تعرض stack trace للمستخدم النهائي."
+          },
+          "codeExamples": [
+            "try (var reader = Files.newBufferedReader(path)) {\n  return reader.readLine();\n}"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_java_beginner_exceptions",
+            "title": {
+              "en": "اختبار: الاستثناءات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_java_beginner_exceptions",
+                "prompt": {
+                  "en": "ما ميزة try-with-resources؟",
+                  "ar": "ما ميزة try-with-resources؟"
+                },
+                "options": {
+                  "en": [
+                    "إغلاق الموارد تلقائياً",
+                    "تشغيل كل الاستثناءات",
+                    "إلغاء فحص الأنواع"
+                  ],
+                  "ar": [
+                    "إغلاق الموارد تلقائياً",
+                    "تشغيل كل الاستثناءات",
+                    "إلغاء فحص الأنواع"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "إغلاق الموارد تلقائياً",
+                  "ar": "الإجابة الصحيحة: إغلاق الموارد تلقائياً"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_beginner_packages",
+          "title": {
+            "en": "الحزم وتنظيم الملفات",
+            "ar": "الحزم وتنظيم الملفات"
+          },
+          "content": {
+            "en": "الحزم وتنظيم الملفات",
+            "ar": "تنظم packages الأصناف ضمن نطاقات أسماء وتمنع تصادم أسماء الأصناف. اكتب package في بداية الملف، ثم استخدم import لاستيراد الأنواع المطلوبة. ضع الملفات في بنية مجلدات تطابق اسم الحزمة، واجعل أسماء الحزم صغيرة الأحرف وفق الاصطلاح الشائع.\n\nافصل طبقات التطبيق إلى حزم واضحة مثل model وservice وrepository عند الحاجة. لا تنشئ حزمة لكل صنف دون فائدة؛ التنظيم يجب أن يعكس حدود المسؤوليات ويجعل الاعتماديات مفهومة."
+          },
+          "codeExamples": [
+            "package com.example.academy;\n\nimport java.util.List;"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_java_beginner_packages",
+            "title": {
+              "en": "اختبار: الحزم وتنظيم الملفات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_java_beginner_packages",
+                "prompt": {
+                  "en": "أين يكتب تصريح package؟",
+                  "ar": "أين يكتب تصريح package؟"
+                },
+                "options": {
+                  "en": [
+                    "في بداية ملف Java قبل تعريف الصنف",
+                    "بعد كل method",
+                    "داخل constructor"
+                  ],
+                  "ar": [
+                    "في بداية ملف Java قبل تعريف الصنف",
+                    "بعد كل method",
+                    "داخل constructor"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "في بداية ملف Java قبل تعريف الصنف",
+                  "ar": "الإجابة الصحيحة: في بداية ملف Java قبل تعريف الصنف"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "java_intermediate",
+      "title": {
+        "en": "Intermediate",
+        "ar": "متوسط"
+      },
+      "description": {
+        "en": "وراثة",
+        "ar": ""
+      },
+      "order": 2,
+      "requiredExamId": "java_q1",
+      "lessons": [
+        {
+          "id": "java_i1",
+          "title": {
+            "en": "الوراثة",
+            "ar": "الوراثة"
+          },
+          "content": {
+            "en": "الوراثة",
+            "ar": "تسمح الوراثة لصنف فرعي بإعادة استخدام سلوك صنف أساسي أو تخصيصه. تستخدم extends لوراثة صنف، وsuper للوصول إلى constructor أو سلوك الصنف الأب. لا تستخدم الوراثة لمجرد مشاركة بضعة أسطر؛ قد يكون التركيب Composition أبسط وأكثر مرونة.\n\nاحترم مبدأ الاستبدال: يجب أن يستطيع الصنف الفرعي أن يحل محل الأب دون كسر توقعات البرنامج. استخدم override بوضوح عند إعادة تعريف method، واختبر السلوك الفعلي للصنف الفرعي."
+          },
+          "codeExamples": [
+            "class Dog extends Animal {\n  @Override\n  void speak() { System.out.println(\"Woof\"); }\n}"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "qjv_i1",
+            "title": {
+              "en": "اختبار: الوراثة",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "عدة واجهات؟",
+                  "ar": "عدة واجهات؟"
+                },
+                "options": {
+                  "en": [
+                    "نعم",
+                    "لا"
+                  ],
+                  "ar": [
+                    "نعم",
+                    "لا"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "نعم",
+                  "ar": "نعم"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_intermediate_polymorphism",
+          "title": {
+            "en": "تعدد الأشكال",
+            "ar": "تعدد الأشكال"
+          },
+          "content": {
+            "en": "تعدد الأشكال",
+            "ar": "يسمح تعدد الأشكال بالتعامل مع كائنات مختلفة عبر نوع أساسي أو واجهة مشتركة، مع تنفيذ كل كائن لسلوكه الخاص. يختار وقت التشغيل override المناسب للكائن الفعلي. هذه الخاصية تسهل إضافة أنواع جديدة دون تغيير كل المستهلكين.\n\nاستخدم polymorphism لتقليل شروط if المتكررة التي تفحص نوع الكائن. حافظ على عقد واضح للسلوك، واختبر كل تنفيذ منفرداً وكذلك تفاعله مع الكود الذي يعتمد على الواجهة."
+          },
+          "codeExamples": [
+            "List<Animal> animals = List.of(new Dog(), new Cat());\nfor (Animal animal : animals) animal.speak();"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_java_intermediate_polymorphism",
+            "title": {
+              "en": "اختبار: تعدد الأشكال",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_java_intermediate_polymorphism",
+                "prompt": {
+                  "en": "متى يحدد Java أي override ينفذ؟",
+                  "ar": "متى يحدد Java أي override ينفذ؟"
+                },
+                "options": {
+                  "en": [
+                    "وقت التشغيل وفق نوع الكائن الفعلي",
+                    "وقت كتابة الملف فقط",
+                    "عند تثبيت JDK"
+                  ],
+                  "ar": [
+                    "وقت التشغيل وفق نوع الكائن الفعلي",
+                    "وقت كتابة الملف فقط",
+                    "عند تثبيت JDK"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "وقت التشغيل وفق نوع الكائن الفعلي",
+                  "ar": "الإجابة الصحيحة: وقت التشغيل وفق نوع الكائن الفعلي"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_intermediate_enums",
+          "title": {
+            "en": "التعدادات Enums",
+            "ar": "التعدادات Enums"
+          },
+          "content": {
+            "en": "التعدادات Enums",
+            "ar": "تمثل enum مجموعة محدودة وثابتة من القيم المسماة، مثل حالات الطلب أو مستويات الصلاحية. هي أكثر أماناً من استخدام نصوص حرة لأن المترجم يستطيع التحقق من القيم. يمكن أن تحتوي enum حقولاً ومنشئات ودوالاً عند الحاجة.\n\nلا تستخدم ordinal لتخزين قيمة enum بشكل دائم؛ قد يتغير ترتيب القيم. استخدم اسماً أو رمزاً ثابتاً واضحاً إذا كانت القيمة ستخزن في قاعدة بيانات أو ترسل عبر API."
+          },
+          "codeExamples": [
+            "enum OrderStatus { NEW, PAID, SHIPPED, CANCELLED }"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_java_intermediate_enums",
+            "title": {
+              "en": "اختبار: التعدادات Enums",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_java_intermediate_enums",
+                "prompt": {
+                  "en": "ما فائدة enum مقارنة بنص حر؟",
+                  "ar": "ما فائدة enum مقارنة بنص حر؟"
+                },
+                "options": {
+                  "en": [
+                    "حصر القيم ضمن مجموعة معروفة",
+                    "تخزين ملفات الصور",
+                    "تشغيل Threads"
+                  ],
+                  "ar": [
+                    "حصر القيم ضمن مجموعة معروفة",
+                    "تخزين ملفات الصور",
+                    "تشغيل Threads"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "حصر القيم ضمن مجموعة معروفة",
+                  "ar": "الإجابة الصحيحة: حصر القيم ضمن مجموعة معروفة"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_intermediate_optional",
+          "title": {
+            "en": "التعامل مع القيم الغائبة",
+            "ar": "التعامل مع القيم الغائبة"
+          },
+          "content": {
+            "en": "التعامل مع القيم الغائبة",
+            "ar": "يساعد Optional على التعبير عن احتمال غياب نتيجة، خصوصاً في واجهات ترجع قيمة قد لا توجد. استخدم ofNullable عندما قد تكون القيمة null، وorElse أو orElseGet لتوفير بديل. لا تستخدم Optional كنوع لكل حقل أو معامل دون سبب؛ الغرض منه توضيح نتيجة قد تكون غائبة.\n\nتجنب استدعاء get دون فحص وجود القيمة. استخدم map وflatMap لتحويل النتائج بطريقة متسلسلة، واجعل واجهة المستهلك تتعامل مع حالة الغياب صراحةً."
+          },
+          "codeExamples": [
+            "Optional<User> user = repository.findById(id);\nString name = user.map(User::getName).orElse(\"غير معروف\");"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_java_intermediate_optional",
+            "title": {
+              "en": "اختبار: التعامل مع القيم الغائبة",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_java_intermediate_optional",
+                "prompt": {
+                  "en": "أي دالة توفر قيمة بديلة عند غياب القيمة؟",
+                  "ar": "أي دالة توفر قيمة بديلة عند غياب القيمة؟"
+                },
+                "options": {
+                  "en": [
+                    "orElse",
+                    "getNow",
+                    "forceValue"
+                  ],
+                  "ar": [
+                    "orElse",
+                    "getNow",
+                    "forceValue"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "orElse",
+                  "ar": "الإجابة الصحيحة: orElse"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_intermediate_files",
+          "title": {
+            "en": "الملفات وNIO",
+            "ar": "الملفات وNIO"
+          },
+          "content": {
+            "en": "الملفات وNIO",
+            "ar": "توفر java.nio.file أدوات Path وFiles للتعامل مع الملفات والمجلدات. استخدم Path لتمثيل المسار وFiles لقراءة المحتوى أو كتابته أو فحص وجوده. فضّل try-with-resources عند استخدام streams أو readers حتى تُغلق الموارد حتى عند حدوث استثناء.\n\nتعامل مع ترميز النصوص صراحةً مثل UTF-8، ولا تفترض أن المسار موجود أو أن التطبيق يملك صلاحية الوصول إليه. تحقق من حجم الملف ومصدره قبل تحميل محتوى غير موثوق إلى الذاكرة."
+          },
+          "codeExamples": [
+            "Path path = Path.of(\"notes.txt\");\nFiles.writeString(path, \"Hello\", StandardCharsets.UTF_8);"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_java_intermediate_files",
+            "title": {
+              "en": "اختبار: الملفات وNIO",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_java_intermediate_files",
+                "prompt": {
+                  "en": "أي نوع يمثل مسار ملف في NIO؟",
+                  "ar": "أي نوع يمثل مسار ملف في NIO؟"
+                },
+                "options": {
+                  "en": [
+                    "Path",
+                    "FileReader فقط",
+                    "Thread"
+                  ],
+                  "ar": [
+                    "Path",
+                    "FileReader فقط",
+                    "Thread"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Path",
+                  "ar": "الإجابة الصحيحة: Path"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_intermediate_jdbc",
+          "title": {
+            "en": "الاتصال بقواعد البيانات JDBC",
+            "ar": "الاتصال بقواعد البيانات JDBC"
+          },
+          "content": {
+            "en": "الاتصال بقواعد البيانات JDBC",
+            "ar": "توفر JDBC واجهة قياسية للاتصال بقواعد البيانات وتنفيذ الاستعلامات من Java. أنشئ Connection من إعداد آمن، واستخدم PreparedStatement لتمرير القيم بدلاً من دمج النصوص. أغلق الموارد عبر try-with-resources، وتعامل مع SQLException برسالة وسجل مناسبين.\n\nفي التطبيقات الكبيرة استخدم connection pool بدلاً من إنشاء اتصال جديد لكل طلب. لا تضع بيانات الاتصال وكلمات المرور في المستودع، وامنح حساب قاعدة البيانات أقل الصلاحيات التي يحتاجها التطبيق."
+          },
+          "codeExamples": [
+            "try (PreparedStatement ps = connection.prepareStatement(\n    \"SELECT name FROM students WHERE id = ?\")) {\n  ps.setLong(1, studentId);\n}"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_java_intermediate_jdbc",
+            "title": {
+              "en": "اختبار: الاتصال بقواعد البيانات JDBC",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_java_intermediate_jdbc",
+                "prompt": {
+                  "en": "ما الذي يستخدم لتمرير قيم آمنة إلى SQL؟",
+                  "ar": "ما الذي يستخدم لتمرير قيم آمنة إلى SQL؟"
+                },
+                "options": {
+                  "en": [
+                    "PreparedStatement",
+                    "String concatenation",
+                    "System.out"
+                  ],
+                  "ar": [
+                    "PreparedStatement",
+                    "String concatenation",
+                    "System.out"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "PreparedStatement",
+                  "ar": "الإجابة الصحيحة: PreparedStatement"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "java_advanced",
+      "title": {
+        "en": "Advanced",
+        "ar": "متقدم"
+      },
+      "description": {
+        "en": "Generics",
+        "ar": ""
+      },
+      "order": 3,
+      "requiredExamId": "java_q2",
+      "lessons": [
+        {
+          "id": "java_a1",
+          "title": {
+            "en": "Generics",
+            "ar": "Generics"
+          },
+          "content": {
+            "en": "Generics",
+            "ar": "تسمح Generics بكتابة أصناف ودوال تعمل مع أنواع مختلفة مع الحفاظ على فحص الأنواع وقت الترجمة. استخدم List<String> بدلاً من قائمة خام حتى يمنع المترجم إدخال نوع غير متوقع. يمكن تعريف type parameters في الصنف أو الدالة، واستخدام bounds لتقييد الأنواع المقبولة.\n\nلا تستخدم raw types في الشيفرة الجديدة لأنها تفقد جزءاً من الأمان وتؤدي إلى تحذيرات أو أخطاء تحويل وقت التشغيل. افهم wildcards مثل ? extends و? super عند تصميم واجهات تقرأ أو تكتب أنواعاً فرعية."
+          },
+          "codeExamples": [
+            "List<String> names = new ArrayList<>();\nnames.add(\"Sara\");"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "qjv_a1",
+            "title": {
+              "en": "اختبار: Generics",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "Generics؟",
+                  "ar": "Generics؟"
+                },
+                "options": {
+                  "en": [
+                    "أنواع عامة",
+                    "أسلوب"
+                  ],
+                  "ar": [
+                    "أنواع عامة",
+                    "أسلوب"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "أنواع عامة",
+                  "ar": "أنواع عامة"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_advanced_lambdas",
+          "title": {
+            "en": "التعبيرات Lambda",
+            "ar": "التعبيرات Lambda"
+          },
+          "content": {
+            "en": "التعبيرات Lambda",
+            "ar": "تسمح Lambda بتمرير سلوك كقيمة، وتستخدم غالباً مع الواجهات الوظيفية مثل Predicate وFunction وConsumer. اختصر الشيفرة عندما تكون الدالة صغيرة وواضحة، لكن لا تضع منطقاً طويلاً داخل تعبير lambda يصعب قراءته.\n\nافهم أن المتغير المحلي المستخدم داخل lambda يجب أن يكون final أو effectively final. استخدم method references عندما تجعل التعبير أقصر وأكثر وضوحاً، مثل String::trim."
+          },
+          "codeExamples": [
+            "Predicate<String> nonEmpty = text -> !text.isBlank();"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_java_advanced_lambdas",
+            "title": {
+              "en": "اختبار: التعبيرات Lambda",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_java_advanced_lambdas",
+                "prompt": {
+                  "en": "ما الواجهة الوظيفية التي تمثل شرطاً يعيد boolean؟",
+                  "ar": "ما الواجهة الوظيفية التي تمثل شرطاً يعيد boolean؟"
+                },
+                "options": {
+                  "en": [
+                    "Predicate",
+                    "Consumer",
+                    "Supplier"
+                  ],
+                  "ar": [
+                    "Predicate",
+                    "Consumer",
+                    "Supplier"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Predicate",
+                  "ar": "الإجابة الصحيحة: Predicate"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_advanced_streams",
+          "title": {
+            "en": "عمليات Stream",
+            "ar": "عمليات Stream"
+          },
+          "content": {
+            "en": "عمليات Stream",
+            "ar": "تتكون Stream pipeline من مصدر وعمليات وسيطة وعملية نهائية. من العمليات الوسيطة filter وmap وdistinct وsorted، ومن النهائية collect وcount وforEach. لا تعيد Stream استخدامه بعد تنفيذ العملية النهائية، فهو مصمم للاستهلاك مرة واحدة.\n\nتجنب تغيير الحالة الخارجية داخل pipeline، لأن ذلك قد ينتج أخطاء خاصة مع التنفيذ المتوازي. استخدم Collectors لتجميع النتائج إلى List أو Map، وراعِ null والقيم المكررة عند التجميع."
+          },
+          "codeExamples": [
+            "List<String> names = users.stream()\n  .map(User::getName)\n  .filter(Objects::nonNull)\n  .toList();"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_java_advanced_streams",
+            "title": {
+              "en": "اختبار: عمليات Stream",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_java_advanced_streams",
+                "prompt": {
+                  "en": "أي عملية نهائية تحول Stream إلى قائمة في Java الحديثة؟",
+                  "ar": "أي عملية نهائية تحول Stream إلى قائمة في Java الحديثة؟"
+                },
+                "options": {
+                  "en": [
+                    "toList أو collect",
+                    "filter",
+                    "map"
+                  ],
+                  "ar": [
+                    "toList أو collect",
+                    "filter",
+                    "map"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "toList أو collect",
+                  "ar": "الإجابة الصحيحة: toList أو collect"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_advanced_concurrency",
+          "title": {
+            "en": "أساسيات التزامن",
+            "ar": "أساسيات التزامن"
+          },
+          "content": {
+            "en": "أساسيات التزامن",
+            "ar": "تسمح Threads بتنفيذ مهام متزامنة، لكنها تتطلب حماية الحالة المشتركة. قد تظهر race conditions عندما تقرأ عدة خيوط وتكتب القيمة نفسها دون تنسيق. استخدم ExecutorService لإدارة مجموعة خيوط بدلاً من إنشاء Thread لكل مهمة، واستعمل أدوات التزامن المناسبة مثل synchronized أو Locks أو Atomic types.\n\nلا تستخدم parallelism دون قياس، ولا تنتظر مهمة داخل خيط يحتجز قفلاً تحتاجه المهمة نفسها. اختبر الإغلاق السليم للمنفذ وإلغاء المهام ومعالجة الاستثناءات."
+          },
+          "codeExamples": [
+            "ExecutorService pool = Executors.newFixedThreadPool(4);\npool.submit(() -> process());\npool.shutdown();"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_java_advanced_concurrency",
+            "title": {
+              "en": "اختبار: أساسيات التزامن",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_java_advanced_concurrency",
+                "prompt": {
+                  "en": "ما فائدة ExecutorService؟",
+                  "ar": "ما فائدة ExecutorService؟"
+                },
+                "options": {
+                  "en": [
+                    "إدارة تنفيذ المهام والخيوط",
+                    "تحويل JSON",
+                    "إنشاء واجهة رسومية"
+                  ],
+                  "ar": [
+                    "إدارة تنفيذ المهام والخيوط",
+                    "تحويل JSON",
+                    "إنشاء واجهة رسومية"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "إدارة تنفيذ المهام والخيوط",
+                  "ar": "الإجابة الصحيحة: إدارة تنفيذ المهام والخيوط"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_advanced_testing",
+          "title": {
+            "en": "اختبارات JUnit",
+            "ar": "اختبارات JUnit"
+          },
+          "content": {
+            "en": "اختبارات JUnit",
+            "ar": "تستخدم JUnit لكتابة اختبارات آلية تتحقق من سلوك الأصناف والدوال. عزل الاختبار يجعل الفشل مرتبطاً بالجزء الجاري فحصه، بينما تساعد assertions على مقارنة النتيجة الفعلية والمتوقعة. اكتب أسماء اختبارات تصف السيناريو والنتيجة، ولا تعتمد على قاعدة بيانات أو شبكة حقيقية في اختبار وحدة بسيط.\n\nاختبر الحالات الطبيعية والحدية والأخطاء، واستخدم test doubles عندما تحتاج استبدال خدمة خارجية. اجعل الاختبارات قابلة للتكرار ولا تعتمد على ترتيب التنفيذ أو الوقت الحالي دون تثبيت القيم."
+          },
+          "codeExamples": [
+            "@Test\nvoid addsNumbers() {\n  assertEquals(5, Calculator.add(2, 3));\n}"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_java_advanced_testing",
+            "title": {
+              "en": "اختبار: اختبارات JUnit",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_java_advanced_testing",
+                "prompt": {
+                  "en": "ما دور assertEquals في JUnit؟",
+                  "ar": "ما دور assertEquals في JUnit؟"
+                },
+                "options": {
+                  "en": [
+                    "مقارنة المتوقع بالفعلي",
+                    "تشغيل الخادم",
+                    "إنشاء جدول SQL"
+                  ],
+                  "ar": [
+                    "مقارنة المتوقع بالفعلي",
+                    "تشغيل الخادم",
+                    "إنشاء جدول SQL"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "مقارنة المتوقع بالفعلي",
+                  "ar": "الإجابة الصحيحة: مقارنة المتوقع بالفعلي"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_advanced_annotations",
+          "title": {
+            "en": "التعليقات التوضيحية Annotations",
+            "ar": "التعليقات التوضيحية Annotations"
+          },
+          "content": {
+            "en": "التعليقات التوضيحية Annotations",
+            "ar": "تضيف Annotations بيانات وصفية إلى الأصناف والدوال والحقول، ويمكن للمترجم أو أدوات التشغيل أو أطر العمل قراءتها. من أمثلتها Override وDeprecated وTest. لا تنفذ annotation السلوك وحدها؛ بل تعتمد فائدتها على الأداة أو الإطار الذي يفسرها.\n\nاستخدم التعليقات التوضيحية المعروفة لتوضيح النية والاستفادة من فحوصات المترجم. عند تصميم annotation مخصصة، حدد مكان استخدامها ومدة الاحتفاظ بها وما إذا كانت متاحة وقت التشغيل أو وقت الترجمة فقط."
+          },
+          "codeExamples": [
+            "@Override\npublic String toString() {\n  return \"Student: \" + name;\n}"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_java_advanced_annotations",
+            "title": {
+              "en": "اختبار: التعليقات التوضيحية Annotations",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_java_advanced_annotations",
+                "prompt": {
+                  "en": "ما فائدة @Override؟",
+                  "ar": "ما فائدة @Override؟"
+                },
+                "options": {
+                  "en": [
+                    "التحقق من إعادة تعريف method موروثة",
+                    "تشغيل JVM",
+                    "إنشاء package"
+                  ],
+                  "ar": [
+                    "التحقق من إعادة تعريف method موروثة",
+                    "تشغيل JVM",
+                    "إنشاء package"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "التحقق من إعادة تعريف method موروثة",
+                  "ar": "الإجابة الصحيحة: التحقق من إعادة تعريف method موروثة"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "java_pro",
+      "title": {
+        "en": "Professional",
+        "ar": "احترافي"
+      },
+      "description": {
+        "en": "Streams",
+        "ar": ""
+      },
+      "order": 4,
+      "requiredExamId": "java_q3",
+      "lessons": [
+        {
+          "id": "java_p1",
+          "title": {
+            "en": "Streams",
+            "ar": "Streams"
+          },
+          "content": {
+            "en": "Streams",
+            "ar": "تتيح Stream API معالجة مجموعات البيانات كسلسلة عمليات مثل filter وmap وsorted وcollect. العمليات الوسيطة غالباً كسولة ولا تنفذ حتى تُستدعى عملية نهائية مثل collect أو count. استخدم stream عندما تجعل المعالجة أوضح، ولا تحول كل حلقة بسيطة إلى سلسلة معقدة.\n\nتجنب الآثار الجانبية داخل عمليات stream، خاصة عند استخدام parallel streams. قس الأداء قبل التحويل إلى تنفيذ متوازٍ، وتأكد من أن ترتيب النتائج وسلامة البيانات يطابقان متطلبات التطبيق."
+          },
+          "codeExamples": [
+            "List<Integer> result = numbers.stream()\n  .filter(n -> n > 5)\n  .map(n -> n * 2)\n  .toList();"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "qjv_p1",
+            "title": {
+              "en": "اختبار: Streams",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "Stream؟",
+                  "ar": "Stream؟"
+                },
+                "options": {
+                  "en": [
+                    "معالجة بيانات",
+                    "شبكة"
+                  ],
+                  "ar": [
+                    "معالجة بيانات",
+                    "شبكة"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "معالجة بيانات",
+                  "ar": "معالجة بيانات"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_pro_architecture",
+          "title": {
+            "en": "تصميم الطبقات",
+            "ar": "تصميم الطبقات"
+          },
+          "content": {
+            "en": "تصميم الطبقات",
+            "ar": "يفصل التصميم الطبقي مسؤوليات العرض والخدمات والوصول إلى البيانات. ينبغي ألا تعتمد طبقة domain على تفاصيل إطار الويب أو قاعدة البيانات، ويمكن تعريف interfaces ثم توفير implementations في طبقة data. هذا يسهل الاختبار واستبدال قاعدة البيانات أو وسيلة النقل دون تغيير قواعد العمل.\n\nلا تبالغ في الطبقات والأنماط إذا كان المشروع صغيراً. اختر حدوداً واضحة تتوافق مع حالات الاستخدام، واجعل الاعتماديات تتجه نحو منطق العمل بدلاً من أن تتسرب تفاصيل البنية التحتية إلى كل مكان."
+          },
+          "codeExamples": [
+            "interface StudentRepository {\n  Optional<Student> findById(long id);\n}"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_java_pro_architecture",
+            "title": {
+              "en": "اختبار: تصميم الطبقات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_java_pro_architecture",
+                "prompt": {
+                  "en": "ما فائدة عزل Repository خلف واجهة؟",
+                  "ar": "ما فائدة عزل Repository خلف واجهة؟"
+                },
+                "options": {
+                  "en": [
+                    "فصل منطق العمل عن تفاصيل التخزين",
+                    "إلغاء الحاجة للاختبارات",
+                    "تسريع JVM تلقائياً"
+                  ],
+                  "ar": [
+                    "فصل منطق العمل عن تفاصيل التخزين",
+                    "إلغاء الحاجة للاختبارات",
+                    "تسريع JVM تلقائياً"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "فصل منطق العمل عن تفاصيل التخزين",
+                  "ar": "الإجابة الصحيحة: فصل منطق العمل عن تفاصيل التخزين"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_pro_jvm_memory",
+          "title": {
+            "en": "الذاكرة وGarbage Collection",
+            "ar": "الذاكرة وGarbage Collection"
+          },
+          "content": {
+            "en": "الذاكرة وGarbage Collection",
+            "ar": "تدير JVM الذاكرة وتجمع الكائنات التي لم تعد قابلة للوصول وفق جامع النفايات المستخدم. لا يعني ذلك أن تسرب الذاكرة مستحيل؛ فقد تحتفظ المراجع غير اللازمة بكائنات كبيرة زمناً طويلاً. راقب heap وGC logs وأدوات profiling عند تشخيص استهلاك مرتفع.\n\nلا تعالج كل مشكلة ذاكرة بزيادة heap size؛ افهم سبب الاحتفاظ بالكائنات أولاً. حرر الموارد الخارجية مثل الملفات والاتصالات صراحةً، لأن Garbage Collector لا يغني عن إغلاقها في الوقت المناسب."
+          },
+          "codeExamples": [
+            "java -Xms256m -Xmx1g -jar app.jar"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_java_pro_jvm_memory",
+            "title": {
+              "en": "اختبار: الذاكرة وGarbage Collection",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_java_pro_jvm_memory",
+                "prompt": {
+                  "en": "ما الذي يحرره Garbage Collector؟",
+                  "ar": "ما الذي يحرره Garbage Collector؟"
+                },
+                "options": {
+                  "en": [
+                    "الكائنات غير القابلة للوصول",
+                    "كل المتغيرات فوراً",
+                    "ملفات المصدر"
+                  ],
+                  "ar": [
+                    "الكائنات غير القابلة للوصول",
+                    "كل المتغيرات فوراً",
+                    "ملفات المصدر"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "الكائنات غير القابلة للوصول",
+                  "ar": "الإجابة الصحيحة: الكائنات غير القابلة للوصول"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_pro_security",
+          "title": {
+            "en": "أمن تطبيقات Java",
+            "ar": "أمن تطبيقات Java"
+          },
+          "content": {
+            "en": "أمن تطبيقات Java",
+            "ar": "تحقق من المدخلات القادمة من المستخدم، واستخدم PreparedStatement عند تنفيذ SQL لمنع حقن الاستعلامات. لا تخزن كلمات المرور كنص صريح، واستخدم خوارزميات مخصصة لتجزئة كلمات المرور مع salt مثل Argon2 أو bcrypt عبر مكتبة موثوقة. احمِ الأسرار في إعدادات خارج المستودع.\n\nحدّث JDK والاعتماديات، وراجع صلاحيات الملفات والاتصالات، ولا تعرض stack traces أو تفاصيل داخلية للمستخدم. تحقق من صلاحيات كل طلب على الخادم؛ إخفاء زر في الواجهة ليس بديلاً عن التفويض."
+          },
+          "codeExamples": [
+            "PreparedStatement ps = connection.prepareStatement(\n  \"SELECT * FROM users WHERE email = ?\");\nps.setString(1, email);"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_java_pro_security",
+            "title": {
+              "en": "اختبار: أمن تطبيقات Java",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_java_pro_security",
+                "prompt": {
+                  "en": "ما الذي يقلل خطر SQL Injection؟",
+                  "ar": "ما الذي يقلل خطر SQL Injection؟"
+                },
+                "options": {
+                  "en": [
+                    "PreparedStatement مع معاملات",
+                    "دمج النصوص مباشرة",
+                    "تعطيل التحقق"
+                  ],
+                  "ar": [
+                    "PreparedStatement مع معاملات",
+                    "دمج النصوص مباشرة",
+                    "تعطيل التحقق"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "PreparedStatement مع معاملات",
+                  "ar": "الإجابة الصحيحة: PreparedStatement مع معاملات"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_pro_build",
+          "title": {
+            "en": "Maven وGradle",
+            "ar": "Maven وGradle"
+          },
+          "content": {
+            "en": "Maven وGradle",
+            "ar": "تدير Maven وGradle بناء مشروع Java واعتمادياته واختباراته وإنتاج ملف JAR. يصف pom.xml إعدادات Maven، بينما يستخدم Gradle ملفات build.gradle أو build.gradle.kts. ثبّت إصدارات الاعتماديات، وراجع مصدرها، واستخدم أوامر CI قابلة لإعادة البناء.\n\nافصل إعدادات التطوير عن الإنتاج، ولا تضع بيانات اعتماد المستودعات الخاصة داخل ملفات build المرفوعة. اجعل مهمة الاختبار جزءاً من pipeline قبل إنتاج artifact، وسجّل نسخة JDK المستخدمة."
+          },
+          "codeExamples": [
+            "./mvnw test\n./mvnw package"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_java_pro_build",
+            "title": {
+              "en": "اختبار: Maven وGradle",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_java_pro_build",
+                "prompt": {
+                  "en": "أي ملف هو إعداد Maven الأساسي؟",
+                  "ar": "أي ملف هو إعداد Maven الأساسي؟"
+                },
+                "options": {
+                  "en": [
+                    "pom.xml",
+                    "package.json",
+                    "pubspec.yaml"
+                  ],
+                  "ar": [
+                    "pom.xml",
+                    "package.json",
+                    "pubspec.yaml"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "pom.xml",
+                  "ar": "الإجابة الصحيحة: pom.xml"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "java_pro_observability",
+          "title": {
+            "en": "السجلات والمراقبة",
+            "ar": "السجلات والمراقبة"
+          },
+          "content": {
+            "en": "السجلات والمراقبة",
+            "ar": "تساعد السجلات المنظمة على فهم ما حدث في التطبيق، بينما تكشف المقاييس والـ traces أين يستهلك النظام الوقت أو الموارد. استخدم مستويات مثل DEBUG وINFO وWARN وERROR، وأضف معرف طلب لربط الرسائل ذات الصلة.\n\nلا تسجل كلمات مرور أو رموز وصول أو بيانات شخصية كاملة. ضع حدوداً لحجم السجلات ومدة الاحتفاظ، وراقب مؤشرات مثل زمن الاستجابة ومعدل الأخطاء واستهلاك الذاكرة لتحديد المشاكل قبل أن يلاحظها المستخدمون."
+          },
+          "codeExamples": [
+            "logger.info(\"Order {} created\", orderId);"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "quiz_java_pro_observability",
+            "title": {
+              "en": "اختبار: السجلات والمراقبة",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q_java_pro_observability",
+                "prompt": {
+                  "en": "أي مستوى يناسب حدثاً اعتيادياً ناجحاً؟",
+                  "ar": "أي مستوى يناسب حدثاً اعتيادياً ناجحاً؟"
+                },
+                "options": {
+                  "en": [
+                    "INFO",
+                    "ERROR",
+                    "FATAL دائماً"
+                  ],
+                  "ar": [
+                    "INFO",
+                    "ERROR",
+                    "FATAL دائماً"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "INFO",
+                  "ar": "الإجابة الصحيحة: INFO"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "java_q1",
+      "title": {
+        "en": "Q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "type": "q1",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "java_foundation"
+      ],
+      "questions": [
+        {
+          "id": "e1",
+          "prompt": {
+            "en": "JVM؟",
+            "ar": "JVM؟"
+          },
+          "options": {
+            "en": [
+              "آلة افتراضية",
+              "متغير"
+            ],
+            "ar": [
+              "آلة افتراضية",
+              "متغير"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "آلة افتراضية",
+            "ar": "آلة افتراضية"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "java_q2",
+      "title": {
+        "en": "Q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "type": "q2",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "java_beginner",
+        "java_intermediate"
+      ],
+      "questions": [
+        {
+          "id": "e1",
+          "prompt": {
+            "en": "extends؟",
+            "ar": "extends؟"
+          },
+          "options": {
+            "en": [
+              "وراثة",
+              "استيراد"
+            ],
+            "ar": [
+              "وراثة",
+              "استيراد"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "وراثة",
+            "ar": "وراثة"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "java_q3",
+      "title": {
+        "en": "Q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "type": "q3",
+      "passPercent": 65,
+      "requiredLevelIds": [
+        "java_advanced"
+      ],
+      "questions": [
+        {
+          "id": "e1",
+          "prompt": {
+            "en": "Generics؟",
+            "ar": "Generics؟"
+          },
+          "options": {
+            "en": [
+              "أنواع عامة",
+              "أسلوب"
+            ],
+            "ar": [
+              "أنواع عامة",
+              "أسلوب"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "أنواع عامة",
+            "ar": "أنواع عامة"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "java_final",
+      "title": {
+        "en": "FINAL",
+        "ar": "الاختبار النهائي"
+      },
+      "type": "final",
+      "passPercent": 70,
+      "requiredLevelIds": [
+        "java_pro"
+      ],
+      "questions": [
+        {
+          "id": "e1",
+          "prompt": {
+            "en": "Stream؟",
+            "ar": "Stream؟"
+          },
+          "options": {
+            "en": [
+              "معالجة",
+              "شبكة"
+            ],
+            "ar": [
+              "معالجة",
+              "شبكة"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "معالجة",
+            "ar": "معالجة"
+          },
+          "reviewIssues": []
+        }
+      ]
+    }
+  ],
+  "source": {
+    "repository": "ibrahemsy/flutter-programming-academy",
+    "branch": "develop/unified-curriculum",
+    "commit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "path": "assets/courses/java.json",
+    "blobSha": "72b6beda9bc2112879ba57190bfb8126373573d3",
+    "licenseStatus": "not_declared_in_source_repository"
+  },
+  "review": {
+    "status": "draft",
+    "issues": [],
+    "requiresHumanReview": true
+  }
+}

@@ -1,0 +1,809 @@
+{
+  "schemaVersion": 1,
+  "id": "php",
+  "title": {
+    "en": "PHP",
+    "ar": "بي إتش بي"
+  },
+  "description": {
+    "en": "ويب من جانب الخادم",
+    "ar": ""
+  },
+  "presentation": {
+    "icon": "🐘",
+    "colorValue": 4286135220
+  },
+  "levels": [
+    {
+      "id": "php_l0",
+      "title": {
+        "en": "أساسيات",
+        "ar": "أساسيات"
+      },
+      "description": {
+        "en": "أساسيات",
+        "ar": ""
+      },
+      "order": 0,
+      "requiredExamId": null,
+      "lessons": [
+        {
+          "id": "php_ls0a",
+          "title": {
+            "en": "مقدمة PHP",
+            "ar": "مقدمة PHP"
+          },
+          "content": {
+            "en": "مقدمة",
+            "ar": "تعمل على الخادم وتخرج HTML."
+          },
+          "codeExamples": [
+            "<?php echo \"Hi\"; ?>"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_php_ls0a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "تعمل على؟",
+                  "ar": "تعمل على؟"
+                },
+                "options": {
+                  "en": [
+                    "الخادم",
+                    "المتصفح فقط"
+                  ],
+                  "ar": [
+                    "الخادم",
+                    "المتصفح فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "الخادم",
+                  "ar": "الخادم"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "php_ls0b",
+          "title": {
+            "en": "تمرين أساسيات",
+            "ar": "تمرين أساسيات"
+          },
+          "content": {
+            "en": "تمرين",
+            "ar": "اطبع نصاً."
+          },
+          "codeExamples": [
+            "echo 'مرحباً';"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_php_ls0b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "t",
+                "prompt": {
+                  "en": "هدف؟",
+                  "ar": "هدف؟"
+                },
+                "options": {
+                  "en": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ],
+                  "ar": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تطبيق عملي",
+                  "ar": "تطبيق عملي"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": [
+              "missing_or_very_short_content"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "php_l1",
+      "title": {
+        "en": "مبتدئ",
+        "ar": "مبتدئ"
+      },
+      "description": {
+        "en": "مبتدئ",
+        "ar": ""
+      },
+      "order": 1,
+      "requiredExamId": "php_q1",
+      "lessons": [
+        {
+          "id": "php_ls1a",
+          "title": {
+            "en": "المتغيرات",
+            "ar": "المتغيرات"
+          },
+          "content": {
+            "en": "متغيرات",
+            "ar": "$name و array."
+          },
+          "codeExamples": [
+            "$name = 'Ali';",
+            "$arr = [1,2,3];"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_php_ls1a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "متغير؟",
+                  "ar": "متغير؟"
+                },
+                "options": {
+                  "en": [
+                    "$name",
+                    "#name"
+                  ],
+                  "ar": [
+                    "$name",
+                    "#name"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "$name",
+                  "ar": "$name"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": [
+              "missing_or_very_short_content"
+            ]
+          }
+        },
+        {
+          "id": "php_ls1b",
+          "title": {
+            "en": "تمرين مبتدئ",
+            "ar": "تمرين مبتدئ"
+          },
+          "content": {
+            "en": "تمرين",
+            "ar": "عرّف مصفوفة."
+          },
+          "codeExamples": [
+            "$a = [];"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_php_ls1b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "t",
+                "prompt": {
+                  "en": "هدف؟",
+                  "ar": "هدف؟"
+                },
+                "options": {
+                  "en": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ],
+                  "ar": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تطبيق عملي",
+                  "ar": "تطبيق عملي"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": [
+              "missing_or_very_short_content"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "php_l2",
+      "title": {
+        "en": "متوسط",
+        "ar": "متوسط"
+      },
+      "description": {
+        "en": "متوسط",
+        "ar": ""
+      },
+      "order": 2,
+      "requiredExamId": "php_q1",
+      "lessons": [
+        {
+          "id": "php_ls2a",
+          "title": {
+            "en": "النماذج",
+            "ar": "النماذج"
+          },
+          "content": {
+            "en": "POST",
+            "ar": "استقبال POST/GET."
+          },
+          "codeExamples": [
+            "$_POST['email']"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_php_ls2a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "بيانات نموذج؟",
+                  "ar": "بيانات نموذج؟"
+                },
+                "options": {
+                  "en": [
+                    "$_POST",
+                    "$_STYLE"
+                  ],
+                  "ar": [
+                    "$_POST",
+                    "$_STYLE"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "$_POST",
+                  "ar": "$_POST"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "php_ls2b",
+          "title": {
+            "en": "تمرين متوسط",
+            "ar": "تمرين متوسط"
+          },
+          "content": {
+            "en": "تمرين",
+            "ar": "اقرأ POST."
+          },
+          "codeExamples": [
+            "$email = $_POST['email'] ?? '';"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_php_ls2b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "t",
+                "prompt": {
+                  "en": "هدف؟",
+                  "ar": "هدف؟"
+                },
+                "options": {
+                  "en": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ],
+                  "ar": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تطبيق عملي",
+                  "ar": "تطبيق عملي"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": [
+              "missing_or_very_short_content"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "php_l3",
+      "title": {
+        "en": "متقدم",
+        "ar": "متقدم"
+      },
+      "description": {
+        "en": "متقدم",
+        "ar": ""
+      },
+      "order": 3,
+      "requiredExamId": "php_q2",
+      "lessons": [
+        {
+          "id": "php_ls3a",
+          "title": {
+            "en": "PDO",
+            "ar": "PDO"
+          },
+          "content": {
+            "en": "PDO",
+            "ar": "اتصال آمن بقاعدة البيانات."
+          },
+          "codeExamples": [
+            "$pdo = new PDO($dsn, $user, $pass);"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_php_ls3a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "PDO؟",
+                  "ar": "PDO؟"
+                },
+                "options": {
+                  "en": [
+                    "قاعدة بيانات",
+                    "CSS"
+                  ],
+                  "ar": [
+                    "قاعدة بيانات",
+                    "CSS"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "قاعدة بيانات",
+                  "ar": "قاعدة بيانات"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "php_ls3b",
+          "title": {
+            "en": "تمرين متقدم",
+            "ar": "تمرين متقدم"
+          },
+          "content": {
+            "en": "تمرين",
+            "ar": "استخدم prepared statement."
+          },
+          "codeExamples": [
+            "$stmt->execute([$id]);"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_php_ls3b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "t",
+                "prompt": {
+                  "en": "هدف؟",
+                  "ar": "هدف؟"
+                },
+                "options": {
+                  "en": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ],
+                  "ar": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تطبيق عملي",
+                  "ar": "تطبيق عملي"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "php_l4",
+      "title": {
+        "en": "احترافي",
+        "ar": "احترافي"
+      },
+      "description": {
+        "en": "احترافي",
+        "ar": ""
+      },
+      "order": 4,
+      "requiredExamId": "php_q3",
+      "lessons": [
+        {
+          "id": "php_ls4a",
+          "title": {
+            "en": "Laravel",
+            "ar": "Laravel"
+          },
+          "content": {
+            "en": "Laravel",
+            "ar": "إطار PHP شائع للمشاريع الكبيرة."
+          },
+          "codeExamples": [
+            "php artisan serve",
+            "Route::get(...)"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_php_ls4a",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "a",
+                "prompt": {
+                  "en": "إطار PHP؟",
+                  "ar": "إطار PHP؟"
+                },
+                "options": {
+                  "en": [
+                    "Laravel",
+                    "Photoshop"
+                  ],
+                  "ar": [
+                    "Laravel",
+                    "Photoshop"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Laravel",
+                  "ar": "Laravel"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "php_ls4b",
+          "title": {
+            "en": "تمرين احترافي",
+            "ar": "تمرين احترافي"
+          },
+          "content": {
+            "en": "تمرين",
+            "ar": "أنشئ route."
+          },
+          "codeExamples": [
+            "Route::get('/', fn() => 'Hi');"
+          ],
+          "durationMinutes": 12,
+          "assessment": {
+            "id": "quiz_php_ls4b",
+            "title": {
+              "en": "اختبار",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "t",
+                "prompt": {
+                  "en": "هدف؟",
+                  "ar": "هدف؟"
+                },
+                "options": {
+                  "en": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ],
+                  "ar": [
+                    "تطبيق عملي",
+                    "تجاهل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "تطبيق عملي",
+                  "ar": "تطبيق عملي"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": [
+              "missing_or_very_short_content"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "php_q1",
+      "title": {
+        "en": "q1",
+        "ar": "اختبار الربع الأول"
+      },
+      "type": "q1",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "php_l0"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "PHP يعمل على؟",
+            "ar": "PHP يعمل على؟"
+          },
+          "options": {
+            "en": [
+              "الخادم",
+              "الطابعة"
+            ],
+            "ar": [
+              "الخادم",
+              "الطابعة"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "الخادم",
+            "ar": "الخادم"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "php_q2",
+      "title": {
+        "en": "q2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "type": "q2",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "php_l1",
+        "php_l2"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "$name؟",
+            "ar": "$name؟"
+          },
+          "options": {
+            "en": [
+              "متغير",
+              "وسم HTML"
+            ],
+            "ar": [
+              "متغير",
+              "وسم HTML"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "متغير",
+            "ar": "متغير"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "php_q3",
+      "title": {
+        "en": "q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "type": "q3",
+      "passPercent": 65,
+      "requiredLevelIds": [
+        "php_l3"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "PDO؟",
+            "ar": "PDO؟"
+          },
+          "options": {
+            "en": [
+              "قاعدة بيانات",
+              "رسم"
+            ],
+            "ar": [
+              "قاعدة بيانات",
+              "رسم"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "قاعدة بيانات",
+            "ar": "قاعدة بيانات"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "php_final",
+      "title": {
+        "en": "final",
+        "ar": "الاختبار النهائي"
+      },
+      "type": "final",
+      "passPercent": 70,
+      "requiredLevelIds": [
+        "php_l4"
+      ],
+      "questions": [
+        {
+          "id": "a",
+          "prompt": {
+            "en": "Laravel؟",
+            "ar": "Laravel؟"
+          },
+          "options": {
+            "en": [
+              "إطار PHP",
+              "متصفح"
+            ],
+            "ar": [
+              "إطار PHP",
+              "متصفح"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "إطار PHP",
+            "ar": "إطار PHP"
+          },
+          "reviewIssues": []
+        }
+      ]
+    }
+  ],
+  "source": {
+    "repository": "ibrahemsy/flutter-programming-academy",
+    "branch": "main",
+    "commit": "bbcbf66c8871420d384e7faa986c585e6edeaaa9",
+    "path": "assets/courses/php.json",
+    "blobSha": "5c6f24b8439149b1c9164764641ee92e6906f1ca",
+    "licenseStatus": "not_declared_in_source_repository"
+  },
+  "review": {
+    "status": "draft",
+    "issues": [],
+    "requiresHumanReview": true
+  }
+}

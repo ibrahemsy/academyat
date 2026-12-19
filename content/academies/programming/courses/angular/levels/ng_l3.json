@@ -1,0 +1,637 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "ng_l3",
+  "courseId": "angular",
+  "title": {
+    "en": "متقدم",
+    "ar": "متقدم"
+  },
+  "description": {
+    "en": "متقدم",
+    "ar": ""
+  },
+  "status": "draft",
+  "version": 1,
+  "units": [
+    {
+      "id": "ng_l3-unit-01",
+      "title": {
+        "ar": "الوحدة الأولى",
+        "en": "Unit 1"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "ng_31",
+          "title": {
+            "en": "RxJS",
+            "ar": "RxJS"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "RxJS",
+                  "ar": "تقدم RxJS Observables لتدفق القيم والأحداث عبر الزمن. تستخدم pipe مع operators مثل map وfilter وswitchMap وcatchError لتحويل التدفق وإدارة الطلبات. يختلف Observable عن Promise لأنه قد يصدر عدة قيم ويمكن الاشتراك فيه وإلغاؤه.\n\nتجنب الاشتراكات التي لا يتم تنظيفها عندما تكون طويلة العمر؛ استخدم async pipe أو takeUntilDestroyed في السياقات المناسبة. اختر switchMap عند استبدال الطلب السابق بطلب أحدث، وconcatMap عندما يجب الحفاظ على ترتيب التنفيذ."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "this.courses$ = this.service.getCourses().pipe(\n  map(items => items.filter(item => item.active))\n);"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ng_31"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_32",
+          "title": {
+            "en": "النماذج Forms",
+            "ar": "النماذج Forms"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "النماذج Forms",
+                  "ar": "تدعم Angular Template-driven Forms وReactive Forms. توفر Reactive Forms تحكماً برمجياً واضحاً عبر FormControl وFormGroup وValidators، وتناسب النماذج المعقدة والاختبارات. اربط رسائل التحقق بالحقل واعرضها عندما يكون المستخدم قد تفاعل معه أو حاول الإرسال.\n\nلا تعتمد على تحقق المتصفح وحده؛ يجب أن يعيد الخادم التحقق من البيانات. افصل نموذج الواجهة عن نموذج API عندما تختلف متطلبات العرض عن بنية التخزين."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "const form = new FormGroup({\n  name: new FormControl('', Validators.required)\n});"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ng_32"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l3_async_patterns",
+          "title": {
+            "en": "إدارة التدفقات غير المتزامنة",
+            "ar": "إدارة التدفقات غير المتزامنة"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "إدارة التدفقات غير المتزامنة",
+                  "ar": "تساعد switchMap وmergeMap وconcatMap وexhaustMap على إدارة تدفقات الطلبات بطريقة مختلفة. يستخدم switchMap لإلغاء نتيجة الطلب السابق عند وصول قيمة أحدث، وconcatMap للحفاظ على ترتيب التنفيذ، وmergeMap للتوازي، وexhaustMap لتجاهل المدخلات الجديدة أثناء تنفيذ طلب حالي.\n\nاختر operator وفق سلوك المستخدم المطلوب، مثل البحث الحي أو إرسال نموذج أو منع الضغط المتكرر. اختبر الإلغاء والترتيب والأخطاء حتى لا تتسبب الاستجابة القديمة في استبدال بيانات أحدث."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "searchTerms$.pipe(switchMap(term => api.search(term)))"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ng_l3_async_patterns"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l3_reactive_validation",
+          "title": {
+            "en": "التحقق المتقدم من النماذج",
+            "ar": "التحقق المتقدم من النماذج"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "التحقق المتقدم من النماذج",
+                  "ar": "تدعم Reactive Forms validators مدمجة ومخصصة، ويمكن التحقق غير المتزامن من قيمة مثل توفر اسم مستخدم. اجعل رسائل الخطأ مفهومة ومحددة، ولا تعرض الخطأ قبل تفاعل المستخدم إلا إذا حاول الإرسال.\n\nتحقق من العلاقات بين الحقول باستخدام group-level validators، مثل تطابق كلمتي المرور. يجب أن يعيد الخادم التحقق من كل القواعد المهمة لأن العميل قابل للتعديل."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "Validators.minLength(8)"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ng_l3_reactive_validation"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l3_testing",
+          "title": {
+            "en": "اختبارات Angular",
+            "ar": "اختبارات Angular"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "اختبارات Angular",
+                  "ar": "تختبر اختبارات المكونات القالب والتفاعل، بينما تختبر الخدمات منطق البيانات والطلبات. استخدم TestBed لتهيئة بيئة المكون، وHttpTestingController لاعتراض طلبات HTTP دون شبكة حقيقية. اختبر الحالات الناجحة والفاشلة وحالات التحميل.\n\nلا تختبر تفاصيل التنفيذ الداخلية إذا كان السلوك الظاهر هو ما يهم. اجعل الاختبارات مستقلة وسريعة، وشغّلها في CI مع build الإنتاجي قبل الدمج."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "expect(component.title).toBe('Courses');"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ng_l3_testing"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "ng_l3_http_client",
+          "title": {
+            "en": "HttpClient",
+            "ar": "HttpClient"
+          },
+          "order": 6000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 16,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "en": "HttpClient",
+                  "ar": "يوفر HttpClient إرسال طلبات HTTP مع دعم الأنواع والاعتراضات والاختبارات. أنشئ خدمة تتعامل مع API وتعيد Observable أو Promise بحسب تصميم التطبيق، وتحقق من الأخطاء عبر catchError. لا تجعل كل مكون ينشئ عنوان الخدمة ويكرر تفاصيل الطلب.\n\nاستخدم بيئات إعداد مناسبة لعناوين API، ولا تضع مفاتيح سرية في تطبيق Angular لأن ملفات العميل متاحة للمستخدم. تعامل مع حالات التحميل والفراغ والفشل في الواجهة."
+                }
+              },
+              {
+                "type": "code",
+                "language": "text",
+                "code": "this.http.get<Course[]>('/api/courses')"
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [
+            "quiz_ng_l3_http_client"
+          ],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "quiz_ng_31",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "مكتبة تفاعلية؟",
+            "ar": "مكتبة تفاعلية؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "RxJS",
+                "ar": "RxJS"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "jQuery only",
+                "ar": "jQuery only"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "RxJS",
+            "ar": "RxJS"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ng_31"
+    },
+    {
+      "id": "quiz_ng_32",
+      "title": {
+        "en": "اختبار",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "نموذج تفاعلي؟",
+            "ar": "نموذج تفاعلي؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "FormGroup",
+                "ar": "FormGroup"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "div only",
+                "ar": "div only"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "FormGroup",
+            "ar": "FormGroup"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ng_32"
+    },
+    {
+      "id": "quiz_ng_l3_async_patterns",
+      "title": {
+        "en": "اختبار: إدارة التدفقات غير المتزامنة",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ng_l3_async_patterns",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي operator يناسب البحث الحي وإلغاء الطلب السابق؟",
+            "ar": "أي operator يناسب البحث الحي وإلغاء الطلب السابق؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "switchMap",
+                "ar": "switchMap"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "concatMap دائماً",
+                "ar": "concatMap دائماً"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "reduce",
+                "ar": "reduce"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "switchMap",
+            "ar": "الإجابة الصحيحة: switchMap"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ng_l3_async_patterns"
+    },
+    {
+      "id": "quiz_ng_l3_reactive_validation",
+      "title": {
+        "en": "اختبار: التحقق المتقدم من النماذج",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ng_l3_reactive_validation",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أين نضع التحقق الذي يعتمد على أكثر من حقل؟",
+            "ar": "أين نضع التحقق الذي يعتمد على أكثر من حقل؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "على مستوى FormGroup",
+                "ar": "على مستوى FormGroup"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "في CSS",
+                "ar": "في CSS"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "في اسم route",
+                "ar": "في اسم route"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "على مستوى FormGroup",
+            "ar": "الإجابة الصحيحة: على مستوى FormGroup"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ng_l3_reactive_validation"
+    },
+    {
+      "id": "quiz_ng_l3_testing",
+      "title": {
+        "en": "اختبار: اختبارات Angular",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ng_l3_testing",
+          "type": "single_choice",
+          "prompt": {
+            "en": "ما الأداة المناسبة لاختبار طلبات HttpClient دون شبكة؟",
+            "ar": "ما الأداة المناسبة لاختبار طلبات HttpClient دون شبكة؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "HttpTestingController",
+                "ar": "HttpTestingController"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "RouterTesting فقط",
+                "ar": "RouterTesting فقط"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "localStorage",
+                "ar": "localStorage"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "HttpTestingController",
+            "ar": "الإجابة الصحيحة: HttpTestingController"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ng_l3_testing"
+    },
+    {
+      "id": "quiz_ng_l3_http_client",
+      "title": {
+        "en": "اختبار: HttpClient",
+        "ar": ""
+      },
+      "scope": "lesson",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "questions": [
+        {
+          "id": "q_ng_l3_http_client",
+          "type": "single_choice",
+          "prompt": {
+            "en": "أي خدمة Angular ترسل طلبات HTTP؟",
+            "ar": "أي خدمة Angular ترسل طلبات HTTP؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "HttpClient",
+                "ar": "HttpClient"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "Router",
+                "ar": "Router"
+              }
+            },
+            {
+              "id": "option-3",
+              "text": {
+                "en": "Renderer2 فقط",
+                "ar": "Renderer2 فقط"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "HttpClient",
+            "ar": "الإجابة الصحيحة: HttpClient"
+          },
+          "points": 1
+        }
+      ],
+      "lessonId": "ng_l3_http_client"
+    },
+    {
+      "id": "ng_q3",
+      "title": {
+        "en": "q3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "scope": "level",
+      "status": "draft",
+      "version": 1,
+      "passThresholdPercent": 65,
+      "questions": [
+        {
+          "id": "a",
+          "type": "single_choice",
+          "prompt": {
+            "en": "RxJS؟",
+            "ar": "RxJS؟"
+          },
+          "options": [
+            {
+              "id": "option-1",
+              "text": {
+                "en": "تفاعلي",
+                "ar": "تفاعلي"
+              }
+            },
+            {
+              "id": "option-2",
+              "text": {
+                "en": "رسم",
+                "ar": "رسم"
+              }
+            }
+          ],
+          "correctOptionIds": [
+            "option-1"
+          ],
+          "correctTextAnswers": [],
+          "explanation": {
+            "en": "تفاعلي",
+            "ar": "تفاعلي"
+          },
+          "points": 1
+        }
+      ],
+      "levelId": "ng_l3"
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "sourceRepository": "ibrahemsy/flutter-programming-academy",
+    "sourceBranch": "develop/unified-curriculum",
+    "sourceCommit": "536c349e0a68ddee367a8d9296ba5957c8e345cf",
+    "sourceFile": "catalog/imported/develop-unified-curriculum/angular.json",
+    "license": "unknown",
+    "reviewStatus": "needs_review"
+  },
+  "updatedAt": "2026-12-05T00:00:00Z"
+}

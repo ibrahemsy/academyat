@@ -1,0 +1,604 @@
+{
+  "schemaVersion": 1,
+  "id": "dart",
+  "title": {
+    "en": "Dart",
+    "ar": "دارت"
+  },
+  "description": {
+    "en": "من الصفر إلى احتراف Flutter و Dart",
+    "ar": ""
+  },
+  "presentation": {
+    "icon": "🎯",
+    "colorValue": 4278226370
+  },
+  "levels": [
+    {
+      "id": "dart_foundation",
+      "title": {
+        "en": "Foundation",
+        "ar": "أساسيات"
+      },
+      "description": {
+        "en": "مفاهيم البرمجة الأولى",
+        "ar": ""
+      },
+      "order": 0,
+      "requiredExamId": null,
+      "lessons": [
+        {
+          "id": "dart_f1",
+          "title": {
+            "en": "What is Programming?",
+            "ar": "ما هي البرمجة؟"
+          },
+          "content": {
+            "en": "Basics",
+            "ar": "البرمجة كتابة تعليمات للحاسوب.\n\n```dart\nvoid main() {\n  print('مرحباً بالعالم!');\n}\n```"
+          },
+          "codeExamples": [
+            "void main() { print('Hello'); }"
+          ],
+          "durationMinutes": 10,
+          "assessment": {
+            "id": "qdf1",
+            "title": {
+              "en": "اختبار: ما هي البرمجة؟",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "What is programming?",
+                  "ar": "ما هي البرمجة؟"
+                },
+                "options": {
+                  "en": [
+                    "Instructions for computers",
+                    "Only UI design"
+                  ],
+                  "ar": [
+                    "تعليمات للحاسوب",
+                    "تصميم واجهات فقط"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Writing instructions",
+                  "ar": "كتابة تعليمات للحاسوب"
+                },
+                "reviewIssues": []
+              },
+              {
+                "id": "q2",
+                "prompt": {
+                  "en": "Who made Dart?",
+                  "ar": "من طور دارت؟"
+                },
+                "options": {
+                  "en": [
+                    "Google",
+                    "Apple"
+                  ],
+                  "ar": [
+                    "جوجل",
+                    "آبل"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "Google",
+                  "ar": "جوجل"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        },
+        {
+          "id": "dart_f2",
+          "title": {
+            "en": "First Program",
+            "ar": "أول برنامج"
+          },
+          "content": {
+            "en": "main",
+            "ar": "نقطة الدخول دائماً main()."
+          },
+          "codeExamples": [
+            "void main() { print('Hi'); }"
+          ],
+          "durationMinutes": 10,
+          "assessment": {
+            "id": "qdf2",
+            "title": {
+              "en": "اختبار: أول برنامج",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "Entry point?",
+                  "ar": "نقطة الدخول؟"
+                },
+                "options": {
+                  "en": [
+                    "main()",
+                    "start()"
+                  ],
+                  "ar": [
+                    "main()",
+                    "start()"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "main()",
+                  "ar": "main()"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "dart_beginner",
+      "title": {
+        "en": "Beginner",
+        "ar": "مبتدئ"
+      },
+      "description": {
+        "en": "متغيرات ودوال",
+        "ar": ""
+      },
+      "order": 1,
+      "requiredExamId": "dart_q1",
+      "lessons": [
+        {
+          "id": "dart_b1",
+          "title": {
+            "en": "Variables",
+            "ar": "المتغيرات"
+          },
+          "content": {
+            "en": "var final const",
+            "ar": "```dart\nvar name = 'أحمد';\nconst pi = 3.14;\n```"
+          },
+          "codeExamples": [
+            "var x = 10;"
+          ],
+          "durationMinutes": 14,
+          "assessment": {
+            "id": "qdb1",
+            "title": {
+              "en": "اختبار: المتغيرات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "Compile-time constant?",
+                  "ar": "ثابت وقت الترجمة؟"
+                },
+                "options": {
+                  "en": [
+                    "const",
+                    "var"
+                  ],
+                  "ar": [
+                    "const",
+                    "var"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "const",
+                  "ar": "const"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "dart_intermediate",
+      "title": {
+        "en": "Intermediate",
+        "ar": "متوسط"
+      },
+      "description": {
+        "en": "OOP",
+        "ar": ""
+      },
+      "order": 2,
+      "requiredExamId": "dart_q1",
+      "lessons": [
+        {
+          "id": "dart_i1",
+          "title": {
+            "en": "Classes",
+            "ar": "الكلاسات"
+          },
+          "content": {
+            "en": "OOP",
+            "ar": "```dart\nclass Person { String name; Person(this.name); }\n```"
+          },
+          "codeExamples": [
+            "class Car { String brand; Car(this.brand); }"
+          ],
+          "durationMinutes": 14,
+          "assessment": {
+            "id": "qdi1",
+            "title": {
+              "en": "اختبار: الكلاسات",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "Inheritance?",
+                  "ar": "الوراثة؟"
+                },
+                "options": {
+                  "en": [
+                    "extends",
+                    "implements"
+                  ],
+                  "ar": [
+                    "extends",
+                    "implements"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "extends",
+                  "ar": "extends"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "dart_advanced",
+      "title": {
+        "en": "Advanced",
+        "ar": "متقدم"
+      },
+      "description": {
+        "en": "Async",
+        "ar": ""
+      },
+      "order": 3,
+      "requiredExamId": "dart_q2",
+      "lessons": [
+        {
+          "id": "dart_a1",
+          "title": {
+            "en": "Async Await",
+            "ar": "غير متزامن"
+          },
+          "content": {
+            "en": "Future",
+            "ar": "```dart\nawait Future.delayed(Duration(seconds: 1));\n```"
+          },
+          "codeExamples": [
+            "await Future.delayed(Duration(seconds: 1));"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "qda1",
+            "title": {
+              "en": "اختبار: Async",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "Wait keyword?",
+                  "ar": "كلمة الانتظار؟"
+                },
+                "options": {
+                  "en": [
+                    "await",
+                    "wait"
+                  ],
+                  "ar": [
+                    "await",
+                    "wait"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "await",
+                  "ar": "await"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "dart_pro",
+      "title": {
+        "en": "Professional",
+        "ar": "احترافي"
+      },
+      "description": {
+        "en": "Isolates",
+        "ar": ""
+      },
+      "order": 4,
+      "requiredExamId": "dart_q3",
+      "lessons": [
+        {
+          "id": "dart_p1",
+          "title": {
+            "en": "Isolates",
+            "ar": "Isolates"
+          },
+          "content": {
+            "en": "Parallel",
+            "ar": "```dart\nfinal r = await Isolate.run(() => 42);\n```"
+          },
+          "codeExamples": [
+            "final r = await Isolate.run(() => 42);"
+          ],
+          "durationMinutes": 16,
+          "assessment": {
+            "id": "qdp1",
+            "title": {
+              "en": "اختبار: Isolates",
+              "ar": ""
+            },
+            "type": "lesson_quiz",
+            "passPercent": null,
+            "requiredLevelIds": [],
+            "questions": [
+              {
+                "id": "q1",
+                "prompt": {
+                  "en": "Share memory?",
+                  "ar": "يتشاركان الذاكرة؟"
+                },
+                "options": {
+                  "en": [
+                    "No",
+                    "Yes"
+                  ],
+                  "ar": [
+                    "لا",
+                    "نعم"
+                  ]
+                },
+                "correctIndex": 0,
+                "explanation": {
+                  "en": "No",
+                  "ar": "لا"
+                },
+                "reviewIssues": []
+              }
+            ]
+          },
+          "review": {
+            "status": "draft",
+            "issues": []
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "dart_q1",
+      "title": {
+        "en": "Quarter 1",
+        "ar": "اختبار الربع الأول"
+      },
+      "type": "q1",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "dart_foundation"
+      ],
+      "questions": [
+        {
+          "id": "e1",
+          "prompt": {
+            "en": "Entry point?",
+            "ar": "نقطة الدخول؟"
+          },
+          "options": {
+            "en": [
+              "main()",
+              "start()"
+            ],
+            "ar": [
+              "main()",
+              "start()"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "main()",
+            "ar": "main()"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "dart_q2",
+      "title": {
+        "en": "Quarter 2",
+        "ar": "اختبار الربع الثاني"
+      },
+      "type": "q2",
+      "passPercent": 60,
+      "requiredLevelIds": [
+        "dart_beginner",
+        "dart_intermediate"
+      ],
+      "questions": [
+        {
+          "id": "e1",
+          "prompt": {
+            "en": "const is?",
+            "ar": "const؟"
+          },
+          "options": {
+            "en": [
+              "Compile-time constant",
+              "Variable"
+            ],
+            "ar": [
+              "ثابت ترجمة",
+              "متغير"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "const",
+            "ar": "ثابت ترجمة"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "dart_q3",
+      "title": {
+        "en": "Quarter 3",
+        "ar": "اختبار الربع الثالث"
+      },
+      "type": "q3",
+      "passPercent": 65,
+      "requiredLevelIds": [
+        "dart_advanced"
+      ],
+      "questions": [
+        {
+          "id": "e1",
+          "prompt": {
+            "en": "await waits?",
+            "ar": "await؟"
+          },
+          "options": {
+            "en": [
+              "Future",
+              "int"
+            ],
+            "ar": [
+              "Future",
+              "int"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "Future",
+            "ar": "Future"
+          },
+          "reviewIssues": []
+        }
+      ]
+    },
+    {
+      "id": "dart_final",
+      "title": {
+        "en": "Final Exam",
+        "ar": "الاختبار النهائي"
+      },
+      "type": "final",
+      "passPercent": 70,
+      "requiredLevelIds": [
+        "dart_pro"
+      ],
+      "questions": [
+        {
+          "id": "e1",
+          "prompt": {
+            "en": "Isolates share memory?",
+            "ar": "Isolates تتشارك الذاكرة؟"
+          },
+          "options": {
+            "en": [
+              "No",
+              "Yes"
+            ],
+            "ar": [
+              "لا",
+              "نعم"
+            ]
+          },
+          "correctIndex": 0,
+          "explanation": {
+            "en": "No",
+            "ar": "لا"
+          },
+          "reviewIssues": []
+        }
+      ]
+    }
+  ],
+  "source": {
+    "repository": "ibrahemsy/flutter-programming-academy",
+    "branch": "main",
+    "commit": "bbcbf66c8871420d384e7faa986c585e6edeaaa9",
+    "path": "assets/courses/dart.json",
+    "blobSha": "b090a764a518a660ea7b66e2187f646758189fb1",
+    "licenseStatus": "not_declared_in_source_repository"
+  },
+  "review": {
+    "status": "draft",
+    "issues": [],
+    "requiresHumanReview": true
+  }
+}

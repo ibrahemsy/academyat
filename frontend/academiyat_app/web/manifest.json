@@ -1,0 +1,10 @@
+{
+  "name": "أكاديميات | Academiyat",
+  "short_name": "أكاديميات",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#14213d",
+  "description": "منصة تعليمية عالمية متعددة الأكاديميات",
+  "orientation": "any"
+}
