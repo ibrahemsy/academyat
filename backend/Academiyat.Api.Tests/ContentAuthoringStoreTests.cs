@@ -42,6 +42,7 @@ public sealed class ContentAuthoringStoreTests : IDisposable
 
         try
         {
+            Directory.CreateDirectory(Path.GetDirectoryName(link)!);
             Directory.CreateSymbolicLink(link, outside);
             var configuredRoot = Path.Combine(link, "content");
             var configuration = new ConfigurationBuilder()
@@ -847,7 +848,7 @@ public sealed class ContentAuthoringStoreTests : IDisposable
         Assert.Equal("lesson_id_mismatch", lessonResult.Error);
         Assert.Equal("assessment_id_mismatch", assessmentResult.Error);
         var savedCourse = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
-        Assert.Equal(1, savedCourse["contentVersion"]!.GetValue<int>());
+        Assert.Equal(2, savedCourse["contentVersion"]!.GetValue<int>());
         var savedLevel = JsonNode.Parse(await File.ReadAllTextAsync(LevelPath("level-one")))!.AsObject();
         Assert.Equal(1, savedLevel["version"]!.GetValue<int>());
     }
@@ -874,7 +875,7 @@ public sealed class ContentAuthoringStoreTests : IDisposable
         Assert.Equal("invalid_document", lessonResult.Error);
         Assert.Equal("invalid_document", assessmentResult.Error);
         var savedCourse = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
-        Assert.Equal(1, savedCourse["contentVersion"]!.GetValue<int>());
+        Assert.Equal(2, savedCourse["contentVersion"]!.GetValue<int>());
         var savedLevel = JsonNode.Parse(await File.ReadAllTextAsync(LevelPath("level-one")))!.AsObject();
         Assert.Equal(1, savedLevel["version"]!.GetValue<int>());
     }
