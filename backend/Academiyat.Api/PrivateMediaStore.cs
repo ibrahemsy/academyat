@@ -246,11 +246,12 @@ public sealed class PrivateMediaStore(IWebHostEnvironment environment, IConfigur
             ? StringComparison.OrdinalIgnoreCase
             : StringComparison.Ordinal;
         if (!path.StartsWith(root + Path.DirectorySeparatorChar, comparison)
-            || !IsSafeStoragePath(path))
+            || !IsSafeStoragePath(directory))
             return Task.CompletedTask;
 
-        // File.Delete removes a symbolic-link entry itself; it does not delete
-        // the link target. Missing files are treated as already deleted.
+        // Inspect the parent directory only. The leaf may deliberately be a
+        // symlink swapped into place; File.Delete unlinks that entry without
+        // following it or deleting its target.
         File.Delete(path);
         return Task.CompletedTask;
     }
