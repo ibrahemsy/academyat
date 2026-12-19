@@ -170,7 +170,7 @@ public sealed class AssessmentGradingService(
 
         var threshold = 70m;
         if (assessment.TryGetProperty("passThresholdPercent", out var thresholdValue)
-            && (!thresholdValue.TryGetDecimal(out threshold) || threshold is < 0 or > 100))
+            && (thresholdValue.ValueKind != JsonValueKind.Number || !thresholdValue.TryGetDecimal(out threshold) || threshold is < 0 or > 100))
             return (null, "invalid_pass_threshold");
 
         decimal score = 0;
@@ -188,7 +188,7 @@ public sealed class AssessmentGradingService(
 
             var points = 1m;
             if (question.TryGetProperty("points", out var pointsValue)
-                && (!pointsValue.TryGetDecimal(out points) || points < 0))
+                && (pointsValue.ValueKind != JsonValueKind.Number || !pointsValue.TryGetDecimal(out points) || points < 0))
                 return (null, "invalid_question_points");
             if (maximum > decimal.MaxValue - points)
                 return (null, "invalid_assessment_score");
