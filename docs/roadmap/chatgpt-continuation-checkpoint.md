@@ -65,3 +65,16 @@ CI has been executed during this session. Workflow run 7123 (commit d39eacb) con
 - Windows and iOS jobs reached release build but stopped because the repository Actions variable `ACADEMIYAT_API_URL` is unset. Set it to the actual production HTTPS API origin before producing release binaries; never substitute a made-up URL.
 - API compilation in run 7123 failed on the two one-element tuple signatures above. A new workflow run was triggered by the correction commits and must be checked before claiming the API build passes.
 - No production build artifact or final release has been verified yet.
+
+
+## API and Flutter source repairs — 2026-12-19 (continued)
+- Corrected the two one-element async tuple signatures in `EducatorStore` and `CreatorWorkspaceStore`.
+- Fixed the media upload partial-file ownership flag scope so cleanup can safely delete only files created by the current upload.
+- Removed unsupported `WithRequestSizeLimit` route-builder calls and attached ASP.NET Core request-size metadata to the two media upload endpoints.
+- Aligned oversized-document failure calls with the existing `ContentWriteResult.Fail(string)` contract; the API response mapper already returns HTTP 413 for `document_too_large`.
+- Added null guards for multipart section headers and parsed assessment question IDs to satisfy nullable analysis.
+- Reconstructed the truncated Creator Workspace screen and its workspace-creation POST flow; removed the duplicated malformed tail fragment from `main.dart`. The earlier educator profile page and admin dashboard implementations remain in the retained source.
+- Commits for the API fixes: `68dda34c20e6dc86a2471cbc683369d0e0b5ed09`, `8da778cc5bfaf5c482457886b4f48cb9601607bf`, `4238606681b82e6927956968486e47c19bfa38ee`, `d109f61320b5c22c3241929309b5192d775b4137`, `7631bb521c6526e226c478e76fbe433429371fa5`, `c28e1dc00e8a25a8b3d7a16de747b55e534b0877`.
+- Flutter structural repair commit: `fe01d1064d1661d587906bacacc1ec9ae8f98258`.
+- Workflow run 7134 was triggered against an API-only intermediate commit; workflow run 7137 was queued for the Flutter structural repair commit. Their final job results must be inspected before reporting any pass.
+- The curriculum generated-file tracking issue and missing production `ACADEMIYAT_API_URL` remain unresolved. The app is not yet release-ready.
