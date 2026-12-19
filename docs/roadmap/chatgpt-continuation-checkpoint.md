@@ -86,3 +86,13 @@ CI has been executed during this session. Workflow run 7123 (commit d39eacb) con
 - A later API build against an intermediate commit confirmed the earlier media-store, request-size metadata, multipart nullable-header, and assessment-ID fixes no longer appeared in compiler errors. It still exposed two remaining calls to `Fail(error, statusCode)` for version conflicts and a second nullable question-ID path; both were corrected in commits `8569f1bcefe590b9815a857eb79708a8fda7518c` and `57133ac39f41d5abcfccd94b18314f6c70f86f37`.
 - Workflow runs 7142–7146 were queued during this update. Their final results are not yet known; verify the latest run before asserting the API build or Flutter tests pass.
 - Windows and iOS release jobs still require the actual production HTTPS `ACADEMIYAT_API_URL` Actions variable. This is an environment configuration dependency, not a reason to insert a placeholder endpoint.
+
+
+## Follow-up fixes — 2026-12-20
+- Latest observed run 7167 confirmed curriculum validation and Learning AI tests pass, while API and Flutter compilation still failed. Windows/iOS builds stopped at the deliberate guard because `ACADEMIYAT_API_URL` is not configured.
+- Fixed the malformed email-validation regex and restored the missing `resolveSelectedAcademyId` helper in `main.dart` (commit `b3db50df10b69d6554ff603137a1a22617671996`).
+- Corrected directional alignment and simplified the course-review action predicate to avoid mismatched parentheses (commits `2f8cf9733053e5cd28110b7b4e8efc9b2f5f7401` and `78e2d407577a498335ba9ef0bfdc509cbde11a75`).
+- Added the missing `System.Text.Json.Nodes` import to assessment grading tests (commit `cb6b7db6b3e169f903ab7fb8bf03df12e1545b5d`).
+- Run 7173 was triggered by the latest Flutter predicate repair and is pending. Do not report Flutter/API as passing until its jobs complete and logs are checked.
+- The current Flutter source still needs a clean analyzer/build pass; the prior run's errors included parser cascades from the malformed helper and review condition, so the next run is required to identify any remaining independent issues.
+- The API test compilation in run 7167 also referenced a missing `EducatorAffiliationManagementStore` from a test source not present in the current test directory listing; verify whether this was stale run state or an actual remaining compile error in run 7173.
