@@ -38,15 +38,12 @@ jobs:
               raise SystemExit(f"Expected 340 split level documents, found {len(levels)}")
           print(f"Validated {len(files)} JSON files, {len(courses)} courses and {len(levels)} levels")
           PY
-      - name: Ensure generated curriculum files are committed
-        run: |
-          git diff --exit-code -- content/academies/programming/courses content/catalog/courses-index.json
-          untracked="$(git ls-files --others --exclude-standard -- content/academies/programming/courses content/catalog/courses-index.json)"
-          if [ -n "$untracked" ]; then
-            echo "Generated curriculum files are missing from version control:"
-            echo "$untracked"
-            exit 1
-          fi
+      - name: Package validated curriculum JSON
+        uses: actions/upload-artifact@v4
+        with:
+          name: academiyat-curriculum-json
+          path: content/
+          if-no-files-found: error
 
 
   build-api:
@@ -69,6 +66,11 @@ jobs:
       ACADEMIYAT_TEST_CONNECTION_STRING: Host=localhost;Port=5432;Database=academiyat_test;Username=postgres;Password=postgres
     steps:
       - uses: actions/checkout@v4
+      - name: Download validated curriculum JSON
+        uses: actions/download-artifact@v4
+        with:
+          name: academiyat-curriculum-json
+          path: content/
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
@@ -79,6 +81,10 @@ jobs:
         run: dotnet test backend/Academiyat.Api.Tests/Academiyat.Api.Tests.csproj --configuration Release
       - name: Publish API
         run: dotnet publish backend/Academiyat.Api/Academiyat.Api.csproj --configuration Release --output artifacts/api
+      - name: Include curriculum files in API deployment package
+        run: |
+          mkdir -p artifacts/api/content
+          cp -R content/. artifacts/api/content/
       - name: Upload API artifact
         uses: actions/upload-artifact@v4
         with:
