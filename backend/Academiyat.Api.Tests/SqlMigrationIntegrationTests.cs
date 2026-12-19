@@ -1490,7 +1490,7 @@ public sealed class PostgresFactAttribute : FactAttribute
                     WHERE id = @id;
                     """, connection);
                 settleOrder.Parameters.AddWithValue("id", orderId);
-                Assert.Equal(1, await settleOrder.ExecuteNonQuery());
+                Assert.Equal(1, await settleOrder.ExecuteNonQueryAsync());
 
                 await using (var oldAcademyMembership = new NpgsqlCommand("""
                     INSERT INTO public.academy_memberships (academy_id, user_id, role, status)
