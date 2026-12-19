@@ -312,7 +312,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/media", asyn
         sha256 = stored.Sha256,
         attachedDocumentVersion = attached.Document?["contentVersion"]?.GetValue<int>()
     });
-}).RequireAuthorization().RequireRateLimiting("media-upload").WithRequestSizeLimit(maxMediaUploadBytes).DisableAntiforgery();
+}).RequireAuthorization().RequireRateLimiting("media-upload").WithMetadata(new Microsoft.AspNetCore.Mvc.RequestSizeLimitAttribute(maxMediaUploadBytes)).DisableAntiforgery();
 
 app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/live-sessions", async (
     string academyId, string courseId, string levelId, AddLiveSessionRequest request,
@@ -428,7 +428,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
         sha256 = stored.Sha256,
         attachedDocumentVersion = attached.Document?["version"]?.GetValue<int>()
     });
-}).RequireAuthorization().RequireRateLimiting("media-upload").WithRequestSizeLimit(maxMediaUploadBytes).DisableAntiforgery();
+}).RequireAuthorization().RequireRateLimiting("media-upload").WithMetadata(new Microsoft.AspNetCore.Mvc.RequestSizeLimitAttribute(maxMediaUploadBytes)).DisableAntiforgery();
 
 
 
