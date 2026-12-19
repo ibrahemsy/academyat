@@ -1078,7 +1078,7 @@ public sealed class ContentAuthoringStore(
             if (question is not JsonObject questionObject) return Fail("invalid_assessment_question");
             var questionId = ReadString(questionObject["id"]);
             if (!Safe(questionId ?? "")) return Fail("invalid_assessment_question_id");
-            questionIds.Add(questionId);
+            questionIds.Add(questionId!);
         }
         if (questionIds.Distinct(StringComparer.Ordinal).Count() != questionIds.Count)
             return Fail("question_ids_must_be_unique");
@@ -1120,7 +1120,7 @@ public sealed class ContentAuthoringStore(
                 if (question is not JsonObject questionObject) return "invalid_assessment_question";
                 var questionId = ReadString(questionObject["id"]);
                 if (!Safe(questionId ?? "")) return "invalid_assessment_question_id";
-                questionIds.Add(questionId);
+                questionIds.Add(questionId!);
             }
             if (questionIds.Distinct(StringComparer.Ordinal).Count() != questionIds.Count)
                 return "question_ids_must_be_unique";
