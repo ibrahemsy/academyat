@@ -93,7 +93,8 @@ public static class MultipartMediaUploadReader
                 throw new InvalidDataException("Unsupported media type.");
 
             long? declaredLength = null;
-            if (section.Headers.TryGetValue("Content-Length", out var rawLength))
+            var sectionHeaders = section.Headers;
+            if (sectionHeaders is not null && sectionHeaders.TryGetValue("Content-Length", out var rawLength))
             {
                 if (!long.TryParse(rawLength.ToString(), out var parsedLength) || parsedLength <= 0)
                     throw new InvalidDataException("Invalid file length.");
