@@ -403,7 +403,7 @@ public sealed class ContentAuthoringStore(
                 || ReadString(originalCourse["id"]) != courseId)
                 return Fail("document_identity_mismatch");
             var currentVersion = ReadInt(originalCourse["contentVersion"], 1);
-            if (currentVersion != expectedVersion) return Fail("version_conflict", 409);
+            if (currentVersion != expectedVersion) return Fail("version_conflict");
             if (currentVersion < 1 || currentVersion == int.MaxValue) return Fail("version_exhausted");
 
             var catalogPath = Path.Combine(ContentRoot, "catalog", "courses-index.json");
@@ -740,7 +740,7 @@ public sealed class ContentAuthoringStore(
         var current = await ReadObjectAsync(path, cancellationToken);
         if (current is null) return Fail("course_not_found");
         if (ReadInt(current["contentVersion"], 1) != expectedVersion)
-            return Fail("version_conflict", 409);
+            return Fail("version_conflict");
 
         if (current["media"] is not JsonObject media)
         {
