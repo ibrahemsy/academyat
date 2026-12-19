@@ -54,4 +54,14 @@ Last reviewed: 2026-12-19
 - Workflow run 7112 confirmed the learning-intelligence tests pass after the Unicode tokenizer fix. The run's Flutter audit and API build exposed the issues above. The curriculum index still had a stable-order difference; a subsequent importer fix now preserves prior catalog ordering and is included in the next queued run.
 
 ## Current session result
-This checkpoint records the verified state from the integration branch README, Flutter package manifest, Flutter entrypoint, and API project files. No build or test execution has been performed in this session yet.
+CI has been executed during this session. Workflow run 7123 (commit d39eacb) confirmed the runtime dependency audit passes and Learning AI tests pass, but exposed remaining Flutter compile/test failures, API compile errors, curriculum files missing from version control, and Windows/iOS release builds blocked by the unset ACADEMIYAT_API_URL repository variable.
+
+
+## Latest CI triage and fixes — 2026-12-19
+- Workflow run 7123 (run ID 50412775850) ran against commit d39eacb. The built-in runtime audit passed on Flutter, Windows, and iOS jobs; Learning AI tests passed.
+- Corrected two invalid one-element C# tuple return types: `EducatorStore.SubmitForReviewAsync` and `CreatorWorkspaceStore.UpdateStatusAsync` now return `Task<string?>`, matching their actual string-or-null results. Commits: `68dda34c20e6dc86a2471cbc683369d0e0b5ed09` and `8da778cc5bfaf5c482457886b4f48cb9601607bf`.
+- Run 7123 still reports Flutter source errors in `main.dart`: malformed/interleaved class and method sections, missing educator-page state references at the later build method, and a URI query-parameter map parse/constant-context error. These require structural source repair; do not mark Flutter as passing.
+- Curriculum import produced 360 split documents and preserved 48 existing documents. The current workflow's committed-files gate fails because generated course/level JSON files are not all tracked. Validation itself passed before that gate. Decide whether to commit the generated documents or formally treat them as build artifacts; do not suppress the gate without preserving a deployable curriculum artifact.
+- Windows and iOS jobs reached release build but stopped because the repository Actions variable `ACADEMIYAT_API_URL` is unset. Set it to the actual production HTTPS API origin before producing release binaries; never substitute a made-up URL.
+- API compilation in run 7123 failed on the two one-element tuple signatures above. A new workflow run was triggered by the correction commits and must be checked before claiming the API build passes.
+- No production build artifact or final release has been verified yet.
