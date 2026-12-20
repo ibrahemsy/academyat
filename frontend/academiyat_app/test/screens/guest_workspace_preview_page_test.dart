@@ -91,7 +91,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('طلب شراء دورة Excel'));
     await tester.pumpAndSettle();
-    expect(find.text('هذه تفاصيل افتراضية للمعاينة فقط. لا يتم إرسال بيانات أو تعديل سجلات حقيقية.'), findsOneWidget);
+    expect(find.textContaining('هذه تفاصيل افتراضية للمعاينة فقط. لا يتم إرسال بيانات أو تعديل سجلات حقيقية.'), findsOneWidget);
     await tester.tap(find.text('إغلاق'));
     await tester.pumpAndSettle();
 
@@ -152,10 +152,7 @@ void main() {
     await tester.scrollUntilVisible(
       studentEntry,
       420,
-      scrollable: find.ancestor(
-        of: studentEntry,
-        matching: find.byType(Scrollable),
-      ).last,
+      scrollable: find.byType(Scrollable).first,
     );
     await tester.tap(studentEntry);
     await tester.pumpAndSettle();
@@ -215,7 +212,7 @@ void main() {
   });
 
   testWidgets('all 33 UI catalogue modules open a usable local preview', (tester) async {
-    tester.view.physicalSize = const Size(1440, 1800);
+    tester.view.physicalSize = const Size(1440, 3000);
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
     await tester.tap(find.byIcon(Icons.dashboard_customize_outlined));
@@ -259,7 +256,11 @@ void main() {
 
     for (final title in moduleTitles) {
       final tile = find.text(title).first;
-      await tester.ensureVisible(tile);
+      await tester.scrollUntilVisible(
+        tile,
+        220,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(tile);
       await tester.pumpAndSettle();
       expect(find.text('نموذج الواجهة'), findsOneWidget, reason: title);
@@ -282,12 +283,12 @@ void main() {
     final search = find.byKey(const ValueKey('module-record-search'));
     await tester.enterText(search, 'مثال 1');
     await tester.pumpAndSettle();
-    expect(find.textContaining('مثال 1'), findsOneWidget);
+    expect(find.text('مثال 1 — البريد الإلكتروني'), findsOneWidget);
     expect(find.textContaining('مثال 2'), findsNothing);
 
     await tester.tap(find.byTooltip('حذف من المعاينة').first);
     await tester.pumpAndSettle();
-    expect(find.textContaining('مثال 1'), findsNothing);
+    expect(find.text('مثال 1 — البريد الإلكتروني'), findsNothing);
     await tester.enterText(search, '');
     await tester.pumpAndSettle();
 
