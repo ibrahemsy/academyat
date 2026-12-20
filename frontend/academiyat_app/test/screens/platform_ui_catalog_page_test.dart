@@ -59,6 +59,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('مستخدم تجريبي'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byTooltip('تعديل في المعاينة').first,
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.byTooltip('تعديل في المعاينة').first);
     await tester.pumpAndSettle();
     final editFields = find.descendant(
@@ -70,6 +75,11 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('مستخدم معدل'), findsOneWidget);
     expect(find.text('تم تحديث السجل في بيانات المعاينة المحلية فقط.'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byTooltip('حذف من المعاينة').first,
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.byTooltip('حذف من المعاينة').first);
     await tester.pumpAndSettle();
     expect(find.text('مستخدم معدل'), findsNothing);
@@ -182,6 +192,11 @@ void main() {
     expect(find.text('سجلات تجريبية'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('module-add-record')),
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.byKey(const ValueKey('module-add-record')));
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsOneWidget);
@@ -215,8 +230,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('أدخل بريداً إلكترونياً صحيحاً'), findsOneWidget);
 
-    await tester.pageBack();
+    await tester.tap(find.text('إلغاء'));
     await tester.pumpAndSettle();
+    Navigator.of(tester.element(find.text('نموذج الواجهة'))).pop();
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('العروض والخصومات'),
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('العروض والخصومات'));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('module-add-record')));
