@@ -126,6 +126,8 @@ jobs:
         run: flutter create --platforms=windows --project-name academiyat_app --org com.myacademy .
       - name: Build standalone Windows demo
         working-directory: frontend/academiyat_app
+        env:
+          CMAKE_GENERATOR: Visual Studio 17 2022
         run: flutter build windows --release -t lib/main_demo.dart
       - name: Package Windows demo
         shell: pwsh
