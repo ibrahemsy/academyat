@@ -71,7 +71,7 @@ if (-not (Test-Path ".\.env")) {
     [System.IO.File]::WriteAllLines(
         (Join-Path $Root ".env"),
         $Lines,
-        (New-Object System.Text.UTF8Encoding($false))
+        [System.Text.UTF8Encoding]::new($false)
     )
 
     @(
@@ -93,9 +93,14 @@ if ($LASTEXITCODE -ne 0) {
 
 $ApiReady = $false
 for ($Attempt = 0; $Attempt -lt 60; $Attempt++) {
-    if (Test-NetConnection -ComputerName 127.0.0.1 -Port 8080 -InformationLevel Quiet) {
-        $ApiReady = $true
-        break
+    try {
+        $Health = Invoke-WebRequest -Uri "http://127.0.0.1:8080/health/live" -Method Get -TimeoutSec 5
+        if ($Health.StatusCode -eq 200) {
+            $ApiReady = $true
+            break
+        }
+    } catch {
+        # Continue waiting while PostgreSQL migrations and API startup complete.
     }
     Start-Sleep -Seconds 2
 }
