@@ -67,10 +67,15 @@ Uri buildCertificatePageUri({
   required String apiUrl,
   required String certificateNumber,
   String? pageUrl,
+  bool requireHttps = false,
 }) {
   final code = certificateNumber.trim();
   if (code.isEmpty) {
-    throw ArgumentError.value(certificateNumber, 'certificateNumber', 'Certificate number is required.');
+    throw ArgumentError.value(
+      certificateNumber,
+      'certificateNumber',
+      'Certificate number is required.',
+    );
   }
 
   Uri parseSafeHttpUrl(String value, String argumentName) {
@@ -87,6 +92,13 @@ Uri buildCertificatePageUri({
         value,
         argumentName,
         'URL must be an absolute HTTP(S) URL without credentials, query, or fragment.',
+      );
+    }
+    if (requireHttps && scheme != 'https') {
+      throw ArgumentError.value(
+        value,
+        argumentName,
+        'Certificate pages require HTTPS.',
       );
     }
     return parsed;
