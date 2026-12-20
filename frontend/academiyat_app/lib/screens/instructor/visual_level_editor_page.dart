@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
+import 'lesson_blocks_editor.dart';
 
 /// Form-based level editor: units and lessons without hand-writing full JSON.
 typedef VisualLevelLoader = Future<Map<String, dynamic>> Function();
@@ -1284,18 +1285,11 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                                       title: Text('محتوى الدرس (${_lessonBlockCount(_units[i].lessons[j])} كتلة)'),
                                       subtitle: const Text('نصوص، صور، تسجيلات، حوار، Excel، كود وأنشطة'),
                                       children: [
-                                        TextField(
-                                          key: ValueKey('lesson-blocks-${_units[i].lessons[j].id}'),
-                                          controller: _units[i].lessons[j].blocksCtrl,
-                                          minLines: 5,
-                                          maxLines: 12,
-                                          style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
-                                          decoration: const InputDecoration(
-                                            labelText: 'كتل الدرس (JSON)',
-                                            helperText: 'كل كتلة لها type. استخدم assetId لربط ملف مستورد أو مفهوم موجود في المكتبة.',
-                                            border: OutlineInputBorder(),
-                                          ),
-                                          onChanged: (_) => setState(() {}),
+                                        LessonBlocksEditor(
+                                          value: _units[i].lessons[j].blocksCtrl.text,
+                                          onChanged: (value) => setState(() {
+                                            _units[i].lessons[j].blocksCtrl.text = value;
+                                          }),
                                         ),
                                         Align(
                                           alignment: AlignmentDirectional.centerStart,

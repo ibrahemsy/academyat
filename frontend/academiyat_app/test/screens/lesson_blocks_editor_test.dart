@@ -1,0 +1,88 @@
+import 'dart:convert';
+
+import 'package:academiyat_app/screens/instructor/lesson_blocks_editor.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  testWidgets('edits localized text through structured fields', (tester) async {
+    String? changed;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: LessonBlocksEditor(
+          value: jsonEncode([
+            {
+              'id': 'intro',
+              'type': 'text',
+              'text': {'ar': 'النص القديم', 'en': 'Old text'},
+            },
+          ]),
+          onChanged: (value) => changed = value,
+        ),
+      ),
+    ));
+
+    await tester.tap(find.byKey(const ValueKey('lesson-block-edit-0')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('lesson-block-field-text.ar')),
+      'النص الجديد',
+    );
+    await tester.tap(find.text('حفظ التعديل'));
+    await tester.pumpAndSettle();
+
+    final blocks = jsonDecode(changed!) as List;
+    expect(blocks.single['text']['ar'], 'النص الجديد');
+    expect(blocks.single['text']['en'], 'Old text');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('reorders and removes blocks without losing their data', (tester) async {
+    String? changed;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: LessonBlocksEditor(
+          value: jsonEncode([
+            {'id': 'first', 'type': 'heading', 'text': {'ar': 'الأول'}},
+            {'id': 'second', 'type': 'callout', 'text': {'ar': 'الثاني'}},
+          ]),
+          onChanged: (value) => changed = value,
+        ),
+      ),
+    ));
+
+    await tester.tap(find.byKey(const ValueKey('lesson-block-down-0')));
+    await tester.pumpAndSettle();
+    var blocks = jsonDecode(changed!) as List;
+    expect(blocks.first['id'], 'second');
+    expect(blocks.last['id'], 'first');
+
+    await tester.tap(find.byKey(const ValueKey('lesson-block-delete-0')));
+    await tester.pumpAndSettle();
+    blocks = jsonDecode(changed!) as List;
+    expect(blocks, hasLength(1));
+    expect(blocks.single['id'], 'first');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('retains an advanced JSON editor for complex blocks', (tester) async {
+    String? changed;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: LessonBlocksEditor(
+          value: jsonEncode([
+            {'id': 'quiz', 'type': 'quiz_ref', 'assessmentId': 'assessment-1'},
+          ]),
+          onChanged: (value) => changed = value,
+        ),
+      ),
+    ));
+
+    expect(find.text('اختبار مرتبط'), findsOneWidget);
+    await tester.tap(find.text('تحرير JSON المتقدم'));
+    await tester.pumpAndSettle();
+    expect(find.text('تحرير متقدم لمحتوى الدرس'), findsOneWidget);
+    expect(changed, isNull);
+    expect(tester.takeException(), isNull);
+  });
+}
