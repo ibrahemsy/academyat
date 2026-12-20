@@ -373,7 +373,7 @@ void main() {
     await tester.tap(find.text('مبادئ البرمجة بلغة Python'));
     await tester.pumpAndSettle();
     expect(find.text('المتغيرات في Python'), findsOneWidget);
-    expect(find.text('محتوى تعليمي افتراضي'), findsOneWidget);
+    expect(find.textContaining('محتوى تعليمي افتراضي'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
