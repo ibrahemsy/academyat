@@ -1,5 +1,6 @@
 using System.Text.RegularExpressions;
 using Npgsql;
+using NpgsqlTypes;
 
 namespace Academiyat.Api;
 
@@ -79,8 +80,8 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
             """, connection, transaction))
         {
             totals.Parameters.AddWithValue("institution_id", institutionId);
-            totals.Parameters.AddWithValue("from_utc", (object?)fromUtc ?? DBNull.Value);
-            totals.Parameters.AddWithValue("to_utc", (object?)toUtc ?? DBNull.Value);
+            totals.Parameters.Add("from_utc", NpgsqlDbType.TimestampTz).Value = (object?)fromUtc ?? DBNull.Value;
+            totals.Parameters.Add("to_utc", NpgsqlDbType.TimestampTz).Value = (object?)toUtc ?? DBNull.Value;
             await using var reader = await totals.ExecuteReaderAsync(cancellationToken);
             while (await reader.ReadAsync(cancellationToken))
                 balances.Add(new { currencyCode = reader.GetString(0).Trim(), balanceMinor = reader.GetInt64(1) });
@@ -105,9 +106,9 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
             """, connection, transaction))
         {
             list.Parameters.AddWithValue("institution_id", institutionId);
-            list.Parameters.AddWithValue("currency", (object?)currencyCode ?? DBNull.Value);
-            list.Parameters.AddWithValue("from_utc", (object?)fromUtc ?? DBNull.Value);
-            list.Parameters.AddWithValue("to_utc", (object?)toUtc ?? DBNull.Value);
+            list.Parameters.Add("currency", NpgsqlDbType.Text).Value = (object?)currencyCode ?? DBNull.Value;
+            list.Parameters.Add("from_utc", NpgsqlDbType.TimestampTz).Value = (object?)fromUtc ?? DBNull.Value;
+            list.Parameters.Add("to_utc", NpgsqlDbType.TimestampTz).Value = (object?)toUtc ?? DBNull.Value;
             list.Parameters.AddWithValue("limit", pageSize);
             list.Parameters.AddWithValue("offset", checked((page - 1) * pageSize));
             await using var reader = await list.ExecuteReaderAsync(cancellationToken);
@@ -137,9 +138,9 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
             """, connection, transaction))
         {
             count.Parameters.AddWithValue("institution_id", institutionId);
-            count.Parameters.AddWithValue("currency", (object?)currencyCode ?? DBNull.Value);
-            count.Parameters.AddWithValue("from_utc", (object?)fromUtc ?? DBNull.Value);
-            count.Parameters.AddWithValue("to_utc", (object?)toUtc ?? DBNull.Value);
+            count.Parameters.Add("currency", NpgsqlDbType.Text).Value = (object?)currencyCode ?? DBNull.Value;
+            count.Parameters.Add("from_utc", NpgsqlDbType.TimestampTz).Value = (object?)fromUtc ?? DBNull.Value;
+            count.Parameters.Add("to_utc", NpgsqlDbType.TimestampTz).Value = (object?)toUtc ?? DBNull.Value;
             totalEntries = Convert.ToInt64(await count.ExecuteScalarAsync(cancellationToken));
         }
 
@@ -188,9 +189,9 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
             """, connection, transaction))
         {
             command.Parameters.AddWithValue("institution_id", institutionId);
-            command.Parameters.AddWithValue("currency", (object?)currencyCode ?? DBNull.Value);
-            command.Parameters.AddWithValue("from_utc", (object?)fromUtc ?? DBNull.Value);
-            command.Parameters.AddWithValue("to_utc", (object?)toUtc ?? DBNull.Value);
+            command.Parameters.Add("currency", NpgsqlDbType.Text).Value = (object?)currencyCode ?? DBNull.Value;
+            command.Parameters.Add("from_utc", NpgsqlDbType.TimestampTz).Value = (object?)fromUtc ?? DBNull.Value;
+            command.Parameters.Add("to_utc", NpgsqlDbType.TimestampTz).Value = (object?)toUtc ?? DBNull.Value;
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
             while (await reader.ReadAsync(cancellationToken))
             {
