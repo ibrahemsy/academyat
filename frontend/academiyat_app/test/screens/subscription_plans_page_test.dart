@@ -97,7 +97,7 @@ void main() {
     await tester.tap(find.text('open-token-pending-plans'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('خطط الاشتراك والأسعار'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
     await tester.pageBack();
     await tester.pump();
