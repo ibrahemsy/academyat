@@ -121,10 +121,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Setup Flutter
+      - name: Setup Flutter (Android 5 compatible toolchain)
         uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          flutter-version: '3.32.8'
       - name: Verify Flutter entry point and class declarations
         run: python tools/mobile/verify_flutter_source.py
       - name: Resolve Flutter packages at build time (bundled into app artifacts)
