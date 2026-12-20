@@ -312,7 +312,7 @@ class _InstitutionWorkspacePageState extends State<InstitutionWorkspacePage> {
                                     ),
                                     FilledButton(
                                       onPressed: () => _acceptInvitation(invitation),
-                                      child: const Text('قبول'),
+                                      child: const Text('قبول الدعوة'),
                                     ),
                                   ],
                                 ),
