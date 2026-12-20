@@ -100,7 +100,11 @@ class _CourseLevelsPageState extends State<CourseLevelsPage> {
           actions: [
             IconButton(
               icon: const Icon(Icons.refresh),
-              onPressed: () => setState(() => _levelsFuture = _load()),
+              onPressed: () {
+                setState(() {
+                  _levelsFuture = _load();
+                });
+              },
             ),
           ],
         ),
@@ -137,7 +141,11 @@ class _CourseLevelsPageState extends State<CourseLevelsPage> {
                     Text(snapshot.error.toString().replaceFirst('Exception: ', '')),
                     const SizedBox(height: 12),
                     FilledButton(
-                      onPressed: () => setState(() => _levelsFuture = _load()),
+                      onPressed: () {
+                setState(() {
+                  _levelsFuture = _load();
+                });
+              },
                       child: const Text('إعادة المحاولة'),
                     ),
                   ],
