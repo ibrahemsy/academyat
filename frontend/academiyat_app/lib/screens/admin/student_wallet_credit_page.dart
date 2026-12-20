@@ -57,7 +57,14 @@ class _StudentWalletCreditPageState extends State<StudentWalletCreditPage> {
     final reference = _reference.text.trim();
     final signature = jsonEncode([userId, currency, amount, note, reference]);
 
-    if (_draftSignature != signature || _idempotencyKey == null) {
+    if (_idempotencyKey != null && _draftSignature != signature) {
+      setState(() {
+        _message = 'هناك محاولة سابقة لم تتأكد نتيجتها. أعد المحاولة بالبيانات نفسها قبل تغييرها حتى لا يُسجل الرصيد مرتين.';
+        _messageIsError = true;
+      });
+      return;
+    }
+    if (_idempotencyKey == null) {
       _idempotencyKey = _newIdempotencyKey();
       _draftSignature = signature;
     }
