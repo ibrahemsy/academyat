@@ -45,7 +45,7 @@ jobs:
         run: flutter analyze lib/main_demo.dart lib/screens/catalogue/guest_workspace_preview_page.dart lib/screens/catalogue/platform_ui_catalog_page.dart
       - name: Build standalone demo for Web
         working-directory: frontend/academiyat_app
-        run: flutter build web --release --base-href ./ -t lib/main_demo.dart
+        run: flutter build web --release --base-href / -t lib/main_demo.dart
       - name: Upload Web demo
         uses: actions/upload-artifact@v4
         with:
