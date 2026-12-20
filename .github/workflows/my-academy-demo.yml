@@ -3,35 +3,34 @@ name: MY ACADEMY Demo Builds
 on:
   workflow_dispatch:
   push:
-    branches: [feature/course-checkout-payment-foundation]
+    branches:
+      - feature/course-checkout-payment-foundation
+      - fix/api-test-registration-signature
     paths:
       - 'frontend/academiyat_app/**'
       - '.github/workflows/my-academy-demo.yml'
+      - 'tools/mobile/configure_android_debug_manifest.py'
   pull_request:
     branches: [feature/platform-multitenant-foundation]
     paths:
       - 'frontend/academiyat_app/**'
       - '.github/workflows/my-academy-demo.yml'
+      - 'tools/mobile/configure_android_debug_manifest.py'
 
 permissions:
   contents: read
 
 jobs:
-  runner-allocation-probe:
-    name: Runner allocation control probe
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    steps:
-      - name: Confirm hosted runner allocation
-        run: echo "MY_ACADEMY_RUNNER_ALLOCATED"
-
   build-web-and-android:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          flutter-version: '3.32.8'
+      - name: Verify pinned Flutter toolchain
+        run: flutter --version | grep -q 'Flutter 3.32.8'
       - name: Resolve Flutter packages
         working-directory: frontend/academiyat_app
         run: flutter pub get
@@ -54,9 +53,27 @@ jobs:
       - name: Generate Android platform scaffolding
         working-directory: frontend/academiyat_app
         run: flutter create --platforms=android --project-name academiyat_app --org com.myacademy .
+      - name: Enforce Android 5 minimum SDK for demo
+        working-directory: frontend/academiyat_app
+        run: python ../../tools/mobile/configure_android_debug_manifest.py
       - name: Build standalone Android demo APK
         working-directory: frontend/academiyat_app
         run: flutter build apk --release -t lib/main_demo.dart
+      - name: Verify demo APK minimum Android version
+        working-directory: frontend/academiyat_app
+        shell: bash
+        run: |
+          apk="build/app/outputs/flutter-apk/app-release.apk"
+          test -f "$apk"
+          aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          test -n "$aapt"
+          badging="$("$aapt" dump badging "$apk")"
+          printf '%s\n' "$badging" | grep -q "^sdkVersion:'21'$" || {
+            printf '%s\n' "$badging" | grep '^sdkVersion:'
+            echo "Demo APK does not declare Android 5.0 (API 21) as its minimum SDK."
+            exit 1
+          }
+          echo "Verified demo APK minSdkVersion=21 (Android 5.0+)."
       - name: Upload Android demo APK
         uses: actions/upload-artifact@v4
         with:
@@ -67,11 +84,12 @@ jobs:
 
   build-ios:
     runs-on: macos-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          flutter-version: '3.32.8'
       - name: Resolve Flutter packages
         working-directory: frontend/academiyat_app
         run: flutter pub get
@@ -94,11 +112,12 @@ jobs:
 
   build-windows:
     runs-on: windows-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          flutter-version: '3.32.8'
       - name: Resolve Flutter packages
         working-directory: frontend/academiyat_app
         run: flutter pub get
