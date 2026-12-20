@@ -15,7 +15,7 @@ void main() {
       'طلاب الأكاديمية وتقدمهم',
       'الأعضاء والعضويات',
     ]) {
-      await tester.scrollUntilVisible(find.text(label), 180);
+      await tester.ensureVisible(find.text(label));
       expect(find.text(label), findsOneWidget, reason: 'missing admin tool: $label');
     }
   });

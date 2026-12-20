@@ -30,17 +30,9 @@ void main() {
     await pumpHome(tester);
 
     expect(find.text('مساحة تعلّمك تبدأ من هنا'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('الأكاديميات (0)'),
-      220,
-      scrollable: find.byType(Scrollable).last,
-    );
+    await tester.ensureVisible(find.text('الأكاديميات (0)'));
     expect(find.text('الأكاديميات (0)'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('الدورات المتاحة: 0'),
-      220,
-      scrollable: find.byType(Scrollable).last,
-    );
+    await tester.ensureVisible(find.text('الدورات المتاحة: 0'));
     expect(find.text('الدورات المتاحة: 0'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
