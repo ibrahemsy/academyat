@@ -146,6 +146,7 @@ class _GuestWorkspacePreviewPageState extends State<GuestWorkspacePreviewPage> {
             return Card(
               clipBehavior: Clip.antiAlias,
               child: InkWell(
+                key: ValueKey('guest-role-entry-${role.id}'),
                 onTap: () => _chooseRole(index),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
