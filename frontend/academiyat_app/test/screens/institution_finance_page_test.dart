@@ -75,8 +75,11 @@ void main() {
     expect(find.text('12500 USD'), findsOneWidget);
     expect(find.text('9000 GBP'), findsOneWidget);
     expect(find.text('Settled course order'), findsOneWidget);
-    await tester.ensureVisible(find.text('Institution operating expense'));
-    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Institution operating expense'),
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('Institution operating expense'), findsOneWidget);
     expect(find.textContaining('لا يتم جمع عملات مختلفة'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -202,8 +205,11 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.byTooltip('عكس القيد'));
-    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byTooltip('عكس القيد'),
+      240,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.byTooltip('عكس القيد'), findsOneWidget);
     await tester.tap(find.byTooltip('عكس القيد'));
     await tester.pumpAndSettle();
