@@ -136,7 +136,12 @@ class _GuestWorkspacePreviewPageState extends State<GuestWorkspacePreviewPage> {
           physics: const NeverScrollableScrollPhysics(),
           itemCount: _roles.length,
           gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-            maxCrossAxisExtent: 340, mainAxisExtent: 118, crossAxisSpacing: 10, mainAxisSpacing: 10,
+            // Keep one full-width column on phones so role descriptions have
+            // enough horizontal room and never force the card to overflow.
+            maxCrossAxisExtent: 420,
+            mainAxisExtent: 132,
+            crossAxisSpacing: 10,
+            mainAxisSpacing: 10,
           ),
           itemBuilder: (context, index) {
             final role = _roles[index];
@@ -145,12 +150,12 @@ class _GuestWorkspacePreviewPageState extends State<GuestWorkspacePreviewPage> {
               child: InkWell(
                 onTap: () => _chooseRole(index),
                 child: Padding(
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   child: Row(children: [
-                    CircleAvatar(radius: 25, child: Icon(role.icon)),
-                    const SizedBox(width: 12),
+                    CircleAvatar(radius: 23, child: Icon(role.icon)),
+                    const SizedBox(width: 10),
                     Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('الدخول كـ ${role.title}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                      Text('الدخول كـ ${role.title}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                       const SizedBox(height: 4),
                       Text(role.description, maxLines: 2, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall),
                     ])),
