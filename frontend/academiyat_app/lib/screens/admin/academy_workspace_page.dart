@@ -104,7 +104,11 @@ class _AcademyWorkspacePageState extends State<AcademyWorkspacePage> {
                 ),
               );
             }
-            final list = snapshot.data ?? [];
+            final list = (snapshot.data ?? [])
+                .where((membership) =>
+                    membership['status'] == 'active' &&
+                    membership['academyId']?.toString().trim().isNotEmpty == true)
+                .toList(growable: false);
             if (list.isEmpty) {
               return const Center(child: Text('لا توجد عضويات أكاديمية نشطة.'));
             }
