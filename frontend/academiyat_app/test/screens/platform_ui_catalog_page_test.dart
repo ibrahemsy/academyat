@@ -3,6 +3,11 @@ import 'package:academiyat_app/screens/catalogue/guest_workspace_preview_page.da
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+Finder _modulePreviewScrollable() => find.descendant(
+      of: find.byKey(const ValueKey('module-preview-scroll')),
+      matching: find.byType(Scrollable),
+    ).first;
+
 void main() {
   testWidgets('searches the module catalogue and opens a local preview', (tester) async {
     tester.view.physicalSize = const Size(1200, 1800);
@@ -42,7 +47,7 @@ void main() {
     await tester.scrollUntilVisible(
       find.byKey(const ValueKey('module-add-record')),
       180,
-      scrollable: find.byKey(const ValueKey('module-preview-scroll')),
+      scrollable: _modulePreviewScrollable(),
     );
     await tester.ensureVisible(find.byKey(const ValueKey('module-add-record')));
     await tester.pumpAndSettle();
