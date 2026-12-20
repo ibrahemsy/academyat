@@ -4,8 +4,12 @@ import '../../models/catalogue.dart';
 import '../../services/catalogue_service.dart';
 import 'payment_orders_page.dart';
 
+typedef GlobalAcademyCatalogueLoader = Future<Catalogue> Function();
+
 class GlobalPaymentOrdersPage extends StatefulWidget {
-  const GlobalPaymentOrdersPage({super.key});
+  const GlobalPaymentOrdersPage({this.loadCatalogue, super.key});
+
+  final GlobalAcademyCatalogueLoader? loadCatalogue;
 
   @override
   State<GlobalPaymentOrdersPage> createState() => _GlobalPaymentOrdersPageState();
@@ -18,12 +22,14 @@ class _GlobalPaymentOrdersPageState extends State<GlobalPaymentOrdersPage> {
   @override
   void initState() {
     super.initState();
-    _catalogue = _catalogueService.load(allowCacheFallback: false);
+    _catalogue = widget.loadCatalogue?.call() ??
+        _catalogueService.load(allowCacheFallback: false);
   }
 
   void _reload() {
     setState(() {
-      _catalogue = _catalogueService.load(allowCacheFallback: false);
+      _catalogue = widget.loadCatalogue?.call() ??
+          _catalogueService.load(allowCacheFallback: false);
     });
   }
 
