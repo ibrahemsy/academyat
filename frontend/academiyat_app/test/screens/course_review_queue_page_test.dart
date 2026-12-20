@@ -2,6 +2,14 @@ import 'package:academiyat_app/screens/admin/course_review_queue_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+ButtonStyleButton _buttonWithLabel(WidgetTester tester, String label) {
+  final finder = find.ancestor(
+    of: find.text(label),
+    matching: find.byWidgetPredicate((widget) => widget is ButtonStyleButton),
+  );
+  return tester.widget<ButtonStyleButton>(finder.first);
+}
+
 void main() {
   testWidgets('course review queue renders bilingual course and review state',
       (tester) async {
@@ -43,13 +51,11 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(FilledButton, 'اعتماد').first);
+    await tester.tap(find.ancestor(of: find.text('اعتماد'), matching: find.byWidgetPredicate((widget) => widget is ButtonStyleButton)).first);
     await tester.pumpAndSettle();
 
     expect(find.byType(AlertDialog), findsOneWidget);
-    expect(tester.widget<OutlinedButton>(
-      find.widgetWithText(OutlinedButton, 'رفض'),
-    ).onPressed, isNull);
+    expect(_buttonWithLabel(tester, 'رفض').onPressed, isNull);
     expect(tester.widget<IconButton>(find.byTooltip('تحديث')).onPressed, isNull);
 
     await tester.tap(find.text('إلغاء'));
