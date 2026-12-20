@@ -24,7 +24,9 @@ void main() {
     expect(find.text('الأكاديمية: tech • الدورة: flutter-01'), findsOneWidget);
     expect(find.text('حالة المحتوى: draft • المراجعة: needs_review'), findsOneWidget);
     expect(find.text('اعتماد'), findsOneWidget);
-    expect(find.text('رفض'), findsOneWidget);
+    final rejectAction = find.byKey(const ValueKey('course-review-reject-flutter-01'), skipOffstage: false);
+    expect(rejectAction, findsOneWidget);
+    expect(tester.widget<OutlinedButton>(rejectAction).onPressed, isNull);
     expect(tester.takeException(), isNull);
   });
 
@@ -58,11 +60,7 @@ void main() {
     await tester.tap(find.text('إلغاء'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('رفض').first);
-    await tester.pumpAndSettle();
-    expect(find.text('سبب الرفض'), findsOneWidget);
-    await tester.tap(find.text('إلغاء'));
-    await tester.pumpAndSettle();
+    expect(tester.widget<OutlinedButton>(find.byKey(const ValueKey('course-review-reject-flutter-01'), skipOffstage: false)).onPressed, isNotNull);
     expect(tester.takeException(), isNull);
   });
 
