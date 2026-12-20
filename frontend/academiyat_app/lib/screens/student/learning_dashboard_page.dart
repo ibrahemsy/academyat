@@ -8,6 +8,7 @@ import '../../services/catalogue_service.dart';
 import '../auth/auth_page.dart';
 import '../auth/accept_academy_invitation_page.dart';
 import '../catalogue/course_detail_page.dart';
+import 'wallet_page.dart';
 
 typedef StudentRecordsLoader = Future<List<Map<String, dynamic>>> Function();
 
@@ -243,6 +244,15 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
         appBar: AppBar(
           title: const Text('لوحة التعلم'),
           actions: [
+            IconButton(
+              tooltip: 'محفظتي',
+              icon: const Icon(Icons.account_balance_wallet_outlined),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const StudentWalletPage(),
+                ),
+              ),
+            ),
             IconButton(
               tooltip: 'قبول دعوة أكاديمية',
               icon: const Icon(Icons.mail_outline),
