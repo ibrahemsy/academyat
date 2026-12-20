@@ -370,7 +370,11 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                       Text(snapshot.error.toString().replaceFirst('Exception: ', '')),
                       const SizedBox(height: 12),
                       FilledButton(
-                        onPressed: () => setState(() => _levelFuture = _loadLevel()),
+                        onPressed: () {
+                          setState(() {
+                            _levelFuture = _loadLevel();
+                          });
+                        },
                         child: const Text('إعادة المحاولة'),
                       ),
                     ],
