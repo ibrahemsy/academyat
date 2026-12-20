@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 ButtonStyleButton _buttonWithLabel(WidgetTester tester, String label) {
   final finder = find.ancestor(
-    of: find.text(label),
+    of: find.text(label, skipOffstage: false),
     matching: find.byWidgetPredicate((widget) => widget is ButtonStyleButton),
   );
   return tester.widget<ButtonStyleButton>(finder.first);
@@ -58,6 +58,7 @@ void main() {
     expect(_buttonWithLabel(tester, 'رفض').onPressed, isNull);
     final refreshButton = find.byWidgetPredicate(
       (widget) => widget is IconButton && widget.tooltip == 'تحديث',
+      skipOffstage: false,
     );
     expect(refreshButton, findsOneWidget);
     expect(tester.widget<IconButton>(refreshButton).onPressed, isNull);
