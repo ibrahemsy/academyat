@@ -66,9 +66,7 @@ void main() {
     await tester.tap(find.text('إلغاء'));
     await tester.pumpAndSettle();
 
-    expect(tester.widget<OutlinedButton>(
-      find.widgetWithText(OutlinedButton, 'رفض'),
-    ).onPressed, isNotNull);
+    expect(_buttonWithLabel(tester, 'رفض').onPressed, isNotNull);
     expect(tester.takeException(), isNull);
   });
 
