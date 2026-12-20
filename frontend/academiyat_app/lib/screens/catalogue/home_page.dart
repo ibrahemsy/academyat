@@ -144,7 +144,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
         .replaceAll(RegExp('[ً-ْٰـ]'), '')
         .replaceAll(RegExp('[إأآٱ]'), 'ا')
         .replaceAll('ى', 'ي')
-        .replaceAll(RegExp(r'\\s+'), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
         .trim();
 
     String localizedText(Object? value) {
