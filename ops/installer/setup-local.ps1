@@ -107,15 +107,20 @@ if ($serverService.StartType -ne "Automatic") { Set-Service -Name "LanmanServer"
 if ($serverService.Status -ne "Running") { Start-Service -Name "LanmanServer" }
 
 Write-Step "Installing Docker Desktop when it is not already installed"
-$dockerCommand = Get-Command "docker.exe" -ErrorAction SilentlyContinue
-if (-not $dockerCommand) {
+$dockerDesktopCandidates = @(
+    (Join-Path $env:ProgramFiles "Docker\Docker\Docker Desktop.exe"),
+    (Join-Path $env:LOCALAPPDATA "Programs\DockerDesktop\Docker Desktop.exe")
+)
+$dockerDesktopPath = $dockerDesktopCandidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+
+if (-not $dockerDesktopPath) {
     $winget = Get-Command "winget.exe" -ErrorAction SilentlyContinue
     if ($winget) {
         & $winget.Source install --exact --id Docker.DockerDesktop --silent --accept-source-agreements --accept-package-agreements --disable-interactivity
         $wingetExitCode = $LASTEXITCODE
-        if ($wingetExitCode -ne 0) {
-            $dockerCommand = Get-Command "docker.exe" -ErrorAction SilentlyContinue
-            if (-not $dockerCommand) { throw "Docker Desktop installation through Windows Package Manager failed with exit code $wingetExitCode." }
+        $dockerDesktopPath = $dockerDesktopCandidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+        if ($wingetExitCode -ne 0 -and -not $dockerDesktopPath) {
+            throw "Docker Desktop installation through Windows Package Manager failed with exit code $wingetExitCode."
         }
     }
     else {
@@ -128,12 +133,17 @@ if (-not $dockerCommand) {
             Write-Host "Docker Desktop requires a Windows restart. Restart, then run 'Academiyat - Complete Setup'." -ForegroundColor Yellow
             exit 3010
         }
-        if ($dockerProcess.ExitCode -ne 0) { throw "Docker Desktop installer failed with exit code $($dockerProcess.ExitCode)." }
+        if ($dockerProcess.ExitCode -ne 0) {
+            throw "Docker Desktop installer failed with exit code $($dockerProcess.ExitCode)."
+        }
+        $dockerDesktopPath = $dockerDesktopCandidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
     }
 }
 
-$dockerDesktopCandidates = @((Join-Path $env:ProgramFiles "Docker\Docker\Docker Desktop.exe"), (Join-Path $env:LOCALAPPDATA "Programs\DockerDesktop\Docker Desktop.exe"))
-$dockerDesktopPath = $dockerDesktopCandidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+if (-not $dockerDesktopPath) {
+    throw "Docker Desktop was not found after installation. Re-run setup after confirming Docker Desktop is installed."
+}
+
 $dockerCliCandidates = @((Join-Path $env:ProgramFiles "Docker\Docker\resources\bin"), (Join-Path $env:LOCALAPPDATA "Programs\DockerDesktop\resources\bin"))
 foreach ($candidate in $dockerCliCandidates) {
     if ((Test-Path -LiteralPath (Join-Path $candidate "docker.exe")) -and ($env:PATH -notlike "*$candidate*")) { $env:PATH = "$candidate;$env:PATH" }
