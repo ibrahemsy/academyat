@@ -58,8 +58,23 @@ void main() {
     expect(find.byWidgetPredicate((widget) =>
         widget is TextField && widget.controller?.text == '8'), findsOneWidget);
     expect(tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value, isTrue);
+    await tester.scrollUntilVisible(
+      find.text('حفظ الملف وإرساله للمراجعة'),
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('حفظ الملف وإرساله للمراجعة'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('إضافة اعتماد مهني'),
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('إضافة اعتماد مهني'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('بكالوريوس هندسة'),
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('اعتماداتي المسجلة'), findsOneWidget);
     expect(find.text('بكالوريوس هندسة'), findsOneWidget);
     expect(find.textContaining('قيد المراجعة'), findsOneWidget);
@@ -71,6 +86,16 @@ void main() {
     await tester.pumpWidget(page(profile: () async => null));
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(
+      find.widgetWithText(FilledButton, 'إنشاء ملف المدرّس'),
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.scrollUntilVisible(
+      find.widgetWithText(FilledButton, 'إنشاء ملف المدرّس'),
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('إنشاء ملف المدرّس'), findsNWidgets(2));
     expect(find.text('الاسم المهني'), findsOneWidget);
     expect(find.text('إعادة التحقق'), findsNothing);
@@ -110,6 +135,11 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(
+      find.text('إضافة اعتماد مهني'),
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('إضافة اعتماد مهني'), findsOneWidget);
     expect(find.text('تعذر تحميل الاعتمادات (HTTP 503).'), findsOneWidget);
     await tester.tap(find.byTooltip('تحديث القائمة'));
@@ -141,6 +171,11 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(
+      find.text('إرسال للمراجعة'),
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('إرسال للمراجعة'));
     await tester.pump();
     expect(submissions, 1);
@@ -180,6 +215,11 @@ void main() {
 
     await tester.tap(find.text('فتح الملف المهني'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('اختيار مستند PDF ورفعه'),
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('اختيار مستند PDF ورفعه'));
     await tester.pump();
 
