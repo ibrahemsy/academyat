@@ -106,7 +106,7 @@ void main() {
     expect(find.text('محرر مرئي — level-1'), findsOneWidget);
 
     await tester.pageBack();
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     pending.complete({
       'id': 'level-1',
