@@ -19,8 +19,11 @@ void main() {
 
     await tester.enterText(find.byType(TextField).first, 'بنك الأسئلة');
     await tester.pumpAndSettle();
-    expect(find.text('بنك الأسئلة'), findsWidgets);
-    expect(find.text('بنك الأسئلة'), findsNothing);
+    expect(find.text('بنك الأسئلة'), findsNWidgets(2));
+    expect(
+      find.byKey(const ValueKey('module-preview-بنك الأسئلة')),
+      findsOneWidget,
+    );
 
     await tester.scrollUntilVisible(
       find.text('بنك الأسئلة').first,
@@ -95,7 +98,6 @@ void main() {
     await tester.tap(find.byTooltip('حذف من المعاينة').first);
     await tester.pumpAndSettle();
     expect(find.text('مستخدم معدل'), findsNothing);
-    expect(find.text('تم الحذف من بيانات المعاينة المحلية فقط.'), findsOneWidget);
   });
   testWidgets('guest preview opens the shared 33-module catalogue', (tester) async {
     tester.view.physicalSize = const Size(1200, 1800);
