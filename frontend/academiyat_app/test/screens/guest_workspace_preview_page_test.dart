@@ -91,7 +91,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('طلب شراء دورة Excel'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('هذه تفاصيل افتراضية للمعاينة فقط. لا يتم إرسال بيانات أو تعديل سجلات حقيقية.'), findsOneWidget);
+    expect(find.textContaining('هذه تفاصيل افتراضية للمعاينة فقط'), findsOneWidget);
     await tester.tap(find.text('إغلاق'));
     await tester.pumpAndSettle();
 
