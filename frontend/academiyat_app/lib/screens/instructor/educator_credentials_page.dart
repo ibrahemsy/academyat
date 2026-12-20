@@ -885,7 +885,7 @@ class _EducatorCredentialsPageState extends State<EducatorCredentialsPage> {
                   );
                 }),
             ],
-            if (_message != null) ...[
+            if (_message != null && (_profileReady || !_isError)) ...[
               const SizedBox(height: 12),
               Text(
                 _message!,
