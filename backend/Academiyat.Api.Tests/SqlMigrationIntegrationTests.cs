@@ -1482,7 +1482,7 @@ public sealed class PostgresFactAttribute : FactAttribute
                 createOrder.Parameters.AddWithValue("learner", learnerId);
                 createOrder.Parameters.AddWithValue("academy", academyId);
                 createOrder.Parameters.AddWithValue("key", $"finance-order-{orderId:N}");
-                await createOrder.ExecuteNonQuery();
+                await createOrder.ExecuteNonQueryAsync();
 
                 await using (var createOrderItem = new NpgsqlCommand("""
                     INSERT INTO public.marketplace_course_order_items
