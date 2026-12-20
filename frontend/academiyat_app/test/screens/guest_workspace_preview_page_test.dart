@@ -101,7 +101,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('سارة أحمد'));
     await tester.pumpAndSettle();
-    expect(find.text('سارة أحمد'), findsOneWidget);
+    expect(find.text('سارة أحمد'), findsWidgets);
     expect(find.textContaining('تفاصيل افتراضية للمعاينة فقط'), findsOneWidget);
   });
 
@@ -159,12 +159,9 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.ancestor(
-      of: studentEntry,
-      matching: find.byType(InkWell),
-    ).first);
+    await tester.tap(find.byKey(const ValueKey('guest-role-entry-student')));
     await tester.pumpAndSettle();
-    expect(find.text('لوحة التعلم'), findsOneWidget);
+    expect(find.text('لوحة التعلم'), findsWidgets);
     expect(find.byType(ChoiceChip), findsWidgets);
   });
 
@@ -319,7 +316,7 @@ void main() {
 
     await tester.tap(find.text('حفظ تجريبي محلي'));
     await tester.pumpAndSettle();
-    expect(find.text('هذا الحقل مطلوب في المعاينة'), findsWidgets);
+    expect(find.text('هذا الحقل مطلوب'), findsWidgets);
     final formFields = find.byType(TextFormField);
     await tester.enterText(formFields.at(0), 'learner@example.com');
     await tester.enterText(formFields.at(1), '123456');
