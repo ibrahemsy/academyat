@@ -18,7 +18,7 @@
 
 - Windows 10 Pro/Enterprise/Education 22H2 (build 19045) أو Windows 11 بالإصدار 23H2 (build 22631) أو أحدث.
 - نظام 64-bit، وذاكرة RAM لا تقل عن 8 GB، ومساحة حرة لا تقل عن 12 GB على قرص النظام.
-- تفعيل Intel VT-x أو AMD-V من BIOS/UEFI.
+- دعم SLAT في المعالج وتفعيل Intel VT-x أو AMD-V من BIOS/UEFI.
 - صلاحية مسؤول Windows لتفعيل WSL 2 وتثبيت Docker Desktop عند الحاجة.
 - اتصال إنترنت في الإعداد الأول لتنزيل Docker Desktop وصور الخدمات.
 
