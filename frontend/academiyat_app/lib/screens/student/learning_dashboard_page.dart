@@ -399,7 +399,11 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                         Text(snapshot.error.toString().replaceFirst('Exception: ', '')),
                         const SizedBox(height: 8),
                         OutlinedButton.icon(
-                          onPressed: () => setState(() => _certificates = _loadCertificates()),
+                          onPressed: () {
+                            setState(() {
+                              _certificates = _loadCertificates();
+                            });
+                          },
                           icon: const Icon(Icons.refresh),
                           label: const Text('إعادة تحميل الشهادات'),
                         ),
