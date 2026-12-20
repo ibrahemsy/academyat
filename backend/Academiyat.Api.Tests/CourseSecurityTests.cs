@@ -538,6 +538,7 @@ public sealed class CourseSecurityTests : IDisposable
         id,
         title = new { ar = "اختبار", en = "Quiz" },
         status = "published",
+        reviewStatus = "approved",
         version = 1,
         passThresholdPercent = 70,
         questions = new[]

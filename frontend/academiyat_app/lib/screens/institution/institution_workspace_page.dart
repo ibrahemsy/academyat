@@ -248,7 +248,7 @@ class _InstitutionWorkspacePageState extends State<InstitutionWorkspacePage> {
                           runSpacing: 8,
                           children: [
                             FilledButton.icon(
-                              onPressed: () => setState(() => _institutions = _load()),
+                              onPressed: () => setState(() { _institutions = _load(); }),
                               icon: const Icon(Icons.refresh),
                               label: const Text('إعادة المحاولة'),
                             ),
@@ -312,7 +312,7 @@ class _InstitutionWorkspacePageState extends State<InstitutionWorkspacePage> {
                                     ),
                                     FilledButton(
                                       onPressed: () => _acceptInvitation(invitation),
-                                      child: const Text('قبول'),
+                                      child: const Text('قبول الدعوة'),
                                     ),
                                   ],
                                 ),
@@ -371,7 +371,7 @@ class _InstitutionWorkspacePageState extends State<InstitutionWorkspacePage> {
                             )
                             .then((_) {
                               if (!mounted) return;
-                              setState(() => _institutions = _load());
+                              setState(() { _institutions = _load(); });
                             });
                       },
                     ),
@@ -813,7 +813,7 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
     if (result == null || result['email']!.isEmpty) return;
     try {
       await _send('PUT', 'members', body: result);
-      if (mounted) setState(() => _members = _loadCollection('members'));
+      if (mounted) setState(() { _members = _loadCollection('members'); });
       await _showMessage('أُرسلت الدعوة. ستصبح العضوية فعالة بعد قبول صاحب الحساب لها.');
     } catch (error) {
       await _showMessage(error.toString().replaceFirst('Exception: ', ''), error: true);
@@ -891,7 +891,7 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
       } else {
         await _send('POST', 'members/${Uri.encodeComponent(memberId)}/resend-invitation');
       }
-      if (mounted) setState(() => _members = _loadCollection('members'));
+      if (mounted) setState(() { _members = _loadCollection('members'); });
       await _showMessage('تم إصدار دعوة جديدة بصلاحية 30 يوماً.');
     } catch (error) {
       await _showMessage(error.toString().replaceFirst('Exception: ', ''), error: true);
@@ -921,7 +921,7 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
     if (confirmed != true) return;
     try {
       await _send('DELETE', 'members/${Uri.encodeComponent(memberId)}');
-      if (mounted) setState(() => _members = _loadCollection('members'));
+      if (mounted) setState(() { _members = _loadCollection('members'); });
       await _showMessage(isPendingInvitation ? 'تم إلغاء الدعوة.' : 'تم سحب العضوية.');
     } catch (error) {
       await _showMessage(error.toString().replaceFirst('Exception: ', ''), error: true);
@@ -1024,7 +1024,7 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
       search.dispose();
       if (selectedId == null || selectedId.isEmpty) return;
       await _send('PUT', 'academies/${Uri.encodeComponent(selectedId)}');
-      if (mounted) setState(() => _academies = _loadCollection('academies'));
+      if (mounted) setState(() { _academies = _loadCollection('academies'); });
       await _showMessage('تم ربط الأكاديمية بالمؤسسة.');
     } catch (error) {
       await _showMessage(error.toString().replaceFirst('Exception: ', ''), error: true);
@@ -1048,7 +1048,7 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
     if (confirmed != true) return;
     try {
       await _send('DELETE', 'academies/${Uri.encodeComponent(academyId)}');
-      if (mounted) setState(() => _academies = _loadCollection('academies'));
+      if (mounted) setState(() { _academies = _loadCollection('academies'); });
       await _showMessage('تم فك ارتباط الأكاديمية.');
     } catch (error) {
       await _showMessage(error.toString().replaceFirst('Exception: ', ''), error: true);
@@ -1077,7 +1077,7 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
                     style: Theme.of(context).textTheme.titleMedium)),
                 IconButton(
                   tooltip: 'تحديث تقرير الدورات',
-                  onPressed: () => setState(() => _courseReport = _loadCourseReport()),
+                  onPressed: () => setState(() { _courseReport = _loadCourseReport(); }),
                   icon: const Icon(Icons.refresh),
                 ),
               ],
@@ -1129,7 +1129,7 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
     );
   }
 
-  Widget _courseProgressReport() {
+  Widget _buildCourseProgressReport() {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -1142,8 +1142,9 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
                     style: Theme.of(context).textTheme.titleMedium)),
                 IconButton(
                   tooltip: 'تحديث تقرير تقدم الدروس',
-                  onPressed: () => setState(
-                      () => _courseProgressReport = _loadCourseProgressReport()),
+                  onPressed: () => setState(() {
+                    _courseProgressReport = _loadCourseProgressReport();
+                  }),
                   icon: const Icon(Icons.refresh),
                 ),
               ],
@@ -1206,7 +1207,7 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
     );
   }
 
-  Widget _assessmentPerformanceReport() {
+  Widget _buildAssessmentPerformanceReport() {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -1219,8 +1220,9 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
                     style: Theme.of(context).textTheme.titleMedium)),
                 IconButton(
                   tooltip: 'تحديث تقرير الاختبارات',
-                  onPressed: () => setState(() => _assessmentPerformanceReport =
-                      _loadAssessmentPerformanceReport()),
+                  onPressed: () => setState(() {
+                    _assessmentPerformanceReport = _loadAssessmentPerformanceReport();
+                  }),
                   icon: const Icon(Icons.refresh),
                 ),
               ],
@@ -1284,7 +1286,7 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
     );
   }
 
-  Widget _enrollmentTrendReport() {
+  Widget _buildEnrollmentTrendReport() {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -1297,8 +1299,9 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
                     style: Theme.of(context).textTheme.titleMedium)),
                 IconButton(
                   tooltip: 'تحديث الاتجاه الشهري',
-                  onPressed: () => setState(
-                      () => _enrollmentTrendReport = _loadEnrollmentTrendReport()),
+                  onPressed: () => setState(() {
+                    _enrollmentTrendReport = _loadEnrollmentTrendReport();
+                  }),
                   icon: const Icon(Icons.refresh),
                 ),
               ],
@@ -1365,7 +1368,7 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
                 ),
                 IconButton(
                   tooltip: 'تحديث التقرير',
-                  onPressed: () => setState(() => _report = _loadOverviewReport()),
+                  onPressed: () => setState(() { _report = _loadOverviewReport(); }),
                   icon: const Icon(Icons.refresh),
                 ),
               ],
@@ -1520,9 +1523,9 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
               ),
             _overviewReport(),
             _courseEnrollmentReport(),
-            _courseProgressReport(),
-            _assessmentPerformanceReport(),
-            _enrollmentTrendReport(),
+            _buildCourseProgressReport(),
+            _buildAssessmentPerformanceReport(),
+            _buildEnrollmentTrendReport(),
             _section(
               title: 'أعضاء المؤسسة',
               future: _members,
@@ -1602,5 +1605,4 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
       ),
     );
   }
-}
 }

@@ -173,7 +173,11 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
             if (snapshot.hasError) return Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [
               Text(snapshot.error.toString().replaceFirst('Exception: ', ''), textAlign: TextAlign.center),
               const SizedBox(height: 12),
-              FilledButton.icon(onPressed: () => setState(() => _courses = _load()), icon: const Icon(Icons.refresh), label: const Text('إعادة المحاولة')),
+              FilledButton.icon(onPressed: () {
+                setState(() {
+                  _courses = _load();
+                });
+              }, icon: const Icon(Icons.refresh), label: const Text('إعادة المحاولة')),
             ])));
             final courses = snapshot.data ?? [];
             return ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 96), children: [

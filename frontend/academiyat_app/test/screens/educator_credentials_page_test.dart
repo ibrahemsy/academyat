@@ -5,6 +5,13 @@ import 'package:academiyat_app/screens/instructor/educator_credentials_page.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+void _useLargeViewport(WidgetTester tester) {
+  tester.view.physicalSize = const Size(1280, 3600);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+}
+
 void main() {
   Widget page({
     required Future<Map<String, dynamic>?> Function() profile,
@@ -24,6 +31,7 @@ void main() {
       );
 
   testWidgets('loads educator profile and credential records on entry', (tester) async {
+    _useLargeViewport(tester);
     await tester.pumpWidget(page(
       profile: () async => {
         'displayName': 'مدرس تجريبي',
@@ -57,7 +65,7 @@ void main() {
         widget is TextField && widget.controller?.text == 'Europe/London'), findsOneWidget);
     expect(find.byWidgetPredicate((widget) =>
         widget is TextField && widget.controller?.text == '8'), findsOneWidget);
-    expect(tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value, isTrue);
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
     expect(find.text('حفظ الملف وإرساله للمراجعة'), findsOneWidget);
     expect(find.text('إضافة اعتماد مهني'), findsOneWidget);
     expect(find.text('اعتماداتي المسجلة'), findsOneWidget);
@@ -68,16 +76,19 @@ void main() {
   });
 
   testWidgets('missing educator profile displays the creation form', (tester) async {
+    _useLargeViewport(tester);
     await tester.pumpWidget(page(profile: () async => null));
     await tester.pumpAndSettle();
 
-    expect(find.text('إنشاء ملف المدرّس'), findsNWidgets(2));
+    expect(find.text('إنشاء ملف المدرّس'), findsWidgets);
+    expect(find.widgetWithText(FilledButton, 'إنشاء ملف المدرّس'), findsOneWidget);
     expect(find.text('الاسم المهني'), findsOneWidget);
     expect(find.text('إعادة التحقق'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('profile server failure offers retry instead of a false create form', (tester) async {
+    _useLargeViewport(tester);
     var attempts = 0;
     await tester.pumpWidget(page(profile: () async {
       attempts++;
@@ -94,11 +105,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(attempts, 2);
-    expect(find.text('إنشاء ملف المدرّس'), findsNWidgets(2));
+    expect(find.text('إنشاء ملف المدرّس'), findsWidgets);
+    expect(find.widgetWithText(FilledButton, 'إنشاء ملف المدرّس'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('credential-list errors keep profile available and allow refresh', (tester) async {
+    _useLargeViewport(tester);
     var attempts = 0;
     await tester.pumpWidget(page(
       profile: () async => {'displayName': 'مدرس تجريبي'},
@@ -121,6 +134,7 @@ void main() {
   });
 
   testWidgets('prevents duplicate submissions for the same credential', (tester) async {
+    _useLargeViewport(tester);
     final pending = Completer<void>();
     var submissions = 0;
     await tester.pumpWidget(page(
@@ -157,6 +171,7 @@ void main() {
 
   testWidgets('ignores a credential file picker result after leaving the page',
       (tester) async {
+    _useLargeViewport(tester);
     final pending = Completer<FilePickerResult?>();
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
@@ -184,9 +199,9 @@ void main() {
     await tester.pump();
 
     await tester.pageBack();
-    await tester.pump();
+    await tester.pumpAndSettle();
 
-    pending.complete(FilePickerResult(files: [
+    pending.complete(FilePickerResult([
       PlatformFile(
         name: 'proof.pdf',
         size: 1,
@@ -197,6 +212,6 @@ void main() {
     await tester.pump();
 
     expect(tester.takeException(), isNull);
-    expect(find.text('مدرس تجريبي'), findsNothing);
+    expect(find.byType(EducatorCredentialsPage), findsNothing);
   });
 }

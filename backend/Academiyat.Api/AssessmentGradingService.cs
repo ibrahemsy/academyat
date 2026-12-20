@@ -190,7 +190,8 @@ public sealed class AssessmentGradingService(
 
             var points = 1m;
             if (question.TryGetProperty("points", out var pointsValue)
-                && (!pointsValue.TryGetDecimal(out points) || points < 0))
+                && (pointsValue.ValueKind != JsonValueKind.Number
+                    || !pointsValue.TryGetDecimal(out points) || points < 0))
                 return (null, "invalid_question_points");
             if (maximum > decimal.MaxValue - points)
                 return (null, "invalid_assessment_score");

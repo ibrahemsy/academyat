@@ -7,7 +7,10 @@ import 'package:http/testing.dart';
 void main() {
   Widget buildPage(Future<List<Map<String, dynamic>>> Function() loader) {
     return MaterialApp(
-      home: InstitutionWorkspacePage(loadInstitutions: loader),
+      home: InstitutionWorkspacePage(
+        loadInstitutions: loader,
+        loadInvitations: () async => <Map<String, dynamic>>[],
+      ),
     );
   }
 
@@ -168,6 +171,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('رفض'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.textContaining('تنتهي:'),
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.textContaining('تنتهي:'), findsOneWidget);
     await tester.tap(find.text('رفض'));
     await tester.pumpAndSettle();
@@ -265,6 +273,11 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('أداء الاختبارات حسب الدورة'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.textContaining('نجاح 75.0%'),
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.textContaining('نجاح 75.0%'), findsOneWidget);
     expect(find.textContaining('متوسط الدرجات 81.5%'), findsOneWidget);
     await tester.scrollUntilVisible(
@@ -311,12 +324,21 @@ void main() {
           ];
         },
         loadAcademies: () async => <Map<String, dynamic>>[],
+        loadCourseReport: () async => <Map<String, dynamic>>[],
+        loadCourseProgressReport: () async => <Map<String, dynamic>>[],
+        loadAssessmentPerformanceReport: () async => <Map<String, dynamic>>[],
+        loadEnrollmentTrendReport: () async => <Map<String, dynamic>>[],
         httpClient: client,
         loadAccessToken: () async => 'test-access-token',
       ),
     ));
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(
+      find.byTooltip('إعادة إرسال الدعوة'),
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.textContaining('تنتهي:'), findsOneWidget);
     await tester.tap(find.byTooltip('إعادة إرسال الدعوة'));
     await tester.pumpAndSettle();
@@ -390,6 +412,10 @@ void main() {
 
   testWidgets('institution detail actions follow the complete institution role matrix',
       (tester) async {
+    tester.view.physicalSize = const Size(1280, 4200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     Widget pageFor(String role) => MaterialApp(
       home: InstitutionDetailPage(
         institutionId: '7b5e37f0-83e7-4d73-9b72-5f7e9dbb38e4',

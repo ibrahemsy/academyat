@@ -47,6 +47,35 @@ void main() {
       );
     });
 
+    test('allows HTTP only for explicit loopback local deployments in release mode', () {
+      for (final value in [
+        'http://localhost:8080',
+        'http://127.0.0.1:8080',
+        'http://[::1]:8080',
+        'http://10.0.2.2:8080',
+      ]) {
+        expect(
+          resolveApiBaseUrl(
+            isWeb: true,
+            platform: TargetPlatform.windows,
+            configured: value,
+            requireHttps: true,
+          ),
+          value,
+          reason: 'Loopback-only local deployment should remain usable: $value',
+        );
+      }
+      expect(
+        () => resolveApiBaseUrl(
+          isWeb: true,
+          platform: TargetPlatform.windows,
+          configured: 'http://192.168.1.20:8080',
+          requireHttps: true,
+        ),
+        throwsArgumentError,
+      );
+    });
+
     test('requires an explicit API URL in release mode', () {
       expect(
         () => resolveApiBaseUrl(

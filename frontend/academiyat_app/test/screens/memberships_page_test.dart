@@ -121,7 +121,7 @@ void main() {
 
     expect(memberLoads, 1);
     expect(invitationLoads, 1);
-    await tester.tap(find.byIcon(Icons.refresh).last);
+    await tester.tap(find.byTooltip('تحديث الدعوات'));
     await tester.pumpAndSettle();
 
     expect(memberLoads, 1);

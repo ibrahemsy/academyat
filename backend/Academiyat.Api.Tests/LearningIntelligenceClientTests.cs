@@ -58,7 +58,7 @@ public sealed class LearningIntelligenceClientTests
         Assert.Equal(
             "http://learning-ai:8090/internal/v1/recommendations/courses",
             captured.RequestUri!.ToString());
-        Assert.Equal("test-service-token", captured.Headers.GetValues(
+        Assert.Equal("test-service-token-with-at-least-thirty-two-characters", captured.Headers.GetValues(
             "X-Academiyat-Service-Token").Single());
         Assert.Contains("\"academyId\":\"programming\"", body);
         Assert.Contains("\"courseId\":\"python\"", body);

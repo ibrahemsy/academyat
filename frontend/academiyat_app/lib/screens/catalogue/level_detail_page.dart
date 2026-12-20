@@ -47,6 +47,11 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
   Future<Map<String, dynamic>> _loadLevel() =>
       widget.loadLevel?.call() ?? _loadLevelFromApi();
 
+  void _reloadLevel() {
+    final next = _loadLevel();
+    setState(() => _levelFuture = next);
+  }
+
   Future<Map<String, dynamic>> _loadLevelFromApi() async {
     final token = await _auth.ensureAccessToken();
     final headers = <String, String>{};
@@ -345,7 +350,7 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
             ),
             IconButton(
               icon: const Icon(Icons.refresh),
-              onPressed: () => setState(() => _levelFuture = _loadLevel()),
+              onPressed: _reloadLevel,
             ),
           ],
         ),
@@ -365,7 +370,11 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                       Text(snapshot.error.toString().replaceFirst('Exception: ', '')),
                       const SizedBox(height: 12),
                       FilledButton(
-                        onPressed: () => setState(() => _levelFuture = _loadLevel()),
+                        onPressed: () {
+                          setState(() {
+                            _levelFuture = _loadLevel();
+                          });
+                        },
                         child: const Text('إعادة المحاولة'),
                       ),
                     ],

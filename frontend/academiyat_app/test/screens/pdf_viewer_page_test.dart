@@ -12,7 +12,7 @@ void main() {
     )));
     await tester.pump();
     await tester.pumpAndSettle();
-    expect(find.text('دليل الطالب'), findsOneWidget);
+    expect(find.text('دليل الطالب'), findsNWidgets(2));
     expect(opened, [Uri.parse('https://cdn.example.test/student-guide.pdf')]);
     await tester.tap(find.text('فتح ملف PDF'));
     await tester.pumpAndSettle();

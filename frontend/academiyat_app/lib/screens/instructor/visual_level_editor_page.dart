@@ -175,7 +175,7 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
         ),
       );
       controller.dispose();
-      if (notes == null || notes!.trim().isEmpty) return;
+      if (notes == null || notes.trim().isEmpty) return;
     } else {
       final confirmed = await showDialog<bool>(
         context: context,
@@ -1018,9 +1018,9 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
           ? (levelVersionValue is num
               ? levelVersionValue.toInt()
               : int.tryParse(levelVersionValue?.toString() ?? '') ?? 0)
-          : ((existing?['version'] is num)
-              ? (existing?['version'] as num).toInt()
-              : int.tryParse(existing?['version']?.toString() ?? '') ?? 1);
+          : ((existing['version'] is num)
+              ? (existing['version'] as num).toInt()
+              : int.tryParse(existing['version']?.toString() ?? '') ?? 1);
       if (expectedVersion < 1) {
         throw const FormatException('إصدار المستوى غير صالح. أعد تحميله ثم حاول مجدداً.');
       }

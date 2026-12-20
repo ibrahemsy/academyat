@@ -75,6 +75,7 @@ public sealed class CourseContentStoreTests : IDisposable
                 {
                     ["id"] = "quiz-one",
                     ["status"] = "published",
+                    ["reviewStatus"] = "approved",
                     ["questions"] = new JsonArray
                     {
                         new JsonObject

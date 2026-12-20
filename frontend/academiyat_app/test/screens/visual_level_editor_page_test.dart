@@ -102,10 +102,11 @@ void main() {
 
     await tester.tap(find.text('فتح المحرر'));
     await tester.pump();
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('محرر مرئي — level-1'), findsOneWidget);
 
     await tester.pageBack();
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     pending.complete({
       'id': 'level-1',

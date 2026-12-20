@@ -20,7 +20,8 @@ public static class AuthRefreshToken
 
     public static string Hash(string rawToken)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(rawToken);
+        if (string.IsNullOrWhiteSpace(rawToken))
+            throw new ArgumentException("A refresh token is required.", nameof(rawToken));
         if (rawToken.Length > 256)
             throw new ArgumentOutOfRangeException(nameof(rawToken));
 

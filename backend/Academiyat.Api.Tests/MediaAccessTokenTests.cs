@@ -1,4 +1,7 @@
 using Academiyat.Api;
+using System.Security.Cryptography;
+using System.Text;
+using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Extensions.Configuration;
 using Xunit;
 
@@ -16,6 +19,16 @@ public sealed class MediaAccessTokenTests
                 ["Auth:Audience"] = "academiyat-tests"
             })
             .Build());
+
+    private static string CreateExpiredToken(byte[] signingKey, Guid assetId, Guid userId)
+    {
+        // AuthTokenService uses the configured signing-key text as UTF-8 bytes.
+        var configuredKey = Encoding.UTF8.GetBytes(Convert.ToBase64String(signingKey));
+        var payload = Encoding.UTF8.GetBytes(
+            $"{assetId:N}|{userId:N}|{DateTimeOffset.UtcNow.ToUnixTimeSeconds() - 1}");
+        var signature = HMACSHA256.HashData(configuredKey, payload);
+        return $"{WebEncoders.Base64UrlEncode(payload)}.{WebEncoders.Base64UrlEncode(signature)}";
+    }
 
     [Theory]
     [InlineData("video/mp4", false)]
@@ -89,11 +102,12 @@ public sealed class MediaAccessTokenTests
     }
 
     [Fact]
-    public void Expired_media_token_is_rejected()
+    public void Expired_media_token_is_rejected_without_wall_clock_delays()
     {
-        var service = CreateService();
+        var signingKey = System.Security.Cryptography.RandomNumberGenerator.GetBytes(48);
+        var service = CreateService(signingKey);
         var assetId = Guid.NewGuid();
-        var token = service.CreateMediaAccessToken(assetId, Guid.NewGuid(), TimeSpan.FromSeconds(-1));
+        var token = CreateExpiredToken(signingKey, assetId, Guid.NewGuid());
 
         Assert.False(service.TryValidateMediaAccessToken(token, assetId, out _));
     }

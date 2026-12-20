@@ -33,6 +33,7 @@ builder.Services.AddHttpClient<PasswordResetEmailSender>();
 builder.Services.AddHttpClient<EmailVerificationEmailSender>();
 builder.Services.AddSingleton<EmailVerificationStore>();
 builder.Services.AddSingleton<IdentityStore>();
+builder.Services.AddSingleton<StudentWalletStore>();
 builder.Services.AddSingleton<InstitutionStore>();
 builder.Services.AddSingleton<InstitutionFinanceStore>();
 builder.Services.AddSingleton<CreatorWorkspaceStore>();
@@ -1925,6 +1926,146 @@ app.MapPost("/api/v1/admin/academies/{academyId}/orders/{orderId:guid}/manual-re
     });
 }).RequireAuthorization().RequireRateLimiting("course-orders");
 
+app.MapGet("/api/v1/learning/wallet", async (
+    ClaimsPrincipal principal, StudentWalletStore wallets, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!wallets.IsAvailable)
+        return Results.Problem(title: "Wallet database is not configured", statusCode: 503);
+    return Results.Ok(await wallets.GetSnapshotAsync(userId.Value, ct));
+}).RequireAuthorization().RequireRateLimiting("course-orders");
+
+app.MapPost("/api/v1/admin/users/{userId:guid}/wallet/credits", async (
+    Guid userId, CreateStudentWalletCreditRequest request, ClaimsPrincipal principal,
+    StudentWalletStore wallets, IConfiguration configuration, CancellationToken ct) =>
+{
+    var actorId = ActorId(principal);
+    if (actorId is null) return Results.Unauthorized();
+    if (!wallets.IsAvailable)
+        return Results.Problem(title: "Wallet database is not configured", statusCode: 503);
+
+    var allowedCurrencies = configuration.GetSection("Payments:AllowedCurrencies")
+        .GetChildren()
+        .Select(entry => entry.Value?.Trim().ToUpperInvariant())
+        .OfType<string>()
+        .Where(code => code.Length > 0)
+        .ToHashSet(StringComparer.Ordinal);
+    if (allowedCurrencies.Count == 0)
+        return Results.Problem(
+            title: "Wallet currency allowlist is not configured",
+            detail: "Configure Payments:AllowedCurrencies before issuing wallet credits.",
+            statusCode: StatusCodes.Status503ServiceUnavailable);
+
+    var currencyCode = request.CurrencyCode?.Trim().ToUpperInvariant() ?? string.Empty;
+    if (!allowedCurrencies.Contains(currencyCode))
+        return Results.UnprocessableEntity(new { code = "wallet_currency_not_allowed" });
+
+    var result = await wallets.CreditAsync(
+        actorId.Value, userId, currencyCode, request.AmountMinor,
+        request.IdempotencyKey?.Trim() ?? string.Empty,
+        request.Note?.Trim() ?? string.Empty,
+        request.ExternalReference?.Trim(), ct);
+
+    if (result.Error is not null)
+        return result.Error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Wallet database is not configured", statusCode: 503),
+            "active_student_not_found" => Results.NotFound(new { code = result.Error }),
+            "idempotency_key_conflict" or "wallet_balance_conflict" or "wallet_balance_limit_exceeded" =>
+                Results.Conflict(new { code = result.Error }),
+            _ => Results.BadRequest(new { code = result.Error })
+        };
+
+    return Results.Ok(new
+    {
+        transactionId = result.TransactionId,
+        userId,
+        currencyCode,
+        amountMinor = request.AmountMinor,
+        balanceMinor = result.BalanceMinor,
+        replayed = result.Replayed
+    });
+}).RequireAuthorization("SuperAdmin").RequireRateLimiting("sensitive-account");
+
+app.MapPost("/api/v1/learning/checkout/wallet", async (
+    CreateWalletCheckoutRequest request, HttpRequest httpRequest, ClaimsPrincipal principal,
+    StudentWalletStore wallets, CourseContentStore content, IConfiguration configuration,
+    CancellationToken ct) =>
+{
+    var learnerId = ActorId(principal);
+    if (learnerId is null) return Results.Unauthorized();
+    if (string.IsNullOrWhiteSpace(request.AcademyId) || request.AcademyId.Length > 128
+        || string.IsNullOrWhiteSpace(request.CourseId) || request.CourseId.Length > 128)
+        return Results.BadRequest(new { code = "invalid_checkout_request" });
+
+    var idempotencyKey = httpRequest.Headers["Idempotency-Key"].ToString().Trim();
+    if (idempotencyKey.Length is < 8 or > 128)
+        return Results.BadRequest(new { code = "idempotency_key_required" });
+
+    if (!wallets.IsAvailable)
+        return Results.Problem(title: "Wallet database is not configured", statusCode: 503);
+
+    var course = await content.ReadCourseAsync(request.AcademyId, request.CourseId, ct);
+    if (course is null) return Results.NotFound(new { code = "published_course_not_found" });
+
+    var allowedCurrencies = configuration.GetSection("Payments:AllowedCurrencies")
+        .GetChildren()
+        .Select(entry => entry.Value?.Trim().ToUpperInvariant())
+        .OfType<string>()
+        .Where(code => code.Length > 0)
+        .ToHashSet(StringComparer.Ordinal);
+    if (allowedCurrencies.Count == 0)
+        return Results.Problem(
+            title: "Wallet currency allowlist is not configured",
+            detail: "Configure Payments:AllowedCurrencies before accepting wallet checkout.",
+            statusCode: StatusCodes.Status503ServiceUnavailable);
+
+    if (!CourseCheckoutPricingPolicy.TryResolve(
+            course, request.CourseId, out var price, out var pricingError, allowedCurrencies))
+        return Results.Json(new { code = pricingError }, statusCode: 422);
+
+    var result = await wallets.CheckoutCourseAsync(
+        learnerId.Value, request.AcademyId, request.CourseId, idempotencyKey, price!, ct);
+
+    if (result.Error is not null)
+        return result.Error switch
+        {
+            "database_unavailable" => Results.Problem(title: "Wallet database is not configured", statusCode: 503),
+            "active_student_membership_required" => Results.Forbid(),
+            "insufficient_wallet_balance" => Results.Conflict(new
+            {
+                code = result.Error,
+                currencyCode = price!.CurrencyCode,
+                requiredAmountMinor = price.TotalMinor,
+                availableBalanceMinor = result.BalanceMinor ?? 0
+            }),
+            "course_enrollment_exists" or "enrollment_state_conflict"
+                or "idempotency_key_conflict" or "checkout_order_pending"
+                or "wallet_balance_conflict" or "wallet_settlement_conflict" =>
+                Results.Conflict(new { code = result.Error }),
+            _ => Results.BadRequest(new { code = result.Error })
+        };
+
+    var response = new
+    {
+        orderId = result.OrderId,
+        status = result.Status,
+        paymentMethod = "wallet",
+        currencyCode = price!.CurrencyCode,
+        subtotalMinor = price.AmountMinor,
+        discountMinor = price.DiscountMinor,
+        totalMinor = price.TotalMinor,
+        balanceAfterMinor = result.BalanceMinor,
+        replayed = result.Replayed,
+        enrollmentCreated = result.EnrollmentId is not null,
+        enrollmentId = result.EnrollmentId
+    };
+    return result.Replayed
+        ? Results.Ok(response)
+        : Results.Created($"/api/v1/learning/orders/{result.OrderId}", response);
+}).RequireAuthorization().RequireRateLimiting("course-orders");
+
 app.MapPost("/api/v1/learning/checkout/manual", async (
     CreateManualCheckoutRequest request, HttpRequest httpRequest, ClaimsPrincipal principal,
     IdentityStore identity, CourseContentStore content, CancellationToken ct) =>
@@ -3354,6 +3495,8 @@ public sealed record ChangePasswordRequest(string CurrentPassword, string NewPas
 
 public sealed record CreateEnrollmentRequest(string AcademyId, string CourseId);
 public sealed record CreateManualCheckoutRequest(string AcademyId, string CourseId, string PaymentMethod, string? EvidenceReference);
+public sealed record CreateWalletCheckoutRequest(string AcademyId, string CourseId);
+public sealed record CreateStudentWalletCreditRequest(string CurrencyCode, long AmountMinor, string IdempotencyKey, string Note, string? ExternalReference);
 public sealed record ReviewManualCheckoutRequest(string Decision, string? Note);
 public sealed record LearningRecommendationInput(string Goal, string[]? Interests, string? LearnerLevel, string? Locale);
 public sealed record SaveProgressRequest(

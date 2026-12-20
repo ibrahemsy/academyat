@@ -107,6 +107,8 @@ void main() {
   });
 
   testWidgets('tolerates numeric strings and malformed optional metrics', (tester) async {
+    tester.view.physicalSize = const Size(1280, 1400);
+    tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(page(
       courses: () async => [{'id': 'legacy', 'title': 'دورة قديمة'}],
       learners: (_) async => [
@@ -129,6 +131,10 @@ void main() {
       ],
     ));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('legacy@example.test'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('malformed@example.test'));
+    await tester.pumpAndSettle();
 
     expect(find.text('100%'), findsOneWidget);
     expect(find.text('0%'), findsOneWidget);
@@ -136,6 +142,8 @@ void main() {
     expect(find.text('متوسط نتائج الاختبارات'), findsNWidgets(2));
     expect(find.text('—'), findsWidgets);
     expect(tester.takeException(), isNull);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
   });
 
   testWidgets('retries learner loading after a temporary failure', (tester) async {

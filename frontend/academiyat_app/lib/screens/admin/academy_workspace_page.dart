@@ -73,7 +73,7 @@ class _AcademyWorkspacePageState extends State<AcademyWorkspacePage> {
           actions: [
             IconButton(
               icon: const Icon(Icons.refresh),
-              onPressed: () => setState(() => _memberships = _load()),
+              onPressed: () => setState(() { _memberships = _load(); }),
             ),
           ],
         ),
@@ -96,7 +96,7 @@ class _AcademyWorkspacePageState extends State<AcademyWorkspacePage> {
                         await Navigator.of(context).push(
                           MaterialPageRoute<void>(builder: (_) => const AuthPage()),
                         );
-                        if (mounted) setState(() => _memberships = _load());
+                        if (mounted) setState(() { _memberships = _load(); });
                       },
                       child: const Text('تسجيل الدخول'),
                     ),
@@ -104,7 +104,11 @@ class _AcademyWorkspacePageState extends State<AcademyWorkspacePage> {
                 ),
               );
             }
-            final list = snapshot.data ?? [];
+            final list = (snapshot.data ?? [])
+                .where((membership) =>
+                    membership['status'] == 'active' &&
+                    membership['academyId']?.toString().trim().isNotEmpty == true)
+                .toList(growable: false);
             if (list.isEmpty) {
               return const Center(child: Text('لا توجد عضويات أكاديمية نشطة.'));
             }

@@ -25,7 +25,7 @@ void main() {
 
   testWidgets('empty order history has a dedicated empty state', (tester) async {
     await tester.pumpWidget(page(
-      load: ({required int limit, required int offset}) async => (orders: [], hasMore: false),
+      load: ({required int limit, required int offset}) async => (orders: <Map<String, dynamic>>[], hasMore: false),
     ));
     await tester.pumpAndSettle();
 
@@ -72,7 +72,7 @@ void main() {
       load: ({required int limit, required int offset}) async {
         calls++;
         if (calls == 1) throw Exception('تعذر تحميل الطلبات (HTTP 503)');
-        return (orders: [], hasMore: false);
+        return (orders: <Map<String, dynamic>>[], hasMore: false);
       },
     ));
     await tester.pumpAndSettle();

@@ -5,6 +5,14 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../lib/screens/auth/accept_academy_invitation_page.dart';
 
+ButtonStyleButton _acceptButton(WidgetTester tester) {
+  final finder = find.ancestor(
+    of: find.text('قبول الدعوة'),
+    matching: find.byWidgetPredicate((widget) => widget is ButtonStyleButton),
+  );
+  return tester.widget<ButtonStyleButton>(finder.first);
+}
+
 void main() {
   Widget buildPage({AcademyInvitationAcceptor? acceptInvitation}) {
     return MaterialApp(
@@ -47,7 +55,7 @@ void main() {
 
     expect(find.text('انتهت صلاحية الدعوة. اطلب دعوة جديدة.'), findsOneWidget);
     expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'expired-token');
-    expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNotNull);
+    expect(_acceptButton(tester).onPressed, isNotNull);
     expect(tester.takeException(), isNull);
   });
 
@@ -63,7 +71,7 @@ void main() {
     await tester.pump();
 
     expect(calls, 1);
-    expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNull);
+    expect(_acceptButton(tester).onPressed, isNull);
     completer.complete(null);
     await tester.pumpAndSettle();
 

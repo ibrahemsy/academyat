@@ -5,6 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   testWidgets('course review queue renders bilingual course and review state',
       (tester) async {
+    tester.view.physicalSize = const Size(1280, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(MaterialApp(
       home: CourseReviewQueuePage(loadQueue: () async => [
         {
@@ -24,12 +28,18 @@ void main() {
     expect(find.text('الأكاديمية: tech • الدورة: flutter-01'), findsOneWidget);
     expect(find.text('حالة المحتوى: draft • المراجعة: needs_review'), findsOneWidget);
     expect(find.text('اعتماد'), findsOneWidget);
-    expect(find.text('رفض'), findsOneWidget);
+    final rejectAction = find.byKey(const ValueKey('course-review-reject-flutter-01'), skipOffstage: false);
+    expect(rejectAction, findsOneWidget);
+    expect(tester.widget<ButtonStyleButton>(rejectAction).onPressed, isNotNull);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('opening a review dialog locks other review actions until it closes',
       (tester) async {
+    tester.view.physicalSize = const Size(1280, 1200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(MaterialApp(
       home: CourseReviewQueuePage(loadQueue: () async => [
         {
@@ -43,21 +53,28 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.widgetWithText(FilledButton, 'اعتماد').first);
+    await tester.tap(find.text('اعتماد').first);
     await tester.pumpAndSettle();
 
     expect(find.byType(AlertDialog), findsOneWidget);
-    expect(tester.widget<OutlinedButton>(
-      find.widgetWithText(OutlinedButton, 'رفض'),
-    ).onPressed, isNull);
-    expect(tester.widget<IconButton>(find.byTooltip('تحديث')).onPressed, isNull);
+    expect(find.text('رفض'), findsOneWidget);
+    final lockedRejectAction = find.byKey(
+      const ValueKey('course-review-reject-flutter-01'),
+      skipOffstage: false,
+    );
+    expect(lockedRejectAction, findsOneWidget);
+    expect(tester.widget<ButtonStyleButton>(lockedRejectAction).onPressed, isNull);
+    final refreshButton = find.byWidgetPredicate(
+      (widget) => widget is IconButton && widget.tooltip == 'تحديث',
+      skipOffstage: false,
+    );
+    expect(refreshButton, findsOneWidget);
+    expect(tester.widget<IconButton>(refreshButton).onPressed, isNull);
 
     await tester.tap(find.text('إلغاء'));
     await tester.pumpAndSettle();
 
-    expect(tester.widget<OutlinedButton>(
-      find.widgetWithText(OutlinedButton, 'رفض'),
-    ).onPressed, isNotNull);
+    expect(tester.widget<ButtonStyleButton>(find.byKey(const ValueKey('course-review-reject-flutter-01'), skipOffstage: false)).onPressed, isNotNull);
     expect(tester.takeException(), isNull);
   });
 

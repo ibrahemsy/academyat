@@ -76,8 +76,6 @@ class _GuestWorkspacePreviewPageState extends State<GuestWorkspacePreviewPage> {
     _DemoLesson('المعادلة المحاسبية', 'المحاسبة المالية الأساسية', 'الأصول والالتزامات وحقوق الملكية.', 'تعبر المعادلة المحاسبية عن توازن المركز المالي: الأصول = الالتزامات + حقوق الملكية. كل عملية مالية تؤثر في عنصرين أو أكثر مع المحافظة على توازن المعادلة.'),
   ];
 
-  List<String> get _sections => _roleIndex == null ? const [] : _roles[_roleIndex!].sections;
-
   void _chooseRole(int index) {
     setState(() {
       _roleIndex = index;
@@ -117,14 +115,14 @@ class _GuestWorkspacePreviewPageState extends State<GuestWorkspacePreviewPage> {
       children: [
         Card(
           color: Theme.of(context).colorScheme.primaryContainer,
-          child: Padding(
-            padding: const EdgeInsets.all(20),
+          child: const Padding(
+            padding: EdgeInsets.all(20),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('مرحباً بك في MY ACADEMY', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
-              const Text('نسخة استعراضية تتيح لك التنقل بين واجهات المنصة وأدوارها دون إنشاء حساب أو تسجيل الدخول.'),
-              const SizedBox(height: 12),
-              const Chip(avatar: Icon(Icons.science_outlined), label: Text('وضع تجريبي · بيانات افتراضية فقط')),
+              Text('مرحباً بك في MY ACADEMY', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+              SizedBox(height: 8),
+              Text('نسخة استعراضية تتيح لك التنقل بين واجهات المنصة وأدوارها دون إنشاء حساب أو تسجيل الدخول.'),
+              SizedBox(height: 12),
+              Chip(avatar: Icon(Icons.science_outlined), label: Text('وضع تجريبي · بيانات افتراضية فقط')),
             ]),
           ),
         ),
@@ -136,21 +134,27 @@ class _GuestWorkspacePreviewPageState extends State<GuestWorkspacePreviewPage> {
           physics: const NeverScrollableScrollPhysics(),
           itemCount: _roles.length,
           gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-            maxCrossAxisExtent: 340, mainAxisExtent: 118, crossAxisSpacing: 10, mainAxisSpacing: 10,
+            // Keep one full-width column on phones so role descriptions have
+            // enough horizontal room and never force the card to overflow.
+            maxCrossAxisExtent: 420,
+            mainAxisExtent: 132,
+            crossAxisSpacing: 10,
+            mainAxisSpacing: 10,
           ),
           itemBuilder: (context, index) {
             final role = _roles[index];
             return Card(
               clipBehavior: Clip.antiAlias,
               child: InkWell(
+                key: ValueKey('guest-role-entry-${role.id}'),
                 onTap: () => _chooseRole(index),
                 child: Padding(
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                   child: Row(children: [
-                    CircleAvatar(radius: 25, child: Icon(role.icon)),
-                    const SizedBox(width: 12),
+                    CircleAvatar(radius: 23, child: Icon(role.icon)),
+                    const SizedBox(width: 10),
                     Expanded(child: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('الدخول كـ ${role.title}', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                      Text('الدخول كـ ${role.title}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
                       const SizedBox(height: 4),
                       Text(role.description, maxLines: 2, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.bodySmall),
                     ])),
@@ -188,9 +192,13 @@ class _GuestWorkspacePreviewPageState extends State<GuestWorkspacePreviewPage> {
             ]),
           ),
           if (compact)
-            SizedBox(height: 58, child: ListView(scrollDirection: Axis.horizontal, children: [
+            SizedBox(height: 58, child: ListView(
+              key: const ValueKey('guest-section-navigation'),
+              scrollDirection: Axis.horizontal,
+              children: [
               for (var i = 0; i < role.sections.length; i++)
                 Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: ChoiceChip(
+                  key: ValueKey('guest-section-chip-${role.sections[i]}'),
                   label: Text(role.sections[i]), selected: _sectionIndex == i && _openedLesson == null,
                   onSelected: (_) => setState(() { _sectionIndex = i; _openedLesson = null; }),
                 )),
@@ -613,7 +621,7 @@ class _GuestWorkspacePreviewPageState extends State<GuestWorkspacePreviewPage> {
           ('الأرشيف والسجل', 'سجل نشاط تجريبي'),
         ];
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('عناصر ${title} التجريبية', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+      Text('عناصر $title التجريبية', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
       for (final item in records)
         Card(child: ListTile(
           leading: const Icon(Icons.folder_open_outlined),
@@ -681,7 +689,7 @@ class _DemoRegistrationFormState extends State<_DemoRegistrationForm> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('اكتمل الإرسال التجريبي'),
-        content: Text('تم تجهيز طلب ' + _nameController.text.trim() + ' محلياً للمعاينة. لم تُرسل أي بيانات إلى الخادم.'),
+        content: Text('تم تجهيز طلب ${_nameController.text.trim()} محلياً للمعاينة. لم تُرسل أي بيانات إلى الخادم.'),
         actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إغلاق'))],
       ),
     );

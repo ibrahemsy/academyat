@@ -43,7 +43,7 @@ public sealed class IdentityInputValidationTests
     {
         await using var store = CreateStore();
         var result = await store.RegisterForAcademyAsync(
-            email, "A-long-enough-password!", "academy", CancellationToken.None);
+            email, "A-long-enough-password!", "academy", "Test Student", CancellationToken.None);
 
         Assert.Null(result.User);
         Assert.Equal("invalid_email", result.Error);
@@ -113,7 +113,7 @@ public sealed class IdentityInputValidationTests
     {
         await using var store = CreateStore();
         var result = await store.RegisterForAcademyAsync(
-            "student@example.org", new string('x', 257), "academy", CancellationToken.None);
+            "student@example.org", new string('x', 257), "academy", "Test Student", CancellationToken.None);
 
         Assert.Null(result.User);
         Assert.Null(result.MembershipStatus);
@@ -134,7 +134,7 @@ public sealed class IdentityInputValidationTests
     {
         await using var store = CreateStore();
         var result = await store.RegisterForAcademyAsync(
-            "student@example.org", "A-long-enough-password!", " ", CancellationToken.None);
+            "student@example.org", "A-long-enough-password!", " ", "Test Student", CancellationToken.None);
 
         Assert.Null(result.User);
         Assert.Equal("invalid_academy", result.Error);
@@ -302,7 +302,7 @@ public sealed class IdentityInputValidationTests
     }
 
     [Theory]
-    [InlineData("academy", "course")]
+    [InlineData("../academy", "course")]
     [InlineData(" ", "course")]
     [InlineData("academy", "")]
     public async Task Enrollment_rejects_invalid_identity_before_database_access(

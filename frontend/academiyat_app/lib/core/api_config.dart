@@ -10,6 +10,17 @@ const certificatePageBaseUrl = String.fromEnvironment(
   defaultValue: '',
 );
 
+bool _isLocalLoopbackHost(String host) {
+  final normalized = host.toLowerCase().replaceAll('[', '').replaceAll(']', '');
+  return const {
+    'localhost',
+    '127.0.0.1',
+    '::1',
+    // Android emulator bridge to the host machine.
+    '10.0.2.2',
+  }.contains(normalized);
+}
+
 String resolveApiBaseUrl({
   required bool isWeb,
   required TargetPlatform platform,
@@ -36,11 +47,11 @@ String resolveApiBaseUrl({
         'API URL must be an absolute HTTP(S) URL without credentials, query, or fragment.',
       );
     }
-    if (requireHttps && scheme != 'https') {
+    if (requireHttps && scheme != 'https' && !_isLocalLoopbackHost(parsed.host)) {
       throw ArgumentError.value(
         configured,
         'configured',
-        'Release builds require an HTTPS API URL.',
+        'Release builds require HTTPS except for loopback-only local deployments.',
       );
     }
     return override;
@@ -67,14 +78,56 @@ Uri buildCertificatePageUri({
   required String apiUrl,
   required String certificateNumber,
   String? pageUrl,
+  bool requireHttps = false,
 }) {
-  final normalizedApi = apiUrl.replaceFirst(RegExp(r'/+$'), '');
+  final code = certificateNumber.trim();
+  if (code.isEmpty) {
+    throw ArgumentError.value(
+      certificateNumber,
+      'certificateNumber',
+      'Certificate number is required.',
+    );
+  }
+
+  Uri parseSafeHttpUrl(String value, String argumentName) {
+    final parsed = Uri.tryParse(value.trim());
+    final scheme = parsed?.scheme.toLowerCase();
+    if (parsed == null ||
+        !parsed.hasScheme ||
+        parsed.host.isEmpty ||
+        (scheme != 'http' && scheme != 'https') ||
+        parsed.userInfo.isNotEmpty ||
+        parsed.hasQuery ||
+        parsed.hasFragment) {
+      throw ArgumentError.value(
+        value,
+        argumentName,
+        'URL must be an absolute HTTP(S) URL without credentials, query, or fragment.',
+      );
+    }
+    if (requireHttps && scheme != 'https') {
+      throw ArgumentError.value(
+        value,
+        argumentName,
+        'Certificate pages require HTTPS.',
+      );
+    }
+    return parsed;
+  }
+
+  final api = parseSafeHttpUrl(apiUrl, 'apiUrl');
+  final normalizedApi = api.replace(
+    path: api.path.replaceFirst(RegExp(r'/+$'), ''),
+  );
   final configuredPage = (pageUrl ?? '').trim();
   final page = configuredPage.isEmpty
-      ? '$normalizedApi/certificate.html'
-      : configuredPage;
-  return Uri.parse(page).replace(queryParameters: {
-    'api': normalizedApi,
-    'code': certificateNumber,
+      ? normalizedApi.replace(
+          path: '${normalizedApi.path}/certificate.html',
+        )
+      : parseSafeHttpUrl(configuredPage, 'pageUrl');
+
+  return page.replace(queryParameters: {
+    'api': normalizedApi.toString(),
+    'code': code,
   });
 }

@@ -227,7 +227,7 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
       text: 'عكس القيد: ${entry['description'] ?? ''}',
     );
     final reference = TextEditingController();
-    final draft = await showDialog<Map<String, String>>(
+    final route = DialogRoute<Map<String, String>>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('عكس القيد المالي'),
@@ -268,6 +268,8 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
         ],
       ),
     );
+    final draft = await Navigator.of(context).push(route);
+    await route.completed;
     description.dispose();
     reference.dispose();
     if (draft == null) return;
@@ -280,7 +282,7 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
             ? null : draft['externalReference'],
       });
       if (!mounted) return;
-      setState(() => _ledger = _load());
+      setState(() { _ledger = _load(); });
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('تم إنشاء القيد العكسي مع الحفاظ على السجل الأصلي.')),
       );
@@ -336,7 +338,7 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
     var type = 'expense';
     var direction = 'debit';
     final idempotencyKey = 'institution-entry-${DateTime.now().microsecondsSinceEpoch}';
-    final draft = await showDialog<Map<String, dynamic>>(
+    final route = DialogRoute<Map<String, dynamic>>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
@@ -424,6 +426,8 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
         ),
       ),
     );
+    final draft = await Navigator.of(context).push(route);
+    await route.completed;
     amount.dispose();
     currency.dispose();
     description.dispose();
@@ -454,7 +458,7 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
     final description = TextEditingController(text: 'استرداد طلب دورة');
     final reference = TextEditingController();
     final idempotencyKey = 'institution-refund-${DateTime.now().microsecondsSinceEpoch}';
-    final draft = await showDialog<Map<String, String>>(
+    final route = DialogRoute<Map<String, String>>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('تسجيل استرداد منفذ'),
@@ -521,6 +525,8 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
         ],
       ),
     );
+    final draft = await Navigator.of(context).push(route);
+    await route.completed;
     orderId.dispose();
     amount.dispose();
     currency.dispose();
@@ -571,7 +577,7 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
           actions: [
             IconButton(
               tooltip: 'تحديث السجل المالي',
-              onPressed: _busy ? null : () => setState(() => _ledger = _load()),
+              onPressed: _busy ? null : () => setState(() { _ledger = _load(); }),
               icon: const Icon(Icons.refresh),
             ),
           ],
@@ -595,7 +601,11 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
                       ),
                       const SizedBox(height: 12),
                       FilledButton.icon(
-                        onPressed: () => setState(() => _ledger = _load()),
+                        onPressed: () {
+                          setState(() {
+                            _ledger = _load();
+                          });
+                        },
                         icon: const Icon(Icons.refresh),
                         label: const Text('إعادة المحاولة'),
                       ),
@@ -659,8 +669,9 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         SizedBox(
-                          width: 150,
+                          width: 190,
                           child: DropdownButtonFormField<String?>(
+                            isExpanded: true,
                             value: _currency,
                             decoration: const InputDecoration(
                               labelText: 'العملة',

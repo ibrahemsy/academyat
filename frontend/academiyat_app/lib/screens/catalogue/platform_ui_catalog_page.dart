@@ -76,10 +76,11 @@ class _PlatformUiCatalogPageState extends State<PlatformUiCatalogPage> {
           const SizedBox(height: 14),
           if (visible.isEmpty) const Center(child: Padding(padding: EdgeInsets.all(30), child: Text('لا توجد واجهات مطابقة للبحث.')))
           else GridView.builder(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), itemCount: visible.length,
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: columns, crossAxisSpacing: 12, mainAxisSpacing: 12, mainAxisExtent: 154),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: columns, crossAxisSpacing: 12, mainAxisSpacing: 12, mainAxisExtent: 190),
             itemBuilder: (context, index) {
               final module = visible[index];
               return Card(clipBehavior: Clip.antiAlias, child: InkWell(
+                key: ValueKey('module-preview-${module.title}'),
                 onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _ModulePreviewPage(module: module))),
                 child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [CircleAvatar(child: Icon(module.icon)), const Spacer(), const Icon(Icons.open_in_new, size: 18)]),
@@ -171,7 +172,7 @@ class _ModulePreviewPageState extends State<_ModulePreviewPage> {
   Future<void> _addRecord() async {
     final controllers = List.generate(widget.module.fields.length, (_) => TextEditingController());
     final formKey = GlobalKey<FormState>();
-    final record = await showDialog<Map<String, String>>(
+    final route = DialogRoute<Map<String, String>>(
       context: context,
       builder: (dialogContext) => Directionality(
         textDirection: TextDirection.rtl,
@@ -211,12 +212,15 @@ class _ModulePreviewPageState extends State<_ModulePreviewPage> {
                     widget.module.fields[i]: controllers[i].text.trim(),
                 });
               },
+              key: const ValueKey('module-add-dialog-submit'),
               child: const Text('إضافة محلية'),
             ),
           ],
         ),
       ),
     );
+    final record = await Navigator.of(context).push(route);
+    await route.completed;
     for (final controller in controllers) { controller.dispose(); }
     if (record != null && mounted) {
       setState(() { _records.insert(0, record); _saved = false; });
@@ -232,7 +236,7 @@ class _ModulePreviewPageState extends State<_ModulePreviewPage> {
         TextEditingController(text: existing[field] ?? ''),
     ];
     final formKey = GlobalKey<FormState>();
-    final updated = await showDialog<Map<String, String>>(
+    final route = DialogRoute<Map<String, String>>(
       context: context,
       builder: (dialogContext) => Directionality(
         textDirection: TextDirection.rtl,
@@ -278,6 +282,8 @@ class _ModulePreviewPageState extends State<_ModulePreviewPage> {
         ),
       ),
     );
+    final updated = await Navigator.of(context).push(route);
+    await route.completed;
     for (final controller in controllers) { controller.dispose(); }
     if (updated != null && mounted) {
       setState(() {
@@ -393,6 +399,7 @@ class _ModulePreviewPageState extends State<_ModulePreviewPage> {
           ),
         );
         return SingleChildScrollView(
+          key: const ValueKey('module-preview-scroll'),
           padding: const EdgeInsets.all(18),
           child: Column(children: [
             wide

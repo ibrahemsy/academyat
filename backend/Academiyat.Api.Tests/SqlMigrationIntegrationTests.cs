@@ -1025,7 +1025,7 @@ public sealed class SqlMigrationIntegrationTests
             var overview = await institutions.GetOverviewReportAsync(
                 ownerId, first.Id.Value, CancellationToken.None);
             Assert.NotNull(overview);
-            Assert.Equal(1, (int)overview!.GetType().GetProperty("academyCount")!.GetValue(overview)!);
+            Assert.Equal(2, (int)overview!.GetType().GetProperty("academyCount")!.GetValue(overview)!);
             Assert.Equal(1, (int)overview.GetType().GetProperty("activeLearnerCount")!.GetValue(overview)!);
             Assert.Equal(1, (int)overview.GetType().GetProperty("activeEnrollmentCount")!.GetValue(overview)!);
             var courseReport = await institutions.GetCourseEnrollmentReportAsync(
@@ -1108,8 +1108,11 @@ public sealed class SqlMigrationIntegrationTests
 
             Assert.Null(await institutions.UnlinkAcademyAsync(
                 ownerId, first.Id.Value, academyId, CancellationToken.None));
-            Assert.Empty(await institutions.ListAcademiesAsync(
-                ownerId, first.Id.Value, CancellationToken.None) ?? []);
+            var remainingAcademies = await institutions.ListAcademiesAsync(
+                ownerId, first.Id.Value, CancellationToken.None);
+            Assert.NotNull(remainingAcademies);
+            Assert.Single(remainingAcademies!);
+            Assert.Equal(managerAcademyId, remainingAcademies![0].AcademyId);
 
             Assert.Equal("same_owner", await institutions.TransferOwnershipAsync(
                 ownerId, first.Id.Value, ownerId, CancellationToken.None));
@@ -1120,7 +1123,7 @@ public sealed class SqlMigrationIntegrationTests
                 ownerId, first.Id.Value, emails[2], "institution_viewer", CancellationToken.None));
             Assert.Null(await institutions.AcceptInvitationAsync(
                 otherOwnerId, first.Id.Value, CancellationToken.None));
-            Assert.Equal("institution_forbidden", await institutions.TransferOwnershipAsync(
+            Assert.Equal("institution_owner_required", await institutions.TransferOwnershipAsync(
                 actorId, first.Id.Value, otherOwnerId, CancellationToken.None));
             Assert.Equal("institution_forbidden", await institutions.AddMemberAsync(
                 otherOwnerId, first.Id.Value, emails[1], "institution_admin", CancellationToken.None));
@@ -1469,20 +1472,38 @@ public sealed class PostgresFactAttribute : FactAttribute
                     await learnerMembership.ExecuteNonQueryAsync();
                 }
 
-                await using var createOrder = new NpgsqlCommand("""
+                await using (var orderTransaction = await connection.BeginTransactionAsync())
+                {
+                    await using var createOrder = new NpgsqlCommand("""
                     INSERT INTO public.marketplace_course_orders
                         (id, learner_user_id, academy_id, idempotency_key, currency_code,
                          subtotal_minor, discount_minor, total_minor, status, payment_method,
                          course_snapshot)
                     VALUES (@id, @learner, @academy, @key, 'USD',
                             10000, 0, 10000, 'pending_manual_review', 'in_person',
-                            '{"courseId":"finance-test-course"}'::jsonb);
-                    """, connection);
+                            '{"courseId":"finance-test-course","title":{"en":"Finance test course"},"pricing":{"currencyCode":"USD","amountMinor":10000,"discountMinor":0,"totalMinor":10000}}'::jsonb);
+                    """, connection, orderTransaction);
                 createOrder.Parameters.AddWithValue("id", orderId);
                 createOrder.Parameters.AddWithValue("learner", learnerId);
                 createOrder.Parameters.AddWithValue("academy", academyId);
                 createOrder.Parameters.AddWithValue("key", $"finance-order-{orderId:N}");
-                await createOrder.ExecuteNonQueryAsync();
+                    await createOrder.ExecuteNonQueryAsync();
+
+                    await using (var createOrderItem = new NpgsqlCommand("""
+                    INSERT INTO public.marketplace_course_order_items
+                        (id, order_id, course_id, course_title, unit_amount_minor,
+                         discount_amount_minor, line_total_minor)
+                    VALUES (@id, @order, 'finance-test-course',
+                            '{"en":"Finance test course"}'::jsonb, 10000, 0, 10000);
+                    """, connection, orderTransaction))
+                {
+                        createOrderItem.Parameters.AddWithValue("id", Guid.NewGuid());
+                    createOrderItem.Parameters.AddWithValue("order", orderId);
+                        await createOrderItem.ExecuteNonQueryAsync();
+                }
+
+                    await orderTransaction.CommitAsync();
+                }
 
                 await using var settleOrder = new NpgsqlCommand("""
                     UPDATE public.marketplace_course_orders
@@ -1490,7 +1511,7 @@ public sealed class PostgresFactAttribute : FactAttribute
                     WHERE id = @id;
                     """, connection);
                 settleOrder.Parameters.AddWithValue("id", orderId);
-                Assert.Equal(1, await settleOrder.ExecuteNonQuery());
+                Assert.Equal(1, await settleOrder.ExecuteNonQueryAsync());
 
                 await using (var oldAcademyMembership = new NpgsqlCommand("""
                     INSERT INTO public.academy_memberships (academy_id, user_id, role, status)
@@ -1502,21 +1523,39 @@ public sealed class PostgresFactAttribute : FactAttribute
                     await oldAcademyMembership.ExecuteNonQueryAsync();
                 }
 
-                await using (var oldOrder = new NpgsqlCommand("""
+                await using (var historicalTransaction = await connection.BeginTransactionAsync())
+                {
+                    await using (var oldOrder = new NpgsqlCommand("""
                     INSERT INTO public.marketplace_course_orders
                         (id, learner_user_id, academy_id, idempotency_key, currency_code,
                          subtotal_minor, discount_minor, total_minor, status, payment_method,
                          course_snapshot)
                     VALUES (@id, @learner, @academy, @key, 'USD',
                             2000, 0, 2000, 'pending_manual_review', 'in_person',
-                            '{"courseId":"historic-finance-test-course"}'::jsonb);
-                    """, connection))
+                            '{"courseId":"historic-finance-test-course","title":{"en":"Historic finance course"},"pricing":{"currencyCode":"USD","amountMinor":2000,"discountMinor":0,"totalMinor":2000}}'::jsonb);
+                    """, connection, historicalTransaction))
                 {
                     oldOrder.Parameters.AddWithValue("id", historicalOrderId);
                     oldOrder.Parameters.AddWithValue("learner", learnerId);
                     oldOrder.Parameters.AddWithValue("academy", otherAcademyId);
                     oldOrder.Parameters.AddWithValue("key", $"finance-historic-order-{historicalOrderId:N}");
-                    await oldOrder.ExecuteNonQueryAsync();
+                        await oldOrder.ExecuteNonQueryAsync();
+                }
+
+                    await using (var createHistoricalOrderItem = new NpgsqlCommand("""
+                    INSERT INTO public.marketplace_course_order_items
+                        (id, order_id, course_id, course_title, unit_amount_minor,
+                         discount_amount_minor, line_total_minor)
+                    VALUES (@id, @order, 'historic-finance-test-course',
+                            '{"en":"Historic finance course"}'::jsonb, 2000, 0, 2000);
+                    """, connection, historicalTransaction))
+                {
+                        createHistoricalOrderItem.Parameters.AddWithValue("id", Guid.NewGuid());
+                    createHistoricalOrderItem.Parameters.AddWithValue("order", historicalOrderId);
+                        await createHistoricalOrderItem.ExecuteNonQueryAsync();
+                }
+
+                    await historicalTransaction.CommitAsync();
                 }
 
                 await using (var settleHistoricalOrder = new NpgsqlCommand("""
@@ -1703,7 +1742,7 @@ public sealed class PostgresFactAttribute : FactAttribute
                 ownerId, institutionId, null, null, null, 1, 25, CancellationToken.None);
             Assert.NotNull(finalLedger);
             Assert.Equal(9L, finalLedger.TotalEntries);
-            Assert.Equal(2, finalLedger.CurrencyBalances.Count);
+            Assert.Equal(3, finalLedger.CurrencyBalances.Count);
             var balances = finalLedger.CurrencyBalances.ToDictionary(
                 item => (string)item.GetType().GetProperty("currencyCode")!.GetValue(item)!,
                 item => (long)item.GetType().GetProperty("balanceMinor")!.GetValue(item)!);
@@ -1719,7 +1758,7 @@ public sealed class PostgresFactAttribute : FactAttribute
             Assert.NotNull(gbpLedger);
             Assert.Equal(1L, gbpLedger.TotalEntries);
             Assert.Equal("GBP", gbpLedger.Entries.Single().CurrencyCode);
-            Assert.Equal(2, gbpLedger.CurrencyBalances.Count);
+            Assert.Equal(3, gbpLedger.CurrencyBalances.Count);
 
             var exportedStatement = await finance.ExportLedgerAsync(
                 ownerId, institutionId, "USD", null, null, CancellationToken.None);
@@ -1743,12 +1782,13 @@ public sealed class PostgresFactAttribute : FactAttribute
                 orderStatus.Parameters.AddWithValue("id", orderId);
                 Assert.Equal("refunded", (string?)await orderStatus.ExecuteScalarAsync());
 
+                Assert.NotNull(firstPost.EntryId);
                 await using var mutate = new NpgsqlCommand("""
                     UPDATE public.institution_finance_ledger_entries
                     SET amount_minor = amount_minor + 1
                     WHERE id = @id;
                     """, connection);
-                mutate.Parameters.AddWithValue("id", firstPost.EntryId);
+                mutate.Parameters.AddWithValue("id", firstPost.EntryId.Value);
                 var exception = await Assert.ThrowsAsync<PostgresException>(
                     () => mutate.ExecuteNonQueryAsync());
                 Assert.Equal("55000", exception.SqlState);
@@ -1759,7 +1799,11 @@ public sealed class PostgresFactAttribute : FactAttribute
             await using var connection = await dataSource.OpenConnectionAsync();
             await using (var disableImmutability = new NpgsqlCommand("""
                 ALTER TABLE public.institution_finance_ledger_entries
-                DISABLE TRIGGER trg_institution_finance_ledger_immutable;
+                    DISABLE TRIGGER trg_institution_finance_ledger_immutable;
+                ALTER TABLE public.marketplace_course_order_items
+                    DISABLE TRIGGER trg_marketplace_course_order_items_immutable;
+                ALTER TABLE public.marketplace_course_payment_events
+                    DISABLE TRIGGER trg_marketplace_course_payment_events_immutable;
                 """, connection))
                 await disableImmutability.ExecuteNonQueryAsync();
 
@@ -1788,6 +1832,12 @@ public sealed class PostgresFactAttribute : FactAttribute
                     deletePaymentEvents.Parameters.AddWithValue("ids", new[] { orderId, historicalOrderId });
                     await deletePaymentEvents.ExecuteNonQueryAsync();
                 }
+                await using (var deleteOrderItems = new NpgsqlCommand(
+                    "DELETE FROM public.marketplace_course_order_items WHERE order_id = ANY(@ids);", connection))
+                {
+                    deleteOrderItems.Parameters.AddWithValue("ids", new[] { orderId, historicalOrderId });
+                    await deleteOrderItems.ExecuteNonQueryAsync();
+                }
                 await using (var deleteOrder = new NpgsqlCommand(
                     "DELETE FROM public.marketplace_course_orders WHERE id = ANY(@ids);", connection))
                 {
@@ -1806,7 +1856,11 @@ public sealed class PostgresFactAttribute : FactAttribute
             {
                 await using (var enableImmutability = new NpgsqlCommand("""
                     ALTER TABLE public.institution_finance_ledger_entries
-                    ENABLE TRIGGER trg_institution_finance_ledger_immutable;
+                        ENABLE TRIGGER trg_institution_finance_ledger_immutable;
+                    ALTER TABLE public.marketplace_course_order_items
+                        ENABLE TRIGGER trg_marketplace_course_order_items_immutable;
+                    ALTER TABLE public.marketplace_course_payment_events
+                        ENABLE TRIGGER trg_marketplace_course_payment_events_immutable;
                     """, connection))
                     await enableImmutability.ExecuteNonQueryAsync();
             }

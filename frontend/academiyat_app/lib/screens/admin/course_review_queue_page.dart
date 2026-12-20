@@ -39,6 +39,11 @@ class _CourseReviewQueuePageState extends State<CourseReviewQueuePage> {
   Future<List<Map<String, dynamic>>> _load() =>
       widget.loadQueue?.call() ?? _loadFromApi();
 
+  void _reloadQueue() {
+    final next = _load();
+    setState(() { _future = next; });
+  }
+
   Future<List<Map<String, dynamic>>> _loadFromApi() async {
     final token = await _auth.ensureAccessToken();
     if (!mounted) return const <Map<String, dynamic>>[];
@@ -205,7 +210,7 @@ class _CourseReviewQueuePageState extends State<CourseReviewQueuePage> {
           actions: [
             IconButton(
               tooltip: 'تحديث',
-              onPressed: (_busy || _reviewDialogOpen) ? null : () => setState(() => _future = _load()),
+              onPressed: (_busy || _reviewDialogOpen) ? null : _reloadQueue,
               icon: const Icon(Icons.refresh),
             ),
           ],
@@ -225,7 +230,7 @@ class _CourseReviewQueuePageState extends State<CourseReviewQueuePage> {
                     children: [
                       Text(snapshot.error.toString().replaceFirst('Exception: ', ''), textAlign: TextAlign.center),
                       const SizedBox(height: 12),
-                      FilledButton(onPressed: () => setState(() => _future = _load()), child: const Text('إعادة المحاولة')),
+                      FilledButton(onPressed: _reloadQueue, child: const Text('إعادة المحاولة')),
                     ],
                   ),
                 ),
@@ -284,6 +289,7 @@ class _CourseReviewQueuePageState extends State<CourseReviewQueuePage> {
                                           label: const Text('اعتماد'),
                                         ),
                                         OutlinedButton.icon(
+                                          key: ValueKey('course-review-reject-$id'),
                                           onPressed: (_busy || _reviewDialogOpen) ? null : () => _review(course, 'reject'),
                                           icon: const Icon(Icons.close),
                                           label: const Text('رفض'),

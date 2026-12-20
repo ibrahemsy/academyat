@@ -132,6 +132,24 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       final payment = await _showPaymentDialog();
       if (payment == null || !mounted) return;
 
+      if (payment['method'] == 'wallet') {
+        final walletResult = await _checkout.requestWalletCheckout(
+          academyId: widget.academyId,
+          courseId: widget.courseId,
+        );
+        if (!mounted) return;
+        setState(() {
+          _enrollmentId = walletResult['enrollmentId']?.toString();
+          final balance = walletResult['balanceAfterMinor'];
+          final currency = walletResult['currencyCode']?.toString() ?? '';
+          _message = balance is num
+              ? 'تم الدفع من المحفظة وتفعيل تسجيلك بنجاح. الرصيد المتبقي: ${formatMinorAmount(balance.toInt(), currency)}.'
+              : 'تم الدفع من المحفظة وتفعيل تسجيلك بنجاح.';
+          _messageIsError = false;
+        });
+        return;
+      }
+
       final result = await _checkout.requestManualPayment(
         academyId: widget.academyId,
         courseId: widget.courseId,
@@ -164,7 +182,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       builder: (ctx) => Directionality(
         textDirection: TextDirection.rtl,
         child: AlertDialog(
-          title: const Text('طلب دفع يدوي'),
+          title: const Text('طريقة الدفع أو الشراء'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -175,6 +193,10 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                   border: OutlineInputBorder(),
                 ),
                 items: const [
+                  DropdownMenuItem(
+                    value: 'wallet',
+                    child: Text('الدفع من رصيد المحفظة'),
+                  ),
                   DropdownMenuItem(value: 'sham_cash', child: Text('شام كاش')),
                   DropdownMenuItem(value: 'in_person', child: Text('الدفع الحضوري في الأكاديمية')),
                 ],

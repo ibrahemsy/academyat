@@ -124,7 +124,7 @@ class _LiveSessionsPageState extends State<LiveSessionsPage> {
   }
 
   void _refresh() {
-    setState(() => _future = _load());
+    setState(() { _future = _load(); });
   }
 
   @override

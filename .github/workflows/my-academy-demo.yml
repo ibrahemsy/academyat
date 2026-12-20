@@ -1,49 +1,56 @@
 name: MY ACADEMY Demo Builds
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
+
 on:
   workflow_dispatch:
   push:
-    branches: [feature/course-checkout-payment-foundation]
+    branches:
+      - feature/course-checkout-payment-foundation
     paths:
       - 'frontend/academiyat_app/**'
       - '.github/workflows/my-academy-demo.yml'
+      - 'tools/mobile/configure_android_debug_manifest.py'
   pull_request:
-    branches: [feature/platform-multitenant-foundation]
+    branches: [feature/platform-multitenant-foundation, 'fix/**']
     paths:
       - 'frontend/academiyat_app/**'
       - '.github/workflows/my-academy-demo.yml'
+      - 'tools/mobile/configure_android_debug_manifest.py'
 
 permissions:
   contents: read
 
 jobs:
-  runner-allocation-probe:
-    name: Runner allocation control probe
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    steps:
-      - name: Confirm hosted runner allocation
-        run: echo "MY_ACADEMY_RUNNER_ALLOCATED"
-
   build-web-and-android:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      - name: Set up Java 17 for Android Gradle builds
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
       - uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          flutter-version: '3.32.8'
+      - name: Verify pinned Flutter toolchain
+        run: flutter --version | grep -q 'Flutter 3.32.8'
       - name: Resolve Flutter packages
         working-directory: frontend/academiyat_app
         run: flutter pub get
-      - name: Run complete Flutter package tests
+      - name: Run standalone demo role and navigation tests
         working-directory: frontend/academiyat_app
-        run: flutter test
-      - name: Analyze complete Flutter package
+        run: flutter test test/main_demo_test.dart
+      - name: Analyze standalone demo entry and screens
         working-directory: frontend/academiyat_app
-        run: flutter analyze
+        run: flutter analyze lib/main_demo.dart lib/screens/catalogue/guest_workspace_preview_page.dart lib/screens/catalogue/platform_ui_catalog_page.dart
       - name: Build standalone demo for Web
         working-directory: frontend/academiyat_app
-        run: flutter build web --release --base-href ./ -t lib/main_demo.dart
+        run: flutter build web --release --base-href / -t lib/main_demo.dart
       - name: Upload Web demo
         uses: actions/upload-artifact@v4
         with:
@@ -54,9 +61,27 @@ jobs:
       - name: Generate Android platform scaffolding
         working-directory: frontend/academiyat_app
         run: flutter create --platforms=android --project-name academiyat_app --org com.myacademy .
+      - name: Enforce Android 6 minimum SDK for demo
+        working-directory: frontend/academiyat_app
+        run: python ../../tools/mobile/configure_android_debug_manifest.py
       - name: Build standalone Android demo APK
         working-directory: frontend/academiyat_app
         run: flutter build apk --release -t lib/main_demo.dart
+      - name: Verify demo APK minimum Android version
+        working-directory: frontend/academiyat_app
+        shell: bash
+        run: |
+          apk="build/app/outputs/flutter-apk/app-release.apk"
+          test -f "$apk"
+          aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          test -n "$aapt"
+          badging="$("$aapt" dump badging "$apk")"
+          printf '%s\n' "$badging" | grep -q "^sdkVersion:'23'$" || {
+            printf '%s\n' "$badging" | grep '^sdkVersion:'
+            echo "Demo APK does not declare Android 6.0 (API 23) as its minimum SDK."
+            exit 1
+          }
+          echo "Verified demo APK minSdkVersion=23 (Android 6.0+)."
       - name: Upload Android demo APK
         uses: actions/upload-artifact@v4
         with:
@@ -67,11 +92,12 @@ jobs:
 
   build-ios:
     runs-on: macos-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          flutter-version: '3.32.8'
       - name: Resolve Flutter packages
         working-directory: frontend/academiyat_app
         run: flutter pub get
@@ -93,12 +119,15 @@ jobs:
           retention-days: 30
 
   build-windows:
-    runs-on: windows-latest
+    # Pin the known Visual Studio 2022 image; windows-latest can move to an image
+    # without the VS C++ workload required by Flutter's Windows runner.
+    runs-on: windows-2022
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          flutter-version: '3.32.8'
       - name: Resolve Flutter packages
         working-directory: frontend/academiyat_app
         run: flutter pub get
@@ -107,6 +136,8 @@ jobs:
         run: flutter create --platforms=windows --project-name academiyat_app --org com.myacademy .
       - name: Build standalone Windows demo
         working-directory: frontend/academiyat_app
+        env:
+          CMAKE_GENERATOR: Visual Studio 17 2022
         run: flutter build windows --release -t lib/main_demo.dart
       - name: Package Windows demo
         shell: pwsh

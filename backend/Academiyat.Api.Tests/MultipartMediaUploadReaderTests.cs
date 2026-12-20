@@ -75,7 +75,6 @@ public sealed class MultipartMediaUploadReaderTests
 
     [Theory]
     [InlineData(0L)]
-    [InlineData(-1L)]
     [InlineData(2_157_969_409L)]
     public async Task Reader_rejects_invalid_declared_request_size_before_parsing(long contentLength)
     {

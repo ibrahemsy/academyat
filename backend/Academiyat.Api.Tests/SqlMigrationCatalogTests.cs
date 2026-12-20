@@ -22,6 +22,25 @@ public sealed class SqlMigrationCatalogTests
     }
 
     [Fact]
+    public void Discover_AppliesCourseCheckoutFoundationBeforeSameDayDependentMigrations()
+    {
+        using var directory = new TemporaryDirectory();
+        File.WriteAllText(
+            Path.Combine(directory.Path, "20261212_checkout_cross_record_integrity.sql"),
+            "BEGIN;\nSELECT 2;\nCOMMIT;");
+        File.WriteAllText(
+            Path.Combine(directory.Path, "20261212_course_checkout_foundation.sql"),
+            "BEGIN;\nSELECT 1;\nCOMMIT;");
+
+        var migrations = SqlMigrationCatalog.Discover(directory.Path);
+
+        Assert.Collection(
+            migrations,
+            first => Assert.Equal("20261212_course_checkout_foundation", first.Version),
+            second => Assert.Equal("20261212_checkout_cross_record_integrity", second.Version));
+    }
+
+    [Fact]
     public void Discover_CalculatesStableSha256Checksum()
     {
         using var directory = new TemporaryDirectory();

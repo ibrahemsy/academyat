@@ -1,4 +1,5 @@
 using Academiyat.Api;
+using System.Text.Json.Nodes;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.FileProviders;
@@ -30,6 +31,7 @@ public sealed class AssessmentGradingServiceTests : IDisposable
           "assessments": [{
             "id": "assessment-one",
             "status": "published",
+            "reviewStatus": "approved",
             "version": 1,
             "questions": [{
               "id": "question-one",
@@ -112,6 +114,7 @@ public sealed class AssessmentGradingServiceTests : IDisposable
           "assessments": [{
             "id": "assessment-one",
             "status": "published",
+            "reviewStatus": "approved",
             "version": 1,
             "passThresholdPercent": 70,
             "questions": [{
@@ -122,7 +125,7 @@ public sealed class AssessmentGradingServiceTests : IDisposable
                 { "id": "true", "text": "صح" },
                 { "id": "false", "text": "خطأ" }
               ],
-              "correctOptionId": "true"
+              "correctOptionIds": ["true"]
             }]
           }]
         }
@@ -207,15 +210,19 @@ public sealed class AssessmentGradingServiceTests : IDisposable
     public async Task Rejects_assessment_with_more_than_500_questions()
     {
         var coursePath = Path.Combine(_root, "academies", "academy-one", "courses", "course-one", "course.json");
-        var content = await File.ReadAllTextAsync(coursePath);
-        var questions = string.Join(",", Enumerable.Range(0, 501).Select(index =>
-            $$"""{"id":"question-{{index}}","type":"short_answer","correctTextAnswers":["READY"]}"""));
-        var start = content.IndexOf("\"questions\": [", StringComparison.Ordinal);
-        var end = content.IndexOf("\n            }]", start, StringComparison.Ordinal);
-        Assert.True(start >= 0 && end > start);
-        const string marker = "\"questions\": [";
-        content = content[..(start + marker.Length)] + questions + content[end..];
-        await File.WriteAllTextAsync(coursePath, content);
+        var document = JsonNode.Parse(await File.ReadAllTextAsync(coursePath))!.AsObject();
+        var questions = new JsonArray();
+        for (var index = 0; index < 501; index++)
+        {
+            questions.Add(new JsonObject
+            {
+                ["id"] = $"question-{index}",
+                ["type"] = "short_answer",
+                ["correctTextAnswers"] = new JsonArray("READY")
+            });
+        }
+        document["assessments"]![0]!["questions"] = questions;
+        await File.WriteAllTextAsync(coursePath, document.ToJsonString());
 
         var result = await _service.GradeCourseAssessmentAsync(
             "academy-one", "course-one", "assessment-one",

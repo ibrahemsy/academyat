@@ -9,9 +9,9 @@ import '../auth/change_password_page.dart';
 import '../auth/profile_page.dart';
 import '../student/learning_dashboard_page.dart';
 import '../student/orders_page.dart';
-import '../admin/payment_orders_page.dart';
 import '../admin/academy_workspace_page.dart';
 import '../admin/admin_dashboard_page.dart';
+import '../admin/payment_orders_page.dart';
 import '../admin/reports_page.dart';
 import '../instructor/instructor_workspace_page.dart';
 import '../instructor/educator_credentials_page.dart';
@@ -128,7 +128,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
       widget.loadCatalogue?.call() ?? _catalogueService.load();
 
   void _reload() {
-    setState(() => _catalogueFuture = _loadCatalogue());
+    setState(() { _catalogueFuture = _loadCatalogue(); });
   }
 
   List<Map<String, dynamic>> _filterCourses(List<Map<String, dynamic>> courses) {
@@ -139,16 +139,38 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
       4 => 'professional',
       _ => null,
     };
-    final q = _searchQuery.trim().toLowerCase();
+    String normalize(String value) => value
+        .toLowerCase()
+        .replaceAll(RegExp('[ً-ْٰـ]'), '')
+        .replaceAll(RegExp('[إأآٱ]'), 'ا')
+        .replaceAll('ى', 'ي')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+
+    String localizedText(Object? value) {
+      if (value is Map) {
+        return value.values.whereType<Object>().map((item) => item.toString()).join(' ');
+      }
+      return value?.toString() ?? '';
+    }
+
+    final terms = normalize(_searchQuery)
+        .split(' ')
+        .where((term) => term.isNotEmpty)
+        .toList();
     return courses.where((c) {
       if (stage != null && (c['stage'] as String?) != stage) return false;
       if (_selectedAcademyId != null && c['academyId'] != _selectedAcademyId) return false;
       if (_selectedDepartmentId != null && c['departmentId'] != _selectedDepartmentId) return false;
-      if (q.isEmpty) return true;
-      final title = (c['title'] is Map ? (c['title']['ar'] ?? c['title']['en']) : c['title'])?.toString().toLowerCase() ?? '';
-      final id = (c['id'] ?? '').toString().toLowerCase();
-      final desc = (c['description'] is Map ? (c['description']['ar'] ?? '') : c['description'])?.toString().toLowerCase() ?? '';
-      return title.contains(q) || id.contains(q) || desc.contains(q);
+      if (terms.isEmpty) return true;
+
+      final searchable = normalize([
+        c['id']?.toString() ?? '',
+        localizedText(c['title']),
+        localizedText(c['description']),
+        c['departmentId']?.toString() ?? '',
+      ].join(' '));
+      return terms.every(searchable.contains);
     }).toList();
   }
 
@@ -210,7 +232,6 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
       if (access.isSuperAdmin) {
         links.add(_navTile(Icons.admin_panel_settings_outlined, 'لوحة الإدارة العامة', () => go(const AdminDashboardPage())));
         links.add(_navTile(Icons.bar_chart_outlined, 'تقارير سريعة', () => go(const AdminReportsPage())));
-        links.add(_navTile(Icons.receipt_long_outlined, 'طلبات الدفع', () => go(PaymentOrdersPage())));
       }
       links.add(_navTile(Icons.person_outline, 'الملف الشخصي', () => go(const ProfilePage())));
       links.add(_navTile(Icons.lock_outline, 'تغيير كلمة المرور', () => go(const ChangePasswordPage())));

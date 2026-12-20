@@ -80,7 +80,7 @@ void main() {
         client: MockClient((request) async {
           expect(request.method, 'GET');
           expect(request.url.path, '/api/v1/catalog/courses');
-          return http.Response(jsonEncode(_livePayload), 200);
+          return http.Response.bytes(utf8.encode(jsonEncode(_livePayload)), 200);
         }),
       );
 

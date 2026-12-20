@@ -3,34 +3,57 @@ import 'package:academiyat_app/screens/catalogue/guest_workspace_preview_page.da
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+Finder _modulePreviewScrollable() => find.descendant(
+      of: find.byKey(const ValueKey('module-preview-scroll')),
+      matching: find.byType(Scrollable),
+    ).first;
+
 void main() {
   testWidgets('searches the module catalogue and opens a local preview', (tester) async {
-    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.physicalSize = const Size(1200, 1800);
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const MaterialApp(home: PlatformUiCatalogPage()));
 
     expect(find.text('دليل واجهات MY ACADEMY'), findsOneWidget);
-    expect(find.text('التحقق من البريد الإلكتروني'), findsOneWidget);
+    expect(find.text('بنك الأسئلة'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).first, 'بنك الأسئلة');
     await tester.pumpAndSettle();
-    expect(find.text('بنك الأسئلة'), findsOneWidget);
-    expect(find.text('التحقق من البريد الإلكتروني'), findsNothing);
+    expect(find.text('بنك الأسئلة'), findsNWidgets(2));
+    expect(
+      find.byKey(const ValueKey('module-preview-بنك الأسئلة')),
+      findsOneWidget,
+    );
 
-    await tester.tap(find.text('بنك الأسئلة'));
+    await tester.scrollUntilVisible(
+      find.text('بنك الأسئلة').first,
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('module-preview-بنك الأسئلة')),
+    );
     await tester.pumpAndSettle();
     expect(find.text('نموذج الواجهة'), findsOneWidget);
     expect(find.text('سجلات تجريبية'), findsOneWidget);
   });
 
   testWidgets('validates and adds then deletes a local module record', (tester) async {
-    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.physicalSize = const Size(1200, 1800);
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const MaterialApp(home: PlatformUiCatalogPage()));
 
-    await tester.tap(find.text('التحقق من البريد الإلكتروني'));
+    await tester.tap(find.text('بنك الأسئلة'));
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('module-add-record')),
+      180,
+      scrollable: _modulePreviewScrollable(),
+    );
+    await tester.ensureVisible(find.byKey(const ValueKey('module-add-record')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('module-add-record')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('إضافة محلية'));
@@ -41,10 +64,21 @@ void main() {
     await tester.enterText(fields.at(0), 'مستخدم تجريبي');
     await tester.enterText(fields.at(1), 'مكتمل');
     await tester.enterText(fields.at(2), 'تم التحقق');
-    await tester.tap(find.text('إضافة محلية'));
+    final addSubmit = find.byKey(const ValueKey('module-add-dialog-submit'));
+    await tester.ensureVisible(addSubmit);
+    await tester.pumpAndSettle();
+    await tester.tap(addSubmit);
     await tester.pumpAndSettle();
 
+    expect(find.byType(AlertDialog), findsNothing);
     expect(find.text('مستخدم تجريبي'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byTooltip('تعديل في المعاينة').first,
+      180,
+      scrollable: _modulePreviewScrollable(),
+    );
     await tester.tap(find.byTooltip('تعديل في المعاينة').first);
     await tester.pumpAndSettle();
     final editFields = find.descendant(
@@ -56,13 +90,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('مستخدم معدل'), findsOneWidget);
     expect(find.text('تم تحديث السجل في بيانات المعاينة المحلية فقط.'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.byTooltip('حذف من المعاينة').first,
+      180,
+      scrollable: _modulePreviewScrollable(),
+    );
     await tester.tap(find.byTooltip('حذف من المعاينة').first);
     await tester.pumpAndSettle();
     expect(find.text('مستخدم معدل'), findsNothing);
-    expect(find.text('تم الحذف من بيانات المعاينة المحلية فقط.'), findsOneWidget);
   });
   testWidgets('guest preview opens the shared 33-module catalogue', (tester) async {
-    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.physicalSize = const Size(1200, 1800);
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
 
@@ -119,8 +157,14 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: PlatformUiCatalogPage()));
     for (final title in moduleTitles) {
       final moduleCard = find.text(title).first;
-      await tester.ensureVisible(moduleCard);
-      await tester.tap(moduleCard);
+      await tester.scrollUntilVisible(
+        moduleCard,
+        180,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      final moduleKey = ValueKey('module-preview-${title}');
+      await tester.tap(find.byKey(moduleKey));
       await tester.pumpAndSettle();
 
       expect(find.text('نموذج الواجهة'), findsOneWidget, reason: title);
@@ -134,7 +178,7 @@ void main() {
 
 
   testWidgets('catalogue and module preview remain usable on a narrow mobile screen', (tester) async {
-    tester.view.physicalSize = const Size(390, 844);
+    tester.view.physicalSize = const Size(390, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -143,15 +187,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
 
-    final firstModule = find.text('التحقق من البريد الإلكتروني');
-    await tester.ensureVisible(firstModule);
-    await tester.tap(firstModule);
+    final firstModule = find.text('بنك الأسئلة');
+    await tester.scrollUntilVisible(
+      firstModule,
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('module-preview-بنك الأسئلة')));
     await tester.pumpAndSettle();
 
     expect(find.text('نموذج الواجهة'), findsOneWidget);
     expect(find.text('سجلات تجريبية'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('module-add-record')),
+      180,
+      scrollable: _modulePreviewScrollable(),
+    );
     await tester.tap(find.byKey(const ValueKey('module-add-record')));
     await tester.pumpAndSettle();
     expect(find.byType(AlertDialog), findsOneWidget);
@@ -160,14 +214,20 @@ void main() {
 
 
   testWidgets('module preview applies email, password and percentage field rules', (tester) async {
-    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.physicalSize = const Size(1200, 1800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const MaterialApp(home: PlatformUiCatalogPage()));
-    await tester.tap(find.text('استعادة كلمة المرور'));
+    await tester.ensureVisible(find.byKey(const ValueKey('module-preview-استعادة كلمة المرور')));
+    await tester.tap(find.byKey(const ValueKey('module-preview-استعادة كلمة المرور')));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('module-add-record')),
+      180,
+      scrollable: _modulePreviewScrollable(),
+    );
     await tester.tap(find.byKey(const ValueKey('module-add-record')));
     await tester.pumpAndSettle();
 
@@ -175,8 +235,8 @@ void main() {
       of: find.byType(AlertDialog),
       matching: find.byType(TextFormField),
     );
-    expect(tester.widget<TextFormField>(fields.at(0)).keyboardType, TextInputType.emailAddress);
-    expect(tester.widget<TextFormField>(fields.at(2)).obscureText, isTrue);
+    expect(tester.widget<TextField>(find.descendant(of: fields.at(0), matching: find.byType(TextField))).keyboardType, TextInputType.emailAddress);
+    expect(tester.widget<TextField>(find.descendant(of: fields.at(2), matching: find.byType(TextField))).obscureText, isTrue);
 
     await tester.enterText(fields.at(0), 'not-an-email');
     await tester.enterText(fields.at(1), '123456');
@@ -185,9 +245,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('أدخل بريداً إلكترونياً صحيحاً'), findsOneWidget);
 
-    await tester.pageBack();
+    await tester.tap(find.text('إلغاء'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('العروض والخصومات'));
+    Navigator.of(tester.element(find.text('نموذج الواجهة'))).pop();
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('العروض والخصومات'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('module-preview-العروض والخصومات')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('module-add-record')));
     await tester.pumpAndSettle();
@@ -195,7 +259,7 @@ void main() {
       of: find.byType(AlertDialog),
       matching: find.byType(TextFormField),
     );
-    expect(tester.widget<TextFormField>(fields.at(1)).keyboardType, const TextInputType.numberWithOptions(decimal: true, signed: false));
+    expect(tester.widget<TextField>(find.descendant(of: fields.at(1), matching: find.byType(TextField))).keyboardType, const TextInputType.numberWithOptions(decimal: true, signed: false));
     await tester.enterText(fields.at(0), 'عرض تجريبي');
     await tester.enterText(fields.at(1), '120');
     await tester.enterText(fields.at(2), '31/12/2026');

@@ -1,5 +1,9 @@
 # تشغيل وبناء تطبيق أكاديميات محلياً على Android
 
+## الحد الأدنى المدعوم
+
+الحد الأدنى لأجهزة Android هو **Android 6.0 Marshmallow (API 23)**. يجب أن يطابق أي APK ناتج هذا الحد، ولا يجوز خفض `minSdk` إلى API 21 أو 22.
+
 ## البنية المحلية
 
 - تطبيق Flutter هو العميل، وتُدمج حزم Dart/Flutter وملحقاتها الأصلية داخل APK وقت البناء؛ لا يقوم التطبيق بتنزيل مكتبات أو شيفرات تشغيل من الإنترنت.
@@ -18,12 +22,23 @@ docker compose up --build -d
 docker compose logs -f api
 ```
 
-## تشغيل تطبيق Android على المحاكي
+## إنشاء ملفات منصة Android وفرض الحد الأدنى
+
+من داخل مجلد التطبيق، أنشئ ملفات المنصة ثم اضبط الحد الأدنى على API 23:
 
 ```powershell
 cd frontend/academiyat_app
+flutter create --platforms=android --project-name academiyat_app --org com.academiyat .
+python ../../tools/mobile/configure_android_debug_manifest.py
 flutter pub get
-flutter run -d android
+```
+
+يتحقق السكربت من وجود تعريف واحد لـ `minSdk`، ويضبطه على API 23، كما يضيف السماح بـ HTTP المحلي إلى بيان debug فقط. يجب تشغيله بعد `flutter create` وقبل بناء APK.
+
+## تشغيل تطبيق Android على المحاكي
+
+```powershell
+flutter run -d android --dart-define=ACADEMIYAT_API_URL=http://10.0.2.2:8080
 ```
 
 يستخدم المحاكي `10.0.2.2` للوصول إلى منفذ API المنشور على الحاسوب المضيف.

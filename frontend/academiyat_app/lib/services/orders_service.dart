@@ -4,6 +4,9 @@ import '../core/api_config.dart';
 import 'auth_service.dart';
 
 class OrdersService {
+  static bool _hasControlCharacters(String value) =>
+      RegExp(r'[\x00-\x1F\x7F]').hasMatch(value);
+
   static bool _hasWellFormedUtf16(String value) {
     final units = value.codeUnits;
     for (var i = 0; i < units.length; i++) {
@@ -31,7 +34,7 @@ class OrdersService {
   final http.Client? _client;
 
   Future<http.Response> _get(Uri uri, {Map<String, String>? headers}) =>
-      _client == null ? http.get(uri, headers: headers) : _client!.get(uri, headers: headers);
+      _client == null ? http.get(uri, headers: headers) : _client.get(uri, headers: headers);
 
   Future<http.Response> _post(
     Uri uri, {
@@ -39,7 +42,7 @@ class OrdersService {
     Object? body,
   }) => _client == null
       ? http.post(uri, headers: headers, body: body)
-      : _client!.post(uri, headers: headers, body: body);
+      : _client.post(uri, headers: headers, body: body);
 
   String get _base => baseUrl ?? apiBaseUrl;
 
@@ -166,7 +169,9 @@ class OrdersService {
     final orderIdPattern = RegExp(
       r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$',
     );
-    if (!orderIdPattern.hasMatch(normalizedOrderId)) {
+    if (!_hasWellFormedUtf16(orderId) ||
+        _hasControlCharacters(orderId) ||
+        !orderIdPattern.hasMatch(normalizedOrderId)) {
       throw ArgumentError.value(
         orderId,
         'orderId',
@@ -214,9 +219,10 @@ class OrdersService {
 
   Future<List<Map<String, dynamic>>> listAcademyPendingOrders(String academyId) async {
     final normalizedAcademyId = academyId.trim();
-    if (normalizedAcademyId.isEmpty ||
-        normalizedAcademyId.length > 128 ||
-        normalizedAcademyId.contains(RegExp(r'[\x00-\x1F\x7F]'))) {
+    if (!_hasWellFormedUtf16(academyId) ||
+        _hasControlCharacters(academyId) ||
+        normalizedAcademyId.isEmpty ||
+        normalizedAcademyId.length > 128) {
       throw ArgumentError.value(
         academyId,
         'academyId',
@@ -282,9 +288,12 @@ class OrdersService {
     final orderIdPattern = RegExp(
       r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$',
     );
-    if (normalizedAcademyId.isEmpty ||
+    if (!_hasWellFormedUtf16(academyId) ||
+        !_hasWellFormedUtf16(orderId) ||
+        _hasControlCharacters(academyId) ||
+        _hasControlCharacters(orderId) ||
+        normalizedAcademyId.isEmpty ||
         normalizedAcademyId.length > 128 ||
-        normalizedAcademyId.contains(RegExp(r'[\x00-\x1F\x7F]')) ||
         !orderIdPattern.hasMatch(normalizedOrderId)) {
       throw ArgumentError(
         'معرّف الأكاديمية ورقم الطلب (UUID) مطلوبان ويجب أن يكونا صالحين.',

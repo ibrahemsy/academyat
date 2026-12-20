@@ -2,6 +2,10 @@
 
 This repository can build a release-mode APK, but a build artifact is not a production-ready signed release until the deployment endpoint and signing identity are configured.
 
+## Minimum Android version
+
+The Android application supports **Android 6.0 Marshmallow (API 23) and later**. CI verifies the APK's `minSdkVersion` is exactly 23; do not lower it to API 21 or 22.
+
 ## Required API endpoint
 
 The Flutter client rejects non-HTTPS API URLs in release mode. For GitHub Actions, add a repository Actions variable:

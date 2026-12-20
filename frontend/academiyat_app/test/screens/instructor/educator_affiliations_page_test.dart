@@ -7,6 +7,9 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:academiyat_app/screens/instructor/educator_affiliations_page.dart';
 
+http.Response _utf8Response(String body, int statusCode) =>
+    http.Response.bytes(utf8.encode(body), statusCode);
+
 void main() {
   testWidgets('loads academy affiliations and submits a teacher request',
       (tester) async {
@@ -15,7 +18,7 @@ void main() {
       requests.add(request);
       if (request.method == 'GET' &&
           request.url.path == '/api/v1/catalog/academies') {
-        return http.Response(
+        return _utf8Response(
           jsonEncode([
             {
               'id': 'academy-north',
@@ -27,7 +30,7 @@ void main() {
       }
       if (request.method == 'GET' &&
           request.url.path == '/api/v1/educator/affiliations') {
-        return http.Response(
+        return _utf8Response(
           jsonEncode([
             {
               'academyId': 'academy-north',
@@ -40,9 +43,9 @@ void main() {
       }
       if (request.method == 'POST' &&
           request.url.path == '/api/v1/educator/affiliations') {
-        return http.Response('{}', 201);
+        return _utf8Response('{}', 201);
       }
-      return http.Response('{"code":"not_found"}', 404);
+      return _utf8Response('{"code":"not_found"}', 404);
     });
 
     await tester.pumpWidget(MaterialApp(
@@ -93,7 +96,7 @@ void main() {
         affiliationResponses.add(completer);
         return completer.future;
       }
-      return http.Response('[]', 200);
+      return _utf8Response('[]', 200);
     });
 
     await tester.pumpWidget(MaterialApp(
@@ -112,23 +115,23 @@ void main() {
     expect(academyResponses, hasLength(2));
     expect(affiliationResponses, hasLength(2));
 
-    academyResponses[1].complete(http.Response(
+    academyResponses[1].complete(_utf8Response(
       jsonEncode([
         {'id': 'academy-new', 'displayName': {'ar': 'الأكاديمية الأحدث'}},
       ]),
       200,
     ));
-    affiliationResponses[1].complete(http.Response('[]', 200));
+    affiliationResponses[1].complete(_utf8Response('[]', 200));
     await tester.pumpAndSettle();
     expect(find.text('الأكاديمية الأحدث'), findsWidgets);
 
-    academyResponses[0].complete(http.Response(
+    academyResponses[0].complete(_utf8Response(
       jsonEncode([
         {'id': 'academy-old', 'displayName': {'ar': 'الأكاديمية القديمة'}},
       ]),
       200,
     ));
-    affiliationResponses[0].complete(http.Response('[]', 200));
+    affiliationResponses[0].complete(_utf8Response('[]', 200));
     await tester.pumpAndSettle();
 
     expect(find.text('الأكاديمية الأحدث'), findsWidgets);
@@ -144,7 +147,7 @@ void main() {
     final client = MockClient((request) async {
       if (request.method == 'GET' &&
           request.url.path == '/api/v1/catalog/academies') {
-        return http.Response(
+        return _utf8Response(
           jsonEncode([
             {'id': 'academy-north', 'displayName': {'ar': 'أكاديمية الشمال'}},
           ]),
@@ -153,14 +156,14 @@ void main() {
       }
       if (request.method == 'GET' &&
           request.url.path == '/api/v1/educator/affiliations') {
-        return http.Response('[]', 200);
+        return _utf8Response('[]', 200);
       }
       if (request.method == 'POST' &&
           request.url.path == '/api/v1/educator/affiliations') {
         postCount++;
         return postResponse.future;
       }
-      return http.Response('{}', 404);
+      return _utf8Response('{}', 404);
     });
 
     await tester.pumpWidget(MaterialApp(
@@ -181,7 +184,7 @@ void main() {
     await tester.pump();
     expect(postCount, 1);
 
-    postResponse.complete(http.Response('{}', 201));
+    postResponse.complete(_utf8Response('{}', 201));
     await tester.pumpAndSettle();
     expect(postCount, 1);
     expect(find.text('تم إرسال طلب الانتساب إلى الأكاديمية.'), findsOneWidget);
@@ -193,7 +196,7 @@ void main() {
       (tester) async {
     var clearCount = 0;
     final client = MockClient((request) async {
-      return http.Response('{"code":"unauthorized"}', 401);
+      return _utf8Response('{"code":"unauthorized"}', 401);
     });
 
     await tester.pumpWidget(MaterialApp(
@@ -215,9 +218,9 @@ void main() {
   testWidgets('shows retry when academy loading fails', (tester) async {
     final client = MockClient((request) async {
       if (request.url.path == '/api/v1/catalog/academies') {
-        return http.Response('{}', 503);
+        return _utf8Response('{}', 503);
       }
-      return http.Response('[]', 200);
+      return _utf8Response('[]', 200);
     });
 
     await tester.pumpWidget(MaterialApp(

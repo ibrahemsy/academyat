@@ -20,7 +20,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('تعلم Flutter'), findsOneWidget);
+    expect(find.text('تعلم Flutter'), findsNWidgets(2));
     expect(find.text('مسار عملي لبناء التطبيقات.'), findsOneWidget);
     expect(find.text('التصنيف: البرمجة'), findsOneWidget);
     expect(find.text('لغة الدورة: العربية'), findsOneWidget);
@@ -49,7 +49,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('Flutter المتقدم'), findsOneWidget);
+    expect(find.text('Flutter المتقدم'), findsNWidgets(2));
     expect(find.text('السعر: 100.00 USD'), findsOneWidget);
     expect(find.text('طلب شراء / دفع'), findsOneWidget);
     expect(tester.takeException(), isNull);

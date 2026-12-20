@@ -241,7 +241,11 @@ class _InstructorWorkspacePageState extends State<InstructorWorkspacePage> {
             ),
             IconButton(
               icon: const Icon(Icons.refresh),
-              onPressed: () => setState(() => _courses = _load()),
+              onPressed: () {
+                setState(() {
+                  _courses = _load();
+                });
+              },
             ),
           ],
         ),
@@ -271,7 +275,11 @@ class _InstructorWorkspacePageState extends State<InstructorWorkspacePage> {
                         runSpacing: 8,
                         children: [
                           OutlinedButton.icon(
-                            onPressed: () => setState(() => _courses = _load()),
+                            onPressed: () {
+                setState(() {
+                  _courses = _load();
+                });
+              },
                             icon: const Icon(Icons.refresh),
                             label: const Text('إعادة المحاولة'),
                           ),

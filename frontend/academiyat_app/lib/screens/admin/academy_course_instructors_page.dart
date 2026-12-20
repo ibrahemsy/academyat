@@ -81,7 +81,11 @@ class _AcademyCourseInstructorsPageState
           actions: [
             IconButton(
               tooltip: 'تحديث',
-              onPressed: () => setState(() => _courses = _load()),
+              onPressed: () {
+                setState(() {
+                  _courses = _load();
+                });
+              },
               icon: const Icon(Icons.refresh),
             ),
           ],
@@ -107,7 +111,11 @@ class _AcademyCourseInstructorsPageState
                       ),
                       const SizedBox(height: 12),
                       FilledButton.icon(
-                        onPressed: () => setState(() => _courses = _load()),
+                        onPressed: () {
+                setState(() {
+                  _courses = _load();
+                });
+              },
                         icon: const Icon(Icons.refresh),
                         label: const Text('إعادة المحاولة'),
                       ),

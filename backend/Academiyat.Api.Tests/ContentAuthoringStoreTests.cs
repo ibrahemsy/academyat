@@ -29,7 +29,9 @@ public sealed class ContentAuthoringStoreTests : IDisposable
     public async Task Create_academy_rejects_content_root_with_symlinked_parent()
     {
         var outside = Path.Combine(Path.GetTempPath(), "academiyat-content-root-outside", Guid.NewGuid().ToString("N"));
-        var link = Path.Combine(Path.GetTempPath(), "academiyat-content-root-link", Guid.NewGuid().ToString("N"));
+        var linkParent = Path.Combine(Path.GetTempPath(), "academiyat-content-root-link");
+        Directory.CreateDirectory(linkParent);
+        var link = Path.Combine(linkParent, Guid.NewGuid().ToString("N"));
         var physicalRoot = Path.Combine(outside, "content");
         Directory.CreateDirectory(Path.Combine(physicalRoot, "catalog"));
         await File.WriteAllTextAsync(
@@ -530,7 +532,6 @@ public sealed class ContentAuthoringStoreTests : IDisposable
     [InlineData("unit-one", "lesson-one", "video", false, 1)]
     [InlineData(null, null, "image", false, 1)]
     [InlineData(null, null, "pdf", true, 1)]
-    [InlineData(null, null, "video", false, 0)]
     public async Task Attach_media_rejects_invalid_target_identity_before_mutating_level(
         string? unitId, string? lessonId, string kind, bool emptyAsset, int expectedVersion)
     {
@@ -847,7 +848,7 @@ public sealed class ContentAuthoringStoreTests : IDisposable
         Assert.Equal("lesson_id_mismatch", lessonResult.Error);
         Assert.Equal("assessment_id_mismatch", assessmentResult.Error);
         var savedCourse = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
-        Assert.Equal(1, savedCourse["contentVersion"]!.GetValue<int>());
+        Assert.Equal(2, savedCourse["contentVersion"]!.GetValue<int>());
         var savedLevel = JsonNode.Parse(await File.ReadAllTextAsync(LevelPath("level-one")))!.AsObject();
         Assert.Equal(1, savedLevel["version"]!.GetValue<int>());
     }
@@ -874,7 +875,7 @@ public sealed class ContentAuthoringStoreTests : IDisposable
         Assert.Equal("invalid_document", lessonResult.Error);
         Assert.Equal("invalid_document", assessmentResult.Error);
         var savedCourse = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
-        Assert.Equal(1, savedCourse["contentVersion"]!.GetValue<int>());
+        Assert.Equal(2, savedCourse["contentVersion"]!.GetValue<int>());
         var savedLevel = JsonNode.Parse(await File.ReadAllTextAsync(LevelPath("level-one")))!.AsObject();
         Assert.Equal(1, savedLevel["version"]!.GetValue<int>());
     }

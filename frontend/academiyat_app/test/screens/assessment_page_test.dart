@@ -30,7 +30,7 @@ void main() {
 
     await tester.pumpAndSettle();
     expect(find.text('اختبار تجريبي'), findsOneWidget);
-    expect(find.text('ما ناتج 2 + 2؟'), findsOneWidget);
+    expect(find.textContaining('ما ناتج 2 + 2؟'), findsOneWidget);
     expect(find.text('4'), findsOneWidget);
     expect(find.text('تسليم الإجابات'), findsOneWidget);
   });
@@ -63,7 +63,7 @@ void main() {
 
     expect(attempts, 2);
     expect(find.text('اختبار بعد إعادة المحاولة'), findsOneWidget);
-    expect(find.text('سؤال تجريبي'), findsOneWidget);
+    expect(find.textContaining('سؤال تجريبي'), findsOneWidget);
   });
 
   testWidgets('disables submission when the assessment has no questions',
@@ -82,8 +82,8 @@ void main() {
     ));
 
     await tester.pumpAndSettle();
-    final button = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'تسليم الإجابات'),
+    final button = tester.widget<ButtonStyleButton>(
+      find.byKey(const ValueKey('assessment-submit-button')),
     );
     expect(button.onPressed, isNull);
   });
@@ -127,8 +127,8 @@ void main() {
     expect(submitted, {'q1': ['b']});
     expect(find.text('تم التسليم. النتيجة: 1 من 1. اجتزت الاختبار بنجاح.'),
         findsOneWidget);
-    final button = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'تسليم الإجابات'),
+    final button = tester.widget<ButtonStyleButton>(
+      find.byKey(const ValueKey('assessment-submit-button')),
     );
     expect(button.onPressed, isNull);
     expect(tester.takeException(), isNull);

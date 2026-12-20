@@ -100,7 +100,7 @@ class _EducatorAffiliationReviewPageState
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(decision == 'approve' ? 'تم اعتماد الانتساب.' : 'تم رفض طلب الانتساب.'),
       ));
-      setState(() => _queue = _load());
+      setState(() { _queue = _load(); });
     } catch (e) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
@@ -129,7 +129,7 @@ class _EducatorAffiliationReviewPageState
         actions: [
           IconButton(
             tooltip: 'تحديث',
-            onPressed: () => setState(() => _queue = _load()),
+            onPressed: () => setState(() { _queue = _load(); }),
             icon: const Icon(Icons.refresh),
           ),
         ],
@@ -146,7 +146,7 @@ class _EducatorAffiliationReviewPageState
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Text(snapshot.error.toString().replaceFirst('Exception: ', '')),
                 const SizedBox(height: 12),
-                FilledButton(onPressed: () => setState(() => _queue = _load()),
+                FilledButton(onPressed: () => setState(() { _queue = _load(); }),
                   child: const Text('إعادة المحاولة')),
               ]),
             ));

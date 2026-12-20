@@ -1,0 +1,74 @@
+name: academiyat-local
+
+services:
+  db:
+    image: postgres:17-alpine
+    container_name: academiyat-local-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: academiyat
+      POSTGRES_USER: academiyat
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run install-local.ps1 first}
+    volumes:
+      - academiyat-local-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U academiyat -d academiyat"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    image: mcr.microsoft.com/dotnet/aspnet:10.0
+    container_name: academiyat-local-api
+    restart: unless-stopped
+    working_dir: /app
+    command: ["dotnet", "Academiyat.Api.dll"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ASPNETCORE_URLS: http://+:8080
+      Content__Root: /app/content
+      Media__Root: /app/private-media
+      ConnectionStrings__Academiyat: Host=db;Port=5432;Database=academiyat;Username=academiyat;Password=${POSTGRES_PASSWORD}
+      Auth__SigningKey: ${ACADEMIYAT_SIGNING_KEY:?Run install-local.ps1 first}
+      Auth__Issuer: academiyat
+      Auth__Audience: academiyat-clients
+      Auth__AllowPublicRegistration: ${ALLOW_PUBLIC_REGISTRATION:-false}
+      BootstrapAdmin__Email: ${BOOTSTRAP_ADMIN_EMAIL:?Run install-local.ps1 first}
+      BootstrapAdmin__Password: ${BOOTSTRAP_ADMIN_PASSWORD:?Run install-local.ps1 first}
+      Cors__AllowedOrigins__0: ${ACADEMIYAT_WEB_ORIGIN:-http://localhost:8081}
+      Email__ResendApiKey: ${RESEND_API_KEY:-}
+      Email__From: ${ACADEMIYAT_EMAIL_FROM:-}
+      Email__VerificationUrl: ${ACADEMIYAT_EMAIL_VERIFICATION_URL:-}
+      Email__PasswordResetUrl: ${ACADEMIYAT_PASSWORD_RESET_URL:-}
+      Payments__AllowedCurrencies__0: ${PAYMENTS_ALLOWED_CURRENCY_1:-}
+      Payments__AllowedCurrencies__1: ${PAYMENTS_ALLOWED_CURRENCY_2:-}
+      Payments__AllowedCurrencies__2: ${PAYMENTS_ALLOWED_CURRENCY_3:-}
+      Payments__AllowedCurrencies__3: ${PAYMENTS_ALLOWED_CURRENCY_4:-}
+      Payments__AllowedCurrencies__4: ${PAYMENTS_ALLOWED_CURRENCY_5:-}
+      LearningIntelligence__BaseUrl: ${ACADEMIYAT_AI_SERVICE_BASE_URL:-http://learning-ai:8090}
+      LearningIntelligence__ServiceToken: ${ACADEMIYAT_AI_SERVICE_TOKEN:-}
+      LearningIntelligence__RecommendationsEnabled: ${ACADEMIYAT_AI_RECOMMENDATIONS_ENABLED:-false}
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./api:/app:ro
+      - ./content:/app/content
+      - ./private-media:/app/private-media
+
+  web:
+    image: nginx:alpine
+    container_name: academiyat-local-web
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:8081:80"
+    volumes:
+      - ./web:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+
+volumes:
+  academiyat-local-postgres:

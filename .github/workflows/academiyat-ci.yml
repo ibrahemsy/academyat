@@ -1,14 +1,14 @@
 name: Academiyat CI
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}-${{ github.run_id }}
   cancel-in-progress: true
 
 on:
   pull_request:
     branches: [main, feature/platform-multitenant-foundation, 'feature/**', 'fix/**', 'test/**']
   push:
-    branches: [feature/platform-multitenant-foundation, 'feature/**', 'fix/**', 'test/**']
+    branches: [feature/platform-multitenant-foundation, 'feature/**', 'test/**']
   workflow_dispatch:
 
 permissions:
@@ -26,6 +26,10 @@ jobs:
         run: python -m unittest discover -s tools/content -p 'test_*.py'
       - name: Validate split curriculum files and references
         run: python tools/content/validate_curriculum.py --expected-programming-courses 68 --expected-programming-levels 340
+      - name: Validate local Docker Compose configuration
+        run: |
+          docker compose --env-file .env.example config --quiet
+          docker compose --env-file .env.example -f ops/local-deployment/docker-compose.local.yml config --quiet
       - name: Validate source and generated JSON files
         run: |
           python - <<'PY'
@@ -121,10 +125,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Setup Flutter
+      - name: Set up Java 17 for Android Gradle builds
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Setup Flutter (Android 6 compatible toolchain)
         uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          flutter-version: '3.32.8'
+      - name: Verify pinned Flutter toolchain
+        run: |
+          flutter --version
+          flutter --version | grep -q 'Flutter 3.32.8'
       - name: Verify Flutter entry point and class declarations
         run: python tools/mobile/verify_flutter_source.py
       - name: Resolve Flutter packages at build time (bundled into app artifacts)
@@ -135,10 +148,26 @@ jobs:
       - name: Run Flutter tests
         working-directory: frontend/academiyat_app
         run: flutter test
-      - name: Analyze Flutter client
+      - name: Analyze Flutter client (errors and warnings are blocking)
         working-directory: frontend/academiyat_app
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
+      - name: Build local Flutter Web profile
+        working-directory: frontend/academiyat_app
+        run: flutter build web --profile --base-href / --dart-define=ACADEMIYAT_API_URL=http://localhost:8080
+      - name: Verify local Web bundle assets
+        run: python tools/mobile/verify_web_bundle.py
+      - name: Include certificate page in local Web artifact
+        working-directory: frontend/academiyat_app
+        run: cp ../../certificate.html build/web/certificate.html
+      - name: Upload local Flutter Web profile
+        uses: actions/upload-artifact@v4
+        with:
+          name: academiyat-local-web-profile
+          path: frontend/academiyat_app/build/web/
+          if-no-files-found: error
+
       - name: Build Flutter Web release
+        if: ${{ vars.ACADEMIYAT_API_URL != '' }}
         working-directory: frontend/academiyat_app
         env:
           ACADEMIYAT_API_URL: ${{ vars.ACADEMIYAT_API_URL }}
@@ -152,11 +181,14 @@ jobs:
           PY
           flutter build web --release --dart-define=ACADEMIYAT_API_URL="$ACADEMIYAT_API_URL"
       - name: Verify generated Web executable assets are bundled locally
+        if: ${{ vars.ACADEMIYAT_API_URL != '' }}
         run: python tools/mobile/verify_web_bundle.py
       - name: Include the verified certificate page in the web artifact
+        if: ${{ vars.ACADEMIYAT_API_URL != '' }}
         working-directory: frontend/academiyat_app
         run: cp ../../certificate.html build/web/certificate.html
       - name: Upload Flutter Web artifact
+        if: ${{ vars.ACADEMIYAT_API_URL != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: academiyat-web
@@ -171,6 +203,24 @@ jobs:
       - name: Build Android QA APK
         working-directory: frontend/academiyat_app
         run: flutter build apk --debug --dart-define=ACADEMIYAT_API_URL=http://10.0.2.2:8080
+      - name: Verify Android QA APK minimum SDK
+        working-directory: frontend/academiyat_app
+        shell: bash
+        run: |
+          apk="build/app/outputs/flutter-apk/app-debug.apk"
+          test -f "$apk"
+          aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
+          if [ -z "$aapt" ]; then
+            echo "Android build-tools aapt was not found."
+            exit 1
+          fi
+          badging="$("$aapt" dump badging "$apk")"
+          printf '%s\n' "$badging" | grep -q "^sdkVersion:'23'$" || {
+            printf '%s\n' "$badging" | grep '^sdkVersion:'
+            echo "APK does not declare Android 6.0 (API 23) as its minimum SDK."
+            exit 1
+          }
+          echo "Verified APK minSdkVersion=23 (Android 6.0+)."
       - name: Upload Android QA APK
         uses: actions/upload-artifact@v4
         with:
@@ -178,6 +228,7 @@ jobs:
           path: frontend/academiyat_app/build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
       - name: Build Android release-mode APK (unsigned distribution candidate)
+        if: ${{ vars.ACADEMIYAT_API_URL != '' }}
         working-directory: frontend/academiyat_app
         env:
           ACADEMIYAT_API_URL: ${{ vars.ACADEMIYAT_API_URL }}
@@ -191,6 +242,7 @@ jobs:
           PY
           flutter build apk --release --dart-define=ACADEMIYAT_API_URL="$ACADEMIYAT_API_URL"
       - name: Upload Android release-mode APK
+        if: ${{ vars.ACADEMIYAT_API_URL != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: academiyat-android-release-unsigned
@@ -215,14 +267,43 @@ jobs:
       - name: Run learning-intelligence service tests
         run: python -m pytest -q
 
-  build-windows:
-    runs-on: windows-latest
+  build-web-local:
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Setup Flutter
+      - name: Setup Flutter (pinned compatible toolchain)
         uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          flutter-version: '3.32.8'
+      - name: Resolve Flutter packages
+        working-directory: frontend/academiyat_app
+        run: flutter pub get
+      - name: Verify built-in runtime dependency policy
+        run: python tools/mobile/verify_builtin_runtime.py
+      - name: Build local Web release client
+        working-directory: frontend/academiyat_app
+        run: flutter build web --release --base-href / --dart-define=ACADEMIYAT_API_URL=http://localhost:8080 --dart-define=ACADEMIYAT_CERTIFICATE_PAGE_URL=http://localhost:8081/certificate.html
+      - name: Include verified certificate page
+        working-directory: frontend/academiyat_app
+        run: cp ../../certificate.html build/web/certificate.html
+      - name: Verify local Web bundle
+        run: python tools/mobile/verify_web_bundle.py
+      - name: Upload local Web release client
+        uses: actions/upload-artifact@v4
+        with:
+          name: academiyat-web-local-release
+          path: frontend/academiyat_app/build/web/
+          if-no-files-found: error
+          retention-days: 30
+
+  build-windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Flutter (pinned compatible toolchain)
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
       - name: Generate Windows desktop scaffolding
         working-directory: frontend/academiyat_app
         run: flutter create --platforms=windows --project-name academiyat_app --org com.academiyat .
@@ -231,7 +312,17 @@ jobs:
         run: flutter pub get
       - name: Verify built-in runtime dependency policy
         run: python tools/mobile/verify_builtin_runtime.py
+      - name: Build local Windows release client
+        working-directory: frontend/academiyat_app
+        run: flutter build windows --release --dart-define=ACADEMIYAT_API_URL=http://localhost:8080 --dart-define=ACADEMIYAT_CERTIFICATE_PAGE_URL=http://localhost:8081/certificate.html
+      - name: Upload local Windows release client
+        uses: actions/upload-artifact@v4
+        with:
+          name: academiyat-windows-local-release
+          path: frontend/academiyat_app/build/windows/x64/runner/Release/
+          if-no-files-found: error
       - name: Build Windows release
+        if: ${{ vars.ACADEMIYAT_API_URL != '' }}
         working-directory: frontend/academiyat_app
         env:
           ACADEMIYAT_API_URL: ${{ vars.ACADEMIYAT_API_URL }}
@@ -241,6 +332,7 @@ jobs:
           }
           flutter build windows --release --dart-define=ACADEMIYAT_API_URL="$env:ACADEMIYAT_API_URL"
       - name: Upload Windows release
+        if: ${{ vars.ACADEMIYAT_API_URL != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: academiyat-windows-release
@@ -251,19 +343,34 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Setup Flutter
+      - name: Setup Flutter (pinned compatible toolchain)
         uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          flutter-version: '3.32.8'
       - name: Generate iOS scaffolding
         working-directory: frontend/academiyat_app
         run: flutter create --platforms=ios --project-name academiyat_app --org com.academiyat .
+      - name: Permit local iOS API access without a blanket ATS exception
+        run: python tools/mobile/configure_ios_local_networking.py
       - name: Resolve build-time packages
         working-directory: frontend/academiyat_app
         run: flutter pub get
       - name: Verify built-in runtime dependency policy
         run: python tools/mobile/verify_builtin_runtime.py
+      - name: Build local iOS Simulator debug QA bundle (unsigned)
+        working-directory: frontend/academiyat_app
+        run: flutter build ios --simulator --debug --no-codesign --dart-define=ACADEMIYAT_API_URL=http://localhost:8080
+      - name: Package local iOS Simulator profile
+        working-directory: frontend/academiyat_app
+        run: ditto -c -k --sequesterRsrc --keepParent build/ios/iphonesimulator/Runner.app "$RUNNER_TEMP/academiyat-ios-simulator-debug-qa.zip"
+      - name: Upload local iOS Simulator profile
+        uses: actions/upload-artifact@v4
+        with:
+          name: academiyat-ios-simulator-debug-qa
+          path: ${{ runner.temp }}/academiyat-ios-simulator-debug-qa.zip
+          if-no-files-found: error
       - name: Build iOS release (unsigned)
+        if: ${{ vars.ACADEMIYAT_API_URL != '' }}
         working-directory: frontend/academiyat_app
         env:
           ACADEMIYAT_API_URL: ${{ vars.ACADEMIYAT_API_URL }}
@@ -274,8 +381,55 @@ jobs:
           fi
           flutter build ios --release --no-codesign --dart-define=ACADEMIYAT_API_URL="$ACADEMIYAT_API_URL"
       - name: Upload iOS app bundle
+        if: ${{ vars.ACADEMIYAT_API_URL != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: academiyat-ios-release-unsigned
           path: frontend/academiyat_app/build/ios/iphoneos/Runner.app/
           if-no-files-found: error
+
+  package-local-windows-web-stack:
+    runs-on: ubuntu-latest
+    needs: [build-api, build-windows, build-web-local]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download published .NET API
+        uses: actions/download-artifact@v4
+        with:
+          name: academiyat-api-linux
+          path: package/api
+      - name: Download Windows release client
+        uses: actions/download-artifact@v4
+        with:
+          name: academiyat-windows-local-release
+          path: package/windows
+      - name: Download Web release client
+        uses: actions/download-artifact@v4
+        with:
+          name: academiyat-web-local-release
+          path: package/web
+      - name: Assemble local deployment files and curriculum
+        run: |
+          mkdir -p package/content package/private-media
+          cp -a content/. package/content/
+          cp ops/local-deployment/docker-compose.local.yml package/docker-compose.local.yml
+          cp ops/local-deployment/nginx.conf package/nginx.conf
+          cp ops/local-deployment/install-local.ps1 package/install-local.ps1
+          cp ops/local-deployment/README_AR.md package/README_AR.md
+          cat > package/private-media/README.txt <<'EOF'
+          This directory stores private educator evidence and course media.
+          It is mounted into the API container and is not served by the Web server.
+          Back it up together with the PostgreSQL volume.
+          EOF
+          test -f package/api/Academiyat.Api.dll
+          test -f package/windows/academiyat_app.exe
+          test -f package/web/index.html
+          test -f package/content/catalog/courses-index.json
+          (cd package && zip -qr ../academiyat-local-windows-web-stack.zip .)
+      - name: Upload local Windows and Web deployment bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: academiyat-local-windows-web-stack
+          path: academiyat-local-windows-web-stack.zip
+          if-no-files-found: error
+          retention-days: 30

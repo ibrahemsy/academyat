@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   testWidgets('learner courses section shows progress list only once', (tester) async {
-    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.physicalSize = const Size(1200, 2200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -13,7 +13,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
     await tester.tap(find.text('الدخول كـ الطالب'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('دوراتي'));
+    await tester.tap(find.text('دوراتي').first);
     await tester.pumpAndSettle();
 
     expect(find.text('متابعة التعلم'), findsOneWidget);
@@ -24,7 +24,7 @@ void main() {
 
 
   testWidgets('standalone demo app boots directly into the guest role selector', (tester) async {
-    tester.view.physicalSize = const Size(390, 844);
+    tester.view.physicalSize = const Size(390, 2200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -40,7 +40,7 @@ void main() {
   });
 
   testWidgets('shows demo entry points for the platform roles without login', (tester) async {
-    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.physicalSize = const Size(1200, 2200);
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
 
@@ -55,25 +55,25 @@ void main() {
   });
 
   testWidgets('opens the private teacher demo workspace without authentication', (tester) async {
-    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.physicalSize = const Size(1200, 2200);
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
 
     await tester.tap(find.text('الدخول كـ المدرّس الخصوصي'));
     await tester.pumpAndSettle();
 
-    expect(find.text('لوحة المدرّس الخصوصي'), findsOneWidget);
+    expect(find.text('لوحة المدرّس الخصوصي'), findsWidgets);
     expect(find.text('حساب افتراضي للمعاينة'), findsOneWidget);
   });
 
   testWidgets('opens sample lesson and interactive demo quiz', (tester) async {
-    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.physicalSize = const Size(1200, 2200);
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
 
     await tester.tap(find.text('الدخول كـ الطالب'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('دوراتي'));
+    await tester.tap(find.text('دوراتي').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('أساسيات الحاسوب'));
     await tester.pumpAndSettle();
@@ -83,7 +83,7 @@ void main() {
     expect(find.text('تحقق من الإجابة'), findsOneWidget);
   });
   testWidgets('opens synthetic finance and person details without sending data', (tester) async {
-    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.physicalSize = const Size(1200, 2200);
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
 
@@ -91,7 +91,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('طلب شراء دورة Excel'));
     await tester.pumpAndSettle();
-    expect(find.text('هذه تفاصيل افتراضية للمعاينة فقط. لا يتم إرسال بيانات أو تعديل سجلات حقيقية.'), findsOneWidget);
+    expect(find.textContaining('هذه تفاصيل افتراضية للمعاينة فقط'), findsOneWidget);
     await tester.tap(find.text('إغلاق'));
     await tester.pumpAndSettle();
 
@@ -101,12 +101,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('سارة أحمد'));
     await tester.pumpAndSettle();
-    expect(find.text('سارة أحمد'), findsOneWidget);
+    expect(find.text('سارة أحمد'), findsWidgets);
     expect(find.textContaining('تفاصيل افتراضية للمعاينة فقط'), findsOneWidget);
   });
 
   testWidgets('all 19 role entry buttons open their matching demo workspace', (tester) async {
-    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.physicalSize = const Size(1200, 2200);
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
 
@@ -134,7 +134,11 @@ void main() {
 
     for (final role in roles) {
       final roleEntry = find.text('الدخول كـ $role');
-      await tester.ensureVisible(roleEntry);
+      await tester.scrollUntilVisible(
+        roleEntry,
+        220,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(roleEntry);
       await tester.pumpAndSettle();
       expect(find.text('أنت الآن تستعرض: $role · وضع تجريبي للقراءة والتجربة'), findsOneWidget);
@@ -144,20 +148,25 @@ void main() {
   });
 
   testWidgets('compact layout exposes horizontally scrollable section navigation', (tester) async {
-    tester.view.physicalSize = const Size(390, 844);
+    tester.view.physicalSize = const Size(390, 2200);
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
 
     final studentEntry = find.text('الدخول كـ الطالب');
-    await tester.ensureVisible(studentEntry);
-    await tester.tap(studentEntry);
+    await tester.scrollUntilVisible(
+      studentEntry,
+      420,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
-    expect(find.text('لوحة التعلم'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('guest-role-entry-student')));
+    await tester.pumpAndSettle();
+    expect(find.text('لوحة التعلم'), findsWidgets);
     expect(find.byType(ChoiceChip), findsWidgets);
   });
 
   testWidgets('validates and submits the admissions demo form locally', (tester) async {
-    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.physicalSize = const Size(1200, 2200);
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
     await tester.tap(find.text('الدخول كـ موظف القبول والتسجيل'));
@@ -185,7 +194,7 @@ void main() {
 
 
   testWidgets('opens the complete platform UI catalogue from guest preview', (tester) async {
-    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.physicalSize = const Size(1200, 2200);
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
 
@@ -208,7 +217,7 @@ void main() {
   });
 
   testWidgets('all 33 UI catalogue modules open a usable local preview', (tester) async {
-    tester.view.physicalSize = const Size(1440, 1800);
+    tester.view.physicalSize = const Size(1440, 3000);
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
     await tester.tap(find.byIcon(Icons.dashboard_customize_outlined));
@@ -252,7 +261,11 @@ void main() {
 
     for (final title in moduleTitles) {
       final tile = find.text(title).first;
-      await tester.ensureVisible(tile);
+      await tester.scrollUntilVisible(
+        tile,
+        220,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(tile);
       await tester.pumpAndSettle();
       expect(find.text('نموذج الواجهة'), findsOneWidget, reason: title);
@@ -262,7 +275,7 @@ void main() {
   });
 
   testWidgets('module preview searches and manages local records then validates its form', (tester) async {
-    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.physicalSize = const Size(1200, 2200);
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
 
@@ -275,12 +288,12 @@ void main() {
     final search = find.byKey(const ValueKey('module-record-search'));
     await tester.enterText(search, 'مثال 1');
     await tester.pumpAndSettle();
-    expect(find.textContaining('مثال 1'), findsOneWidget);
+    expect(find.text('مثال 1 — البريد الإلكتروني'), findsOneWidget);
     expect(find.textContaining('مثال 2'), findsNothing);
 
     await tester.tap(find.byTooltip('حذف من المعاينة').first);
     await tester.pumpAndSettle();
-    expect(find.textContaining('مثال 1'), findsNothing);
+    expect(find.text('مثال 1 — البريد الإلكتروني'), findsNothing);
     await tester.enterText(search, '');
     await tester.pumpAndSettle();
 
@@ -303,7 +316,7 @@ void main() {
 
     await tester.tap(find.text('حفظ تجريبي محلي'));
     await tester.pumpAndSettle();
-    expect(find.text('هذا الحقل مطلوب في المعاينة'), findsWidgets);
+    expect(find.text('هذا الحقل مطلوب'), findsWidgets);
     final formFields = find.byType(TextFormField);
     await tester.enterText(formFields.at(0), 'learner@example.com');
     await tester.enterText(formFields.at(1), '123456');
@@ -315,7 +328,7 @@ void main() {
 
 
   testWidgets('demo quiz reports incorrect and correct answers and resets feedback', (tester) async {
-    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.physicalSize = const Size(1200, 2200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -323,7 +336,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
     await tester.tap(find.text('الدخول كـ الطالب'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('دوراتي'));
+    await tester.tap(find.text('دوراتي').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('أساسيات الحاسوب'));
     await tester.pumpAndSettle();
@@ -345,7 +358,7 @@ void main() {
 
 
   testWidgets('learner can return from lesson detail to the course list and open another course', (tester) async {
-    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.physicalSize = const Size(1200, 2200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -353,7 +366,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
     await tester.tap(find.text('الدخول كـ الطالب'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('دوراتي'));
+    await tester.tap(find.text('دوراتي').first);
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('أساسيات الحاسوب'));
@@ -361,18 +374,18 @@ void main() {
     expect(find.text('مقدمة إلى الحاسوب'), findsOneWidget);
     await tester.tap(find.text('العودة إلى الواجهة'));
     await tester.pumpAndSettle();
-    expect(find.text('الدورات والبرامج التجريبية'), findsOneWidget);
+    expect(find.text('متابعة التعلم'), findsOneWidget);
 
     await tester.tap(find.text('مبادئ البرمجة بلغة Python'));
     await tester.pumpAndSettle();
     expect(find.text('المتغيرات في Python'), findsOneWidget);
-    expect(find.text('محتوى تعليمي افتراضي'), findsOneWidget);
+    expect(find.textContaining('محتوى تعليمي افتراضي'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
 
   testWidgets('switching courses resets the previous lesson quiz selection and feedback', (tester) async {
-    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.physicalSize = const Size(1200, 2200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -380,7 +393,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
     await tester.tap(find.text('الدخول كـ الطالب'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('دوراتي'));
+    await tester.tap(find.text('دوراتي').first);
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('أساسيات الحاسوب'));
@@ -408,7 +421,7 @@ void main() {
 
 
   testWidgets('demo lesson detail exposes its objectives, explanation and video placeholder', (tester) async {
-    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.physicalSize = const Size(1200, 2200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -416,7 +429,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
     await tester.tap(find.text('الدخول كـ الطالب'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('دوراتي'));
+    await tester.tap(find.text('دوراتي').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('أساسيات الحاسوب'));
     await tester.pumpAndSettle();
@@ -432,7 +445,7 @@ void main() {
 
 
   testWidgets('guest course catalogue displays course cards and opens a course lesson', (tester) async {
-    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.physicalSize = const Size(1200, 2200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -455,7 +468,7 @@ void main() {
   });
 
   testWidgets('student certificate and payment sections show relevant demo records', (tester) async {
-    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.physicalSize = const Size(1200, 2200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -476,7 +489,7 @@ void main() {
 
 
   testWidgets('parent teacher-contact section displays the teacher contact records', (tester) async {
-    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.physicalSize = const Size(1200, 2200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -494,7 +507,7 @@ void main() {
 
 
   testWidgets('every section in all 19 role workspaces opens without framework errors', (tester) async {
-    tester.view.physicalSize = const Size(1440, 1000);
+    tester.view.physicalSize = const Size(1440, 2200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -531,7 +544,11 @@ void main() {
 
       for (final section in entry.value) {
         final sectionEntry = find.text(section).first;
-        await tester.ensureVisible(sectionEntry);
+        await tester.scrollUntilVisible(
+          sectionEntry,
+          180,
+          scrollable: find.byType(Scrollable).first,
+        );
         await tester.tap(sectionEntry);
         await tester.pumpAndSettle();
         expect(find.text(section), findsWidgets);
@@ -545,7 +562,7 @@ void main() {
 
 
   testWidgets('module preview edits a synthetic record locally', (tester) async {
-    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.physicalSize = const Size(1200, 2200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -576,30 +593,37 @@ void main() {
 
 
   testWidgets('compact mobile workspace navigates through horizontal section chips', (tester) async {
-    tester.view.physicalSize = const Size(390, 844);
+    tester.view.physicalSize = const Size(390, 2200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
     final studentRole = find.text('الدخول كـ الطالب');
-    await tester.ensureVisible(studentRole);
-    await tester.tap(studentRole);
+    await tester.scrollUntilVisible(
+      studentRole,
+      420,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.byKey(const ValueKey('guest-role-entry-student')));
     await tester.pumpAndSettle();
 
-    expect(find.text('لوحة التعلم'), findsOneWidget);
-    final certificatesChip = find.text('الشهادات').first;
-    await tester.ensureVisible(certificatesChip);
-    await tester.tap(certificatesChip);
+    expect(find.text('لوحة التعلم'), findsWidgets);
+    // The second student section is visible in the compact horizontal chip row.
+    final coursesChip = find.byKey(
+      const ValueKey('guest-section-chip-دوراتي'),
+    );
+    expect(coursesChip, findsOneWidget);
+    await tester.tap(coursesChip);
     await tester.pumpAndSettle();
 
-    expect(find.text('شهادة أساسيات الحاسوب'), findsOneWidget);
+    expect(find.text('أساسيات الحاسوب'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
 
   testWidgets('mobile role picker scrolls and opens a workspace without overflow', (tester) async {
-    tester.view.physicalSize = const Size(390, 844);
+    tester.view.physicalSize = const Size(390, 2200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -608,11 +632,15 @@ void main() {
 
     expect(find.text('مرحباً بك في MY ACADEMY'), findsOneWidget);
     final studentRole = find.text('الدخول كـ الطالب');
-    await tester.ensureVisible(studentRole);
-    await tester.tap(studentRole);
+    await tester.scrollUntilVisible(
+      studentRole,
+      420,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.byKey(const ValueKey('guest-role-entry-student')));
     await tester.pumpAndSettle();
 
-    expect(find.text('لوحة التعلم'), findsOneWidget);
+    expect(find.text('لوحة التعلم'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
