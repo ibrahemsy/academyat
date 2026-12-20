@@ -316,6 +316,8 @@ jobs:
       - name: Generate iOS scaffolding
         working-directory: frontend/academiyat_app
         run: flutter create --platforms=ios --project-name academiyat_app --org com.academiyat .
+      - name: Permit local iOS API access without a blanket ATS exception
+        run: python tools/mobile/configure_ios_local_networking.py
       - name: Resolve build-time packages
         working-directory: frontend/academiyat_app
         run: flutter pub get
