@@ -26,6 +26,9 @@ if ($caption -match "Windows 11" -and $build -lt 22631) { throw "Windows 11 23H2
 if ($caption -notmatch "Pro|Enterprise|Education") { throw "The current supported local deployment requires Windows Pro, Enterprise, or Education." }
 $memoryGb = [math]::Round($os.TotalVisibleMemorySize / 1MB, 1)
 if ($memoryGb -lt 8) { throw "At least 8 GB RAM is required. Detected: $memoryGb GB." }
+$systemDisk = Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='$env:SystemDrive'"
+$freeSpaceGb = [math]::Round($systemDisk.FreeSpace / 1GB, 1)
+if ($freeSpaceGb -lt 12) { throw "At least 12 GB free on the Windows system drive is required for Docker and the local services. Available: $freeSpaceGb GB." }
 $processors = @(Get-CimInstance Win32_Processor)
 if (-not ($processors | Where-Object { $_.VirtualizationFirmwareEnabled -eq $true })) {
     throw "Hardware virtualization is not enabled in BIOS/UEFI. Enable Intel VT-x or AMD-V, restart Windows, and run setup again."
@@ -42,7 +45,12 @@ $destinationArchive = Join-Path $installRoot "academiyat-local-windows-web-stack
 if ((Resolve-Path -LiteralPath $PayloadPath).Path -ne $destinationArchive) {
     Copy-Item -LiteralPath $PayloadPath -Destination $destinationArchive -Force
 }
-Copy-Item -LiteralPath $PSCommandPath -Destination (Join-Path $installRoot "setup-local.ps1") -Force
+$bootstrapDestination = Join-Path $installRoot "setup-local.ps1"
+$sourceScript = [IO.Path]::GetFullPath($PSCommandPath)
+$targetScript = [IO.Path]::GetFullPath($bootstrapDestination)
+if (-not [string]::Equals($sourceScript, $targetScript, [StringComparison]::OrdinalIgnoreCase)) {
+    Copy-Item -LiteralPath $PSCommandPath -Destination $bootstrapDestination -Force
+}
 $staging = Join-Path $env:TEMP ("Academiyat-Package-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Force -Path $staging | Out-Null
 try {
@@ -89,6 +97,14 @@ if ($needsWslUpdate) {
 }
 & wsl.exe --set-default-version 2
 if ($LASTEXITCODE -ne 0) { throw "WSL 2 could not be selected as the default. Check Windows virtualization and run 'wsl --update'." }
+
+Write-Step "Checking the Windows Server service required by Docker Desktop"
+$serverService = Get-Service -Name "LanmanServer" -ErrorAction Stop
+if ($serverService.StartType -eq "Disabled") {
+    throw "The Windows Server (LanmanServer) service is disabled. Enable it in Windows Services, set Startup type to Automatic, and run setup again."
+}
+if ($serverService.StartType -ne "Automatic") { Set-Service -Name "LanmanServer" -StartupType Automatic }
+if ($serverService.Status -ne "Running") { Start-Service -Name "LanmanServer" }
 
 Write-Step "Installing Docker Desktop when it is not already installed"
 $dockerCommand = Get-Command "docker.exe" -ErrorAction SilentlyContinue
