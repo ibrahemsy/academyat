@@ -24,7 +24,7 @@ void main() {
 
 
   testWidgets('standalone demo app boots directly into the guest role selector', (tester) async {
-    tester.view.physicalSize = const Size(390, 844);
+    tester.view.physicalSize = const Size(390, 2200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -148,7 +148,7 @@ void main() {
   });
 
   testWidgets('compact layout exposes horizontally scrollable section navigation', (tester) async {
-    tester.view.physicalSize = const Size(390, 844);
+    tester.view.physicalSize = const Size(390, 2200);
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
 
@@ -593,7 +593,7 @@ void main() {
 
 
   testWidgets('compact mobile workspace navigates through horizontal section chips', (tester) async {
-    tester.view.physicalSize = const Size(390, 844);
+    tester.view.physicalSize = const Size(390, 2200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -620,7 +620,7 @@ void main() {
 
 
   testWidgets('mobile role picker scrolls and opens a workspace without overflow', (tester) async {
-    tester.view.physicalSize = const Size(390, 844);
+    tester.view.physicalSize = const Size(390, 2200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
