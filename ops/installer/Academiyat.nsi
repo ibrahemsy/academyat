@@ -1,5 +1,6 @@
 Unicode true
 !include "MUI2.nsh"
+!include "LogicLib.nsh"
 !define PRODUCT_NAME "Academiyat"
 !define PRODUCT_VERSION "1.0.0"
 Name "${PRODUCT_NAME} ${PRODUCT_VERSION}"
