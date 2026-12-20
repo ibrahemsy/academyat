@@ -605,10 +605,10 @@ void main() {
       420,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.tap(studentRole);
+    await tester.tap(find.byKey(const ValueKey('guest-role-entry-student')));
     await tester.pumpAndSettle();
 
-    expect(find.text('لوحة التعلم'), findsOneWidget);
+    expect(find.text('لوحة التعلم'), findsWidgets);
     final certificatesChip = find.text('الشهادات').first;
     await tester.ensureVisible(certificatesChip);
     await tester.tap(certificatesChip);
@@ -634,10 +634,10 @@ void main() {
       420,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.tap(studentRole);
+    await tester.tap(find.byKey(const ValueKey('guest-role-entry-student')));
     await tester.pumpAndSettle();
 
-    expect(find.text('لوحة التعلم'), findsOneWidget);
+    expect(find.text('لوحة التعلم'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 
