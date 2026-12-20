@@ -10,6 +10,7 @@ import 'subscription_plans_page.dart';
 import 'creator_payout_requests_page.dart';
 import 'educator_affiliation_review_page.dart';
 import 'institution_directory_page.dart';
+import 'global_payment_orders_page.dart';
 
 class AdminDashboardPage extends StatefulWidget {
   const AdminDashboardPage({super.key});
@@ -312,6 +313,17 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                 trailing: const Icon(Icons.chevron_left),
                 onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
                   builder: (_) => const InstitutionDirectoryPage(),
+                )),
+              ),
+            ),
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.payments_outlined),
+                title: const Text('مركز طلبات الدفع لجميع الأكاديميات'),
+                subtitle: const Text('استعراض طلبات الدفع اليدوي حسب الأكاديمية ومراجعة إثباتات السداد'),
+                trailing: const Icon(Icons.chevron_left),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => const GlobalPaymentOrdersPage(),
                 )),
               ),
             ),
