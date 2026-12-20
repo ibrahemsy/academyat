@@ -43,6 +43,50 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
   });
 
+  testWidgets('course creation requires a target language for language courses',
+      (tester) async {
+    tester.view.physicalSize = const Size(1280, 5200);
+    tester.view.devicePixelRatio = 1;
+    await tester.pumpWidget(const MaterialApp(home: AdminDashboardPage()));
+    await tester.pumpAndSettle();
+
+    final fields = <String, String>{
+      'admin-course-academy': 'academy-1',
+      'admin-course-id': 'turkish_a1',
+      'admin-course-title-ar': 'التركية للمبتدئين',
+      'admin-course-title-en': 'Turkish for beginners',
+    };
+    for (final entry in fields.entries) {
+      final field = find.byKey(ValueKey(entry.key));
+      await tester.ensureVisible(field);
+      await tester.enterText(field, entry.value);
+    }
+
+    final learningKind = find.byKey(const ValueKey('admin-course-learning-kind'));
+    await tester.ensureVisible(learningKind);
+    await tester.tap(learningKind);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تعلم اللغات').last);
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const ValueKey('admin-course-instruction-locales')),
+      'ar,en',
+    );
+    final submit = find.byKey(const ValueKey('admin-create-course'));
+    await tester.ensureVisible(submit);
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('دورات تعلم اللغات تحتاج إلى لغة مستهدفة واحدة على الأقل.'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+  });
+
   testWidgets('course creation validates identity and localized titles',
       (tester) async {
     tester.view.physicalSize = const Size(1280, 3200);

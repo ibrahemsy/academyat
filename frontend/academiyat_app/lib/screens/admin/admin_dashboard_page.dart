@@ -35,10 +35,22 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   final _courseId = TextEditingController();
   final _courseTitleAr = TextEditingController();
   final _courseTitleEn = TextEditingController();
+  final _courseDescriptionAr = TextEditingController();
+  final _courseDescriptionEn = TextEditingController();
+  final _subjectId = TextEditingController();
+  final _contentDomain = TextEditingController();
+  final _instructionLocales = TextEditingController(text: 'ar');
+  final _targetLocales = TextEditingController();
+  final _bridgeLocales = TextEditingController();
+  final _terminologyLocales = TextEditingController();
+  final _proficiencyFramework = TextEditingController();
+  final _targetLevel = TextEditingController();
   final _priceMinor = TextEditingController(text: '0');
   final _currency = TextEditingController(text: 'USD');
   String _stage = 'professional';
   String _registrationMode = 'approval';
+  String _learningKind = 'academic_subject';
+  String _deliveryMode = 'self_paced';
   bool _isFree = true;
   bool _busy = false;
   String? _message;
@@ -59,6 +71,16 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     _courseId.dispose();
     _courseTitleAr.dispose();
     _courseTitleEn.dispose();
+    _courseDescriptionAr.dispose();
+    _courseDescriptionEn.dispose();
+    _subjectId.dispose();
+    _contentDomain.dispose();
+    _instructionLocales.dispose();
+    _targetLocales.dispose();
+    _bridgeLocales.dispose();
+    _terminologyLocales.dispose();
+    _proficiencyFramework.dispose();
+    _targetLevel.dispose();
     _priceMinor.dispose();
     _currency.dispose();
     super.dispose();
@@ -186,10 +208,65 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     }
   }
 
+  List<String> _parseLocales(String raw, String label) {
+    final values = raw.split(RegExp(r'[,;]'))
+        .map((value) => value.trim())
+        .where((value) => value.isNotEmpty)
+        .toSet()
+        .toList();
+    final localePattern = RegExp(r'^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$');
+    if (values.any((value) => !localePattern.hasMatch(value))) {
+      throw Exception('رمز لغة غير صالح في حقل $label. استخدم رموزاً مثل ar أو en أو tr-TR.');
+    }
+    return values;
+  }
+
   Future<void> _createCourse() async {
     if (_busy || !mounted) return;
     if (_courseAcademy.text.trim().isEmpty || _courseId.text.trim().isEmpty || _courseTitleAr.text.trim().isEmpty || _courseTitleEn.text.trim().isEmpty) {
       setState(() { _message = 'أدخل رمز الأكاديمية ورمز الدورة والعنوان بالعربية والإنجليزية.'; _messageIsError = true; });
+      return;
+    }
+    if (!RegExp(r'^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$').hasMatch(_courseId.text.trim())) {
+      setState(() { _message = 'رمز الدورة يجب أن يبدأ بحرف أو رقم، ويمكن أن يحتوي على الشرطة والشرطة السفلية فقط.'; _messageIsError = true; });
+      return;
+    }
+    late final List<String> instructionLocales;
+    late final List<String> targetLocales;
+    late final List<String> bridgeLocales;
+    late final List<String> terminologyLocales;
+    try {
+      instructionLocales = _parseLocales(_instructionLocales.text, 'لغات الشرح');
+      targetLocales = _parseLocales(_targetLocales.text, 'اللغات المستهدفة');
+      bridgeLocales = _parseLocales(_bridgeLocales.text, 'اللغات الوسيطة');
+      terminologyLocales = _parseLocales(_terminologyLocales.text, 'لغات المصطلحات');
+      if (instructionLocales.isEmpty) throw Exception('أدخل لغة شرح واحدة على الأقل.');
+      if (_learningKind == 'language' && targetLocales.isEmpty) {
+        throw Exception('دورات تعلم اللغات تحتاج إلى لغة مستهدفة واحدة على الأقل.');
+      }
+    } catch (error) {
+      setState(() {
+        _message = error.toString().replaceFirst('Exception: ', '');
+        _messageIsError = true;
+      });
+      return;
+    }
+    final domain = _contentDomain.text.trim().isEmpty
+        ? switch (_learningKind) {
+            'language' => 'language_learning',
+            'office_skill' => 'office_productivity',
+            'software_training' => 'software_training',
+            'academic_subject' => 'academic_subject',
+            'vocational_training' => 'vocational_training',
+            'certification' => 'certification',
+            _ => 'general',
+          }
+        : _contentDomain.text.trim().toLowerCase();
+    if (!RegExp(r'^[a-z][a-z0-9_-]{0,63}$').hasMatch(domain)) {
+      setState(() {
+        _message = 'مجال الدورة يجب أن يكون رمزاً لاتينياً صغيراً مثل accounting أو office_productivity.';
+        _messageIsError = true;
+      });
       return;
     }
     if (!_isFree && (int.tryParse(_priceMinor.text.trim()) == null || int.parse(_priceMinor.text.trim()) <= 0)) {
@@ -218,9 +295,40 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
         body: jsonEncode({
           'documentType': 'course',
           'id': _courseId.text.trim(),
+          'slug': _courseId.text.trim().toLowerCase().replaceAll('_', '-'),
           'title': {'ar': _courseTitleAr.text.trim(), 'en': _courseTitleEn.text.trim()},
-          'description': {'ar': '', 'en': ''},
-          'academic': {'stage': _stage},
+          'description': {
+            'ar': _courseDescriptionAr.text.trim(),
+            'en': _courseDescriptionEn.text.trim(),
+          },
+          'academic': {
+            'stage': _stage,
+            'subjectId': _subjectId.text.trim().isEmpty
+                ? _courseId.text.trim()
+                : _subjectId.text.trim(),
+          },
+          'delivery': {'mode': _deliveryMode, 'liveProvider': null},
+          'language': instructionLocales.first,
+          'supportedLanguages': {
+            ...instructionLocales,
+            ...targetLocales,
+            ...bridgeLocales,
+            ...terminologyLocales,
+          }.toList(),
+          'contentDomain': domain,
+          'learningProfile': {
+            'kind': _learningKind,
+            'instructionLocales': instructionLocales,
+            'targetLocales': targetLocales,
+            'bridgeLocales': bridgeLocales,
+            'terminologyLocales': terminologyLocales,
+            'proficiencyFramework': _proficiencyFramework.text.trim().isEmpty
+                ? null
+                : _proficiencyFramework.text.trim(),
+            'targetLevel': _targetLevel.text.trim().isEmpty
+                ? null
+                : _targetLevel.text.trim(),
+          },
           'pricing': pricing,
           'levelRefs': <Map<String, dynamic>>[],
         }),
@@ -553,24 +661,131 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
             Text('إنشاء دورة', style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 12),
             TextField(
+              key: const ValueKey('admin-course-academy'),
               controller: _courseAcademy,
               decoration: const InputDecoration(labelText: 'رمز الأكاديمية', border: OutlineInputBorder()),
             ),
             const SizedBox(height: 8),
             TextField(
+              key: const ValueKey('admin-course-id'),
               controller: _courseId,
               decoration: const InputDecoration(labelText: 'رمز الدورة', border: OutlineInputBorder()),
             ),
             const SizedBox(height: 8),
             TextField(
+              key: const ValueKey('admin-course-title-ar'),
               controller: _courseTitleAr,
               decoration: const InputDecoration(labelText: 'عنوان الدورة بالعربية', border: OutlineInputBorder()),
             ),
             const SizedBox(height: 8),
             TextField(
+              key: const ValueKey('admin-course-title-en'),
               controller: _courseTitleEn,
               textDirection: TextDirection.ltr,
               decoration: const InputDecoration(labelText: 'Course title (English)', border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _courseDescriptionAr,
+              minLines: 2,
+              maxLines: 4,
+              decoration: const InputDecoration(labelText: 'وصف الدورة بالعربية', border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _courseDescriptionEn,
+              textDirection: TextDirection.ltr,
+              minLines: 2,
+              maxLines: 4,
+              decoration: const InputDecoration(labelText: 'Course description (English)', border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _subjectId,
+              decoration: const InputDecoration(
+                labelText: 'رمز المادة أو التخصص (اختياري، الافتراضي رمز الدورة)',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _contentDomain,
+              textDirection: TextDirection.ltr,
+              decoration: const InputDecoration(
+                labelText: 'مجال المحتوى (مثال: language_learning أو accounting أو office_productivity)',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String>(
+              key: const ValueKey('admin-course-learning-kind'),
+              value: _learningKind,
+              decoration: const InputDecoration(labelText: 'نوع التعلم', border: OutlineInputBorder()),
+              items: const [
+                DropdownMenuItem(value: 'language', child: Text('تعلم اللغات')),
+                DropdownMenuItem(value: 'office_skill', child: Text('مهارات مكتبية وExcel')),
+                DropdownMenuItem(value: 'software_training', child: Text('تدريب برمجي وتقني')),
+                DropdownMenuItem(value: 'academic_subject', child: Text('مادة أكاديمية')),
+                DropdownMenuItem(value: 'vocational_training', child: Text('تدريب مهني')),
+                DropdownMenuItem(value: 'certification', child: Text('تحضير لشهادة مهنية')),
+                DropdownMenuItem(value: 'other', child: Text('نوع آخر')),
+              ],
+              onChanged: _busy ? null : (value) => setState(() => _learningKind = value ?? 'academic_subject'),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              key: const ValueKey('admin-course-instruction-locales'),
+              controller: _instructionLocales,
+              textDirection: TextDirection.ltr,
+              decoration: const InputDecoration(
+                labelText: 'لغات الشرح (رموز مفصولة بفواصل، مثال: ar,en)',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              key: const ValueKey('admin-course-target-locales'),
+              controller: _targetLocales,
+              textDirection: TextDirection.ltr,
+              decoration: const InputDecoration(
+                labelText: 'اللغات المستهدفة (مطلوبة لدورات اللغات، مثال: tr)',
+                border: OutlineInputBorder(),
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _bridgeLocales,
+              textDirection: TextDirection.ltr,
+              decoration: const InputDecoration(labelText: 'اللغات الوسيطة (اختياري، مثال: en)', border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _terminologyLocales,
+              textDirection: TextDirection.ltr,
+              decoration: const InputDecoration(labelText: 'لغات المصطلحات (اختياري)', border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _proficiencyFramework,
+              decoration: const InputDecoration(labelText: 'إطار المستوى (مثل CEFR) — اختياري', border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _targetLevel,
+              decoration: const InputDecoration(labelText: 'المستوى المستهدف (مثل A1 أو مبتدئ) — اختياري', border: OutlineInputBorder()),
+            ),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String>(
+              key: const ValueKey('admin-course-delivery-mode'),
+              value: _deliveryMode,
+              decoration: const InputDecoration(labelText: 'طريقة تقديم الدورة', border: OutlineInputBorder()),
+              items: const [
+                DropdownMenuItem(value: 'self_paced', child: Text('تعلم ذاتي')),
+                DropdownMenuItem(value: 'instructor_led', child: Text('بإشراف المدرّس')),
+                DropdownMenuItem(value: 'blended', child: Text('مدمج')),
+                DropdownMenuItem(value: 'live_online', child: Text('مباشر عبر الإنترنت')),
+              ],
+              onChanged: _busy ? null : (value) => setState(() => _deliveryMode = value ?? 'self_paced'),
             ),
             const SizedBox(height: 8),
             SwitchListTile(
