@@ -127,9 +127,9 @@ assets/
   "type": "spreadsheet_exercise",
   "workbookAssetId": "asset-excel-sales-workbook",
   "taskSteps": [
-    {"text": {"ar": "افتح ورقة المبيعات."}},
-    {"text": {"ar": "أنشئ مجموعاً باستخدام SUM."}},
-    {"text": {"ar": "نسّق النتيجة كعملة."}}
+    {"id": "step-1", "instruction": {"ar": "افتح ورقة المبيعات."}, "order": 1},
+    {"id": "step-2", "instruction": {"ar": "أنشئ مجموعاً باستخدام SUM."}, "order": 2},
+    {"id": "step-3", "instruction": {"ar": "نسّق النتيجة كعملة."}, "order": 3}
   ],
   "expectedResultAssetId": "asset-excel-sales-solution"
 }
