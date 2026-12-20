@@ -595,7 +595,11 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
                       ),
                       const SizedBox(height: 12),
                       FilledButton.icon(
-                        onPressed: () => setState(() => _ledger = _load()),
+                        onPressed: () {
+                          setState(() {
+                            _ledger = _load();
+                          });
+                        },
                         icon: const Icon(Icons.refresh),
                         label: const Text('إعادة المحاولة'),
                       ),
