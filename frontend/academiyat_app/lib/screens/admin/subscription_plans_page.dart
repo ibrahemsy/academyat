@@ -242,7 +242,11 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         appBar: AppBar(title: const Text('خطط الاشتراك والأسعار'), actions: [
-          IconButton(tooltip: 'تحديث', onPressed: _busy ? null : () => setState(() => _plans = _load()), icon: const Icon(Icons.refresh)),
+          IconButton(tooltip: 'تحديث', onPressed: _busy ? null : () {
+            setState(() {
+              _plans = _load();
+            });
+          }, icon: const Icon(Icons.refresh)),
         ]),
         floatingActionButton: FloatingActionButton.extended(onPressed: _busy ? null : _createPlan, icon: const Icon(Icons.add), label: const Text('خطة جديدة')),
         body: FutureBuilder<List<Map<String, dynamic>>>(
