@@ -26,7 +26,7 @@ void main() {
     expect(find.text('اعتماد'), findsOneWidget);
     final rejectAction = find.byKey(const ValueKey('course-review-reject-flutter-01'), skipOffstage: false);
     expect(rejectAction, findsOneWidget);
-    expect(tester.widget<OutlinedButton>(rejectAction).onPressed, isNull);
+    expect(tester.widget<OutlinedButton>(rejectAction).onPressed, isNotNull);
     expect(tester.takeException(), isNull);
   });
 
@@ -50,6 +50,12 @@ void main() {
 
     expect(find.byType(AlertDialog), findsOneWidget);
     expect(find.text('رفض'), findsOneWidget);
+    final lockedRejectAction = find.byKey(
+      const ValueKey('course-review-reject-flutter-01'),
+      skipOffstage: false,
+    );
+    expect(lockedRejectAction, findsOneWidget);
+    expect(tester.widget<OutlinedButton>(lockedRejectAction).onPressed, isNull);
     final refreshButton = find.byWidgetPredicate(
       (widget) => widget is IconButton && widget.tooltip == 'تحديث',
       skipOffstage: false,
