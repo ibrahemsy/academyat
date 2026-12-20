@@ -610,7 +610,9 @@ void main() {
 
     expect(find.text('لوحة التعلم'), findsWidgets);
     // The second student section is visible in the compact horizontal chip row.
-    final coursesChip = find.text('دوراتي');
+    final coursesChip = find.byKey(
+      const ValueKey('guest-section-chip-دوراتي'),
+    );
     expect(coursesChip, findsOneWidget);
     await tester.tap(coursesChip);
     await tester.pumpAndSettle();
