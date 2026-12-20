@@ -1,9 +1,9 @@
 from pathlib import Path
 import re
 
-# Android 5.0 Lollipop is API level 21. Flutter 3.32.x is pinned in CI because
-# Flutter 3.35+ requires API 24 and cannot run on Android 5 devices.
-MIN_ANDROID_API = 21
+# Android 6.0 Marshmallow is API level 23. Flutter 3.32.x is pinned in CI because
+# Flutter 3.35+ requires API 24 and is retained to support Android 6 devices.
+MIN_ANDROID_API = 23
 gradle_files = (
     Path("android/app/build.gradle.kts"),
     Path("android/app/build.gradle"),
@@ -47,12 +47,12 @@ for pattern, found in matches:
         )
         break
 
-# Verify the generated app module now explicitly targets API 21.
+# Verify the generated app module now explicitly targets API 23.
 if not re.search(
     r"(?m)^\s*(?:minSdk\s*=\s*21|minSdkVersion\s+(?:=\s*)?21)\s*$",
     gradle,
 ):
-    raise SystemExit("Failed to enforce Android minSdk 21 (Android 5.0).")
+    raise SystemExit("Failed to enforce Android minSdk 23 (Android 6.0).")
 
 gradle_file.write_text(gradle, encoding="utf-8")
 
@@ -71,5 +71,5 @@ manifest.write_text(
     ),
     encoding="utf-8",
 )
-print(f"Configured Android minSdk={MIN_ANDROID_API} (Android 5.0+) in {gradle_file}")
+print(f"Configured Android minSdk={MIN_ANDROID_API} (Android 6.0+) in {gradle_file}")
 print(f"Configured local HTTP access for Android debug builds: {manifest}")
