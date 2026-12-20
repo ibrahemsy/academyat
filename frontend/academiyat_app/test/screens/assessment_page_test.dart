@@ -82,8 +82,8 @@ void main() {
     ));
 
     await tester.pumpAndSettle();
-    final button = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'تسليم الإجابات'),
+    final button = tester.widget<ButtonStyleButton>(
+      find.byKey(const ValueKey('assessment-submit-button')),
     );
     expect(button.onPressed, isNull);
   });
@@ -127,8 +127,8 @@ void main() {
     expect(submitted, {'q1': ['b']});
     expect(find.text('تم التسليم. النتيجة: 1 من 1. اجتزت الاختبار بنجاح.'),
         findsOneWidget);
-    final button = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'تسليم الإجابات'),
+    final button = tester.widget<ButtonStyleButton>(
+      find.byKey(const ValueKey('assessment-submit-button')),
     );
     expect(button.onPressed, isNull);
     expect(tester.takeException(), isNull);
