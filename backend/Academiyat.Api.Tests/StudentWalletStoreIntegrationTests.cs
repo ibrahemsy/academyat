@@ -29,30 +29,44 @@ public sealed class StudentWalletStoreIntegrationTests
         var learnerEmail = $"wallet-student-{learnerId:N}@example.invalid";
 
         await using (var connection = await dataSource.OpenConnectionAsync())
-        await using (var create = new NpgsqlCommand("""
-            INSERT INTO public.academy_users
-                (id, email, normalized_email, password_hash, global_role, email_confirmed, is_active)
-            VALUES
-                (@actor, @actor_email, @actor_normalized, 'integration-test-only',
-                 'super_admin', true, true),
-                (@learner, @learner_email, @learner_normalized, 'integration-test-only',
-                 'student', true, true);
-
-            INSERT INTO public.academies (id, display_name, stage, registration_mode, status)
-            VALUES (@academy, '{}'::jsonb, 'professional', 'open', 'active');
-
-            INSERT INTO public.academy_memberships (academy_id, user_id, role, status)
-            VALUES (@academy, @learner, 'student', 'active');
-            """, connection))
         {
-            create.Parameters.AddWithValue("actor", actorId);
-            create.Parameters.AddWithValue("actor_email", actorEmail);
-            create.Parameters.AddWithValue("actor_normalized", actorEmail.ToUpperInvariant());
-            create.Parameters.AddWithValue("learner", learnerId);
-            create.Parameters.AddWithValue("learner_email", learnerEmail);
-            create.Parameters.AddWithValue("learner_normalized", learnerEmail.ToUpperInvariant());
-            create.Parameters.AddWithValue("academy", academyId);
-            await create.ExecuteNonQueryAsync();
+            await using (var createUsers = new NpgsqlCommand("""
+                INSERT INTO public.academy_users
+                    (id, email, normalized_email, password_hash, global_role, email_confirmed, is_active)
+                VALUES
+                    (@actor, @actor_email, @actor_normalized, 'integration-test-only',
+                     'super_admin', true, true),
+                    (@learner, @learner_email, @learner_normalized, 'integration-test-only',
+                     'student', true, true);
+                """, connection))
+            {
+                createUsers.Parameters.AddWithValue("actor", actorId);
+                createUsers.Parameters.AddWithValue("actor_email", actorEmail);
+                createUsers.Parameters.AddWithValue("actor_normalized", actorEmail.ToUpperInvariant());
+                createUsers.Parameters.AddWithValue("learner", learnerId);
+                createUsers.Parameters.AddWithValue("learner_email", learnerEmail);
+                createUsers.Parameters.AddWithValue("learner_normalized", learnerEmail.ToUpperInvariant());
+                await createUsers.ExecuteNonQueryAsync();
+            }
+
+            await using (var createAcademy = new NpgsqlCommand("""
+                INSERT INTO public.academies (id, display_name, stage, registration_mode, status)
+                VALUES (@academy, '{}'::jsonb, 'professional', 'open', 'active');
+                """, connection))
+            {
+                createAcademy.Parameters.AddWithValue("academy", academyId);
+                await createAcademy.ExecuteNonQueryAsync();
+            }
+
+            await using (var createMembership = new NpgsqlCommand("""
+                INSERT INTO public.academy_memberships (academy_id, user_id, role, status)
+                VALUES (@academy, @learner, 'student', 'active');
+                """, connection))
+            {
+                createMembership.Parameters.AddWithValue("academy", academyId);
+                createMembership.Parameters.AddWithValue("learner", learnerId);
+                await createMembership.ExecuteNonQueryAsync();
+            }
         }
 
         await using var wallet = new StudentWalletStore(configuration);
