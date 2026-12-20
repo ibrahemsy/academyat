@@ -31,7 +31,6 @@ services:
       ASPNETCORE_URLS: http://+:8080
       Content__Root: /app/content
       Media__Root: /app/private-media
-      Media__PublicBaseUrl: ${ACADEMIYAT_PUBLIC_API_ORIGIN:-http://localhost:8080}
       ConnectionStrings__Academiyat: Host=db;Port=5432;Database=academiyat;Username=academiyat;Password=${POSTGRES_PASSWORD}
       Auth__SigningKey: ${ACADEMIYAT_SIGNING_KEY:?Run install-local.ps1 first}
       Auth__Issuer: academiyat
