@@ -33,7 +33,7 @@ void main() {
     await tester.tap(find.text('حفظ التعديل'));
     await tester.pumpAndSettle();
 
-    final blocks = jsonDecode(changed) as List;
+    final blocks = jsonDecode(changed!) as List;
     expect(blocks.single['text']['ar'], 'النص الجديد');
     expect(blocks.single['text']['en'], 'Old text');
     expect(tester.takeException(), isNull);
