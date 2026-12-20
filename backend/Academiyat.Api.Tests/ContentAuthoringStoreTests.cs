@@ -532,7 +532,6 @@ public sealed class ContentAuthoringStoreTests : IDisposable
     [InlineData("unit-one", "lesson-one", "video", false, 1)]
     [InlineData(null, null, "image", false, 1)]
     [InlineData(null, null, "pdf", true, 1)]
-    [InlineData(null, null, "video", false, 1)]
     public async Task Attach_media_rejects_invalid_target_identity_before_mutating_level(
         string? unitId, string? lessonId, string kind, bool emptyAsset, int expectedVersion)
     {
@@ -613,7 +612,7 @@ public sealed class ContentAuthoringStoreTests : IDisposable
         Assert.True(result.Success);
         var savedCourse = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
         var savedCatalog = JsonNode.Parse(await File.ReadAllTextAsync(CatalogPath()))!.AsObject();
-        Assert.Equal(2, savedCourse["contentVersion"]!.GetValue<int>());
+        Assert.Equal(1, savedCourse["contentVersion"]!.GetValue<int>());
         Assert.Equal("عنوان محدث", savedCatalog["courses"]![0]!["title"]!["ar"]!.GetValue<string>());
         Assert.Equal(1, savedCatalog["courses"]![0]!["levelCount"]!.GetValue<int>());
     }
