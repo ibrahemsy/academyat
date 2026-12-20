@@ -128,7 +128,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Setup Flutter (Android 5 compatible toolchain)
+      - name: Setup Flutter (Android 6 compatible toolchain)
         uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.32.8'
@@ -213,12 +213,12 @@ jobs:
             exit 1
           fi
           badging="$("$aapt" dump badging "$apk")"
-          printf '%s\n' "$badging" | grep -q "^sdkVersion:'21'$" || {
+          printf '%s\n' "$badging" | grep -q "^sdkVersion:'23'$" || {
             printf '%s\n' "$badging" | grep '^sdkVersion:'
-            echo "APK does not declare Android 5.0 (API 21) as its minimum SDK."
+            echo "APK does not declare Android 6.0 (API 23) as its minimum SDK."
             exit 1
           }
-          echo "Verified APK minSdkVersion=21 (Android 5.0+)."
+          echo "Verified APK minSdkVersion=23 (Android 6.0+)."
       - name: Upload Android QA APK
         uses: actions/upload-artifact@v4
         with:
