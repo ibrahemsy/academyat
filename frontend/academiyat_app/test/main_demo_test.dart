@@ -5,7 +5,7 @@ import 'package:academiyat_app/main_demo.dart' as demo;
 
 void main() {
   testWidgets('standalone demo launches directly into the complete role selector', (tester) async {
-    tester.view.physicalSize = const Size(1280, 1000);
+    tester.view.physicalSize = const Size(1280, 1800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -18,7 +18,7 @@ void main() {
     expect(find.text('الدخول كـ المدرّس الخصوصي'), findsOneWidget);
     expect(find.text('الدخول كـ مسؤول الشهادات'), findsOneWidget);
     expect(find.text('الدخول كـ الشريك والجهة الراعية'), findsOneWidget);
-    expect(find.textContaining('لا ترتبط بخدمات الدفع أو الخادم.'), findsOneWidget);
+    expect(find.text('بيانات العرض لا تمثل حسابات أو سجلات حقيقية، ولا ترتبط بخدمات الدفع أو الخادم.'), findsOneWidget);
 
     await tester.tap(find.text('الدخول كـ زائر'));
     await tester.pumpAndSettle();
@@ -47,7 +47,7 @@ void main() {
   });
 
   testWidgets('all 19 demo roles can be opened and switched without login', (tester) async {
-    tester.view.physicalSize = const Size(1280, 1000);
+    tester.view.physicalSize = const Size(1280, 1800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -95,7 +95,7 @@ void main() {
 
 
   testWidgets('every section in every demo role opens without a Flutter exception', (tester) async {
-    tester.view.physicalSize = const Size(1440, 1100);
+    tester.view.physicalSize = const Size(1440, 2200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -144,7 +144,7 @@ void main() {
 
 
   testWidgets('role sections show domain-specific demo records instead of generic placeholders', (tester) async {
-    tester.view.physicalSize = const Size(1280, 1000);
+    tester.view.physicalSize = const Size(1280, 1800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
