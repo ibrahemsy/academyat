@@ -34,7 +34,7 @@ class OrdersService {
   final http.Client? _client;
 
   Future<http.Response> _get(Uri uri, {Map<String, String>? headers}) =>
-      _client == null ? http.get(uri, headers: headers) : _client!.get(uri, headers: headers);
+      _client == null ? http.get(uri, headers: headers) : _client.get(uri, headers: headers);
 
   Future<http.Response> _post(
     Uri uri, {
@@ -42,7 +42,7 @@ class OrdersService {
     Object? body,
   }) => _client == null
       ? http.post(uri, headers: headers, body: body)
-      : _client!.post(uri, headers: headers, body: body);
+      : _client.post(uri, headers: headers, body: body);
 
   String get _base => baseUrl ?? apiBaseUrl;
 
