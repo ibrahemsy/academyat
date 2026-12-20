@@ -24,8 +24,27 @@ public static partial class SqlMigrationCatalog
                 $"SQL migrations directory was not found: {directory}");
 
         var migrations = new List<SqlMigration>();
-        foreach (var filePath in Directory.EnumerateFiles(directory, "*.sql")
-                     .OrderBy(path => Path.GetFileName(path), StringComparer.Ordinal))
+        // The checkout foundation creates marketplace_course_orders and its
+        // dependent tables. Its filename sorts after checkout_* on the same
+        // date, so enforce this prerequisite without renaming an applied
+        // migration (migration versions are immutable once deployed).
+        var migrationFiles = Directory.EnumerateFiles(directory, "*.sql")
+            .OrderBy(path => Path.GetFileName(path), Comparer<string>.Create((left, right) =>
+            {
+                var leftIsFoundation = string.Equals(
+                    Path.GetFileNameWithoutExtension(left),
+                    "20261212_course_checkout_foundation",
+                    StringComparison.Ordinal);
+                var rightIsFoundation = string.Equals(
+                    Path.GetFileNameWithoutExtension(right),
+                    "20261212_course_checkout_foundation",
+                    StringComparison.Ordinal);
+                if (leftIsFoundation != rightIsFoundation)
+                    return leftIsFoundation ? -1 : 1;
+                return StringComparer.Ordinal.Compare(left, right);
+            }));
+
+        foreach (var filePath in migrationFiles)
         {
             var fileName = Path.GetFileNameWithoutExtension(filePath);
             if (fileName.StartsWith("verify_", StringComparison.OrdinalIgnoreCase))
