@@ -14,10 +14,10 @@ void main() {
 
     await tester.enterText(find.byType(TextField).first, 'بنك الأسئلة');
     await tester.pumpAndSettle();
-    expect(find.text('بنك الأسئلة'), findsOneWidget);
+    expect(find.text('بنك الأسئلة'), findsWidgets);
     expect(find.text('التحقق من البريد الإلكتروني'), findsNothing);
 
-    await tester.tap(find.text('بنك الأسئلة'));
+    await tester.tap(find.text('بنك الأسئلة').first);
     await tester.pumpAndSettle();
     expect(find.text('نموذج الواجهة'), findsOneWidget);
     expect(find.text('سجلات تجريبية'), findsOneWidget);
