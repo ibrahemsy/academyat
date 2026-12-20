@@ -27,10 +27,10 @@ List<Map<String, dynamic>> filterCourseCatalogue(
   String normalize(String value) {
     return value
         .toLowerCase()
-        .replaceAll(RegExp(r'[\\u064B-\\u065F\\u0670\\u0640]'), '')
+        .replaceAll(RegExp('[ً-ْٰـ]'), '')
         .replaceAll(RegExp('[إأآٱ]'), 'ا')
         .replaceAll('ى', 'ي')
-        .replaceAll(RegExp(r'\\s+'), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
         .trim();
   }
 
