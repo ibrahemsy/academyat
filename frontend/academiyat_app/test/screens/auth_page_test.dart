@@ -107,6 +107,7 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('الدخول كزائر واستكشاف التطبيق'),
       180,
+      scrollable: find.byType(Scrollable).last,
     );
     expect(find.text('الدخول كزائر واستكشاف التطبيق'), findsOneWidget);
     expect(find.text('open-auth'), findsNothing);
@@ -120,12 +121,20 @@ void main() {
 
     await tester.tap(find.text('إنشاء حساب أو الانضمام لأكاديمية'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.text('إنشاء الحساب'), 180);
+    await tester.scrollUntilVisible(
+      find.text('إنشاء الحساب'),
+      180,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.tap(find.text('إنشاء الحساب'));
     await tester.pumpAndSettle();
     expect(find.text('أدخل الاسم المعروض.'), findsOneWidget);
 
-    await tester.scrollUntilVisible(find.text('الاسم المعروض'), 140);
+    await tester.scrollUntilVisible(
+      find.text('الاسم المعروض'),
+      140,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.enterText(find.byType(TextField).at(1), 'متعلم تجريبي');
     await tester.scrollUntilVisible(find.text('إنشاء الحساب'), 180);
     await tester.tap(find.text('إنشاء الحساب'));
