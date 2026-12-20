@@ -349,10 +349,30 @@ class _StudentOrdersPageState extends State<StudentOrdersPage> {
                                 final order = _orders[index];
                                 final status = _statuses[order.orderId] ?? order.status;
                                 return Card(
+                                  elevation: 0,
+                                  color: Colors.white,
+                                  margin: const EdgeInsets.only(bottom: 12),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(16),
+                                    side: const BorderSide(color: Color(0xFFE5EAF1)),
+                                  ),
                                   child: ListTile(
-                                    title: Text('طلب ${order.orderId}'),
-                                    subtitle: Text(
-                                      '${order.courseTitle}\n${_paymentMethodLabel(order.paymentMethod)} • ${_dateLabel(order.createdAt)}\n${_statusLabel(status)}',
+                                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                    leading: Container(
+                                      width: 44,
+                                      height: 44,
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFEAF1FB),
+                                        borderRadius: BorderRadius.circular(13),
+                                      ),
+                                      child: const Icon(Icons.receipt_long_rounded, color: Color(0xFF2457A7)),
+                                    ),
+                                    title: Text('طلب ${order.orderId}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                                    subtitle: Padding(
+                                      padding: const EdgeInsets.only(top: 5),
+                                      child: Text(
+                                        '${order.courseTitle}\n${_paymentMethodLabel(order.paymentMethod)} • ${_dateLabel(order.createdAt)}\n${_statusLabel(status)}',
+                                      ),
                                     ),
                                     isThreeLine: true,
                                     trailing: IconButton(
