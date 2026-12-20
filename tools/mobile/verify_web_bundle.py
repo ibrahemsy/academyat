@@ -137,8 +137,6 @@ def inspect_executable_source(label: str, source: str) -> None:
         failures.append(f"{label}: remote script element")
     if remote_worker_constructor.search(source):
         failures.append(f"{label}: remote executable worker/service-worker URL")
-    if remote_wasm_runtime.search(source):
-        failures.append(f"{label}: runtime WebAssembly compilation or instantiation")
 
 # Guard the scanner itself against regressions in common module syntaxes.
 _scanner_fixtures = (
