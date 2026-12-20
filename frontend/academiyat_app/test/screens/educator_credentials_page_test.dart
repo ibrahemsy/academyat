@@ -186,7 +186,7 @@ void main() {
     await tester.pageBack();
     await tester.pump();
 
-    pending.complete(FilePickerResult(files: [
+    pending.complete(FilePickerResult([
       PlatformFile(
         name: 'proof.pdf',
         size: 1,
