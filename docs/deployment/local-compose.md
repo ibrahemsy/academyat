@@ -83,6 +83,7 @@ Start the Compose API and PostgreSQL first, then from `frontend/academiyat_app` 
 ### Windows desktop
 
 ```sh
+flutter create --platforms=windows --project-name academiyat_app --org com.academiyat .
 flutter pub get
 flutter run -d windows --dart-define=ACADEMIYAT_API_URL=http://localhost:8080
 ```
