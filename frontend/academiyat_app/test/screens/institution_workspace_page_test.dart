@@ -464,17 +464,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byTooltip('تعديل بيانات المؤسسة'), findsOneWidget,
           reason: 'role=$role');
-      await tester.scrollUntilVisible(
-        find.byTooltip('دعوة عضو'),
-        220,
-        scrollable: find.byType(Scrollable).first,
-      );
       expect(find.byTooltip('دعوة عضو'), findsOneWidget, reason: 'role=$role');
-      await tester.scrollUntilVisible(
-        find.byTooltip('ربط أكاديمية'),
-        220,
-        scrollable: find.byType(Scrollable).first,
-      );
       expect(find.byTooltip('ربط أكاديمية'), findsOneWidget, reason: 'role=$role');
       expect(find.byTooltip('فك ارتباط الأكاديمية'), findsOneWidget,
           reason: 'role=$role');
@@ -484,11 +474,6 @@ void main() {
     await tester.pumpWidget(pageFor('institution_owner'));
     await tester.pumpAndSettle();
     // The active institution_admin is eligible; the active institution_viewer is not.
-    await tester.scrollUntilVisible(
-      find.byTooltip('نقل الملكية إلى هذا العضو'),
-      220,
-      scrollable: find.byType(Scrollable).first,
-    );
     expect(find.byTooltip('نقل الملكية إلى هذا العضو'), findsOneWidget);
 
     await tester.pumpWidget(pageFor('institution_admin'));
