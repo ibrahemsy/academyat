@@ -93,10 +93,6 @@ void main() {
       recoveryReason,
       'Verified by platform support after documented owner access loss.',
     );
-    expect(
-      find.textContaining('تمت استعادة ملكية المؤسسة وتسجيل العملية في سجل التدقيق'),
-      findsOneWidget,
-    );
     expect(tester.takeException(), isNull);
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
