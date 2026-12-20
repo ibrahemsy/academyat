@@ -4,6 +4,10 @@ $ErrorActionPreference = "Stop"
 
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $Root
+$ComposeFile = Join-Path $Root "docker-compose.local.yml"
+if (-not (Test-Path -LiteralPath $ComposeFile)) {
+    throw "docker-compose.local.yml is missing from the deployment package."
+}
 
 function New-RandomSecret {
     param([int]$ByteCount = 48)
@@ -118,15 +122,15 @@ Protect-LocalSecretFile -Path (Join-Path $Root "FIRST_LOGIN.txt")
 
 New-Item -ItemType Directory -Force -Path ".\private-media" | Out-Null
 Write-Host "Downloading the PostgreSQL, .NET 10 API, and Nginx images..." -ForegroundColor Cyan
-docker compose --env-file .env -f $ComposeFile pull
+docker compose --env-file .env -f "$ComposeFile" pull
 if ($LASTEXITCODE -ne 0) {
     throw "Required runtime images could not be downloaded. Check the Internet connection and Docker Desktop status, then run setup again."
 }
 
 Write-Host "Starting PostgreSQL and the Academiyat API/Web services..." -ForegroundColor Cyan
-docker compose --env-file .env -f docker-compose.local.yml up -d
+docker compose --env-file .env -f "$ComposeFile" up -d
 if ($LASTEXITCODE -ne 0) {
-    docker compose --env-file .env -f docker-compose.local.yml logs --tail 80
+    docker compose --env-file .env -f "$ComposeFile" logs --tail 80
     throw "The local stack did not start. Review the logs above."
 }
 
@@ -144,7 +148,7 @@ for ($Attempt = 0; $Attempt -lt 60; $Attempt++) {
     Start-Sleep -Seconds 2
 }
 if (-not $ApiReady) {
-    docker compose --env-file .env -f docker-compose.local.yml logs --tail 100
+    docker compose --env-file .env -f "$ComposeFile" logs --tail 100
     throw "The API did not open port 8080. Check the container logs."
 }
 
