@@ -663,8 +663,9 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         SizedBox(
-                          width: 150,
+                          width: 190,
                           child: DropdownButtonFormField<String?>(
+                            isExpanded: true,
                             value: _currency,
                             decoration: const InputDecoration(
                               labelText: 'العملة',
