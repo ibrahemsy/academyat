@@ -38,8 +38,8 @@ CREATE TABLE IF NOT EXISTS public.student_wallet_transactions (
             OR
             (entry_type = 'debit' AND source = 'course_purchase' AND related_order_id IS NOT NULL)
         ),
-    CONSTRAINT uq_student_wallet_transaction_user_idempotency
-        UNIQUE (user_id, idempotency_key)
+    CONSTRAINT uq_student_wallet_transaction_user_source_idempotency
+        UNIQUE (user_id, source, idempotency_key)
 );
 
 CREATE INDEX IF NOT EXISTS ix_student_wallet_accounts_user
