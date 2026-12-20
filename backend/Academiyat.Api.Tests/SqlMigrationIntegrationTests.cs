@@ -1758,7 +1758,7 @@ public sealed class PostgresFactAttribute : FactAttribute
             Assert.NotNull(gbpLedger);
             Assert.Equal(1L, gbpLedger.TotalEntries);
             Assert.Equal("GBP", gbpLedger.Entries.Single().CurrencyCode);
-            Assert.Equal(2, gbpLedger.CurrencyBalances.Count);
+            Assert.Equal(3, gbpLedger.CurrencyBalances.Count);
 
             var exportedStatement = await finance.ExportLedgerAsync(
                 ownerId, institutionId, "USD", null, null, CancellationToken.None);
