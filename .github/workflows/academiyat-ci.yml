@@ -282,7 +282,7 @@ jobs:
         run: python tools/mobile/verify_builtin_runtime.py
       - name: Build local Web release client
         working-directory: frontend/academiyat_app
-        run: flutter build web --release --base-href / --dart-define=ACADEMIYAT_API_URL=http://localhost:8080
+        run: flutter build web --release --base-href / --dart-define=ACADEMIYAT_API_URL=http://localhost:8080 --dart-define=ACADEMIYAT_CERTIFICATE_PAGE_URL=http://localhost:8081/certificate.html
       - name: Include verified certificate page
         working-directory: frontend/academiyat_app
         run: cp ../../certificate.html build/web/certificate.html
@@ -314,7 +314,7 @@ jobs:
         run: python tools/mobile/verify_builtin_runtime.py
       - name: Build local Windows release client
         working-directory: frontend/academiyat_app
-        run: flutter build windows --release --dart-define=ACADEMIYAT_API_URL=http://localhost:8080
+        run: flutter build windows --release --dart-define=ACADEMIYAT_API_URL=http://localhost:8080 --dart-define=ACADEMIYAT_CERTIFICATE_PAGE_URL=http://localhost:8081/certificate.html
       - name: Package local Windows release client
         shell: pwsh
         working-directory: frontend/academiyat_app/build/windows/x64/runner
