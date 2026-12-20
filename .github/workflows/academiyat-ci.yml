@@ -27,7 +27,9 @@ jobs:
       - name: Validate split curriculum files and references
         run: python tools/content/validate_curriculum.py --expected-programming-courses 68 --expected-programming-levels 340
       - name: Validate local Docker Compose configuration
-        run: docker compose --env-file .env.example config --quiet
+        run: |
+          docker compose --env-file .env.example config --quiet
+          docker compose --env-file .env.example -f ops/local-deployment/docker-compose.local.yml config --quiet
       - name: Validate source and generated JSON files
         run: |
           python - <<'PY'
@@ -426,7 +428,7 @@ jobs:
           test -f package/windows/academiyat_app.exe
           test -f package/web/index.html
           test -f package/content/catalog/courses-index.json
-          zip -qr academiyat-local-windows-web-stack.zip package
+          (cd package && zip -qr ../academiyat-local-windows-web-stack.zip .)
       - name: Upload local Windows and Web deployment bundle
         uses: actions/upload-artifact@v4
         with:
