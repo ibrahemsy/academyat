@@ -28,11 +28,11 @@ Section "Install Academiyat" SEC_MAIN
   WriteUninstaller "$INSTDIR\Uninstall.exe"
   DetailPrint "Extracting the Academiyat payload and preparing dependencies..."
   ExecWait '"$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "$INSTDIR\setup-local.ps1" -PayloadPath "$INSTDIR\academiyat-local-windows-web-stack.zip"' $0
-  \${If} $0 == 3010
+  ${If} $0 == 3010
     MessageBox MB_ICONINFORMATION|MB_OK "Windows features or Docker Desktop require a restart. Restart Windows, then run Academiyat - Complete Setup from the Start menu."
-  \${ElseIf} $0 != 0
+  ${ElseIf} $0 != 0
     MessageBox MB_ICONEXCLAMATION|MB_OK "Automatic setup did not finish (exit code $0). The package is installed. Open the Start menu and run Academiyat - Complete Setup after correcting the reported issue."
-  \${EndIf}
+  ${EndIf}
   CreateDirectory "$SMPROGRAMS\Academiyat"
   CreateShortCut "$SMPROGRAMS\Academiyat\Academiyat for Windows.lnk" "$COMMONPROGRAMDATA\Academiyat\windows\academiyat_app.exe"
   CreateShortCut "$SMPROGRAMS\Academiyat\Academiyat Web.lnk" "$SYSDIR\cmd.exe" '/c start "" "http://localhost:8081"'
