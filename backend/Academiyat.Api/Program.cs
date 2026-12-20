@@ -2058,7 +2058,8 @@ app.MapPost("/api/v1/learning/checkout/wallet", async (
         totalMinor = price.TotalMinor,
         balanceAfterMinor = result.BalanceMinor,
         replayed = result.Replayed,
-        enrollmentCreated = true
+        enrollmentCreated = result.EnrollmentId is not null,
+        enrollmentId = result.EnrollmentId
     };
     return result.Replayed
         ? Results.Ok(response)
