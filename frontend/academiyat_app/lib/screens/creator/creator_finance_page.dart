@@ -253,6 +253,7 @@ class _CreatorFinancePageState extends State<CreatorFinancePage> {
               Align(
                 alignment: Alignment.centerLeft,
                 child: FilledButton.icon(
+                  key: const ValueKey('creator-payout-request'),
                   onPressed: _busy || !hasWithdrawableBalance
                       ? null
                       : () => _requestPayout(data),
