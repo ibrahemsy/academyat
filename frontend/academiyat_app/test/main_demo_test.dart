@@ -18,7 +18,7 @@ void main() {
     expect(find.text('الدخول كـ المدرّس الخصوصي'), findsOneWidget);
     expect(find.text('الدخول كـ مسؤول الشهادات'), findsOneWidget);
     expect(find.text('الدخول كـ الشريك والجهة الراعية'), findsOneWidget);
-    expect(find.textContaining('لا ترتبط بخدمات الدفع أو الخادم'), findsOneWidget);
+    expect(find.textContaining('لا ترتبط بخدمات الدفع أو الخادم.'), findsOneWidget);
 
     await tester.tap(find.text('الدخول كـ زائر'));
     await tester.pumpAndSettle();
