@@ -314,6 +314,10 @@ void main() {
           ];
         },
         loadAcademies: () async => <Map<String, dynamic>>[],
+        loadCourseReport: () async => <Map<String, dynamic>>[],
+        loadCourseProgressReport: () async => <Map<String, dynamic>>[],
+        loadAssessmentPerformanceReport: () async => <Map<String, dynamic>>[],
+        loadEnrollmentTrendReport: () async => <Map<String, dynamic>>[],
         httpClient: client,
         loadAccessToken: () async => 'test-access-token',
       ),
