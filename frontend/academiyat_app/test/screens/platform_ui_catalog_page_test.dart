@@ -23,10 +23,9 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.ancestor(
-      of: find.text('بنك الأسئلة').first,
-      matching: find.byType(InkWell),
-    ).first);
+    await tester.tap(
+      find.byKey(const ValueKey('module-preview-بنك الأسئلة')),
+    );
     await tester.pumpAndSettle();
     expect(find.text('نموذج الواجهة'), findsOneWidget);
     expect(find.text('سجلات تجريبية'), findsOneWidget);
@@ -43,8 +42,10 @@ void main() {
     await tester.scrollUntilVisible(
       find.byKey(const ValueKey('module-add-record')),
       180,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: find.byKey(const ValueKey('module-preview-scroll')),
     );
+    await tester.ensureVisible(find.byKey(const ValueKey('module-add-record')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('module-add-record')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('إضافة محلية'));
@@ -62,7 +63,7 @@ void main() {
     await tester.scrollUntilVisible(
       find.byTooltip('تعديل في المعاينة').first,
       180,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: find.byKey(const ValueKey('module-preview-scroll')),
     );
     await tester.tap(find.byTooltip('تعديل في المعاينة').first);
     await tester.pumpAndSettle();
@@ -78,7 +79,7 @@ void main() {
     await tester.scrollUntilVisible(
       find.byTooltip('حذف من المعاينة').first,
       180,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: find.byKey(const ValueKey('module-preview-scroll')),
     );
     await tester.tap(find.byTooltip('حذف من المعاينة').first);
     await tester.pumpAndSettle();
@@ -149,10 +150,8 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.ancestor(
-        of: moduleCard,
-        matching: find.byType(InkWell),
-      ).first);
+      final moduleKey = ValueKey('module-preview-${title}');
+      await tester.tap(find.byKey(moduleKey));
       await tester.pumpAndSettle();
 
       expect(find.text('نموذج الواجهة'), findsOneWidget, reason: title);
@@ -182,10 +181,7 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.ancestor(
-      of: firstModule,
-      matching: find.byType(InkWell),
-    ).first);
+    await tester.tap(find.byKey(const ValueKey('module-preview-التحقق من البريد الإلكتروني')));
     await tester.pumpAndSettle();
 
     expect(find.text('نموذج الواجهة'), findsOneWidget);
