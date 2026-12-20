@@ -3,9 +3,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 ButtonStyleButton _buttonWithLabel(WidgetTester tester, String label) {
-  final finder = find.ancestor(
-    of: find.text(label, skipOffstage: false),
-    matching: find.byWidgetPredicate((widget) => widget is ButtonStyleButton),
+  final finder = find.widgetWithText(
+    OutlinedButton,
+    label,
+    skipOffstage: false,
   );
   return tester.widget<ButtonStyleButton>(finder.first);
 }
