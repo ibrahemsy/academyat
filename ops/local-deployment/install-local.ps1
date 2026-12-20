@@ -146,6 +146,17 @@ if (-not $ApiReady) {
 }
 
 Write-Host ""
+Write-Host "Running post-install database, API, Web, and Windows client checks..." -ForegroundColor Cyan
+$VerificationScript = Join-Path $Root "verify-local.ps1"
+if (-not (Test-Path -LiteralPath $VerificationScript)) {
+    throw "verify-local.ps1 is missing from the deployment package."
+}
+& $VerificationScript
+if ($LASTEXITCODE -ne 0) {
+    throw "Post-install verification failed. Review the failed checks above before using Academiyat."
+}
+
+Write-Host ""
 Write-Host "Academiyat local services are running." -ForegroundColor Green
 Write-Host "Web:       http://localhost:8081"
 Write-Host "API:       http://localhost:8080"
