@@ -73,7 +73,7 @@ class _AcademyWorkspacePageState extends State<AcademyWorkspacePage> {
           actions: [
             IconButton(
               icon: const Icon(Icons.refresh),
-              onPressed: () => setState(() => _memberships = _load()),
+              onPressed: () => setState(() { _memberships = _load(); }),
             ),
           ],
         ),
@@ -96,7 +96,7 @@ class _AcademyWorkspacePageState extends State<AcademyWorkspacePage> {
                         await Navigator.of(context).push(
                           MaterialPageRoute<void>(builder: (_) => const AuthPage()),
                         );
-                        if (mounted) setState(() => _memberships = _load());
+                        if (mounted) setState(() { _memberships = _load(); });
                       },
                       child: const Text('تسجيل الدخول'),
                     ),

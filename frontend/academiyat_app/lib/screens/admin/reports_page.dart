@@ -29,7 +29,7 @@ class _AdminReportsPageState extends State<AdminReportsPage> {
   }
 
   void _refresh() {
-    setState(() => _catalogue = _load());
+    setState(() { _catalogue = _load(); });
   }
 
   String _stageLabel(String? stage) => switch (stage) {

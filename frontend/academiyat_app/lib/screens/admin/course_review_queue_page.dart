@@ -41,7 +41,7 @@ class _CourseReviewQueuePageState extends State<CourseReviewQueuePage> {
 
   void _reloadQueue() {
     final next = _load();
-    setState(() => _future = next);
+    setState(() { _future = next; });
   }
 
   Future<List<Map<String, dynamic>>> _loadFromApi() async {

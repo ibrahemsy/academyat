@@ -107,7 +107,7 @@ class _CreatorReviewQueuePageState extends State<CreatorReviewQueuePage> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(decision == 'approve' ? 'تم اعتماد مساحة المنشئ.' : 'تم رفض الطلب.')),
         );
-        setState(() => _queue = _load());
+        setState(() { _queue = _load(); });
         return;
       }
       final token = await _auth.ensureAccessToken();
@@ -142,7 +142,7 @@ class _CreatorReviewQueuePageState extends State<CreatorReviewQueuePage> {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(decision == 'approve' ? 'تم اعتماد مساحة المنشئ.' : 'تم رفض الطلب.')),
       );
-      if (mounted) setState(() => _queue = _load());
+      if (mounted) setState(() { _queue = _load(); });
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(error.toString().replaceFirst('Exception: ', ''))),
@@ -165,7 +165,7 @@ class _CreatorReviewQueuePageState extends State<CreatorReviewQueuePage> {
           actions: [
             IconButton(
               tooltip: 'تحديث',
-              onPressed: _busy ? null : () => setState(() => _queue = _load()),
+              onPressed: _busy ? null : () => setState(() { _queue = _load(); }),
               icon: const Icon(Icons.refresh),
             ),
           ],
@@ -186,7 +186,7 @@ class _CreatorReviewQueuePageState extends State<CreatorReviewQueuePage> {
                       Text(snapshot.error.toString().replaceFirst('Exception: ', ''), textAlign: TextAlign.center),
                       const SizedBox(height: 12),
                       FilledButton.icon(
-                        onPressed: () => setState(() => _queue = _load()),
+                        onPressed: () => setState(() { _queue = _load(); }),
                         icon: const Icon(Icons.refresh),
                         label: const Text('إعادة المحاولة'),
                       ),
