@@ -477,12 +477,29 @@ jobs:
       - name: Compile the single-file Windows installer
         shell: pwsh
         run: |
+          $programFilesX86 = [Environment]::GetFolderPath([Environment+SpecialFolder]::ProgramFilesX86)
+          $makensisCommand = Get-Command makensis.exe -ErrorAction SilentlyContinue | Select-Object -First 1
           $makensisCandidates = @(
-            "$env:ProgramFiles(x86)\NSIS\makensis.exe",
-            "$env:ProgramFiles\NSIS\makensis.exe"
-          )
+            $(if ($makensisCommand) { $makensisCommand.Source }),
+            (Join-Path $programFilesX86 "NSIS\makensis.exe"),
+            (Join-Path $env:ProgramFiles "NSIS\makensis.exe"),
+            (Join-Path $env:ChocolateyInstall "lib\nsis.install\tools\makensis.exe")
+          ) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }
           $makensis = $makensisCandidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
-          if (-not $makensis) { throw "NSIS makensis.exe was not installed." }
+          if (-not $makensis) {
+            $searchRoots = @(
+              (Join-Path $programFilesX86 "NSIS"),
+              (Join-Path $env:ProgramFiles "NSIS"),
+              (Join-Path $env:ChocolateyInstall "lib\nsis.install")
+            ) | Where-Object { Test-Path -LiteralPath $_ }
+            $found = foreach ($root in $searchRoots) {
+              Get-ChildItem -Path $root -Filter "makensis.exe" -File -Recurse -ErrorAction SilentlyContinue
+            }
+            $makensis = ($found | Select-Object -First 1).FullName
+          }
+          if (-not $makensis -or -not (Test-Path -LiteralPath $makensis)) {
+            throw "NSIS makensis.exe was not found after checking the NSIS install roots."
+          }
           Push-Location "ops/installer"
           try {
             & $makensis /V4 "Academiyat.nsi"
