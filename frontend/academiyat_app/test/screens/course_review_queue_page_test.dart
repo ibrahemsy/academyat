@@ -56,7 +56,13 @@ void main() {
 
     expect(find.byType(AlertDialog), findsOneWidget);
     expect(_buttonWithLabel(tester, 'رفض').onPressed, isNull);
-    expect(tester.widget<IconButton>(find.byTooltip('تحديث')).onPressed, isNull);
+    expect(
+      tester.widget<IconButton>(find.ancestor(
+        of: find.byTooltip('تحديث'),
+        matching: find.byType(IconButton),
+      )).onPressed,
+      isNull,
+    );
 
     await tester.tap(find.text('إلغاء'));
     await tester.pumpAndSettle();

@@ -35,6 +35,8 @@ Catalogue sampleCatalogue() => const Catalogue(
 
 void main() {
   testWidgets('reports show academy/course metrics, stages and searchable courses', (tester) async {
+    tester.view.physicalSize = const Size(1280, 1400);
+    tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(MaterialApp(
       home: AdminReportsPage(loadCatalogue: () async => sampleCatalogue()),
     ));
@@ -65,6 +67,8 @@ void main() {
     expect(find.text('المحاسبة المالية'), findsNothing);
     expect(find.text('النتائج: 1 من 2'), findsOneWidget);
     expect(tester.takeException(), isNull);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
   });
 
   testWidgets('empty catalogue has a useful zero-content report state', (tester) async {
