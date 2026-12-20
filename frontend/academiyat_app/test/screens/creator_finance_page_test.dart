@@ -71,7 +71,9 @@ void main() {
       find.text('لا يوجد رصيد متاح للسحب حالياً. يظهر طلب السحب عند توفر رصيد متاح بعملة صالحة.'),
       findsOneWidget,
     );
-    final payoutButton = _payoutButton(tester);
+    final payoutButton = tester.widget<ButtonStyleButton>(
+      find.byKey(const ValueKey('creator-payout-request')),
+    );
     expect(payoutButton.onPressed, isNull);
     expect(tester.takeException(), isNull);
   });
