@@ -37,7 +37,11 @@ void main() {
 
     expect(find.text('الصفحة: my-academy'), findsOneWidget);
     expect(find.text('الحالة: مفعّلة'), findsOneWidget);
-    await tester.ensureVisible(find.text('قناة البرمجة'));
+    await tester.scrollUntilVisible(
+      find.text('قناة البرمجة'),
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.pumpAndSettle();
     expect(find.text('قناة البرمجة'), findsOneWidget);
     expect(find.textContaining('تم التحقق من القناة'), findsOneWidget);
