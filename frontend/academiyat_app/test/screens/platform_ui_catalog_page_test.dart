@@ -70,7 +70,7 @@ void main() {
     await tester.scrollUntilVisible(
       find.byTooltip('تعديل في المعاينة').first,
       180,
-      scrollable: find.byKey(const ValueKey('module-preview-scroll')),
+      scrollable: _modulePreviewScrollable(),
     );
     await tester.tap(find.byTooltip('تعديل في المعاينة').first);
     await tester.pumpAndSettle();
@@ -86,7 +86,7 @@ void main() {
     await tester.scrollUntilVisible(
       find.byTooltip('حذف من المعاينة').first,
       180,
-      scrollable: find.byKey(const ValueKey('module-preview-scroll')),
+      scrollable: _modulePreviewScrollable(),
     );
     await tester.tap(find.byTooltip('حذف من المعاينة').first);
     await tester.pumpAndSettle();
@@ -198,7 +198,7 @@ void main() {
     await tester.scrollUntilVisible(
       find.byKey(const ValueKey('module-add-record')),
       180,
-      scrollable: find.byKey(const ValueKey('module-preview-scroll')),
+      scrollable: _modulePreviewScrollable(),
     );
     await tester.tap(find.byKey(const ValueKey('module-add-record')));
     await tester.pumpAndSettle();
@@ -220,7 +220,7 @@ void main() {
     await tester.scrollUntilVisible(
       find.byKey(const ValueKey('module-add-record')),
       180,
-      scrollable: find.byKey(const ValueKey('module-preview-scroll')),
+      scrollable: _modulePreviewScrollable(),
     );
     await tester.tap(find.byKey(const ValueKey('module-add-record')));
     await tester.pumpAndSettle();
@@ -243,12 +243,9 @@ void main() {
     await tester.pumpAndSettle();
     Navigator.of(tester.element(find.text('نموذج الواجهة'))).pop();
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('العروض والخصومات'),
-      180,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.text('العروض والخصومات'));
+    await tester.ensureVisible(find.text('العروض والخصومات'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('module-preview-العروض والخصومات')));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('module-add-record')));
     await tester.pumpAndSettle();
