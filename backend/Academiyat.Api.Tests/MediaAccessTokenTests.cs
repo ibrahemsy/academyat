@@ -89,11 +89,12 @@ public sealed class MediaAccessTokenTests
     }
 
     [Fact]
-    public void Expired_media_token_is_rejected()
+    public async Task Expired_media_token_is_rejected()
     {
         var service = CreateService();
         var assetId = Guid.NewGuid();
-        var token = service.CreateMediaAccessToken(assetId, Guid.NewGuid(), TimeSpan.FromSeconds(-1));
+        var token = service.CreateMediaAccessToken(assetId, Guid.NewGuid(), TimeSpan.FromMilliseconds(1));
+        await Task.Delay(10);
 
         Assert.False(service.TryValidateMediaAccessToken(token, assetId, out _));
     }
