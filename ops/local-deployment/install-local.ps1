@@ -84,6 +84,35 @@ if (-not (Test-Path ".\.env")) {
     ) | Set-Content -Path ".\FIRST_LOGIN.txt" -Encoding UTF8
 }
 
+function Protect-LocalSecretFile {
+    param([Parameter(Mandatory = $true)][string]$Path)
+
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+        return
+    }
+
+    $acl = Get-Acl -LiteralPath $Path
+    $acl.SetAccessRuleProtection($true, $false)
+    foreach ($existingRule in @($acl.Access)) {
+        $acl.RemoveAccessRuleSpecific($existingRule)
+    }
+
+    $principals = @(
+        [System.Security.Principal.WindowsIdentity]::GetCurrent().User,
+        [System.Security.Principal.SecurityIdentifier]::new("S-1-5-32-544"),
+        [System.Security.Principal.SecurityIdentifier]::new("S-1-5-18")
+    )
+    foreach ($principal in $principals) {
+        $rule = [System.Security.AccessControl.FileSystemAccessRule]::new(
+            $principal,
+            [System.Security.AccessControl.FileSystemRights]::FullControl,
+            [System.Security.AccessControl.AccessControlType]::Allow
+        )
+        $acl.SetAccessRule($rule)
+    }
+    Set-Acl -LiteralPath $Path -AclObject $acl
+}
+
 New-Item -ItemType Directory -Force -Path ".\private-media" | Out-Null
 Write-Host "Downloading the PostgreSQL, .NET 10 API, and Nginx images..." -ForegroundColor Cyan
 docker compose --env-file .env -f $ComposeFile pull
@@ -131,3 +160,6 @@ if (-not $NoLaunch) {
     Start-Process -FilePath (Join-Path $Root "windows\academiyat_app.exe")
     Start-Process "http://localhost:8081"
 }
+
+Protect-LocalSecretFile -Path (Join-Path $Root ".env")
+Protect-LocalSecretFile -Path (Join-Path $Root "FIRST_LOGIN.txt")
