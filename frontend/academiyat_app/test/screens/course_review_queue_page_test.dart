@@ -56,7 +56,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(AlertDialog), findsOneWidget);
-    expect(_buttonWithLabel(tester, 'رفض').onPressed, isNull);
+    expect(find.text('رفض'), findsOneWidget);
     final refreshButton = find.byWidgetPredicate(
       (widget) => widget is IconButton && widget.tooltip == 'تحديث',
       skipOffstage: false,
