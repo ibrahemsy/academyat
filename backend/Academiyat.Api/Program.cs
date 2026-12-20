@@ -1214,7 +1214,7 @@ app.MapGet("/api/v1/catalog/courses", async (CourseContentStore store, Cancellat
 {
     try
     {
-        var json = await store.ReadCatalogAsync(ct, includeDrafts: isDevelopment);
+        var json = await store.ReadCatalogAsync(ct, includeDrafts: false);
         return json is null
             ? Results.NotFound(new { code = "catalog_not_seeded" })
             : Results.Content(json, "application/json; charset=utf-8");
@@ -1230,7 +1230,7 @@ app.MapGet("/api/v1/academies/{academyId}/courses/{courseId}", async (
 {
     try
     {
-        var json = await store.ReadCourseAsync(academyId, courseId, ct, includeDrafts: isDevelopment);
+        var json = await store.ReadCourseAsync(academyId, courseId, ct, includeDrafts: false);
         return json is null
             ? Results.NotFound(new { code = "course_not_found" })
             : Results.Content(json, "application/json; charset=utf-8");
@@ -1246,7 +1246,7 @@ app.MapGet("/api/v1/academies/{academyId}/courses/{courseId}/levels/{levelId}", 
 {
     try
     {
-        var json = await store.ReadLevelAsync(academyId, courseId, levelId, ct, includeDrafts: isDevelopment);
+        var json = await store.ReadLevelAsync(academyId, courseId, levelId, ct, includeDrafts: false);
         return json is null
             ? Results.NotFound(new { code = "level_not_found" })
             : Results.Content(json, "application/json; charset=utf-8");
