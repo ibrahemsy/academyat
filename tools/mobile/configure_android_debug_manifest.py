@@ -60,11 +60,15 @@ gradle_file.write_text(gradle, encoding="utf-8")
 manifest = Path("android/app/src/debug/AndroidManifest.xml")
 manifest.parent.mkdir(parents=True, exist_ok=True)
 manifest.write_text(
-    \'\'\'<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <uses-permission android:name="android.permission.INTERNET" />
-    <application android:usesCleartextTraffic="true" />
-</manifest>
-\'\'\',
+    "\n".join(
+        [
+            '<manifest xmlns:android="http://schemas.android.com/apk/res/android">',
+            '    <uses-permission android:name="android.permission.INTERNET" />',
+            '    <application android:usesCleartextTraffic="true" />',
+            '</manifest>',
+            '',
+        ]
+    ),
     encoding="utf-8",
 )
 print(f"Configured Android minSdk={MIN_ANDROID_API} (Android 5.0+) in {gradle_file}")
