@@ -234,7 +234,7 @@ void main() {
             })),
       );
 
-      expect(service.listMyOrders(), throwsA(isA<FormatException>()));
+      await expectLater(service.listMyOrders(), throwsA(isA<FormatException>()));
     });
 
     test('rejects a learner page that claims more data but is empty', () async {
@@ -247,7 +247,7 @@ void main() {
             })),
       );
 
-      expect(service.listMyOrders(), throwsA(isA<FormatException>()));
+      await expectLater(service.listMyOrders(), throwsA(isA<FormatException>()));
     });
 
     test('rejects missing or non-boolean learner hasMore', () async {
@@ -259,7 +259,7 @@ void main() {
             })),
       );
 
-      expect(service.listMyOrders(), throwsA(isA<FormatException>()));
+      await expectLater(service.listMyOrders(), throwsA(isA<FormatException>()));
     });
 
     test('rejects blank or unsafe academy identifiers before networking', () async {
