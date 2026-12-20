@@ -11,7 +11,7 @@ on:
       - '.github/workflows/my-academy-demo.yml'
       - 'tools/mobile/configure_android_debug_manifest.py'
   pull_request:
-    branches: [feature/platform-multitenant-foundation]
+    branches: [feature/platform-multitenant-foundation, 'fix/**']
     paths:
       - 'frontend/academiyat_app/**'
       - '.github/workflows/my-academy-demo.yml'
