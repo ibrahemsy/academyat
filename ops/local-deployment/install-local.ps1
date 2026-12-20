@@ -113,6 +113,9 @@ function Protect-LocalSecretFile {
     Set-Acl -LiteralPath $Path -AclObject $acl
 }
 
+Protect-LocalSecretFile -Path (Join-Path $Root ".env")
+Protect-LocalSecretFile -Path (Join-Path $Root "FIRST_LOGIN.txt")
+
 New-Item -ItemType Directory -Force -Path ".\private-media" | Out-Null
 Write-Host "Downloading the PostgreSQL, .NET 10 API, and Nginx images..." -ForegroundColor Cyan
 docker compose --env-file .env -f $ComposeFile pull
@@ -155,9 +158,6 @@ $VerificationProcess = Start-Process -FilePath "powershell.exe" -ArgumentList @(
 if ($VerificationProcess.ExitCode -ne 0) {
     throw "Post-install verification failed. Review the failed checks above before using Academiyat."
 }
-
-Protect-LocalSecretFile -Path (Join-Path $Root ".env")
-Protect-LocalSecretFile -Path (Join-Path $Root "FIRST_LOGIN.txt")
 
 Write-Host ""
 Write-Host "Academiyat local services are running." -ForegroundColor Green

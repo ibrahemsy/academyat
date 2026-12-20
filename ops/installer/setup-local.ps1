@@ -67,7 +67,7 @@ try {
 }
 finally { Remove-Item -LiteralPath $staging -Recurse -Force -ErrorAction SilentlyContinue }
 
-$requiredFiles = @("docker-compose.local.yml", "install-local.ps1", "api\Academiyat.Api.dll", "web\index.html", "windows\academiyat_app.exe", "content\catalog\courses-index.json")
+$requiredFiles = @(".env.example", "docker-compose.local.yml", "nginx.conf", "install-local.ps1", "verify-local.ps1", "api\Academiyat.Api.dll", "web\index.html", "windows\academiyat_app.exe", "content\catalog\courses-index.json")
 foreach ($relativePath in $requiredFiles) {
     if (-not (Test-Path -LiteralPath (Join-Path $installRoot $relativePath))) { throw "The installation package is incomplete. Missing: $relativePath" }
 }
