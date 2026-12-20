@@ -212,6 +212,6 @@ void main() {
     await tester.pump();
 
     expect(tester.takeException(), isNull);
-    expect(find.text('مدرس تجريبي'), findsNothing);
+    expect(find.byType(EducatorCredentialsPage), findsNothing);
   });
 }
