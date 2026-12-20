@@ -612,10 +612,19 @@ void main() {
     final sectionNavigation = find.byKey(
       const ValueKey('guest-section-navigation'),
     );
-    await tester.drag(sectionNavigation, const Offset(-900, 0));
+    await tester.drag(sectionNavigation, const Offset(900, 0));
     await tester.pumpAndSettle();
-    final certificatesChip = find.text('الشهادات');
-    expect(certificatesChip, findsOneWidget);
+    final certificatesChip = find.byKey(
+      const ValueKey('guest-section-chip-الشهادات'),
+    );
+    await tester.scrollUntilVisible(
+      certificatesChip,
+      140,
+      scrollable: find.descendant(
+        of: sectionNavigation,
+        matching: find.byType(Scrollable),
+      ).first,
+    );
     await tester.tap(certificatesChip);
     await tester.pumpAndSettle();
 
