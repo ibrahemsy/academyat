@@ -289,6 +289,7 @@ class _CourseReviewQueuePageState extends State<CourseReviewQueuePage> {
                                           label: const Text('اعتماد'),
                                         ),
                                         OutlinedButton.icon(
+                                          key: ValueKey('course-review-reject-$id'),
                                           onPressed: (_busy || _reviewDialogOpen) ? null : () => _review(course, 'reject'),
                                           icon: const Icon(Icons.close),
                                           label: const Text('رفض'),
