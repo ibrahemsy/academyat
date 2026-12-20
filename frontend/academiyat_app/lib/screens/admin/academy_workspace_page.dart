@@ -113,14 +113,71 @@ class _AcademyWorkspacePageState extends State<AcademyWorkspacePage> {
               return const Center(child: Text('لا توجد عضويات أكاديمية نشطة.'));
             }
             return ListView(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.all(MediaQuery.sizeOf(context).width < 600 ? 16 : 24),
               children: [
+                Container(
+                  margin: const EdgeInsets.only(bottom: 18),
+                  padding: const EdgeInsets.all(21),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.centerRight,
+                      end: Alignment.bottomLeft,
+                      colors: [Color(0xFF173B68), Color(0xFF2457A7), Color(0xFF168C83)],
+                    ),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'أكاديمياتك ومساحات إدارتك',
+                              style: TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800),
+                            ),
+                            const SizedBox(height: 7),
+                            Text(
+                              'اختر الأكاديمية لإدارة البرامج والدورات والطلاب والعمليات المسموح بها حسب دورك.',
+                              style: TextStyle(color: Colors.white.withValues(alpha: 0.9), height: 1.5),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      const Icon(Icons.apartment_rounded, color: Colors.white, size: 40),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text('الأكاديميات النشطة (${list.length})', style: Theme.of(context).textTheme.titleLarge),
+                ),
                 for (final m in list)
                   Card(
+                    elevation: 0,
+                    color: Colors.white,
+                    margin: const EdgeInsets.only(bottom: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      side: const BorderSide(color: Color(0xFFE5EAF1)),
+                    ),
                     child: ListTile(
-                      leading: const Icon(Icons.apartment_outlined),
-                      title: Text(m['academyId']?.toString() ?? '—'),
-                      subtitle: Text('${m['role'] ?? ''} • ${m['status'] ?? ''}'),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      leading: Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEAF1FB),
+                          borderRadius: BorderRadius.circular(13),
+                        ),
+                        child: const Icon(Icons.apartment_outlined, color: Color(0xFF2457A7)),
+                      ),
+                      title: Text(m['academyId']?.toString() ?? '—', style: const TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: Padding(
+                        padding: const EdgeInsets.only(top: 5),
+                        child: Text('${m['role'] ?? ''} • ${m['status'] ?? ''}'),
+                      ),
                       trailing: const Icon(Icons.chevron_left),
                       onTap: m['status'] != 'active'
                           ? null
