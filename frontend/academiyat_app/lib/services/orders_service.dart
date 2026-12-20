@@ -5,7 +5,7 @@ import 'auth_service.dart';
 
 class OrdersService {
   static bool _hasControlCharacters(String value) =>
-      RegExp(r'[\\x00-\\x1F\\x7F]').hasMatch(value);
+      RegExp(r'[\x00-\x1F\x7F]').hasMatch(value);
 
   static bool _hasWellFormedUtf16(String value) {
     final units = value.codeUnits;
