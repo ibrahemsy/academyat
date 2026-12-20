@@ -324,7 +324,7 @@ public sealed class StudentWalletStore : IAsyncDisposable
             {
                 var orderId = reader.GetGuid(0);
                 var status = reader.GetString(1);
-                var enrollmentId = reader.IsDBNull(10) ? (Guid?)null : reader.GetGuid(10);
+                var replayedEnrollmentId = reader.IsDBNull(10) ? (Guid?)null : reader.GetGuid(10);
                 var sameRequest = reader.GetString(2) == academyId
                     && reader.GetString(3) == "wallet"
                     && reader.GetString(4).Trim() == price.CurrencyCode
@@ -343,10 +343,10 @@ public sealed class StudentWalletStore : IAsyncDisposable
                     return (null, null, false, null, null, "idempotency_key_conflict");
                 }
 
-                var currentBalance = await ReadBalanceAsync(
+                var balanceAfterReplay = await ReadBalanceAsync(
                     connection, transaction, learnerId, price.CurrencyCode, cancellationToken);
                 await transaction.CommitAsync(cancellationToken);
-                return (orderId, status, true, currentBalance, enrollmentId, null);
+                return (orderId, status, true, balanceAfterReplay, replayedEnrollmentId, null);
             }
         }
 
