@@ -1,0 +1,105 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "lesson",
+  "id": "tr-a1-fruits-001",
+  "courseId": "turkish-a1",
+  "title": {
+    "ar": "الفواكه — التفاح",
+    "tr": "Meyveler — Elma",
+    "en": "Fruit — Apple"
+  },
+  "order": 1000,
+  "status": "draft",
+  "reviewStatus": "needs_review",
+  "estimatedMinutes": 12,
+  "languageContext": {
+    "interfaceLocale": "ar",
+    "nativeLocale": "ar",
+    "targetLocale": "tr",
+    "bridgeLocale": "en",
+    "direction": "rtl"
+  },
+  "content": {
+    "blocks": [
+      {
+        "id": "block-intro",
+        "type": "text",
+        "text": {
+          "ar": "تعرف إلى اسم التفاح باللغة التركية واستمع إلى نطقه.",
+          "tr": "Elmanın Türkçe adını öğrenin ve telaffuzunu dinleyin.",
+          "en": "Learn the Turkish word for apple and listen to its pronunciation."
+        }
+      },
+      {
+        "id": "block-vocab-apple",
+        "type": "vocabulary_card",
+        "conceptId": "fr0001",
+        "title": {
+          "ar": "التفاحة",
+          "tr": "Elma",
+          "en": "Apple"
+        }
+      },
+      {
+        "id": "block-audio-apple",
+        "type": "audio_text",
+        "audioAssetId": "asset-tr-fr0001-audio",
+        "targetLocale": "tr",
+        "segments": [
+          {
+            "startMs": 0,
+            "endMs": 850,
+            "text": {
+              "tr": "elma"
+            },
+            "conceptId": "fr0001",
+            "vocabularyEntryId": "vocab-tr-fr0001"
+          }
+        ]
+      },
+      {
+        "id": "block-example",
+        "type": "dialogue",
+        "targetLocale": "tr",
+        "turns": [
+          {
+            "speakerId": "speaker-a",
+            "speakerLabel": {
+              "ar": "أحمد",
+              "tr": "Ahmet"
+            },
+            "text": {
+              "tr": "Bir elma istiyorum."
+            },
+            "audioAssetId": "asset-tr-dialogue-001"
+          },
+          {
+            "speakerId": "speaker-b",
+            "speakerLabel": {
+              "ar": "سارة",
+              "tr": "Sara"
+            },
+            "text": {
+              "tr": "Buyurun."
+            },
+            "audioAssetId": "asset-tr-dialogue-002"
+          }
+        ]
+      },
+      {
+        "id": "block-practice",
+        "type": "interactive_activity",
+        "activityKind": "match_word_to_image",
+        "configuration": {
+          "conceptIds": [
+            "fr0001"
+          ],
+          "targetLocale": "tr",
+          "showNativeTranslationAfterAnswer": true
+        }
+      }
+    ]
+  },
+  "assessmentRefs": [],
+  "contentVersion": 1
+}

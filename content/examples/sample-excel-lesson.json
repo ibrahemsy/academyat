@@ -1,0 +1,85 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "lesson",
+  "id": "excel-foundation-formulas-001",
+  "courseId": "office_excel",
+  "title": {
+    "ar": "إنشاء الصيغ الأساسية في Excel",
+    "en": "Build Basic Formulas in Excel"
+  },
+  "order": 1000,
+  "status": "draft",
+  "reviewStatus": "needs_review",
+  "estimatedMinutes": 25,
+  "content": {
+    "blocks": [
+      {
+        "id": "excel-intro",
+        "type": "text",
+        "text": {
+          "ar": "في هذا الدرس ستدخل الصيغ وتستخدم مراجع الخلايا لإجراء العمليات الحسابية.",
+          "en": "In this lesson, enter formulas and use cell references to perform calculations."
+        }
+      },
+      {
+        "id": "excel-demo-image",
+        "type": "image",
+        "assetId": "asset-excel-formula-screen",
+        "altText": {
+          "ar": "مثال على صيغة جمع في Excel",
+          "en": "Example of a SUM formula in Excel"
+        }
+      },
+      {
+        "id": "excel-workbook-task",
+        "type": "spreadsheet_exercise",
+        "workbookAssetId": "asset-excel-practice-workbook",
+        "referenceAssetId": "asset-excel-instructions-pdf",
+        "taskSteps": [
+          {
+            "id": "step-1",
+            "order": 1,
+            "instruction": {
+              "ar": "افتح ورقة المبيعات وأضف عموداً بعنوان الإجمالي.",
+              "en": "Open the Sales sheet and add a column named Total."
+            }
+          },
+          {
+            "id": "step-2",
+            "order": 2,
+            "instruction": {
+              "ar": "اكتب صيغة تضرب الكمية بسعر الوحدة.",
+              "en": "Enter a formula that multiplies quantity by unit price."
+            },
+            "hint": {
+              "ar": "استخدم مرجعَي الخليتين بدلاً من كتابة الأرقام مباشرة.",
+              "en": "Use the two cell references instead of hard-coding values."
+            }
+          },
+          {
+            "id": "step-3",
+            "order": 3,
+            "instruction": {
+              "ar": "انسخ الصيغة إلى بقية الصفوف وتحقق من النتائج.",
+              "en": "Fill the formula down and verify the results."
+            }
+          }
+        ],
+        "expectedOutcome": {
+          "ar": "حساب إجمالي كل صف بصورة صحيحة.",
+          "en": "A correct line total for every row."
+        },
+        "expectedResultAssetId": "asset-excel-practice-solution"
+      },
+      {
+        "id": "excel-quiz",
+        "type": "quiz_ref",
+        "assessmentId": "excel-formulas-quiz-001"
+      }
+    ]
+  },
+  "assessmentRefs": [
+    "excel-formulas-quiz-001"
+  ],
+  "contentVersion": 1
+}

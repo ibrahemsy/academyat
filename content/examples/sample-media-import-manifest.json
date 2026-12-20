@@ -1,0 +1,77 @@
+{
+  "schemaVersion": "1.0.0",
+  "importId": "fruit-library-batch-001",
+  "format": "academiyat-media-bundle",
+  "source": {
+    "provider": "mixed",
+    "label": "Fruit library imported from Telegram, iCloud Drive and local ZIP"
+  },
+  "assets": [
+    {
+      "assetId": "asset-fr0001-image",
+      "kind": "image",
+      "relativePath": "images/fr0001.webp",
+      "fileName": "fr0001.webp",
+      "mimeType": "image/webp",
+      "sizeBytes": 184320,
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "locale": null,
+      "conceptId": "fr0001",
+      "vocabularyEntryId": null,
+      "source": {
+        "provider": "telegram",
+        "externalObjectId": "message-file-001",
+        "externalFileName": "fr0001.webp"
+      },
+      "rights": {
+        "status": "owned",
+        "licenseId": null,
+        "attribution": null
+      }
+    },
+    {
+      "assetId": "asset-tr-fr0001-audio",
+      "kind": "audio",
+      "relativePath": "audio/tr/fr0001.mp3",
+      "fileName": "fr0001.mp3",
+      "mimeType": "audio/mpeg",
+      "sizeBytes": 48320,
+      "sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "locale": "tr",
+      "conceptId": "fr0001",
+      "vocabularyEntryId": "vocab-tr-fr0001",
+      "source": {
+        "provider": "icloud_drive",
+        "externalObjectId": "icloud-file-002",
+        "externalFileName": "fr0001.mp3"
+      },
+      "rights": {
+        "status": "owned",
+        "licenseId": null,
+        "attribution": null
+      }
+    },
+    {
+      "assetId": "asset-excel-practice-workbook",
+      "kind": "spreadsheet",
+      "relativePath": "workbooks/excel-practice.xlsx",
+      "fileName": "excel-practice.xlsx",
+      "mimeType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "sizeBytes": 53248,
+      "sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "locale": "ar",
+      "conceptId": null,
+      "vocabularyEntryId": null,
+      "source": {
+        "provider": "zip_import",
+        "externalObjectId": null,
+        "externalFileName": "excel-practice.xlsx"
+      },
+      "rights": {
+        "status": "owned",
+        "licenseId": null,
+        "attribution": null
+      }
+    }
+  ]
+}
