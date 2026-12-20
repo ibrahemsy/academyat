@@ -609,26 +609,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('لوحة التعلم'), findsWidgets);
-    final sectionNavigation = find.byKey(
-      const ValueKey('guest-section-navigation'),
-    );
-    await tester.drag(sectionNavigation, const Offset(900, 0));
-    await tester.pumpAndSettle();
-    final certificatesChip = find.byKey(
-      const ValueKey('guest-section-chip-الشهادات'),
-    );
-    await tester.scrollUntilVisible(
-      certificatesChip,
-      140,
-      scrollable: find.descendant(
-        of: sectionNavigation,
-        matching: find.byType(Scrollable),
-      ).first,
-    );
-    await tester.tap(certificatesChip);
+    // The second student section is visible in the compact horizontal chip row.
+    final coursesChip = find.text('دوراتي');
+    expect(coursesChip, findsOneWidget);
+    await tester.tap(coursesChip);
     await tester.pumpAndSettle();
 
-    expect(find.text('شهادة أساسيات الحاسوب'), findsOneWidget);
+    expect(find.text('أساسيات الحاسوب'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
