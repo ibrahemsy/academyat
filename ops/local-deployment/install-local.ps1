@@ -83,6 +83,12 @@ if (-not (Test-Path ".\.env")) {
 }
 
 New-Item -ItemType Directory -Force -Path ".\private-media" | Out-Null
+Write-Host "Downloading the PostgreSQL, .NET 10 API, and Nginx images..." -ForegroundColor Cyan
+docker compose --env-file .env -f $ComposeFile pull
+if ($LASTEXITCODE -ne 0) {
+    throw "Required runtime images could not be downloaded. Check the Internet connection and Docker Desktop status, then run setup again."
+}
+
 Write-Host "Starting PostgreSQL and the Academiyat API/Web services..." -ForegroundColor Cyan
 docker compose --env-file .env -f docker-compose.local.yml up -d
 if ($LASTEXITCODE -ne 0) {

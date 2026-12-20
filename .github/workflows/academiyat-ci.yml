@@ -1,7 +1,7 @@
 name: Academiyat CI
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}-${{ github.run_id }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 on:
@@ -433,5 +433,56 @@ jobs:
         with:
           name: academiyat-local-windows-web-stack
           path: academiyat-local-windows-web-stack.zip
+          if-no-files-found: error
+          retention-days: 30
+
+
+  package-windows-installer:
+    runs-on: windows-2022
+    needs: [package-local-windows-web-stack]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the tested local deployment payload
+        uses: actions/download-artifact@v4
+        with:
+          name: academiyat-local-windows-web-stack
+          path: ops/installer/input
+      - name: Install NSIS
+        shell: pwsh
+        run: choco install nsis.install --yes --no-progress
+      - name: Stage installer payload and validate PowerShell bootstrap
+        shell: pwsh
+        run: |
+          $archive = Get-ChildItem -Path "ops/installer/input" -Filter "*.zip" -File | Select-Object -First 1
+          if (-not $archive) { throw "The local deployment archive was not downloaded." }
+          Copy-Item -LiteralPath $archive.FullName -Destination "ops/installer/academiyat-local-windows-web-stack.zip" -Force
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path "ops/installer/setup-local.ps1"), [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count -gt 0) { $errors | Format-List | Out-String | Write-Error }
+          New-Item -ItemType Directory -Force -Path "ops/installer/output" | Out-Null
+      - name: Compile the single-file Windows installer
+        shell: pwsh
+        run: |
+          $makensisCandidates = @(
+            "$env:ProgramFiles(x86)\NSIS\makensis.exe",
+            "$env:ProgramFiles\NSIS\makensis.exe"
+          )
+          $makensis = $makensisCandidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+          if (-not $makensis) { throw "NSIS makensis.exe was not installed." }
+          Push-Location "ops/installer"
+          try {
+            & $makensis /V4 "Academiyat.nsi"
+            if ($LASTEXITCODE -ne 0) { throw "NSIS compilation failed with exit code $LASTEXITCODE." }
+          }
+          finally { Pop-Location }
+          $installer = "ops/installer/output/Academiyat-Setup-Windows-x64.exe"
+          if (-not (Test-Path -LiteralPath $installer)) { throw "The compiled installer executable is missing." }
+          Get-FileHash -Algorithm SHA256 -LiteralPath $installer | Format-List
+      - name: Upload the Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: academiyat-windows-installer
+          path: ops/installer/output/Academiyat-Setup-Windows-x64.exe
           if-no-files-found: error
           retention-days: 30
