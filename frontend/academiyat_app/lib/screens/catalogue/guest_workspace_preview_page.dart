@@ -192,7 +192,10 @@ class _GuestWorkspacePreviewPageState extends State<GuestWorkspacePreviewPage> {
             ]),
           ),
           if (compact)
-            SizedBox(height: 58, child: ListView(scrollDirection: Axis.horizontal, children: [
+            SizedBox(height: 58, child: ListView(
+              key: const ValueKey('guest-section-navigation'),
+              scrollDirection: Axis.horizontal,
+              children: [
               for (var i = 0; i < role.sections.length; i++)
                 Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: ChoiceChip(
                   label: Text(role.sections[i]), selected: _sectionIndex == i && _openedLesson == null,
