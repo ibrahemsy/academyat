@@ -32,9 +32,6 @@ bool canPurchaseCourse(Map<String, dynamic> course) {
       hasValidPaidCoursePricing(course);
 }
 
-int _currencyMinorUnitDigits(String currencyCode) {
-  if (!RegExp(r'^[A-Z]{3}
-
 int? netPayableMinor(Map<String, dynamic> course) {
   final pricing = course['pricing'];
   if (pricing is! Map) return null;
@@ -42,9 +39,12 @@ int? netPayableMinor(Map<String, dynamic> course) {
   final amount = pricing['amountMinor'];
   final discount = pricing['discountMinor'] ?? 0;
   if (amount is! int || discount is! int) return null;
+  if (amount < 0 || discount < 0 || discount > amount) return null;
   return amount - discount;
 }
-).hasMatch(currencyCode)) return 2;
+
+int _currencyMinorUnitDigits(String currencyCode) {
+  if (!RegExp(r'^[A-Z]{3}$').hasMatch(currencyCode)) return 2;
   try {
     final digits = NumberFormat.currency(
       locale: 'en_US',
@@ -69,15 +69,5 @@ String formatMinorAmount(int amountMinor, String currencyCode) {
   final formatted = digits == 0
       ? '$sign$whole'
       : '$sign$whole.${fraction.toString().padLeft(digits, '0')}';
-  return '$formatted ${code}'.trim();
-}
-
-int? netPayableMinor(Map<String, dynamic> course) {
-  final pricing = course['pricing'];
-  if (pricing is! Map) return null;
-  if (pricing['isFree'] == true) return 0;
-  final amount = pricing['amountMinor'];
-  final discount = pricing['discountMinor'] ?? 0;
-  if (amount is! int || discount is! int) return null;
-  return amount - discount;
+  return '$formatted $code'.trim();
 }
