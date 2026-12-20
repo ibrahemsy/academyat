@@ -50,7 +50,7 @@ CREATE INDEX IF NOT EXISTS ix_academy_content_documents_body_gin
 
 -- File bytes are never stored in PostgreSQL. The storage key points to a private
 -- local/MinIO/S3-compatible object; SHA-256 is the canonical duplicate check.
-CREATE TABLE IF NOT EXISTS public.academy_media_assets (
+CREATE TABLE IF NOT EXISTS public.academy_content_assets (
     id uuid PRIMARY KEY,
     tenant_scope text NOT NULL DEFAULT 'academy'
         CHECK (tenant_scope IN ('platform', 'academy')),
@@ -108,19 +108,19 @@ CREATE TABLE IF NOT EXISTS public.academy_media_assets (
         )
 );
 
-CREATE UNIQUE INDEX IF NOT EXISTS ux_academy_media_assets_tenant_sha256
-    ON public.academy_media_assets(academy_id, sha256)
+CREATE UNIQUE INDEX IF NOT EXISTS ux_academy_content_assets_tenant_sha256
+    ON public.academy_content_assets(academy_id, sha256)
     WHERE academy_id IS NOT NULL AND status <> 'archived';
 
-CREATE UNIQUE INDEX IF NOT EXISTS ux_academy_media_assets_platform_sha256
-    ON public.academy_media_assets(sha256)
+CREATE UNIQUE INDEX IF NOT EXISTS ux_academy_content_assets_platform_sha256
+    ON public.academy_content_assets(sha256)
     WHERE academy_id IS NULL AND status <> 'archived';
 
-CREATE INDEX IF NOT EXISTS ix_academy_media_assets_scope_kind_status
-    ON public.academy_media_assets(academy_id, kind, status);
+CREATE INDEX IF NOT EXISTS ix_academy_content_assets_scope_kind_status
+    ON public.academy_content_assets(academy_id, kind, status);
 
-CREATE INDEX IF NOT EXISTS ix_academy_media_assets_source
-    ON public.academy_media_assets(source_provider, source_object_id)
+CREATE INDEX IF NOT EXISTS ix_academy_content_assets_source
+    ON public.academy_content_assets(source_provider, source_object_id)
     WHERE source_object_id IS NOT NULL;
 
 -- A concept represents one meaning, not one spelling. A concept image is shared
@@ -178,7 +178,7 @@ CREATE TABLE IF NOT EXISTS public.academy_vocabulary_entries (
     definitions jsonb NOT NULL DEFAULT '{}'::jsonb
         CHECK (jsonb_typeof(definitions) = 'object'),
     pronunciation_asset_id uuid NULL
-        REFERENCES public.academy_media_assets(id) ON DELETE SET NULL,
+        REFERENCES public.academy_content_assets(id) ON DELETE SET NULL,
     variants jsonb NOT NULL DEFAULT '[]'::jsonb
         CHECK (jsonb_typeof(variants) = 'array'),
     status text NOT NULL DEFAULT 'draft'
@@ -198,7 +198,7 @@ CREATE TABLE IF NOT EXISTS public.academy_concept_assets (
     concept_id uuid NOT NULL
         REFERENCES public.academy_learning_concepts(id) ON DELETE CASCADE,
     asset_id uuid NOT NULL
-        REFERENCES public.academy_media_assets(id) ON DELETE RESTRICT,
+        REFERENCES public.academy_content_assets(id) ON DELETE RESTRICT,
     role text NOT NULL
         CHECK (role IN ('primary_image', 'alternate_image', 'diagram', 'audio_example', 'other')),
     order_index integer NOT NULL DEFAULT 0 CHECK (order_index >= 0),
@@ -215,7 +215,7 @@ CREATE TABLE IF NOT EXISTS public.academy_content_document_assets (
     content_document_id uuid NOT NULL
         REFERENCES public.academy_content_documents(id) ON DELETE CASCADE,
     asset_id uuid NOT NULL
-        REFERENCES public.academy_media_assets(id) ON DELETE RESTRICT,
+        REFERENCES public.academy_content_assets(id) ON DELETE RESTRICT,
     block_id text NULL,
     role text NOT NULL
         CHECK (role IN (
@@ -264,7 +264,7 @@ CREATE TABLE IF NOT EXISTS public.academy_content_import_items (
     batch_id uuid NOT NULL
         REFERENCES public.academy_content_import_batches(id) ON DELETE CASCADE,
     asset_id uuid NULL
-        REFERENCES public.academy_media_assets(id) ON DELETE SET NULL,
+        REFERENCES public.academy_content_assets(id) ON DELETE SET NULL,
     relative_path text NOT NULL
         CHECK (length(relative_path) BETWEEN 1 AND 1024
             AND relative_path !~ '(^/|(^|/)\.\.(/|$))'),
