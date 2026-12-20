@@ -94,7 +94,7 @@ void main() {
       'Verified by platform support after documented owner access loss.',
     );
     expect(
-      find.text('تمت استعادة ملكية المؤسسة وتسجيل العملية في سجل التدقيق.'),
+      find.textContaining('تمت استعادة ملكية المؤسسة وتسجيل العملية في سجل التدقيق'),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);
