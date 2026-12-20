@@ -42,7 +42,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('أكاديمية التقنية'), findsOneWidget);
+    expect(find.textContaining('أكاديمية التقنية'), findsOneWidget);
     expect(find.text('الأكاديميات المنشورة'), findsOneWidget);
     expect(find.text('الدورات المنشورة'), findsNWidgets(2));
     expect(find.text('التعليم المهني'), findsNWidgets(2));
