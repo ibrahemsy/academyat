@@ -4,6 +4,7 @@ from pathlib import Path
 
 from validate_curriculum import (
     safe_path, validate_academy_ids, validate_assessments, validate_live_sessions,
+    validate_course_learning_profile,
 )
 
 
@@ -80,6 +81,51 @@ class CurriculumValidatorTests(unittest.TestCase):
         }]
         with self.assertRaisesRegex(ValueError, "duplicate question ID"):
             validate_assessments(assessment, "test course")
+
+    def test_language_course_accepts_any_target_locale(self):
+        validate_course_learning_profile({
+            "contentDomain": "language_learning",
+            "learningProfile": {
+                "kind": "language",
+                "instructionLocales": ["ar", "en"],
+                "targetLocales": ["tr"],
+                "bridgeLocales": ["en"],
+                "terminologyLocales": ["tr", "en"],
+            },
+        }, "turkish-a1")
+
+    def test_language_course_requires_target_locale(self):
+        with self.assertRaisesRegex(ValueError, "requires at least one targetLocale"):
+            validate_course_learning_profile({
+                "learningProfile": {
+                    "kind": "language",
+                    "instructionLocales": ["ar"],
+                    "targetLocales": [],
+                },
+            }, "language-without-target")
+
+    def test_excel_course_does_not_require_a_target_language(self):
+        validate_course_learning_profile({
+            "contentDomain": "office_productivity",
+            "learningProfile": {
+                "kind": "office_skill",
+                "instructionLocales": ["ar"],
+                "targetLocales": [],
+                "terminologyLocales": ["en"],
+            },
+        }, "excel-foundations")
+
+    def test_course_profile_rejects_invalid_locale_lists(self):
+        with self.assertRaisesRegex(ValueError, "contains an invalid locale"):
+            validate_course_learning_profile({
+                "learningProfile": {
+                    "kind": "software_training",
+                    "instructionLocales": ["english language"],
+                },
+            }, "excel-invalid")
+
+    def test_legacy_course_without_learning_profile_remains_valid(self):
+        validate_course_learning_profile({"language": "ar"}, "legacy-course")
 
     def test_live_session_rejects_end_before_start(self):
         sessions = [{
