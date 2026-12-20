@@ -123,11 +123,6 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(
-      find.text('تعذر تحميل الاعتمادات (HTTP 503).'),
-      220,
-      scrollable: find.byType(Scrollable).first,
-    );
     expect(find.text('إضافة اعتماد مهني'), findsOneWidget);
     expect(find.text('تعذر تحميل الاعتمادات (HTTP 503).'), findsOneWidget);
     await tester.tap(find.byTooltip('تحديث القائمة'));
