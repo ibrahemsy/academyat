@@ -139,16 +139,38 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
       4 => 'professional',
       _ => null,
     };
-    final q = _searchQuery.trim().toLowerCase();
+    String normalize(String value) => value
+        .toLowerCase()
+        .replaceAll(RegExp('[ً-ْٰـ]'), '')
+        .replaceAll(RegExp('[إأآٱ]'), 'ا')
+        .replaceAll('ى', 'ي')
+        .replaceAll(RegExp(r'\\s+'), ' ')
+        .trim();
+
+    String localizedText(Object? value) {
+      if (value is Map) {
+        return value.values.whereType<Object>().map((item) => item.toString()).join(' ');
+      }
+      return value?.toString() ?? '';
+    }
+
+    final terms = normalize(_searchQuery)
+        .split(' ')
+        .where((term) => term.isNotEmpty)
+        .toList();
     return courses.where((c) {
       if (stage != null && (c['stage'] as String?) != stage) return false;
       if (_selectedAcademyId != null && c['academyId'] != _selectedAcademyId) return false;
       if (_selectedDepartmentId != null && c['departmentId'] != _selectedDepartmentId) return false;
-      if (q.isEmpty) return true;
-      final title = (c['title'] is Map ? (c['title']['ar'] ?? c['title']['en']) : c['title'])?.toString().toLowerCase() ?? '';
-      final id = (c['id'] ?? '').toString().toLowerCase();
-      final desc = (c['description'] is Map ? (c['description']['ar'] ?? '') : c['description'])?.toString().toLowerCase() ?? '';
-      return title.contains(q) || id.contains(q) || desc.contains(q);
+      if (terms.isEmpty) return true;
+
+      final searchable = normalize([
+        c['id']?.toString() ?? '',
+        localizedText(c['title']),
+        localizedText(c['description']),
+        c['departmentId']?.toString() ?? '',
+      ].join(' '));
+      return terms.every(searchable.contains);
     }).toList();
   }
 
