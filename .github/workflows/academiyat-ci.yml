@@ -262,10 +262,10 @@ jobs:
     runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
-      - name: Setup Flutter
+      - name: Setup Flutter (pinned compatible toolchain)
         uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          flutter-version: '3.32.8'
       - name: Generate Windows desktop scaffolding
         working-directory: frontend/academiyat_app
         run: flutter create --platforms=windows --project-name academiyat_app --org com.academiyat .
@@ -309,10 +309,10 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Setup Flutter
+      - name: Setup Flutter (pinned compatible toolchain)
         uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          flutter-version: '3.32.8'
       - name: Generate iOS scaffolding
         working-directory: frontend/academiyat_app
         run: flutter create --platforms=ios --project-name academiyat_app --org com.academiyat .
