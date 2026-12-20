@@ -609,13 +609,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('لوحة التعلم'), findsWidgets);
-    final certificatesChip = find.text('الشهادات');
-    final sectionNavigation = find.descendant(
-      of: find.byKey(const ValueKey('guest-section-navigation')),
-      matching: find.byType(Scrollable),
-    ).first;
-    await tester.ensureVisible(certificatesChip);
+    final sectionNavigation = find.byKey(
+      const ValueKey('guest-section-navigation'),
+    );
+    await tester.drag(sectionNavigation, const Offset(-900, 0));
     await tester.pumpAndSettle();
+    final certificatesChip = find.text('الشهادات');
+    expect(certificatesChip, findsOneWidget);
     await tester.tap(certificatesChip);
     await tester.pumpAndSettle();
 
