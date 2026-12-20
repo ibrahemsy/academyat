@@ -36,7 +36,7 @@ The local `http://localhost:8081/` examples work only when the user opens the li
 
 ### Manual checkout currencies
 
-Set `PAYMENTS_ALLOWED_CURRENCY_1` and any additional `PAYMENTS_ALLOWED_CURRENCY_2` through `PAYMENTS_ALLOWED_CURRENCY_5` values to ISO 4217 codes your platform can actually collect. They are all blank by default; no currency is implicitly approved or enabled. Paid manual checkout returns HTTP 503 until at least one currency is configured. This allowlist enables the existing manual-evidence order flow; it does not connect a card processor or Google Play Billing.
+Set `PAYMENTS_ALLOWED_CURRENCY_1` and any additional `PAYMENTS_ALLOWED_CURRENCY_2` through `PAYMENTS_ALLOWED_CURRENCY_5` values to ISO 4217 codes your platform can actually collect. They are all blank by default; no currency is implicitly approved or enabled. The same allowlist controls manual course checkout, administrator-issued student wallet credits, and wallet-funded course purchases. Paid manual checkout returns HTTP 503 until at least one currency is configured. This allowlist enables the existing manual-evidence order flow; it does not connect a card processor or Google Play Billing.
 
 Then run:
 
