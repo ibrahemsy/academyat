@@ -169,13 +169,14 @@ finally { Pop-Location }
 Write-Step "Creating the first administrator and starting Academiyat"
 Push-Location $installRoot
 try {
-    & (Join-Path $installRoot "install-local.ps1")
+    & (Join-Path $installRoot "install-local.ps1") -NoLaunch
     if ($LASTEXITCODE -ne 0) { throw "The Academiyat service installer failed. Review the messages above and run this setup again." }
 }
 finally { Pop-Location }
 
 Write-Host ""
 Write-Host "Academiyat local setup completed." -ForegroundColor Green
+Write-Host "Use the normal Start menu shortcuts to launch the Windows or Web client without administrator privileges."
 Write-Host "Web:      http://localhost:8081"
 Write-Host "API:      http://localhost:8080"
 Write-Host "Windows:  $installRoot\windows\academiyat_app.exe"
