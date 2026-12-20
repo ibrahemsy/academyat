@@ -18,6 +18,15 @@ void main() {
       var attempt = 0;
       final idempotencyKeys = <String>[];
       final requestBodies = <Map<String, dynamic>>[];
+      final pendingStorage = <String, String>{};
+      Future<String?> readStoredValue(String key) async => pendingStorage[key];
+      Future<void> writeStoredValue(String key, String value) async {
+        pendingStorage[key] = value;
+      }
+      Future<void> deleteStoredValue(String key) async {
+        pendingStorage.remove(key);
+      }
+
       final client = MockClient((request) async {
         attempt++;
         expect(request.method, 'POST');
@@ -49,15 +58,22 @@ void main() {
         );
       });
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: StudentWalletCreditPage(
-            httpClient: client,
-            loadAccessToken: () async => 'test-token',
+      Future<void> pumpCreditPage() async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: StudentWalletCreditPage(
+              httpClient: client,
+              loadAccessToken: () async => 'test-token',
+              readStoredValue: readStoredValue,
+              writeStoredValue: writeStoredValue,
+              deleteStoredValue: deleteStoredValue,
+            ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
+      }
+
+      await pumpCreditPage();
 
       Future<void> enterField(String label, String value) async {
         final field = find.widgetWithText(TextFormField, label);
@@ -81,14 +97,31 @@ void main() {
 
       expect(find.textContaining('تعذر إضافة الرصيد'), findsOneWidget);
       expect(idempotencyKeys, hasLength(1));
+      expect(pendingStorage, hasLength(1));
 
-      await tester.tap(submit);
+      // Simulate closing the screen/app and opening a fresh screen instance.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+      await pumpCreditPage();
+      await enterField(
+        'معرّف حساب الطالب (UUID)',
+        '123e4567-e89b-42d3-a456-426614174000',
+      );
+      await enterField('رمز العملة (ISO 4217)', 'USD');
+      await enterField('المبلغ بأصغر وحدة نقدية', '15000');
+      await enterField('سبب إضافة الرصيد', 'تسديد رسوم نقدية معتمدة');
+      await enterField('مرجع إيصال أو عملية التحصيل (اختياري)', 'RCPT-2026-001');
+
+      final retrySubmit = find.text('اعتماد إضافة الرصيد');
+      await tester.ensureVisible(retrySubmit);
+      await tester.tap(retrySubmit);
       await tester.pumpAndSettle();
 
       expect(idempotencyKeys, hasLength(2));
       expect(idempotencyKeys[1], idempotencyKeys.first);
       expect(requestBodies[1], requestBodies.first);
       expect(find.textContaining('تم تسجيل إضافة الرصيد'), findsOneWidget);
+      expect(pendingStorage, isEmpty);
       expect(tester.takeException(), isNull);
       client.close();
     },
