@@ -33,6 +33,9 @@ $processors = @(Get-CimInstance Win32_Processor)
 if (-not ($processors | Where-Object { $_.VirtualizationFirmwareEnabled -eq $true })) {
     throw "Hardware virtualization is not enabled in BIOS/UEFI. Enable Intel VT-x or AMD-V, restart Windows, and run setup again."
 }
+if (-not ($processors | Where-Object { $_.SecondLevelAddressTranslationExtensions -eq $true })) {
+    throw "The processor does not report SLAT support required by WSL 2. Use a 64-bit CPU with Intel EPT or AMD RVI/SLAT support."
+}
 
 $installRoot = Join-Path $env:ProgramData "Academiyat"
 New-Item -ItemType Directory -Force -Path $installRoot | Out-Null
