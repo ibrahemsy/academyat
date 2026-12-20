@@ -118,11 +118,11 @@ class _GuestWorkspacePreviewPageState extends State<GuestWorkspacePreviewPage> {
           child: const Padding(
             padding: EdgeInsets.all(20),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('مرحباً بك في MY ACADEMY', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
-              const Text('نسخة استعراضية تتيح لك التنقل بين واجهات المنصة وأدوارها دون إنشاء حساب أو تسجيل الدخول.'),
-              const SizedBox(height: 12),
-              const Chip(avatar: Icon(Icons.science_outlined), label: Text('وضع تجريبي · بيانات افتراضية فقط')),
+              Text('مرحباً بك في MY ACADEMY', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+              SizedBox(height: 8),
+              Text('نسخة استعراضية تتيح لك التنقل بين واجهات المنصة وأدوارها دون إنشاء حساب أو تسجيل الدخول.'),
+              SizedBox(height: 12),
+              Chip(avatar: Icon(Icons.science_outlined), label: Text('وضع تجريبي · بيانات افتراضية فقط')),
             ]),
           ),
         ),
