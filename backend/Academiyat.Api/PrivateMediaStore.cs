@@ -246,7 +246,7 @@ public sealed class PrivateMediaStore(IWebHostEnvironment environment, IConfigur
             ? StringComparison.OrdinalIgnoreCase
             : StringComparison.Ordinal;
         if (!path.StartsWith(root + Path.DirectorySeparatorChar, comparison)
-            || !IsSafeStoragePath(path))
+            || !IsSafeStoragePath(directory))
             return Task.CompletedTask;
 
         // File.Delete removes a symbolic-link entry itself; it does not delete
