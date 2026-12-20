@@ -4,6 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   testWidgets('profile renders identity, role and academy memberships', (tester) async {
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(MaterialApp(
       home: ProfilePage(loadProfile: () async => {
         'displayName': 'مستخدم تجريبي',
@@ -30,12 +34,9 @@ void main() {
     expect(find.text('student'), findsOneWidget);
     expect(find.text('technology'), findsOneWidget);
     expect(find.text('student • active'), findsOneWidget);
-    await tester.ensureVisible(find.text('عضويات المؤسسات'));
     expect(find.text('عضويات المؤسسات'), findsOneWidget);
     expect(find.text('مجموعة أكاديميات الشمال'), findsOneWidget);
-    await tester.ensureVisible(find.text('فتح مساحة إدارة المؤسسات'));
     expect(find.text('فتح مساحة إدارة المؤسسات'), findsOneWidget);
-    await tester.ensureVisible(find.text('تغيير كلمة المرور'));
     expect(find.text('تغيير كلمة المرور'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
