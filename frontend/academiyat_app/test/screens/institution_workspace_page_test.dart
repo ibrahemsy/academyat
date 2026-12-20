@@ -526,9 +526,24 @@ void main() {
       expect(find.byTooltip('ربط أكاديمية'), findsNothing, reason: 'role=$role');
       expect(find.byTooltip('فك ارتباط الأكاديمية'), findsNothing,
           reason: 'role=$role');
+      await tester.scrollUntilVisible(
+        find.text('مؤشرات المؤسسة'),
+        240,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('مؤشرات المؤسسة'), findsOneWidget, reason: 'role=$role');
+      await tester.scrollUntilVisible(
+        find.text('member@example.invalid'),
+        240,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('member@example.invalid'), findsOneWidget,
           reason: 'read-only member directory for role=$role');
+      await tester.scrollUntilVisible(
+        find.text('أكاديمية الشمال'),
+        240,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('أكاديمية الشمال'), findsOneWidget,
           reason: 'read-only academy directory for role=$role');
       expect(tester.takeException(), isNull);
