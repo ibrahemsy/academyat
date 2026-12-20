@@ -156,6 +156,9 @@ if ($VerificationProcess.ExitCode -ne 0) {
     throw "Post-install verification failed. Review the failed checks above before using Academiyat."
 }
 
+Protect-LocalSecretFile -Path (Join-Path $Root ".env")
+Protect-LocalSecretFile -Path (Join-Path $Root "FIRST_LOGIN.txt")
+
 Write-Host ""
 Write-Host "Academiyat local services are running." -ForegroundColor Green
 Write-Host "Web:       http://localhost:8081"
@@ -172,5 +175,3 @@ if (-not $NoLaunch) {
     Start-Process "http://localhost:8081"
 }
 
-Protect-LocalSecretFile -Path (Join-Path $Root ".env")
-Protect-LocalSecretFile -Path (Join-Path $Root "FIRST_LOGIN.txt")
