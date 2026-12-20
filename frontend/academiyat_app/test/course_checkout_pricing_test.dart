@@ -1,8 +1,16 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:academiyat_app/main.dart';
+import 'package:academiyat_app/models/pricing.dart' as pricing_models;
 
 void main() {
   group('course checkout pricing policy', () {
+    test('formats minor units using the currency decimal scale', () {
+      expect(pricing_models.formatMinorAmount(12345, 'USD'), '123.45 USD');
+      expect(pricing_models.formatMinorAmount(12345, 'JPY'), '12345 JPY');
+      expect(pricing_models.formatMinorAmount(12345, 'KWD'), '12.345 KWD');
+      expect(pricing_models.formatMinorAmount(-12345, 'USD'), '-123.45 USD');
+    });
+
     test('accepts only explicitly free zero-price courses', () {
       expect(
         isExplicitlyFreeCoursePricing({
