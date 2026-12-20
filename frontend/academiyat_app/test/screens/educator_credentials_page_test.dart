@@ -199,7 +199,7 @@ void main() {
     await tester.pump();
 
     await tester.pageBack();
-    await tester.pump();
+    await tester.pumpAndSettle();
 
     pending.complete(FilePickerResult([
       PlatformFile(
