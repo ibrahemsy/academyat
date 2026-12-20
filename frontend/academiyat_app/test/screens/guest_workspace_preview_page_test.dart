@@ -149,7 +149,14 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
 
     final studentEntry = find.text('الدخول كـ الطالب');
-    await tester.ensureVisible(studentEntry);
+    await tester.scrollUntilVisible(
+      studentEntry,
+      420,
+      scrollable: find.ancestor(
+        of: studentEntry,
+        matching: find.byType(Scrollable),
+      ).last,
+    );
     await tester.tap(studentEntry);
     await tester.pumpAndSettle();
     expect(find.text('لوحة التعلم'), findsOneWidget);
@@ -586,7 +593,10 @@ void main() {
     await tester.scrollUntilVisible(
       studentRole,
       420,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: find.ancestor(
+        of: studentRole,
+        matching: find.byType(Scrollable),
+      ).last,
     );
     await tester.tap(studentRole);
     await tester.pumpAndSettle();
