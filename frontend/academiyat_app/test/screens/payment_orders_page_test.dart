@@ -29,8 +29,8 @@ void main() {
     expect(find.textContaining('أساسيات بايثون'), findsOneWidget);
     expect(find.textContaining('شام كاش'), findsOneWidget);
     expect(find.textContaining('SHAM-TRANSFER-123'), findsOneWidget);
-    expect(find.text('اعتماد'), findsOneWidget);
-    expect(find.text('رفض'), findsOneWidget);
+    expect(find.byTooltip('اعتماد'), findsOneWidget);
+    expect(find.byTooltip('رفض'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
