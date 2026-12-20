@@ -17,6 +17,7 @@ void main() {
     expect(find.text('بنك الأسئلة'), findsWidgets);
     expect(find.text('التحقق من البريد الإلكتروني'), findsNothing);
 
+    await tester.ensureVisible(find.text('بنك الأسئلة').first);
     await tester.tap(find.text('بنك الأسئلة').first);
     await tester.pumpAndSettle();
     expect(find.text('نموذج الواجهة'), findsOneWidget);
@@ -31,6 +32,11 @@ void main() {
     await tester.tap(find.text('التحقق من البريد الإلكتروني'));
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('module-add-record')),
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.byKey(const ValueKey('module-add-record')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('إضافة محلية'));
