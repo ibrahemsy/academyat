@@ -61,9 +61,13 @@ void main() {
     await tester.enterText(fields.at(0), 'مستخدم تجريبي');
     await tester.enterText(fields.at(1), 'مكتمل');
     await tester.enterText(fields.at(2), 'تم التحقق');
-    await tester.tap(find.text('إضافة محلية'));
+    final addSubmit = find.byKey(const ValueKey('module-add-dialog-submit'));
+    await tester.ensureVisible(addSubmit);
+    await tester.pumpAndSettle();
+    await tester.tap(addSubmit);
     await tester.pumpAndSettle();
 
+    expect(find.byType(AlertDialog), findsNothing);
     expect(find.text('مستخدم تجريبي'), findsOneWidget);
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();
