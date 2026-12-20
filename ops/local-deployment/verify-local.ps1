@@ -1,6 +1,31 @@
 $ErrorActionPreference = "Stop"
 
-$Root = Split-Path -Parent $MyInvocation.MyCommand.Path
+$ScriptDirectory = Split-Path -Parent $MyInvocation.MyCommand.Path
+$Candidates = @(
+    $ScriptDirectory,
+    (Split-Path -Parent $ScriptDirectory),
+    (Get-Location).Path
+)
+$Root = $null
+foreach ($Candidate in $Candidates) {
+    if ((Test-Path (Join-Path $Candidate "api")) -and
+        (Test-Path (Join-Path $Candidate "web")) -and
+        (Test-Path (Join-Path $Candidate "windows"))) {
+        $Root = $Candidate
+        break
+    }
+}
+if (-not $Root) {
+    throw "Could not locate the extracted deployment root containing api, web, and windows directories."
+}
+
+$ComposeFile = Join-Path $Root "docker-compose.local.yml"
+if (-not (Test-Path $ComposeFile)) {
+    $ComposeFile = Join-Path $Root "ops/local-deployment/docker-compose.local.yml"
+}
+if (-not (Test-Path $ComposeFile)) {
+    throw "docker-compose.local.yml was not found in the deployment root or ops/local-deployment."
+}
 Set-Location $Root
 
 $Checks = New-Object System.Collections.Generic.List[object]
@@ -41,9 +66,9 @@ Add-Check "Docker engine is running" {
 
 if (Test-Path ".\.env") {
     Add-Check "PostgreSQL accepts connections" {
-        docker compose --env-file .env -f docker-compose.local.yml exec -T db pg_isready -U academiyat -d academiyat *> $null
+        docker compose --env-file .env -f $ComposeFile exec -T db pg_isready -U academiyat -d academiyat *> $null
         if ($LASTEXITCODE -ne 0) {
-            throw "PostgreSQL is not ready. Run: docker compose --env-file .env -f docker-compose.local.yml logs db"
+            throw "PostgreSQL is not ready. Run: docker compose --env-file .env -f $ComposeFile logs db"
         }
     }
 }
