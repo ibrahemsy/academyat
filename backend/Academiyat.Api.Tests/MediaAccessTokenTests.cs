@@ -93,8 +93,8 @@ public sealed class MediaAccessTokenTests
     {
         var service = CreateService();
         var assetId = Guid.NewGuid();
-        var token = service.CreateMediaAccessToken(assetId, Guid.NewGuid(), TimeSpan.FromMilliseconds(1));
-        await Task.Delay(10);
+        var token = service.CreateMediaAccessToken(assetId, Guid.NewGuid(), TimeSpan.FromSeconds(1));
+        await Task.Delay(1200);
 
         Assert.False(service.TryValidateMediaAccessToken(token, assetId, out _));
     }
