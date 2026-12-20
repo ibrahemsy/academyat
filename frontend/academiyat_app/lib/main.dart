@@ -4,6 +4,10 @@
 /// and main() declarations; it is intentionally no longer compiled here.
 import 'main_v2.dart' as structured;
 
+export 'core/api_config.dart';
+export 'models/academy.dart';
+export 'models/catalogue.dart';
+
 void main() => structured.main();
 
 double lessonPlaybackPercent(
@@ -57,4 +61,40 @@ List<Map<String, dynamic>> filterCourseCatalogue(
     ].join(' '));
     return terms.every(searchable.contains);
   }).toList();
+}
+
+
+/// Validates the email format accepted by academy membership invitations.
+bool isValidAcademyMemberEmail(String value) {
+  final email = value.trim();
+  if (email.isEmpty || email.length > 254 || email.contains(RegExp(r'\\s'))) return false;
+  final separator = email.lastIndexOf('@');
+  if (separator <= 0 || separator != email.indexOf('@')) return false;
+  final local = email.substring(0, separator);
+  final domain = email.substring(separator + 1);
+  if (local.length > 64 || local.startsWith('.') || local.endsWith('.') || local.contains('..')) return false;
+  final labels = domain.split('.');
+  if (labels.length < 2 || labels.any((label) => label.isEmpty || label.length > 63 || label.startsWith('-') || label.endsWith('-') || !RegExp(r'^[a-zA-Z0-9-]+$').hasMatch(label))) return false;
+  return RegExp(r"^[a-zA-Z0-9.!#$%&'*+/=?^_{}|~-]+$").hasMatch(local);
+}
+
+/// Retains a selected academy only while it remains in the refreshed catalogue.
+String? resolveSelectedAcademyId(List<Academy> academies, String? selectedId) {
+  if (selectedId == null) return null;
+  return academies.any((academy) => academy.id == selectedId) ? selectedId : null;
+}
+
+/// Calculates progress weighted by the number of lessons tracked per course.
+double calculateWeightedLearningProgress(List<Map<String, dynamic>> courseProgress) {
+  var trackedLessons = 0.0;
+  var weightedProgress = 0.0;
+  for (final course in courseProgress) {
+    final count = (course['trackedLessons'] as num?)?.toDouble() ?? 0;
+    final progress = (course['averageProgressPercent'] as num?)?.toDouble() ?? 0;
+    if (count <= 0) continue;
+    trackedLessons += count;
+    weightedProgress += count * progress.clamp(0.0, 100.0);
+  }
+  if (trackedLessons == 0) return 0;
+  return weightedProgress / trackedLessons;
 }
