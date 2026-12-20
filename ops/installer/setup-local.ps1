@@ -24,6 +24,9 @@ if ($caption -notmatch "Windows 10|Windows 11") { throw "Academiyat's local inst
 if ($caption -match "Windows 10" -and $build -lt 19045) { throw "Windows 10 22H2 (build 19045) or later is required for the current Docker Desktop release." }
 if ($caption -match "Windows 11" -and $build -lt 22631) { throw "Windows 11 23H2 (build 22631) or later is required for the current Docker Desktop release." }
 if ($caption -notmatch "Pro|Enterprise|Education") { throw "The current supported local deployment requires Windows Pro, Enterprise, or Education." }
+if ($caption -match "Windows 10") {
+    Write-Warning "Windows 10 reached end of support on October 14, 2025. For security, keep this PC enrolled in an eligible Windows 10 ESU program or upgrade to Windows 11. Docker Desktop support follows Microsoft servicing status."
+}
 $memoryGb = [math]::Round($os.TotalVisibleMemorySize / 1MB, 1)
 if ($memoryGb -lt 8) { throw "At least 8 GB RAM is required. Detected: $memoryGb GB." }
 $systemDisk = Get-CimInstance Win32_LogicalDisk -Filter "DeviceID='$env:SystemDrive'"
