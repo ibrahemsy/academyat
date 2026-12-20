@@ -1476,13 +1476,26 @@ public sealed class PostgresFactAttribute : FactAttribute
                          course_snapshot)
                     VALUES (@id, @learner, @academy, @key, 'USD',
                             10000, 0, 10000, 'pending_manual_review', 'in_person',
-                            '{"courseId":"finance-test-course"}'::jsonb);
+                            '{"courseId":"finance-test-course","title":{"en":"Finance test course"},"pricing":{"currencyCode":"USD","amountMinor":10000,"discountMinor":0,"totalMinor":10000}}'::jsonb);
                     """, connection);
                 createOrder.Parameters.AddWithValue("id", orderId);
                 createOrder.Parameters.AddWithValue("learner", learnerId);
                 createOrder.Parameters.AddWithValue("academy", academyId);
                 createOrder.Parameters.AddWithValue("key", $"finance-order-{orderId:N}");
-                await createOrder.ExecuteNonQueryAsync();
+                await createOrder.ExecuteNonQuery();
+
+                await using (var createOrderItem = new NpgsqlCommand("""
+                    INSERT INTO public.marketplace_course_order_items
+                        (id, order_id, course_id, course_title, unit_amount_minor,
+                         discount_amount_minor, line_total_minor)
+                    VALUES (@id, @order, 'finance-test-course',
+                            '{"en":"Finance test course"}'::jsonb, 10000, 0, 10000);
+                    """, connection))
+                {
+                    createOrderItem.Parameters.AddWithValue("id", Guid.NewGuid());
+                    createOrderItem.Parameters.AddWithValue("order", orderId);
+                    await createOrderItem.ExecuteNonQueryAsync();
+                }
 
                 await using var settleOrder = new NpgsqlCommand("""
                     UPDATE public.marketplace_course_orders
@@ -1509,7 +1522,7 @@ public sealed class PostgresFactAttribute : FactAttribute
                          course_snapshot)
                     VALUES (@id, @learner, @academy, @key, 'USD',
                             2000, 0, 2000, 'pending_manual_review', 'in_person',
-                            '{"courseId":"historic-finance-test-course"}'::jsonb);
+                            '{"courseId":"historic-finance-test-course","title":{"en":"Historic finance course"},"pricing":{"currencyCode":"USD","amountMinor":2000,"discountMinor":0,"totalMinor":2000}}'::jsonb);
                     """, connection))
                 {
                     oldOrder.Parameters.AddWithValue("id", historicalOrderId);
@@ -1517,6 +1530,19 @@ public sealed class PostgresFactAttribute : FactAttribute
                     oldOrder.Parameters.AddWithValue("academy", otherAcademyId);
                     oldOrder.Parameters.AddWithValue("key", $"finance-historic-order-{historicalOrderId:N}");
                     await oldOrder.ExecuteNonQueryAsync();
+                }
+
+                await using (var createHistoricalOrderItem = new NpgsqlCommand("""
+                    INSERT INTO public.marketplace_course_order_items
+                        (id, order_id, course_id, course_title, unit_amount_minor,
+                         discount_amount_minor, line_total_minor)
+                    VALUES (@id, @order, 'historic-finance-test-course',
+                            '{"en":"Historic finance course"}'::jsonb, 2000, 0, 2000);
+                    """, connection))
+                {
+                    createHistoricalOrderItem.Parameters.AddWithValue("id", Guid.NewGuid());
+                    createHistoricalOrderItem.Parameters.AddWithValue("order", historicalOrderId);
+                    await createHistoricalOrderItem.ExecuteNonQueryAsync();
                 }
 
                 await using (var settleHistoricalOrder = new NpgsqlCommand("""
