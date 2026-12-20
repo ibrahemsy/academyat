@@ -1603,4 +1603,3 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
     );
   }
 }
-}
