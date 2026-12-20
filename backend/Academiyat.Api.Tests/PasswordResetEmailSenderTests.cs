@@ -1,5 +1,5 @@
 using System.Net;
-using System.Text;
+using System.Text.Json;
 using Academiyat.Api;
 using Microsoft.Extensions.Configuration;
 using Xunit;
@@ -45,9 +45,13 @@ public sealed class PasswordResetEmailSenderTests
         Assert.Equal("https://api.resend.com/emails", handler.Request!.RequestUri!.ToString());
         Assert.Equal("Bearer", handler.Request.Headers.Authorization!.Scheme);
         Assert.Equal("test-api-key", handler.Request.Headers.Authorization.Parameter);
+        using var payload = JsonDocument.Parse(handler.Body!);
+        var html = payload.RootElement.GetProperty("html").GetString();
+        var text = payload.RootElement.GetProperty("text").GetString();
         Assert.Contains("student@example.test", handler.Body);
-        Assert.Contains("source=mail&amp;token=opaque-token%2B%2F%3D", handler.Body);
-        Assert.Contains("30 دقيقة", handler.Body);
+        Assert.Contains("source=mail&amp;token=opaque-token%2B%2F%3D", html);
+        Assert.Contains("30 دقيقة", html);
+        Assert.Contains("30 دقيقة", text);
     }
 
     [Theory]
