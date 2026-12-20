@@ -614,12 +614,8 @@ void main() {
       of: find.byKey(const ValueKey('guest-section-navigation')),
       matching: find.byType(Scrollable),
     ).first;
-    await tester.scrollUntilVisible(
-      certificatesChip,
-      180,
-      scrollable: sectionNavigation,
-      axisDirection: AxisDirection.left,
-    );
+    await tester.ensureVisible(certificatesChip);
+    await tester.pumpAndSettle();
     await tester.tap(certificatesChip);
     await tester.pumpAndSettle();
 
