@@ -2,6 +2,14 @@ import 'package:academiyat_app/screens/creator/creator_finance_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+ButtonStyleButton _payoutButton(WidgetTester tester) {
+  final finder = find.ancestor(
+    of: find.text('طلب سحب الأرباح'),
+    matching: find.byWidgetPredicate((widget) => widget is ButtonStyleButton),
+  );
+  return tester.widget<ButtonStyleButton>(finder.first);
+}
+
 void main() {
   testWidgets('creator finance screen renders balances commissions and payouts',
       (tester) async {
@@ -71,9 +79,7 @@ void main() {
       find.text('لا يوجد رصيد متاح للسحب حالياً. يظهر طلب السحب عند توفر رصيد متاح بعملة صالحة.'),
       findsOneWidget,
     );
-    final payoutButton = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'طلب سحب الأرباح'),
-    );
+    final payoutButton = _payoutButton(tester);
     expect(payoutButton.onPressed, isNull);
     expect(tester.takeException(), isNull);
   });
