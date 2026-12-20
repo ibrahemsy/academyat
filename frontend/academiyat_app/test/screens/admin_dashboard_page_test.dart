@@ -14,7 +14,11 @@ void main() {
     expect(find.text('عرض المؤسسات وتعليقها وإعادة تفعيلها وأرشفتها'), findsOneWidget);
 
     final button = find.text('إنشاء المؤسسة وتعيين المالك');
-    await tester.ensureVisible(button);
+    await tester.scrollUntilVisible(
+      button,
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(button);
     await tester.pumpAndSettle();
 
@@ -35,7 +39,11 @@ void main() {
     await tester.pumpAndSettle();
 
     final button = find.text('إنشاء الأكاديمية');
-    await tester.ensureVisible(button);
+    await tester.scrollUntilVisible(
+      button,
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(button);
     await tester.pumpAndSettle();
 
@@ -53,7 +61,11 @@ void main() {
     await tester.pumpAndSettle();
 
     final button = find.text('إنشاء الدورة');
-    await tester.ensureVisible(button);
+    await tester.scrollUntilVisible(
+      button,
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(button);
     await tester.pumpAndSettle();
 
