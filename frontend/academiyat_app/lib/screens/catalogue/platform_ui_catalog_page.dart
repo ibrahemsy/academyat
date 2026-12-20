@@ -76,7 +76,7 @@ class _PlatformUiCatalogPageState extends State<PlatformUiCatalogPage> {
           const SizedBox(height: 14),
           if (visible.isEmpty) const Center(child: Padding(padding: EdgeInsets.all(30), child: Text('لا توجد واجهات مطابقة للبحث.')))
           else GridView.builder(shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), itemCount: visible.length,
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: columns, crossAxisSpacing: 12, mainAxisSpacing: 12, mainAxisExtent: 154),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: columns, crossAxisSpacing: 12, mainAxisSpacing: 12, mainAxisExtent: 190),
             itemBuilder: (context, index) {
               final module = visible[index];
               return Card(clipBehavior: Clip.antiAlias, child: InkWell(
