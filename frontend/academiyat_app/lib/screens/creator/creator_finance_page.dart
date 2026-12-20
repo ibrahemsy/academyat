@@ -258,6 +258,7 @@ class _CreatorFinancePageState extends State<CreatorFinancePage> {
                       ? null
                       : () => _requestPayout(data),
                   icon: const Icon(Icons.payments_outlined),
+                  key: const ValueKey('creator-payout-request'),
                   label: const Text('طلب سحب الأرباح'),
                 ),
               ),
