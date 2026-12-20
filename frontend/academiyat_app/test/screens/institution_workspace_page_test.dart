@@ -497,8 +497,23 @@ void main() {
     expect(find.byTooltip('دعوة عضو'), findsNothing);
     expect(find.byTooltip('ربط أكاديمية'), findsOneWidget);
     expect(find.byTooltip('فك ارتباط الأكاديمية'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('مؤشرات المؤسسة'),
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('مؤشرات المؤسسة'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('member@example.invalid'),
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('member@example.invalid'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('أكاديمية الشمال'),
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('أكاديمية الشمال'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
