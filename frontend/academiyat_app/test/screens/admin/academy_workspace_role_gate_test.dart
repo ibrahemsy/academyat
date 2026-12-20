@@ -8,11 +8,16 @@ void main() {
       home: AcademyToolsPage(academyId: 'academy-a', role: 'academy_admin'),
     ));
 
-    expect(find.text('مراجعة طلبات الدفع'), findsOneWidget);
-    expect(find.text('إسناد المدرّسين إلى الدورات'), findsOneWidget);
-    expect(find.text('البرامج والدورات والمستويات'), findsOneWidget);
-    expect(find.text('طلاب الأكاديمية وتقدمهم'), findsOneWidget);
-    expect(find.text('الأعضاء والعضويات'), findsOneWidget);
+    for (final label in [
+      'مراجعة طلبات الدفع',
+      'إسناد المدرّسين إلى الدورات',
+      'البرامج والدورات والمستويات',
+      'طلاب الأكاديمية وتقدمهم',
+      'الأعضاء والعضويات',
+    ]) {
+      await tester.scrollUntilVisible(find.text(label), 180);
+      expect(find.text(label), findsOneWidget, reason: 'missing admin tool: $label');
+    }
   });
 
   testWidgets('institution and generic roles do not receive academy tools', (tester) async {
