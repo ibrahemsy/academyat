@@ -95,7 +95,7 @@ void main() {
     ));
 
     await tester.tap(find.text('open-token-pending-plans'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
     await tester.pageBack();
