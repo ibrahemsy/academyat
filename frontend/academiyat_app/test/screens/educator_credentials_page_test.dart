@@ -91,11 +91,6 @@ void main() {
       220,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.scrollUntilVisible(
-      find.widgetWithText(FilledButton, 'إنشاء ملف المدرّس'),
-      220,
-      scrollable: find.byType(Scrollable).first,
-    );
     expect(find.text('إنشاء ملف المدرّس'), findsNWidgets(2));
     expect(find.text('الاسم المهني'), findsOneWidget);
     expect(find.text('إعادة التحقق'), findsNothing);
@@ -119,6 +114,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(attempts, 2);
+    await tester.scrollUntilVisible(
+      find.widgetWithText(FilledButton, 'إنشاء ملف المدرّس'),
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('إنشاء ملف المدرّس'), findsNWidgets(2));
     expect(tester.takeException(), isNull);
   });
