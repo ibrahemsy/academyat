@@ -212,12 +212,34 @@ public sealed class IdentityStore : IAsyncDisposable
 
         await using (var connection = await _dataSource.OpenConnectionAsync(cancellationToken))
         {
-            await using (var command = new NpgsqlCommand(schema, connection))
-                await command.ExecuteNonQueryAsync(cancellationToken);
+            // Serialize the bootstrap schema as well as versioned migrations.
+            // Acquiring the same session lock before the first CREATE TABLE avoids
+            // concurrent IF NOT EXISTS races between application instances.
+            await using (var acquireSchemaLock = new NpgsqlCommand(
+                "SELECT pg_advisory_lock(@lock_key);", connection))
+            {
+                acquireSchemaLock.Parameters.AddWithValue(
+                    "lock_key", SqlMigrationRunner.AdvisoryLockKey);
+                await acquireSchemaLock.ExecuteNonQueryAsync(cancellationToken);
+            }
 
-            var migrationsDirectory = Path.Combine(AppContext.BaseDirectory, "Migrations");
-            await SqlMigrationRunner.ApplyAsync(
-                connection, migrationsDirectory, _logger, cancellationToken);
+            try
+            {
+                await using (var command = new NpgsqlCommand(schema, connection))
+                    await command.ExecuteNonQueryAsync(cancellationToken);
+
+                var migrationsDirectory = Path.Combine(AppContext.BaseDirectory, "Migrations");
+                await SqlMigrationRunner.ApplyAsync(
+                    connection, migrationsDirectory, _logger, cancellationToken);
+            }
+            finally
+            {
+                await using var releaseSchemaLock = new NpgsqlCommand(
+                    "SELECT pg_advisory_unlock(@lock_key);", connection);
+                releaseSchemaLock.Parameters.AddWithValue(
+                    "lock_key", SqlMigrationRunner.AdvisoryLockKey);
+                await releaseSchemaLock.ExecuteNonQueryAsync(CancellationToken.None);
+            }
         }
 
         await EnsureBootstrapAdminAsync(
@@ -1448,11 +1470,19 @@ public sealed class IdentityStore : IAsyncDisposable
         return results;
     }
 
+    private static bool IsSafeEnrollmentIdentifier(string? value) =>
+        !string.IsNullOrEmpty(value)
+        && value.Length <= 160
+        && char.IsAsciiLetterOrDigit(value[0])
+        && value.All(character =>
+            char.IsAsciiLetterOrDigit(character) || character is '_' or '-' or '.');
+
     public async Task<(Guid? EnrollmentId, string? Error)> CreateEnrollmentAsync(
         Guid userId, string academyId, string courseId, CancellationToken cancellationToken)
     {
-        if (userId == Guid.Empty || string.IsNullOrWhiteSpace(academyId)
-            || string.IsNullOrWhiteSpace(courseId))
+        if (userId == Guid.Empty
+            || !IsSafeEnrollmentIdentifier(academyId)
+            || !IsSafeEnrollmentIdentifier(courseId))
             return (null, "invalid_enrollment_identity");
         if (_dataSource is null) return (null, "database_unavailable");
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
