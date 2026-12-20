@@ -30,9 +30,12 @@ void main() {
     expect(find.text('student'), findsOneWidget);
     expect(find.text('technology'), findsOneWidget);
     expect(find.text('student • active'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('عضويات المؤسسات'), 180);
     expect(find.text('عضويات المؤسسات'), findsOneWidget);
     expect(find.text('مجموعة أكاديميات الشمال'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('فتح مساحة إدارة المؤسسات'), 180);
     expect(find.text('فتح مساحة إدارة المؤسسات'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('تغيير كلمة المرور'), 180);
     expect(find.text('تغيير كلمة المرور'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
