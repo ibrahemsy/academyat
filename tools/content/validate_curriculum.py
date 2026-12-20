@@ -150,7 +150,7 @@ def validate_course_learning_profile(course: dict[str, Any], course_id: str) -> 
         raise ValueError(f"Course {course_id} learningProfile must be an object")
 
     kind = profile.get("kind")
-    if kind not in LEARNING_PROFILE_KINDS:
+    if not isinstance(kind, str) or kind not in LEARNING_PROFILE_KINDS:
         raise ValueError(f"Course {course_id} has an unsupported learningProfile.kind")
 
     for field in ("instructionLocales", "targetLocales", "bridgeLocales", "terminologyLocales"):
