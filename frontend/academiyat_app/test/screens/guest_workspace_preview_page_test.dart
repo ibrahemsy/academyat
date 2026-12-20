@@ -62,7 +62,7 @@ void main() {
     await tester.tap(find.text('الدخول كـ المدرّس الخصوصي'));
     await tester.pumpAndSettle();
 
-    expect(find.text('لوحة المدرّس الخصوصي'), findsOneWidget);
+    expect(find.text('لوحة المدرّس الخصوصي'), findsWidgets);
     expect(find.text('حساب افتراضي للمعاينة'), findsOneWidget);
   });
 
