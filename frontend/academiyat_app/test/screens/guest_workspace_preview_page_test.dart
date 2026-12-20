@@ -610,10 +610,14 @@ void main() {
 
     expect(find.text('لوحة التعلم'), findsWidgets);
     final certificatesChip = find.text('الشهادات');
+    final sectionNavigation = find.descendant(
+      of: find.byKey(const ValueKey('guest-section-navigation')),
+      matching: find.byType(Scrollable),
+    ).first;
     await tester.scrollUntilVisible(
       certificatesChip,
       180,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: sectionNavigation,
       axisDirection: AxisDirection.left,
     );
     await tester.tap(certificatesChip);
