@@ -5,8 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   testWidgets('institution creation validates the initial owner and localized names',
       (tester) async {
-    await tester.view.setPhysicalSize(const Size(1280, 1100));
-    await tester.view.setDevicePixelRatio(1);
+    tester.view.physicalSize = const Size(1280, 1100);
+    tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const MaterialApp(home: AdminDashboardPage()));
     await tester.pumpAndSettle();
 
@@ -29,8 +29,8 @@ void main() {
 
   testWidgets('academy creation validates required Arabic and English names',
       (tester) async {
-    await tester.view.setPhysicalSize(const Size(1280, 1100));
-    await tester.view.setDevicePixelRatio(1);
+    tester.view.physicalSize = const Size(1280, 1100);
+    tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const MaterialApp(home: AdminDashboardPage()));
     await tester.pumpAndSettle();
 
@@ -47,8 +47,8 @@ void main() {
 
   testWidgets('course creation validates identity and localized titles',
       (tester) async {
-    await tester.view.setPhysicalSize(const Size(1280, 1100));
-    await tester.view.setDevicePixelRatio(1);
+    tester.view.physicalSize = const Size(1280, 1100);
+    tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const MaterialApp(home: AdminDashboardPage()));
     await tester.pumpAndSettle();
 
