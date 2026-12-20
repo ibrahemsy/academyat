@@ -23,6 +23,21 @@ python -c "import secrets; print(secrets.token_urlsafe(48))"
 
 The API rejects production startup when the signing key is missing or shorter than 32 UTF-8 bytes. Keep the same key across API restarts and replicas: changing it immediately invalidates existing JWT and private-media access tokens. Treat key rotation as a coordinated operation that intentionally signs users out, and restrict access to the secret to deployment operators.
 
+### Email delivery
+
+Email verification and password reset are implemented through the Resend HTTP API. To enable them, configure all of these values in `.env`:
+
+- `RESEND_API_KEY`: a real Resend API key.
+- `ACADEMIYAT_EMAIL_FROM`: a sender identity verified with Resend.
+- `ACADEMIYAT_EMAIL_VERIFICATION_URL`: the Flutter Web origin/path that opens the app with the `emailVerificationToken` query parameter.
+- `ACADEMIYAT_PASSWORD_RESET_URL`: the Flutter Web origin/path that opens the app with the `token` query parameter.
+
+The local `http://localhost:8081/` examples work only when the user opens the link in a browser on the same computer. For phones, other computers, or production, configure a reachable HTTPS URL. Without valid email settings, the API deliberately returns HTTP 503 for email delivery requests and does not leave an unusable token active.
+
+### Manual checkout currencies
+
+Set `PAYMENTS_ALLOWED_CURRENCY_1` and any additional `PAYMENTS_ALLOWED_CURRENCY_2` through `PAYMENTS_ALLOWED_CURRENCY_5` values to ISO 4217 codes your platform can actually collect. Paid manual checkout returns HTTP 503 until at least one currency is configured. This allowlist enables the existing manual-evidence order flow; it does not connect a card processor or Google Play Billing.
+
 Then run:
 
 ```sh
@@ -57,7 +72,9 @@ This Compose stack is a single-host starter deployment, not a globally scaled pr
 
 Private video/PDF upload and authenticated streaming are implemented for this single-host Compose deployment. Files are stored under the mounted `private-media` directory outside the web root, and must be backed up separately from PostgreSQL. Uploads currently accept MP4/WebM video (up to 2 GiB) and PDF (up to 50 MiB), verify file signatures and SHA-256, and use short-lived access tokens plus HTTP Range streaming.
 
-Before multi-region production, replace local disk with private object storage and CDN origin protection, add malware scanning/transcoding/watermarking, and test expiry, revocation, backup and restore. Google Meet provisioning, email verification delivery, refresh-token rotation, payment processing, monitoring and load testing still require implementation and operational setup. No web platform can prevent screen capture or external recording completely.
+The API rotates refresh tokens and revokes refresh sessions on logout. Email delivery is available after configuring Resend as described above. Manual course checkout with evidence and administrator review is implemented after the currency allowlist is configured. However, direct card-provider processing, Google Play Billing, and automatic Google Meet conference provisioning are not integrated: the current live-session endpoint stores a meeting link for learners; it does not create a conference through Google's API.
+
+Before multi-region production, replace local disk with private object storage and CDN origin protection, add malware scanning/transcoding/watermarking, and test expiry, revocation, backup and restore. Add production monitoring, load testing, and operational backup/restore drills before public scale. No web platform can prevent screen capture or external recording completely.
 
 ## Student certificate page
 
