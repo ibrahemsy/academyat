@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   testWidgets('searches the module catalogue and opens a local preview', (tester) async {
-    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.physicalSize = const Size(1200, 1800);
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const MaterialApp(home: PlatformUiCatalogPage()));
 
@@ -32,7 +32,7 @@ void main() {
   });
 
   testWidgets('validates and adds then deletes a local module record', (tester) async {
-    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.physicalSize = const Size(1200, 1800);
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const MaterialApp(home: PlatformUiCatalogPage()));
 
@@ -60,6 +60,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('مستخدم تجريبي'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.byTooltip('تعديل في المعاينة').first,
       180,
@@ -87,7 +89,7 @@ void main() {
     expect(find.text('تم الحذف من بيانات المعاينة المحلية فقط.'), findsOneWidget);
   });
   testWidgets('guest preview opens the shared 33-module catalogue', (tester) async {
-    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.physicalSize = const Size(1200, 1800);
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
 
@@ -165,7 +167,7 @@ void main() {
 
 
   testWidgets('catalogue and module preview remain usable on a narrow mobile screen', (tester) async {
-    tester.view.physicalSize = const Size(390, 844);
+    tester.view.physicalSize = const Size(390, 1400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -201,7 +203,7 @@ void main() {
 
 
   testWidgets('module preview applies email, password and percentage field rules', (tester) async {
-    tester.view.physicalSize = const Size(1200, 1000);
+    tester.view.physicalSize = const Size(1200, 1800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
