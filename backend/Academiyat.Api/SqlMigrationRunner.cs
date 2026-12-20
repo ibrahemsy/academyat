@@ -90,7 +90,7 @@ public static partial class SqlMigrationCatalog
 public static class SqlMigrationRunner
 {
     // A stable, application-specific PostgreSQL advisory-lock key.
-    private const long AdvisoryLockKey = 6_541_903_817_221_045_117L;
+    internal const long AdvisoryLockKey = 6_541_903_817_221_045_117L;
 
     public static async Task ApplyAsync(
         NpgsqlConnection connection,
