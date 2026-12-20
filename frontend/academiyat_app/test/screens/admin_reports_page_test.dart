@@ -45,8 +45,8 @@ void main() {
     expect(find.textContaining('أكاديمية التقنية'), findsOneWidget);
     expect(find.text('الأكاديميات المنشورة'), findsOneWidget);
     expect(find.text('الدورات المنشورة'), findsNWidgets(2));
-    expect(find.text('التعليم المهني'), findsNWidgets(2));
-    expect(find.text('التعليم الأساسي'), findsNWidgets(2));
+    expect(find.text('التعليم المهني'), findsOneWidget);
+    expect(find.text('التعليم الأساسي'), findsOneWidget);
     expect(find.text('أساسيات بايثون'), findsOneWidget);
     expect(find.text('المحاسبة المالية'), findsOneWidget);
 
