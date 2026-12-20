@@ -61,7 +61,7 @@ jobs:
       - name: Generate Android platform scaffolding
         working-directory: frontend/academiyat_app
         run: flutter create --platforms=android --project-name academiyat_app --org com.myacademy .
-      - name: Enforce Android 5 minimum SDK for demo
+      - name: Enforce Android 6 minimum SDK for demo
         working-directory: frontend/academiyat_app
         run: python ../../tools/mobile/configure_android_debug_manifest.py
       - name: Build standalone Android demo APK
@@ -76,12 +76,12 @@ jobs:
           aapt="$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -n 1)"
           test -n "$aapt"
           badging="$("$aapt" dump badging "$apk")"
-          printf '%s\n' "$badging" | grep -q "^sdkVersion:'21'$" || {
+          printf '%s\n' "$badging" | grep -q "^sdkVersion:'23'$" || {
             printf '%s\n' "$badging" | grep '^sdkVersion:'
-            echo "Demo APK does not declare Android 5.0 (API 21) as its minimum SDK."
+            echo "Demo APK does not declare Android 6.0 (API 23) as its minimum SDK."
             exit 1
           }
-          echo "Verified demo APK minSdkVersion=21 (Android 5.0+)."
+          echo "Verified demo APK minSdkVersion=23 (Android 6.0+)."
       - name: Upload Android demo APK
         uses: actions/upload-artifact@v4
         with:
