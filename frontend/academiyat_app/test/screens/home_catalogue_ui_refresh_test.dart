@@ -30,7 +30,11 @@ void main() {
     await pumpHome(tester);
 
     expect(find.text('مساحة تعلّمك تبدأ من هنا'), findsOneWidget);
+    await tester.ensureVisible(find.text('الأكاديميات (0)'));
+    await tester.pumpAndSettle();
     expect(find.text('الأكاديميات (0)'), findsOneWidget);
+    await tester.ensureVisible(find.text('الدورات المتاحة: 0'));
+    await tester.pumpAndSettle();
     expect(find.text('الدورات المتاحة: 0'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
