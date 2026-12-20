@@ -42,8 +42,8 @@ void main() {
 
   testWidgets('SuperAdmin can recover institution ownership with a reason',
       (tester) async {
-    await tester.view.setPhysicalSize(const Size(1280, 900));
-    await tester.view.setDevicePixelRatio(1);
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
     String? recoveredInstitution;
     String? recoveredOwner;
     String? recoveryReason;
