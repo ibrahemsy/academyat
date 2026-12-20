@@ -220,10 +220,46 @@ class _AssessmentPageState extends State<AssessmentPage> {
                 .toList();
 
             return ListView(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.all(MediaQuery.sizeOf(context).width < 600 ? 16 : 24),
               children: [
-                Text(title.toString(), style: Theme.of(context).textTheme.headlineSmall),
-                const SizedBox(height: 16),
+                Container(
+                  margin: const EdgeInsets.only(bottom: 20),
+                  padding: const EdgeInsets.all(21),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.centerRight,
+                      end: Alignment.bottomLeft,
+                      colors: [Color(0xFF173B68), Color(0xFF2457A7), Color(0xFF168C83)],
+                    ),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              title.toString(),
+                              style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800),
+                            ),
+                            const SizedBox(height: 7),
+                            Text(
+                              'أجب عن الأسئلة ثم أرسل إجاباتك لحفظ المحاولة واحتساب النتيجة.',
+                              style: TextStyle(color: Colors.white.withValues(alpha: 0.9), height: 1.5),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      const Icon(Icons.assignment_turned_in_rounded, color: Colors.white, size: 40),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text('أسئلة الاختبار (${questions.length})', style: Theme.of(context).textTheme.titleLarge),
+                ),
                 if (questions.isEmpty)
                   const Text('لا توجد أسئلة في هذا الاختبار.')
                 else
@@ -291,8 +327,15 @@ class _QuestionCard extends StatelessWidget {
     final choices = (question['choices'] as List? ?? question['options'] as List? ?? const []);
 
     return Card(
+      elevation: 0,
+      color: Colors.white,
+      margin: EdgeInsets.zero,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: Color(0xFFE5EAF1)),
+      ),
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

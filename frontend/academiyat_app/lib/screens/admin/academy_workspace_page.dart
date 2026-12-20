@@ -113,14 +113,71 @@ class _AcademyWorkspacePageState extends State<AcademyWorkspacePage> {
               return const Center(child: Text('لا توجد عضويات أكاديمية نشطة.'));
             }
             return ListView(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.all(MediaQuery.sizeOf(context).width < 600 ? 16 : 24),
               children: [
+                Container(
+                  margin: const EdgeInsets.only(bottom: 18),
+                  padding: const EdgeInsets.all(21),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.centerRight,
+                      end: Alignment.bottomLeft,
+                      colors: [Color(0xFF173B68), Color(0xFF2457A7), Color(0xFF168C83)],
+                    ),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'أكاديمياتك ومساحات إدارتك',
+                              style: TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800),
+                            ),
+                            const SizedBox(height: 7),
+                            Text(
+                              'اختر الأكاديمية لإدارة البرامج والدورات والطلاب والعمليات المسموح بها حسب دورك.',
+                              style: TextStyle(color: Colors.white.withValues(alpha: 0.9), height: 1.5),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      const Icon(Icons.apartment_rounded, color: Colors.white, size: 40),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Text('الأكاديميات النشطة (${list.length})', style: Theme.of(context).textTheme.titleLarge),
+                ),
                 for (final m in list)
                   Card(
+                    elevation: 0,
+                    color: Colors.white,
+                    margin: const EdgeInsets.only(bottom: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      side: const BorderSide(color: Color(0xFFE5EAF1)),
+                    ),
                     child: ListTile(
-                      leading: const Icon(Icons.apartment_outlined),
-                      title: Text(m['academyId']?.toString() ?? '—'),
-                      subtitle: Text('${m['role'] ?? ''} • ${m['status'] ?? ''}'),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      leading: Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEAF1FB),
+                          borderRadius: BorderRadius.circular(13),
+                        ),
+                        child: const Icon(Icons.apartment_outlined, color: Color(0xFF2457A7)),
+                      ),
+                      title: Text(m['academyId']?.toString() ?? '—', style: const TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: Padding(
+                        padding: const EdgeInsets.only(top: 5),
+                        child: Text('${m['role'] ?? ''} • ${m['status'] ?? ''}'),
+                      ),
                       trailing: const Icon(Icons.chevron_left),
                       onTap: m['status'] != 'active'
                           ? null
@@ -167,16 +224,84 @@ class AcademyToolsPage extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(title: Text('أدوات الأكاديمية — $academyId')),
         body: ListView(
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(MediaQuery.sizeOf(context).width < 600 ? 16 : 24),
           children: [
-            ListTile(
-              leading: const Icon(Icons.info_outline),
-              title: Text('الدور: $role'),
-              subtitle: Text('الأكاديمية: $academyId'),
+            Container(
+              margin: const EdgeInsets.only(bottom: 16),
+              padding: const EdgeInsets.all(21),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.centerRight,
+                  end: Alignment.bottomLeft,
+                  colors: [Color(0xFF173B68), Color(0xFF2457A7), Color(0xFF168C83)],
+                ),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'إدارة الأكاديمية',
+                          style: TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800),
+                        ),
+                        const SizedBox(height: 7),
+                        Text(
+                          'الوصول إلى الأدوات يعتمد على صلاحية عضويتك في الأكاديمية.',
+                          style: TextStyle(color: Colors.white.withValues(alpha: 0.9), height: 1.5),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  const Icon(Icons.tune_rounded, color: Colors.white, size: 40),
+                ],
+              ),
             ),
-            const Divider(),
+            Card(
+              elevation: 0,
+              color: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(15),
+                side: const BorderSide(color: Color(0xFFE5EAF1)),
+              ),
+              child: ListTile(
+                leading: const Icon(Icons.badge_outlined, color: Color(0xFF2457A7)),
+                title: Text('الدور: $role'),
+                subtitle: Text('الأكاديمية: $academyId'),
+              ),
+            ),
+            const SizedBox(height: 12),
+            if (!canManage)
+              const Card(
+                elevation: 0,
+                child: Padding(
+                  padding: EdgeInsets.all(16),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(Icons.info_outline, color: Color(0xFF2457A7)),
+                      SizedBox(width: 10),
+                      Expanded(
+                        child: Text(
+                          'لا تتوفر أدوات إدارة لهذه العضوية. يمكنك التواصل مع مدير الأكاديمية لتحديد الصلاحيات المناسبة.',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             if (canManage) ...[
               Card(
+                elevation: 0,
+                color: Colors.white,
+                margin: const EdgeInsets.only(bottom: 10),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(15),
+                  side: const BorderSide(color: Color(0xFFE5EAF1)),
+                ),
                 child: ListTile(
                   leading: const Icon(Icons.payments_outlined),
                   title: const Text('مراجعة طلبات الدفع'),
@@ -191,6 +316,13 @@ class AcademyToolsPage extends StatelessWidget {
                 ),
               ),
               Card(
+                elevation: 0,
+                color: Colors.white,
+                margin: const EdgeInsets.only(bottom: 10),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(15),
+                  side: const BorderSide(color: Color(0xFFE5EAF1)),
+                ),
                 child: ListTile(
                   leading: const Icon(Icons.school_outlined),
                   title: const Text('إسناد المدرّسين إلى الدورات'),
@@ -208,6 +340,13 @@ class AcademyToolsPage extends StatelessWidget {
                 ),
               ),
               Card(
+                elevation: 0,
+                color: Colors.white,
+                margin: const EdgeInsets.only(bottom: 10),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(15),
+                  side: const BorderSide(color: Color(0xFFE5EAF1)),
+                ),
                 child: ListTile(
                   leading: const Icon(Icons.menu_book_outlined),
                   title: const Text('البرامج والدورات والمستويات'),
@@ -221,6 +360,13 @@ class AcademyToolsPage extends StatelessWidget {
                 ),
               ),
               Card(
+                elevation: 0,
+                color: Colors.white,
+                margin: const EdgeInsets.only(bottom: 10),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(15),
+                  side: const BorderSide(color: Color(0xFFE5EAF1)),
+                ),
                 child: ListTile(
                   leading: const Icon(Icons.groups_2_outlined),
                   title: const Text('طلاب الأكاديمية وتقدمهم'),
@@ -234,6 +380,13 @@ class AcademyToolsPage extends StatelessWidget {
                 ),
               ),
               Card(
+                elevation: 0,
+                color: Colors.white,
+                margin: const EdgeInsets.only(bottom: 10),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(15),
+                  side: const BorderSide(color: Color(0xFFE5EAF1)),
+                ),
                 child: ListTile(
                   leading: const Icon(Icons.group_outlined),
                   title: const Text('الأعضاء والعضويات'),

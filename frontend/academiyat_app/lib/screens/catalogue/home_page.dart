@@ -242,6 +242,93 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
     return links;
   }
 
+  Widget _metricCard(BuildContext context, IconData icon, String value, String label) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      constraints: const BoxConstraints(minWidth: 145),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE5EAF1)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: colors.primaryContainer,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Icon(icon, color: colors.primary),
+          ),
+          const SizedBox(width: 11),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(value, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
+              Text(label, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: const Color(0xFF69788C))),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _welcomeBanner(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.centerRight,
+          end: Alignment.bottomLeft,
+          colors: [Color(0xFF173B68), Color(0xFF2457A7), Color(0xFF168C83)],
+        ),
+        borderRadius: BorderRadius.circular(22),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'مساحة تعلّمك تبدأ من هنا',
+                  style: TextStyle(color: Colors.white, fontSize: 25, height: 1.3, fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'اكتشف الأكاديميات، واختر الدورات، وتابع رحلتك التعليمية من مكان واحد.',
+                  style: TextStyle(color: Colors.white.withValues(alpha: 0.88), fontSize: 14, height: 1.5),
+                ),
+                const SizedBox(height: 16),
+                FilledButton.tonalIcon(
+                  onPressed: () => setState(() => _selectedIndex = 4),
+                  icon: const Icon(Icons.explore_outlined),
+                  label: const Text('اكتشف الدورات'),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 16),
+          Container(
+            width: 76,
+            height: 76,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.14),
+              borderRadius: BorderRadius.circular(22),
+            ),
+            child: const Icon(Icons.school_rounded, color: Colors.white, size: 42),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
@@ -252,10 +339,10 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('MY ACADEMY'),
+          title: const Text('أكاديميات'),
           actions: [
             IconButton(
-              tooltip: 'استعراض جميع واجهات MY ACADEMY',
+              tooltip: 'استعراض جميع واجهات أكاديميات',
               onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const GuestWorkspacePreviewPage())),
               icon: const Icon(Icons.dashboard_customize_outlined),
             ),
@@ -316,7 +403,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                       ..._workspaceLinks(popDrawer: true),
                       const AboutListTile(
                         icon: Icon(Icons.info_outline),
-                        applicationName: 'MY ACADEMY',
+                        applicationName: 'أكاديميات',
                         applicationLegalese: 'تطوير: ابراهيم زينب',
                         aboutBoxChildren: [
                           Text('منصة تعليمية متعددة الأكاديميات والمراحل والمؤسسات.'),
@@ -345,7 +432,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                     ..._workspaceLinks(popDrawer: false),
                     const AboutListTile(
                       icon: Icon(Icons.info_outline),
-                      applicationName: 'MY ACADEMY',
+                      applicationName: 'أكاديميات',
                       applicationLegalese: 'تطوير: ابراهيم زينب',
                       aboutBoxChildren: [
                         Text('منصة تعليمية متعددة الأكاديميات والمراحل والمؤسسات.'),
@@ -398,10 +485,22 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                         ),
                       ),
                     ),
-                  Text(selected.title, style: Theme.of(context).textTheme.headlineMedium),
-                  const SizedBox(height: 8),
-                  Text(selected.subtitle),
+                  _welcomeBanner(context),
                   const SizedBox(height: 24),
+                  Row(
+                    children: [
+                      Expanded(child: Text(selected.title, style: Theme.of(context).textTheme.headlineMedium)),
+                      if (!compact)
+                        OutlinedButton.icon(
+                          onPressed: _reload,
+                          icon: const Icon(Icons.refresh, size: 18),
+                          label: const Text('تحديث المحتوى'),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(selected.subtitle, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: const Color(0xFF66768A))),
+                  const SizedBox(height: 18),
                   FutureBuilder<Catalogue>(
                     future: _catalogueFuture,
                     builder: (context, snapshot) {
@@ -438,6 +537,16 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                       return Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
+                          Wrap(
+                            spacing: 12,
+                            runSpacing: 12,
+                            children: [
+                              _metricCard(context, Icons.apartment_outlined, catalogue.academies.length.toString(), 'أكاديمية'),
+                              _metricCard(context, Icons.menu_book_outlined, catalogue.courses.length.toString(), 'دورة منشورة'),
+                              _metricCard(context, Icons.filter_alt_outlined, courses.length.toString(), 'نتيجة مطابقة'),
+                            ],
+                          ),
+                          const SizedBox(height: 24),
                           Text('الأكاديميات (${catalogue.academies.length})', style: Theme.of(context).textTheme.titleLarge),
                           const SizedBox(height: 12),
                           if (catalogue.academies.isEmpty)
@@ -524,12 +633,15 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                               final academyId = course['academyId']?.toString() ?? '';
                               final courseId = course['id']?.toString() ?? '';
                               return Card(
-                                margin: const EdgeInsets.only(bottom: 8),
-                                child: ListTile(
-                                  leading: const CircleAvatar(child: Icon(Icons.menu_book_outlined)),
-                                  title: Text(title.toString()),
-                                  subtitle: Text('$academyId / $courseId'),
-                                  trailing: const Icon(Icons.chevron_left),
+                                elevation: 0,
+                                color: Colors.white,
+                                margin: const EdgeInsets.only(bottom: 12),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                  side: const BorderSide(color: Color(0xFFE5EAF1)),
+                                ),
+                                clipBehavior: Clip.antiAlias,
+                                child: InkWell(
                                   onTap: () {
                                     Navigator.of(context).push(MaterialPageRoute<void>(
                                       builder: (_) => CourseDetailPage(
@@ -539,6 +651,40 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                                       ),
                                     ));
                                   },
+                                  child: Padding(
+                                    padding: const EdgeInsets.all(15),
+                                    child: Row(
+                                      children: [
+                                        Container(
+                                          width: 52,
+                                          height: 52,
+                                          decoration: BoxDecoration(
+                                            color: const Color(0xFFEAF1FB),
+                                            borderRadius: BorderRadius.circular(14),
+                                          ),
+                                          child: const Icon(Icons.auto_stories_rounded, color: Color(0xFF2457A7), size: 26),
+                                        ),
+                                        const SizedBox(width: 14),
+                                        Expanded(
+                                          child: Column(
+                                            crossAxisAlignment: CrossAxisAlignment.start,
+                                            children: [
+                                              Text(title.toString(), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+                                              const SizedBox(height: 5),
+                                              Text(
+                                                'الأكاديمية: $academyId  •  رمز الدورة: $courseId',
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: Theme.of(context).textTheme.bodySmall?.copyWith(color: const Color(0xFF718096)),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        const Icon(Icons.arrow_back_ios_new_rounded, size: 16, color: Color(0xFF7B899B)),
+                                      ],
+                                    ),
+                                  ),
                                 ),
                               );
                             }),

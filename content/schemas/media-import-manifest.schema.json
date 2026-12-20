@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://academiyat.example/schemas/media-import-manifest.schema.json",
+  "title": "Academiyat Bulk Media Import Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "importId",
+    "format",
+    "assets"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "importId": {
+      "type": "string"
+    },
+    "format": {
+      "const": "academiyat-media-bundle"
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "provider": {
+          "enum": [
+            "mixed",
+            "telegram",
+            "icloud_drive",
+            "google_drive",
+            "onedrive",
+            "dropbox",
+            "webdav",
+            "zip_import",
+            "direct_upload",
+            "other"
+          ]
+        },
+        "label": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "importedBy": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "assets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assetId",
+          "kind",
+          "relativePath",
+          "fileName",
+          "mimeType",
+          "sizeBytes",
+          "sha256",
+          "source",
+          "rights"
+        ],
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128
+          },
+          "kind": {
+            "enum": [
+              "image",
+              "audio",
+              "video",
+              "pdf",
+              "document",
+              "spreadsheet",
+              "archive",
+              "subtitle",
+              "transcript",
+              "other"
+            ]
+          },
+          "relativePath": {
+            "type": "string",
+            "pattern": "^(?!/)(?!.*(^|/)\\.\\.(/|$)).+"
+          },
+          "fileName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "mimeType": {
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-fA-F0-9]{64}$"
+          },
+          "locale": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "conceptId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "vocabularyEntryId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "type": "object",
+            "required": [
+              "provider"
+            ],
+            "properties": {
+              "provider": {
+                "enum": [
+                  "direct_upload",
+                  "telegram",
+                  "icloud_drive",
+                  "google_drive",
+                  "onedrive",
+                  "dropbox",
+                  "webdav",
+                  "zip_import",
+                  "github",
+                  "other"
+                ]
+              },
+              "externalObjectId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "externalFileName": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "additionalProperties": false
+          },
+          "rights": {
+            "type": "object",
+            "required": [
+              "status"
+            ],
+            "properties": {
+              "status": {
+                "enum": [
+                  "unknown",
+                  "owned",
+                  "licensed",
+                  "public_domain",
+                  "creative_commons",
+                  "permission_required",
+                  "rejected"
+                ]
+              },
+              "licenseId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "attribution": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      }
+    }
+  }
+}

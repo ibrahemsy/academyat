@@ -34,6 +34,15 @@ void main() {
               'id': 'lesson-1',
               'title': {'ar': 'ما هو الحاسوب؟', 'en': 'What is a computer?'},
               'mediaId': 'asset-1',
+              'content': {
+                'blocks': [
+                  {
+                    'id': 'intro-text',
+                    'type': 'text',
+                    'text': {'ar': 'مقدمة الدرس', 'tr': 'Ders girişi'},
+                  },
+                ],
+              },
             },
           ],
         },
@@ -49,6 +58,47 @@ void main() {
     expect(find.text('مقدمة'), findsOneWidget);
     expect(find.text('ما هو الحاسوب؟'), findsOneWidget);
     expect(find.text('asset-1'), findsOneWidget);
+    expect(find.text('محتوى الدرس (1 كتلة)'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('adds a reusable image block to the lesson content document',
+      (tester) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await _openVisualEditor(tester, loadLevel: () async => {
+      'id': 'level-1',
+      'title': {'ar': 'مستوى المحتوى', 'en': 'Content level'},
+      'version': 3,
+      'units': [
+        {
+          'id': 'unit-1',
+          'title': {'ar': 'الوحدة الأولى', 'en': 'Unit one'},
+          'lessons': [
+            {
+              'id': 'lesson-1',
+              'title': {'ar': 'درس الصور', 'en': 'Image lesson'},
+              'content': {'blocks': <Object>[]},
+            },
+          ],
+        },
+      ],
+    });
+
+    final expansionTitle = find.text('محتوى الدرس (0 كتلة)');
+    await tester.tap(expansionTitle);
+    await tester.pumpAndSettle();
+
+    final addButton = find.byTooltip('إضافة كتلة محتوى');
+    await tester.tap(addButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('صورة').last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('محتوى الدرس (1 كتلة)'), findsOneWidget);
+    expect(find.text('محتوى الدرس (0 كتلة)'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

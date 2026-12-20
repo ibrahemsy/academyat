@@ -172,13 +172,65 @@ class _ProfilePageState extends State<ProfilePage> {
                 .toList();
 
             return ListView(
-              padding: const EdgeInsets.all(16),
+              padding: EdgeInsets.all(MediaQuery.sizeOf(context).width < 600 ? 16 : 24),
               children: [
+                Container(
+                  margin: const EdgeInsets.only(bottom: 18),
+                  padding: const EdgeInsets.all(21),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.centerRight,
+                      end: Alignment.bottomLeft,
+                      colors: [Color(0xFF173B68), Color(0xFF2457A7), Color(0xFF168C83)],
+                    ),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'حسابك ومساحاتك التعليمية',
+                              style: TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800),
+                            ),
+                            const SizedBox(height: 7),
+                            Text(
+                              'راجع بيانات حسابك وعضوياتك في الأكاديميات والمؤسسات.',
+                              style: TextStyle(color: Colors.white.withValues(alpha: 0.9), height: 1.5),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      const Icon(Icons.account_circle_rounded, color: Colors.white, size: 40),
+                    ],
+                  ),
+                ),
                 Card(
+                  elevation: 0,
+                  color: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: const BorderSide(color: Color(0xFFE5EAF1)),
+                  ),
                   child: ListTile(
-                    leading: const CircleAvatar(child: Icon(Icons.person)),
-                    title: Text(name),
-                    subtitle: Text(email),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+                    leading: Container(
+                      width: 46,
+                      height: 46,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFEAF1FB),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: const Icon(Icons.person_outline_rounded, color: Color(0xFF2457A7)),
+                    ),
+                    title: Text(name, style: const TextStyle(fontWeight: FontWeight.w800)),
+                    subtitle: Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(email),
+                    ),
                   ),
                 ),
                 ListTile(
@@ -193,9 +245,16 @@ class _ProfilePageState extends State<ProfilePage> {
                   const Text('لا توجد عضويات أكاديمية.')
                 else
                   ...memberships.map((m) => Card(
+                        elevation: 0,
+                        color: Colors.white,
+                        margin: const EdgeInsets.only(bottom: 10),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(15),
+                          side: const BorderSide(color: Color(0xFFE5EAF1)),
+                        ),
                         child: ListTile(
-                          leading: const Icon(Icons.school_outlined),
-                          title: Text(m['academyId']?.toString() ?? '—'),
+                          leading: const Icon(Icons.school_outlined, color: Color(0xFF2457A7)),
+                          title: Text(m['academyId']?.toString() ?? '—', style: const TextStyle(fontWeight: FontWeight.w700)),
                           subtitle: Text('${m['role'] ?? ''} • ${m['status'] ?? ''}'),
                         ),
                       )),

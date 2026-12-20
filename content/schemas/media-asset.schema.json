@@ -1,0 +1,291 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://academiyat.example/schemas/media-asset.schema.json",
+  "title": "Academiyat Media Asset Metadata",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "assetId",
+    "kind",
+    "fileName",
+    "mimeType",
+    "sizeBytes",
+    "sha256",
+    "storage",
+    "status",
+    "rights"
+  ],
+  "properties": {
+    "assetId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128
+    },
+    "kind": {
+      "enum": [
+        "image",
+        "audio",
+        "video",
+        "pdf",
+        "document",
+        "spreadsheet",
+        "archive",
+        "subtitle",
+        "transcript",
+        "other"
+      ]
+    },
+    "fileName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "mimeType": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 160
+    },
+    "sizeBytes": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-fA-F0-9]{64}$"
+    },
+    "locale": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 2
+    },
+    "title": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "description": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "storage": {
+      "type": "object",
+      "required": [
+        "provider",
+        "objectKey"
+      ],
+      "properties": {
+        "provider": {
+          "enum": [
+            "private_local",
+            "minio",
+            "s3_compatible",
+            "private_cdn"
+          ]
+        },
+        "objectKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "bucket": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "region": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "provider"
+      ],
+      "properties": {
+        "provider": {
+          "enum": [
+            "direct_upload",
+            "telegram",
+            "icloud_drive",
+            "google_drive",
+            "onedrive",
+            "dropbox",
+            "webdav",
+            "zip_import",
+            "github",
+            "other"
+          ]
+        },
+        "externalObjectId": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 512
+        },
+        "externalFileName": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 255
+        },
+        "importedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "sourceReference": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 2048
+        }
+      },
+      "additionalProperties": false
+    },
+    "mediaMetadata": {
+      "type": "object",
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "durationMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pageCount": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sampleRateHz": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "channels": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "codec": {
+          "type": "string"
+        },
+        "transcriptAssetId": {
+          "type": "string"
+        },
+        "captionsAssetIds": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "speakerId": {
+          "type": "string"
+        },
+        "accent": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "status": {
+      "enum": [
+        "quarantined",
+        "processing",
+        "ready",
+        "rejected",
+        "archived"
+      ]
+    },
+    "security": {
+      "type": "object",
+      "properties": {
+        "malwareScan": {
+          "enum": [
+            "pending",
+            "clean",
+            "rejected",
+            "not_applicable"
+          ]
+        },
+        "signatureVerified": {
+          "type": "boolean"
+        },
+        "processedAt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      },
+      "additionalProperties": false
+    },
+    "rights": {
+      "type": "object",
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "unknown",
+            "owned",
+            "licensed",
+            "public_domain",
+            "creative_commons",
+            "permission_required",
+            "rejected"
+          ]
+        },
+        "licenseId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "attribution": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidenceAssetId": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "createdBy": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  }
+}

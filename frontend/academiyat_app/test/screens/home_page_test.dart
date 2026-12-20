@@ -75,7 +75,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    expect(find.text('MY ACADEMY'), findsOneWidget);
+    expect(find.text('أكاديميات'), findsOneWidget);
     expect(find.text('الأكاديميات (2)'), findsOneWidget);
     expect(find.text('أكاديمية التقنية'), findsOneWidget);
     expect(find.text('أساسيات Flutter'), findsOneWidget);

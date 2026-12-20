@@ -3,20 +3,51 @@
   "$id": "https://academiyat.example/schemas/media-reference.schema.json",
   "title": "Private Media References",
   "type": "object",
-  "required": ["videos", "pdfs"],
+  "required": [
+    "videos",
+    "pdfs"
+  ],
   "properties": {
     "videos": {
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["assetId", "provider", "streamingOnly"],
+        "required": [
+          "assetId",
+          "provider",
+          "streamingOnly"
+        ],
         "properties": {
-          "assetId": {"type": "string", "minLength": 8, "maxLength": 128},
-          "provider": {"enum": ["private_storage", "private_cdn"]},
-          "streamingOnly": {"const": true},
-          "durationSeconds": {"type": ["integer", "null"], "minimum": 0},
-          "captionsAssetId": {"type": ["string", "null"]},
-          "watermark": {"type": "boolean"}
+          "assetId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128
+          },
+          "provider": {
+            "enum": [
+              "private_storage",
+              "private_cdn"
+            ]
+          },
+          "streamingOnly": {
+            "const": true
+          },
+          "durationSeconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "captionsAssetId": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "watermark": {
+            "type": "boolean"
+          }
         },
         "additionalProperties": false
       }
@@ -25,14 +56,94 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": ["assetId", "placement", "allowDownload"],
+        "required": [
+          "assetId",
+          "placement",
+          "allowDownload"
+        ],
         "properties": {
-          "assetId": {"type": "string", "minLength": 8, "maxLength": 128},
-          "placement": {"enum": ["course_resource", "level_resource", "unit_resource", "lesson_resource"]},
-          "allowDownload": {"const": false},
-          "watermark": {"const": true}
+          "assetId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128
+          },
+          "placement": {
+            "enum": [
+              "course_resource",
+              "level_resource",
+              "unit_resource",
+              "lesson_resource"
+            ]
+          },
+          "allowDownload": {
+            "const": false
+          },
+          "watermark": {
+            "const": true
+          }
         },
         "additionalProperties": false
+      }
+    },
+    "assets": {
+      "type": "array",
+      "description": "Optional generic asset links for images, audio, documents and spreadsheet files.",
+      "items": {
+        "type": "object",
+        "required": [
+          "assetId",
+          "kind",
+          "placement"
+        ],
+        "properties": {
+          "assetId": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 128
+          },
+          "kind": {
+            "enum": [
+              "image",
+              "audio",
+              "video",
+              "pdf",
+              "document",
+              "spreadsheet",
+              "subtitle",
+              "transcript",
+              "other"
+            ]
+          },
+          "placement": {
+            "enum": [
+              "course_resource",
+              "level_resource",
+              "unit_resource",
+              "lesson_resource",
+              "block_resource",
+              "concept_resource"
+            ]
+          },
+          "allowDownload": {
+            "type": "boolean"
+          },
+          "streamingOnly": {
+            "type": "boolean"
+          },
+          "title": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "locale": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": true
       }
     }
   },

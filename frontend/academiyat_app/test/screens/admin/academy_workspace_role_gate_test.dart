@@ -4,15 +4,23 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   testWidgets('academy_admin sees academy management tools', (tester) async {
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(const MaterialApp(
       home: AcademyToolsPage(academyId: 'academy-a', role: 'academy_admin'),
     ));
 
-    expect(find.text('مراجعة طلبات الدفع'), findsOneWidget);
-    expect(find.text('إسناد المدرّسين إلى الدورات'), findsOneWidget);
-    expect(find.text('البرامج والدورات والمستويات'), findsOneWidget);
-    expect(find.text('طلاب الأكاديمية وتقدمهم'), findsOneWidget);
-    expect(find.text('الأعضاء والعضويات'), findsOneWidget);
+    for (final label in [
+      'مراجعة طلبات الدفع',
+      'إسناد المدرّسين إلى الدورات',
+      'البرامج والدورات والمستويات',
+      'طلاب الأكاديمية وتقدمهم',
+      'الأعضاء والعضويات',
+    ]) {
+      expect(find.text(label), findsOneWidget, reason: 'missing admin tool: $label');
+    }
   });
 
   testWidgets('institution and generic roles do not receive academy tools', (tester) async {

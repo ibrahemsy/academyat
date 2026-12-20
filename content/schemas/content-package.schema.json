@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://academiyat.example/schemas/content-package.schema.json",
+  "title": "Academiyat Universal Content Package",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "format",
+    "packageId",
+    "coursePath",
+    "levelPaths",
+    "mediaManifestPath"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "format": {
+      "const": "academiyat-content-package"
+    },
+    "packageId": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{1,79}$"
+    },
+    "title": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "coursePath": {
+      "type": "string",
+      "pattern": "^courses/[a-zA-Z0-9_-]{1,80}/course[.]json$"
+    },
+    "levelPaths": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^courses/[a-zA-Z0-9_-]{1,80}/levels/[a-zA-Z0-9_-]{1,80}[.]json$"
+      }
+    },
+    "conceptLibraryPaths": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^concepts/[a-zA-Z0-9_-]{1,80}[.]json$"
+      }
+    },
+    "mediaManifestPath": {
+      "const": "media/manifest.json"
+    },
+    "assetsRoot": {
+      "const": "assets"
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "provider": {
+          "enum": [
+            "mixed",
+            "telegram",
+            "icloud_drive",
+            "google_drive",
+            "onedrive",
+            "dropbox",
+            "webdav",
+            "zip_import",
+            "direct_upload",
+            "other"
+          ]
+        },
+        "label": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 200
+        },
+        "createdBy": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 200
+        }
+      },
+      "additionalProperties": false
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

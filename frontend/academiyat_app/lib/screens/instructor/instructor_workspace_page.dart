@@ -313,22 +313,123 @@ class _InstructorWorkspacePageState extends State<InstructorWorkspacePage> {
               );
             }
             return ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: list.length,
+              padding: EdgeInsets.all(MediaQuery.sizeOf(context).width < 600 ? 16 : 24),
+              itemCount: list.length + 2,
               itemBuilder: (context, i) {
-                final c = list[i];
+                if (i == 0) {
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 18),
+                    padding: const EdgeInsets.all(22),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.centerRight,
+                        end: Alignment.bottomLeft,
+                        colors: [Color(0xFF173B68), Color(0xFF2457A7), Color(0xFF168C83)],
+                      ),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'مساحة إدارة المحتوى التعليمي',
+                                style: TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800),
+                              ),
+                              const SizedBox(height: 7),
+                              Text(
+                                'تابع الدورات المسندة إليك، وأدر المستويات والدروس وتقدم المتعلمين.',
+                                style: TextStyle(color: Colors.white.withValues(alpha: 0.9), height: 1.5),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        const Icon(Icons.cast_for_education_rounded, color: Colors.white, size: 42),
+                      ],
+                    ),
+                  );
+                }
+                if (i == 1) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: const Color(0xFFE5EAF1)),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.menu_book_outlined, color: Color(0xFF2457A7)),
+                              const SizedBox(width: 10),
+                              Text(
+                                '${list.length} دورة مسندة',
+                                style: const TextStyle(fontWeight: FontWeight.w800),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  );
+                }
+                final c = list[i - 2];
                 final academyId = c['academyId']?.toString() ?? '';
                 final courseId = c['id']?.toString() ?? c['courseId']?.toString() ?? '';
                 final title = c['title'] is Map
                     ? (c['title']['ar'] ?? c['title']['en'] ?? courseId)
                     : (c['title'] ?? courseId);
                 return Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.edit_note),
-                    title: Text(title.toString()),
-                    subtitle: Text('$academyId / $courseId'),
-                    trailing: const Icon(Icons.chevron_left),
+                  elevation: 0,
+                  color: Colors.white,
+                  margin: const EdgeInsets.only(bottom: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: const BorderSide(color: Color(0xFFE5EAF1)),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
                     onTap: () => _openCourseTools(academyId, courseId, title.toString(), c),
+                    child: Padding(
+                      padding: const EdgeInsets.all(15),
+                      child: Row(
+                        children: [
+                          Container(
+                            width: 48,
+                            height: 48,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFEAF1FB),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: const Icon(Icons.edit_note_rounded, color: Color(0xFF2457A7), size: 27),
+                          ),
+                          const SizedBox(width: 13),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(title.toString(), style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                                const SizedBox(height: 5),
+                                Text(
+                                  'الأكاديمية: $academyId • الدورة: $courseId',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: const Color(0xFF718096)),
+                                ),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          const Icon(Icons.arrow_back_ios_new_rounded, size: 16, color: Color(0xFF7B899B)),
+                        ],
+                      ),
+                    ),
                   ),
                 );
               },

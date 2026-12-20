@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
+import 'lesson_blocks_editor.dart';
 
 /// Form-based level editor: units and lessons without hand-writing full JSON.
 typedef VisualLevelLoader = Future<Map<String, dynamic>> Function();
@@ -106,11 +107,19 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
               : pdfs.isNotEmpty
                   ? pdfs.first['assetId']?.toString()
                   : null;
+          final lessonContent = l['content'] is Map
+              ? Map<String, dynamic>.from(l['content'] as Map)
+              : <String, dynamic>{};
+          final lessonBlocks = (lessonContent['blocks'] as List? ?? const [])
+              .whereType<Map>()
+              .map((block) => Map<String, dynamic>.from(block))
+              .toList();
           unit.lessons.add(_LessonDraft(
             id: l['id']?.toString() ?? 'lesson-${unit.lessons.length + 1}',
             title: (l['title'] is Map ? l['title']['ar'] : l['title'])?.toString() ?? '',
             mediaId: l['mediaId']?.toString() ?? attachedAssetId ?? '',
             media: Map<String, dynamic>.from(lessonMedia),
+            blocks: lessonBlocks,
             original: Map<String, dynamic>.from(l),
           ));
         }
@@ -297,6 +306,21 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
             lessonDocument.remove('mediaId');
           }
           if (lesson.media.isNotEmpty) lessonDocument['media'] = lesson.media;
+          final rawBlocks = lesson.blocksCtrl.text.trim();
+          if (rawBlocks.isNotEmpty) {
+            final decodedBlocks = jsonDecode(rawBlocks);
+            if (decodedBlocks is! List ||
+                decodedBlocks.any((block) => block is! Map || block['type'] is! String)) {
+              throw FormatException('يجب أن تكون كتل الدرس قائمة JSON، ولكل كتلة type صالح.');
+            }
+            final lessonContent = lessonDocument['content'] is Map
+                ? Map<String, dynamic>.from(lessonDocument['content'] as Map)
+                : <String, dynamic>{};
+            lessonContent['blocks'] = decodedBlocks
+                .map((block) => Map<String, dynamic>.from(block as Map))
+                .toList();
+            lessonDocument['content'] = lessonContent;
+          }
           lessonDocuments.add(lessonDocument);
         }
         unitDocument['lessons'] = lessonDocuments;
@@ -355,6 +379,64 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
       }
     }
     return false;
+  }
+
+  void _appendLessonBlock(_LessonDraft lesson, String type) {
+    final current = jsonDecode(lesson.blocksCtrl.text.isEmpty ? '[]' : lesson.blocksCtrl.text);
+    if (current is! List) {
+      setState(() {
+        _message = 'قائمة كتل الدرس غير صالحة. أصلح JSON قبل إضافة كتلة.';
+        _error = true;
+      });
+      return;
+    }
+    final id = 'block-${DateTime.now().microsecondsSinceEpoch}';
+    final Map<String, dynamic> block = switch (type) {
+      'text' => {'id': id, 'type': 'text', 'text': {'ar': '', 'en': ''}},
+      'rich_text' => {'id': id, 'type': 'rich_text', 'text': {'ar': '', 'en': ''}},
+      'heading' => {'id': id, 'type': 'heading', 'text': {'ar': '', 'en': ''}},
+      'quote' => {'id': id, 'type': 'quote', 'text': {'ar': '', 'en': ''}},
+      'image' => {'id': id, 'type': 'image', 'assetId': '', 'altText': {'ar': '', 'en': ''}},
+      'diagram' => {'id': id, 'type': 'diagram', 'assetId': '', 'altText': {'ar': '', 'en': ''}},
+      'flashcards' => {'id': id, 'type': 'flashcards', 'assetIds': <String>[]},
+      'audio' => {'id': id, 'type': 'audio', 'assetId': '', 'targetLocale': ''},
+      'audio_text' => {
+          'id': id, 'type': 'audio_text', 'audioAssetId': '',
+          'targetLocale': '', 'segments': <Map<String, dynamic>>[]
+        },
+      'video' => {'id': id, 'type': 'video', 'assetId': ''},
+      'pdf' => {'id': id, 'type': 'pdf', 'assetId': ''},
+      'file' => {'id': id, 'type': 'file', 'assetId': ''},
+      'dialogue' => {'id': id, 'type': 'dialogue', 'turns': <Map<String, dynamic>>[]},
+      'vocabulary_card' => {'id': id, 'type': 'vocabulary_card', 'conceptId': ''},
+      'code' => {'id': id, 'type': 'code', 'language': '', 'code': ''},
+      'formula' => {'id': id, 'type': 'formula', 'expression': ''},
+      'table' => {'id': id, 'type': 'table', 'columns': <Map<String, dynamic>>[], 'rows': <List<dynamic>>[]},
+      'spreadsheet_exercise' => {
+          'id': id, 'type': 'spreadsheet_exercise', 'workbookAssetId': '',
+          'taskSteps': <Map<String, dynamic>>[]
+        },
+      'code_exercise' => {'id': id, 'type': 'code_exercise', 'taskSteps': <Map<String, dynamic>>[]},
+      'interactive_activity' => {'id': id, 'type': 'interactive_activity', 'activityKind': '', 'configuration': <String, dynamic>{}},
+      'quiz_ref' => {'id': id, 'type': 'quiz_ref', 'assessmentId': ''},
+      'callout' => {'id': id, 'type': 'callout', 'calloutTone': 'info', 'text': {'ar': '', 'en': ''}},
+      _ => {'id': id, 'type': 'text', 'text': {'ar': '', 'en': ''}},
+    };
+    current.add(block);
+    lesson.blocksCtrl.text = const JsonEncoder.withIndent('  ').convert(current);
+    setState(() {
+      _message = 'أُضيفت كتلة $type. اربط assetId أو conceptId بالمعرّف المناسب، ثم احفظ المستوى.';
+      _error = false;
+    });
+  }
+
+  int _lessonBlockCount(_LessonDraft lesson) {
+    try {
+      final parsed = jsonDecode(lesson.blocksCtrl.text);
+      return parsed is List ? parsed.length : 0;
+    } catch (_) {
+      return 0;
+    }
   }
 
   Future<void> _uploadLessonMedia(_LessonDraft lesson) async {
@@ -1194,9 +1276,70 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                                   controller: _units[i].lessons[j].titleCtrl,
                                   decoration: const InputDecoration(labelText: 'عنوان الدرس'),
                                 ),
-                                subtitle: TextField(
-                                  controller: _units[i].lessons[j].mediaCtrl,
-                                  decoration: const InputDecoration(labelText: 'mediaId (اختياري)'),
+                                subtitle: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  children: [
+                                    TextField(
+                                      controller: _units[i].lessons[j].mediaCtrl,
+                                      decoration: const InputDecoration(labelText: 'mediaId (اختياري)'),
+                                    ),
+                                    ExpansionTile(
+                                      key: ValueKey('lesson-content-${_units[i].lessons[j].id}'),
+                                      tilePadding: EdgeInsets.zero,
+                                      title: Text('محتوى الدرس (${_lessonBlockCount(_units[i].lessons[j])} كتلة)'),
+                                      subtitle: const Text('نصوص، صور، تسجيلات، حوار، Excel، كود وأنشطة'),
+                                      children: [
+                                        LessonBlocksEditor(
+                                          value: _units[i].lessons[j].blocksCtrl.text,
+                                          onChanged: (value) => setState(() {
+                                            _units[i].lessons[j].blocksCtrl.text = value;
+                                          }),
+                                        ),
+                                        Align(
+                                          alignment: AlignmentDirectional.centerStart,
+                                          child: PopupMenuButton<String>(
+                                            tooltip: 'إضافة كتلة محتوى',
+                                            onSelected: (type) => _appendLessonBlock(_units[i].lessons[j], type),
+                                            itemBuilder: (context) => const [
+                                              PopupMenuItem(value: 'text', child: Text('نص متعدد اللغات')),
+                                              PopupMenuItem(value: 'rich_text', child: Text('نص منسق')),
+                                              PopupMenuItem(value: 'heading', child: Text('عنوان')),
+                                              PopupMenuItem(value: 'quote', child: Text('اقتباس')),
+                                              PopupMenuItem(value: 'image', child: Text('صورة')),
+                                              PopupMenuItem(value: 'diagram', child: Text('مخطط أو رسم توضيحي')),
+                                              PopupMenuItem(value: 'flashcards', child: Text('بطاقات تعليمية')),
+                                              PopupMenuItem(value: 'audio', child: Text('تسجيل صوتي')),
+                                              PopupMenuItem(value: 'audio_text', child: Text('صوت مع نص وتوقيت')),
+                                              PopupMenuItem(value: 'video', child: Text('فيديو')),
+                                              PopupMenuItem(value: 'pdf', child: Text('ملف PDF')),
+                                              PopupMenuItem(value: 'file', child: Text('ملف مرفق')),
+                                              PopupMenuItem(value: 'dialogue', child: Text('حوار')),
+                                              PopupMenuItem(value: 'vocabulary_card', child: Text('بطاقة مفردة/مفهوم')),
+                                              PopupMenuItem(value: 'spreadsheet_exercise', child: Text('تمرين Excel / جدول بيانات')),
+                                              PopupMenuItem(value: 'code', child: Text('كود برمجي')),
+                                              PopupMenuItem(value: 'code_exercise', child: Text('تمرين برمجي')),
+                                              PopupMenuItem(value: 'formula', child: Text('معادلة')),
+                                              PopupMenuItem(value: 'table', child: Text('جدول')),
+                                              PopupMenuItem(value: 'interactive_activity', child: Text('نشاط تفاعلي')),
+                                              PopupMenuItem(value: 'quiz_ref', child: Text('ربط اختبار')),
+                                              PopupMenuItem(value: 'callout', child: Text('ملاحظة/تنبيه')),
+                                            ],
+                                            child: const Padding(
+                                              padding: EdgeInsets.symmetric(vertical: 8),
+                                              child: Row(
+                                                mainAxisSize: MainAxisSize.min,
+                                                children: [
+                                                  Icon(Icons.add_circle_outline),
+                                                  SizedBox(width: 8),
+                                                  Text('إضافة كتلة محتوى'),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
                                 ),
                                 trailing: Row(
                                   mainAxisSize: MainAxisSize.min,
@@ -1395,10 +1538,12 @@ class _LessonDraft {
     required String title,
     String mediaId = '',
     Map<String, dynamic> media = const {},
+    List<Map<String, dynamic>> blocks = const [],
     Map<String, dynamic> original = const {},
   })  : idCtrl = TextEditingController(text: id),
         titleCtrl = TextEditingController(text: title),
         mediaCtrl = TextEditingController(text: mediaId),
+        blocksCtrl = TextEditingController(text: const JsonEncoder.withIndent('  ').convert(blocks)),
         media = Map<String, dynamic>.from(media),
         original = Map<String, dynamic>.from(original);
 
@@ -1406,6 +1551,7 @@ class _LessonDraft {
   final TextEditingController idCtrl;
   final TextEditingController titleCtrl;
   final TextEditingController mediaCtrl;
+  final TextEditingController blocksCtrl;
   final Map<String, dynamic> media;
   final Map<String, dynamic> original;
 
@@ -1413,5 +1559,6 @@ class _LessonDraft {
     idCtrl.dispose();
     titleCtrl.dispose();
     mediaCtrl.dispose();
+    blocksCtrl.dispose();
   }
 }

@@ -1,14 +1,14 @@
 name: Academiyat CI
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.head_ref || github.ref_name }}-${{ github.run_id }}
+  group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
 
 on:
   pull_request:
     branches: [main, feature/platform-multitenant-foundation, 'feature/**', 'fix/**', 'test/**']
   push:
-    branches: [feature/platform-multitenant-foundation, 'feature/**', 'test/**']
+    branches: [feature/platform-multitenant-foundation, 'test/**']
   workflow_dispatch:
 
 permissions:
@@ -390,7 +390,7 @@ jobs:
 
   package-local-windows-web-stack:
     runs-on: ubuntu-latest
-    needs: [build-api, build-windows, build-web-local]
+    needs: [validate-json, build-api, test-learning-ai, analyze-flutter, build-windows, build-web-local]
     steps:
       - uses: actions/checkout@v4
       - name: Download published .NET API
@@ -417,6 +417,7 @@ jobs:
           cp ops/local-deployment/install-local.ps1 package/install-local.ps1
           cp ops/local-deployment/README_AR.md package/README_AR.md
           cp ops/local-deployment/verify-local.ps1 package/verify-local.ps1
+          cp .env.example package/.env.example
           cat > package/private-media/README.txt <<'EOF'
           This directory stores private educator evidence and course media.
           It is mounted into the API container and is not served by the Web server.
@@ -427,11 +428,91 @@ jobs:
           test -f package/web/index.html
           test -f package/content/catalog/courses-index.json
           test -f package/verify-local.ps1
+          test -f package/.env.example
           (cd package && zip -qr ../academiyat-local-windows-web-stack.zip .)
       - name: Upload local Windows and Web deployment bundle
         uses: actions/upload-artifact@v4
         with:
           name: academiyat-local-windows-web-stack
           path: academiyat-local-windows-web-stack.zip
+          if-no-files-found: error
+          retention-days: 30
+
+
+  package-windows-installer:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    needs: [package-local-windows-web-stack]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the tested local deployment payload
+        uses: actions/download-artifact@v4
+        with:
+          name: academiyat-local-windows-web-stack
+          path: ops/installer/input
+      - name: Install NSIS
+        shell: pwsh
+        run: choco install nsis.install --yes --no-progress
+      - name: Stage installer payload and validate PowerShell bootstrap
+        shell: pwsh
+        run: |
+          $archive = Get-ChildItem -Path "ops/installer/input" -Filter "*.zip" -File | Select-Object -First 1
+          if (-not $archive) { throw "The local deployment archive was not downloaded." }
+          Copy-Item -LiteralPath $archive.FullName -Destination "ops/installer/academiyat-local-windows-web-stack.zip" -Force
+          $scripts = @(
+            "ops/installer/setup-local.ps1",
+            "ops/local-deployment/install-local.ps1",
+            "ops/local-deployment/verify-local.ps1"
+          )
+          foreach ($script in $scripts) {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $script), [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors.Count -gt 0) {
+              Write-Host "PowerShell parse errors in $script" -ForegroundColor Red
+              $errors | Format-List | Out-String | Write-Error
+            }
+          }
+          New-Item -ItemType Directory -Force -Path "ops/installer/output" | Out-Null
+      - name: Compile the single-file Windows installer
+        shell: pwsh
+        run: |
+          $programFilesX86 = [Environment]::GetFolderPath([Environment+SpecialFolder]::ProgramFilesX86)
+          $makensisCommand = Get-Command makensis.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          $makensisCandidates = @(
+            $(if ($makensisCommand) { $makensisCommand.Source }),
+            (Join-Path $programFilesX86 "NSIS\makensis.exe"),
+            (Join-Path $env:ProgramFiles "NSIS\makensis.exe"),
+            (Join-Path $env:ChocolateyInstall "lib\nsis.install\tools\makensis.exe")
+          ) | Where-Object { -not [string]::IsNullOrWhiteSpace($_) }
+          $makensis = $makensisCandidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+          if (-not $makensis) {
+            $searchRoots = @(
+              (Join-Path $programFilesX86 "NSIS"),
+              (Join-Path $env:ProgramFiles "NSIS"),
+              (Join-Path $env:ChocolateyInstall "lib\nsis.install")
+            ) | Where-Object { Test-Path -LiteralPath $_ }
+            $found = foreach ($root in $searchRoots) {
+              Get-ChildItem -Path $root -Filter "makensis.exe" -File -Recurse -ErrorAction SilentlyContinue
+            }
+            $makensis = ($found | Select-Object -First 1).FullName
+          }
+          if (-not $makensis -or -not (Test-Path -LiteralPath $makensis)) {
+            throw "NSIS makensis.exe was not found after checking the NSIS install roots."
+          }
+          Push-Location "ops/installer"
+          try {
+            & $makensis /V4 "Academiyat.nsi"
+            if ($LASTEXITCODE -ne 0) { throw "NSIS compilation failed with exit code $LASTEXITCODE." }
+          }
+          finally { Pop-Location }
+          $installer = "ops/installer/output/Academiyat-Setup-Windows-x64.exe"
+          if (-not (Test-Path -LiteralPath $installer)) { throw "The compiled installer executable is missing." }
+          Get-FileHash -Algorithm SHA256 -LiteralPath $installer | Format-List
+      - name: Upload the Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: academiyat-windows-installer
+          path: ops/installer/output/Academiyat-Setup-Windows-x64.exe
           if-no-files-found: error
           retention-days: 30

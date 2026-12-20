@@ -165,17 +165,86 @@ class _CourseLevelsPageState extends State<CourseLevelsPage> {
               return const Center(child: Text('لا توجد مستويات منشورة لهذه الدورة.'));
             }
             return ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: levels.length,
+              padding: EdgeInsets.all(MediaQuery.sizeOf(context).width < 600 ? 16 : 24),
+              itemCount: levels.length + 2,
               itemBuilder: (context, i) {
-                final level = levels[i];
+                if (i == 0) {
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 18),
+                    padding: const EdgeInsets.all(21),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.centerRight,
+                        end: Alignment.bottomLeft,
+                        colors: [Color(0xFF173B68), Color(0xFF2457A7), Color(0xFF168C83)],
+                      ),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'محتوى الدورة ومستوياتها',
+                                style: TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800),
+                              ),
+                              const SizedBox(height: 7),
+                              Text(
+                                'انتقل بين المستويات للوصول إلى الدروس والمواد والأنشطة التعليمية.',
+                                style: TextStyle(color: Colors.white.withValues(alpha: 0.9), height: 1.5),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        const Icon(Icons.layers_rounded, color: Colors.white, size: 40),
+                      ],
+                    ),
+                  );
+                }
+                if (i == 1) {
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Text(
+                      'المستويات المنشورة (${levels.length})',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                  );
+                }
+                final level = levels[i - 2];
                 final levelId = level['id']?.toString() ?? '';
                 final title = _titleOf(level['title'], levelId);
                 return Card(
+                  elevation: 0,
+                  color: Colors.white,
+                  margin: const EdgeInsets.only(bottom: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: const BorderSide(color: Color(0xFFE5EAF1)),
+                  ),
+                  clipBehavior: Clip.antiAlias,
                   child: ListTile(
-                    leading: CircleAvatar(child: Text('${i + 1}')),
-                    title: Text(title),
-                    subtitle: Text(levelId),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    leading: Container(
+                      width: 42,
+                      height: 42,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFEAF1FB),
+                        borderRadius: BorderRadius.circular(13),
+                      ),
+                      child: Text(
+                        '${i - 1}',
+                        style: const TextStyle(color: Color(0xFF2457A7), fontWeight: FontWeight.w800),
+                      ),
+                    ),
+                    title: Text(title, style: const TextStyle(fontWeight: FontWeight.w700)),
+                    subtitle: Padding(
+                      padding: const EdgeInsets.only(top: 5),
+                      child: Text(levelId),
+                    ),
                     trailing: widget.canEdit
                         ? PopupMenuButton<String>(
                             tooltip: 'إجراءات المستوى',
@@ -209,7 +278,7 @@ class _CourseLevelsPageState extends State<CourseLevelsPage> {
                               PopupMenuItem(value: 'view', child: Text('معاينة المستوى')),
                             ],
                           )
-                        : const Icon(Icons.chevron_left),
+                        : const Icon(Icons.chevron_left_rounded),
                     onTap: widget.canEdit
                         ? null
                         : () {

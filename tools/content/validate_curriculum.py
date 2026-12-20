@@ -12,6 +12,12 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 SAFE_ID = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$")
+CONTENT_DOMAIN = re.compile(r"^[a-z][a-z0-9_-]{0,63}$")
+LOCALE_TAG = re.compile(r"^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$")
+LEARNING_PROFILE_KINDS = {
+    "language", "office_skill", "software_training", "academic_subject",
+    "vocational_training", "certification", "other",
+}
 
 
 def read_json(path: Path) -> dict[str, Any]:
@@ -129,6 +135,39 @@ def validate_live_sessions(sessions: Any, scope: str) -> None:
             raise ValueError(f"Live session {session_id} has an invalid time range")
 
 
+def validate_course_learning_profile(course: dict[str, Any], course_id: str) -> None:
+    """Validate optional, backwards-compatible subject and language-learning metadata."""
+    domain = course.get("contentDomain")
+    if domain is not None and (
+        not isinstance(domain, str) or not CONTENT_DOMAIN.fullmatch(domain)
+    ):
+        raise ValueError(f"Course {course_id} has an invalid contentDomain")
+
+    profile = course.get("learningProfile")
+    if profile is None:
+        return
+    if not isinstance(profile, dict):
+        raise ValueError(f"Course {course_id} learningProfile must be an object")
+
+    kind = profile.get("kind")
+    if not isinstance(kind, str) or kind not in LEARNING_PROFILE_KINDS:
+        raise ValueError(f"Course {course_id} has an unsupported learningProfile.kind")
+
+    for field in ("instructionLocales", "targetLocales", "bridgeLocales", "terminologyLocales"):
+        locales = profile.get(field, [])
+        if not isinstance(locales, list):
+            raise ValueError(f"Course {course_id} learningProfile.{field} must be an array")
+        if any(not isinstance(locale, str) or not LOCALE_TAG.fullmatch(locale) for locale in locales):
+            raise ValueError(f"Course {course_id} learningProfile.{field} contains an invalid locale")
+        if len(locales) != len(set(locales)):
+            raise ValueError(f"Course {course_id} learningProfile.{field} contains duplicates")
+
+    if not profile.get("instructionLocales"):
+        raise ValueError(f"Course {course_id} learningProfile requires instructionLocales")
+    if kind == "language" and not profile.get("targetLocales"):
+        raise ValueError(f"Language course {course_id} requires at least one targetLocale")
+
+
 def validate(root: Path, expected_courses: int | None = None,
              expected_levels: int | None = None,
              expected_programming_courses: int | None = None,
@@ -174,6 +213,7 @@ def validate(root: Path, expected_courses: int | None = None,
         course = read_json(course_path)
         if course.get("documentType") != "course" or course.get("id") != course_id:
             raise ValueError(f"Course identity mismatch: {course_path}")
+        validate_course_learning_profile(course, course_id)
         if entry.get("stage") != course.get("academic", {}).get("stage"):
             raise ValueError(f"Catalogue academic stage mismatch for course {course_id}")
         if not isinstance(course.get("levelRefs"), list):

@@ -3,47 +3,92 @@
   "$id": "https://academiyat.example/schemas/lesson.schema.json",
   "title": "Academiyat Lesson",
   "type": "object",
-  "required": ["id", "title", "order", "status", "content", "contentVersion"],
+  "required": [
+    "id",
+    "title",
+    "order",
+    "status",
+    "content",
+    "contentVersion"
+  ],
   "properties": {
-    "id": {"type": "string", "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$"},
-    "title": {"$ref": "#/$defs/localized"},
-    "order": {"type": "integer", "minimum": 0},
-    "status": {"enum": ["draft", "review", "approved", "published", "archived"]},
-    "reviewStatus": {"enum": ["needs_review", "in_review", "approved", "rejected"]},
-    "estimatedMinutes": {"type": "integer", "minimum": 0},
+    "id": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$"
+    },
+    "title": {
+      "$ref": "#/$defs/localized"
+    },
+    "order": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "review",
+        "approved",
+        "published",
+        "archived"
+      ]
+    },
+    "reviewStatus": {
+      "enum": [
+        "needs_review",
+        "in_review",
+        "approved",
+        "rejected"
+      ]
+    },
+    "estimatedMinutes": {
+      "type": "integer",
+      "minimum": 0
+    },
     "content": {
       "type": "object",
-      "required": ["blocks"],
+      "required": [
+        "blocks"
+      ],
       "properties": {
         "blocks": {
           "type": "array",
           "items": {
-            "type": "object",
-            "required": ["type"],
-            "properties": {
-              "type": {"enum": ["text", "heading", "code", "quote", "image", "callout"]},
-              "text": {"$ref": "#/$defs/localized"},
-              "code": {"type": "string"},
-              "language": {"type": "string"},
-              "assetId": {"type": "string"}
-            },
-            "additionalProperties": true
+            "$ref": "lesson-block.schema.json"
           }
         }
       },
       "additionalProperties": false
     },
-    "media": {"$ref": "media-reference.schema.json"},
-    "assessmentRefs": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
-    "prerequisites": {"type": "array", "uniqueItems": true, "items": {"type": "string"}},
-    "contentVersion": {"type": "integer", "minimum": 1}
+    "media": {
+      "$ref": "media-reference.schema.json"
+    },
+    "assessmentRefs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "prerequisites": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string"
+      }
+    },
+    "contentVersion": {
+      "type": "integer",
+      "minimum": 1
+    }
   },
   "additionalProperties": true,
   "$defs": {
     "localized": {
       "type": "object",
       "minProperties": 1,
-      "additionalProperties": {"type": "string"}
+      "additionalProperties": {
+        "type": "string"
+      }
     }
   }
 }

@@ -1,7 +1,13 @@
+param([switch]$NoLaunch)
+
 $ErrorActionPreference = "Stop"
 
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $Root
+$ComposeFile = Join-Path $Root "docker-compose.local.yml"
+if (-not (Test-Path -LiteralPath $ComposeFile)) {
+    throw "docker-compose.local.yml is missing from the deployment package."
+}
 
 function New-RandomSecret {
     param([int]$ByteCount = 48)
@@ -82,11 +88,49 @@ if (-not (Test-Path ".\.env")) {
     ) | Set-Content -Path ".\FIRST_LOGIN.txt" -Encoding UTF8
 }
 
+function Protect-LocalSecretFile {
+    param([Parameter(Mandatory = $true)][string]$Path)
+
+    if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) {
+        return
+    }
+
+    $acl = Get-Acl -LiteralPath $Path
+    $acl.SetAccessRuleProtection($true, $false)
+    foreach ($existingRule in @($acl.Access)) {
+        $acl.RemoveAccessRuleSpecific($existingRule)
+    }
+
+    $principals = @(
+        [System.Security.Principal.WindowsIdentity]::GetCurrent().User,
+        [System.Security.Principal.SecurityIdentifier]::new("S-1-5-32-544"),
+        [System.Security.Principal.SecurityIdentifier]::new("S-1-5-18")
+    )
+    foreach ($principal in $principals) {
+        $rule = [System.Security.AccessControl.FileSystemAccessRule]::new(
+            $principal,
+            [System.Security.AccessControl.FileSystemRights]::FullControl,
+            [System.Security.AccessControl.AccessControlType]::Allow
+        )
+        $acl.SetAccessRule($rule)
+    }
+    Set-Acl -LiteralPath $Path -AclObject $acl
+}
+
+Protect-LocalSecretFile -Path (Join-Path $Root ".env")
+Protect-LocalSecretFile -Path (Join-Path $Root "FIRST_LOGIN.txt")
+
 New-Item -ItemType Directory -Force -Path ".\private-media" | Out-Null
-Write-Host "Starting PostgreSQL and the Academiyat API/Web services..." -ForegroundColor Cyan
-docker compose --env-file .env -f docker-compose.local.yml up -d
+Write-Host "Downloading the PostgreSQL, .NET 10 API, and Nginx images..." -ForegroundColor Cyan
+docker compose --env-file .env -f "$ComposeFile" pull
 if ($LASTEXITCODE -ne 0) {
-    docker compose --env-file .env -f docker-compose.local.yml logs --tail 80
+    throw "Required runtime images could not be downloaded. Check the Internet connection and Docker Desktop status, then run setup again."
+}
+
+Write-Host "Starting PostgreSQL and the Academiyat API/Web services..." -ForegroundColor Cyan
+docker compose --env-file .env -f "$ComposeFile" up -d
+if ($LASTEXITCODE -ne 0) {
+    docker compose --env-file .env -f "$ComposeFile" logs --tail 80
     throw "The local stack did not start. Review the logs above."
 }
 
@@ -104,8 +148,19 @@ for ($Attempt = 0; $Attempt -lt 60; $Attempt++) {
     Start-Sleep -Seconds 2
 }
 if (-not $ApiReady) {
-    docker compose --env-file .env -f docker-compose.local.yml logs --tail 100
+    docker compose --env-file .env -f "$ComposeFile" logs --tail 100
     throw "The API did not open port 8080. Check the container logs."
+}
+
+Write-Host ""
+Write-Host "Running post-install database, API, Web, and Windows client checks..." -ForegroundColor Cyan
+$VerificationScript = Join-Path $Root "verify-local.ps1"
+if (-not (Test-Path -LiteralPath $VerificationScript)) {
+    throw "verify-local.ps1 is missing from the deployment package."
+}
+$VerificationProcess = Start-Process -FilePath "powershell.exe" -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $VerificationScript) -Wait -PassThru -NoNewWindow
+if ($VerificationProcess.ExitCode -ne 0) {
+    throw "Post-install verification failed. Review the failed checks above before using Academiyat."
 }
 
 Write-Host ""
@@ -119,5 +174,8 @@ if (Test-Path ".\FIRST_LOGIN.txt") {
 }
 Write-Host "Paid checkouts remain disabled until you configure the supported manual-payment currency allowlist."
 Write-Host "Email delivery remains disabled until a real Resend API key and verified sender are configured."
-Start-Process -FilePath (Join-Path $Root "windows\academiyat_app.exe")
-Start-Process "http://localhost:8081"
+if (-not $NoLaunch) {
+    Start-Process -FilePath (Join-Path $Root "windows\academiyat_app.exe")
+    Start-Process "http://localhost:8081"
+}
+

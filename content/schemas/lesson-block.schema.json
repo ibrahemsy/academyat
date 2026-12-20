@@ -1,0 +1,609 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://academiyat.example/schemas/lesson-block.schema.json",
+  "title": "Academiyat Universal Lesson Block",
+  "type": "object",
+  "required": [
+    "type"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "type": {
+      "enum": [
+        "text",
+        "heading",
+        "rich_text",
+        "quote",
+        "code",
+        "image",
+        "audio",
+        "audio_text",
+        "video",
+        "file",
+        "pdf",
+        "table",
+        "formula",
+        "diagram",
+        "dialogue",
+        "vocabulary_card",
+        "flashcards",
+        "spreadsheet_exercise",
+        "code_exercise",
+        "interactive_activity",
+        "quiz_ref",
+        "callout"
+      ]
+    },
+    "text": {
+      "$ref": "#/$defs/localizedText"
+    },
+    "title": {
+      "$ref": "#/$defs/localizedText"
+    },
+    "subtitle": {
+      "$ref": "#/$defs/localizedText"
+    },
+    "code": {
+      "type": "string"
+    },
+    "language": {
+      "type": "string"
+    },
+    "assetId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128
+    },
+    "assetIds": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 8,
+        "maxLength": 128
+      }
+    },
+    "imageAssetId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128
+    },
+    "audioAssetId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128
+    },
+    "videoAssetId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128
+    },
+    "workbookAssetId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128
+    },
+    "referenceAssetId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128
+    },
+    "expectedResultAssetId": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128
+    },
+    "conceptId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "targetLocale": {
+      "type": "string",
+      "minLength": 2
+    },
+    "sourceLocale": {
+      "type": "string",
+      "minLength": 2
+    },
+    "altText": {
+      "$ref": "#/$defs/localizedText"
+    },
+    "transcript": {
+      "$ref": "#/$defs/localizedText"
+    },
+    "segments": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/audioSegment"
+      }
+    },
+    "turns": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/dialogueTurn"
+      }
+    },
+    "columns": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "array"
+      }
+    },
+    "expression": {
+      "type": "string"
+    },
+    "taskSteps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/taskStep"
+      }
+    },
+    "expectedOutcome": {
+      "$ref": "#/$defs/localizedText"
+    },
+    "activityKind": {
+      "type": "string"
+    },
+    "configuration": {
+      "type": "object"
+    },
+    "assessmentId": {
+      "type": "string"
+    },
+    "calloutTone": {
+      "enum": [
+        "info",
+        "tip",
+        "warning",
+        "success"
+      ]
+    },
+    "languageContext": {
+      "$ref": "#/$defs/languageContext"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "text"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "heading"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "rich_text"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "quote"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "code"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "code"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "image"
+          }
+        }
+      },
+      "then": {
+        "anyOf": [
+          {
+            "required": [
+              "assetId"
+            ]
+          },
+          {
+            "required": [
+              "imageAssetId"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "audio"
+          }
+        }
+      },
+      "then": {
+        "anyOf": [
+          {
+            "required": [
+              "assetId"
+            ]
+          },
+          {
+            "required": [
+              "audioAssetId"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "audio_text"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "audioAssetId",
+          "segments"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "video"
+          }
+        }
+      },
+      "then": {
+        "anyOf": [
+          {
+            "required": [
+              "assetId"
+            ]
+          },
+          {
+            "required": [
+              "videoAssetId"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "file"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "assetId"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "pdf"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "assetId"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "table"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "columns",
+          "rows"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "formula"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "expression"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "dialogue"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "turns"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "vocabulary_card"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "conceptId"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "spreadsheet_exercise"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "workbookAssetId",
+          "taskSteps"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "code_exercise"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "taskSteps"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "interactive_activity"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "activityKind",
+          "configuration"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "quiz_ref"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "assessmentId"
+        ]
+      }
+    }
+  ],
+  "additionalProperties": true,
+  "$defs": {
+    "localizedText": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "languageContext": {
+      "type": "object",
+      "properties": {
+        "interfaceLocale": {
+          "type": "string"
+        },
+        "nativeLocale": {
+          "type": "string"
+        },
+        "targetLocale": {
+          "type": "string"
+        },
+        "bridgeLocale": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "direction": {
+          "enum": [
+            "ltr",
+            "rtl",
+            "auto"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "audioSegment": {
+      "type": "object",
+      "required": [
+        "startMs",
+        "endMs",
+        "text"
+      ],
+      "properties": {
+        "startMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "endMs": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "text": {
+          "$ref": "#/$defs/localizedText"
+        },
+        "conceptId": {
+          "type": "string"
+        },
+        "vocabularyEntryId": {
+          "type": "string"
+        },
+        "speakerId": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "dialogueTurn": {
+      "type": "object",
+      "required": [
+        "speakerId",
+        "text"
+      ],
+      "properties": {
+        "speakerId": {
+          "type": "string"
+        },
+        "speakerLabel": {
+          "$ref": "#/$defs/localizedText"
+        },
+        "text": {
+          "$ref": "#/$defs/localizedText"
+        },
+        "audioAssetId": {
+          "type": "string"
+        },
+        "startMs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "endMs": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": true
+    },
+    "taskStep": {
+      "type": "object",
+      "required": [
+        "id",
+        "instruction"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "instruction": {
+          "$ref": "#/$defs/localizedText"
+        },
+        "hint": {
+          "$ref": "#/$defs/localizedText"
+        },
+        "expectedValue": {
+          "type": [
+            "string",
+            "number",
+            "boolean",
+            "null"
+          ]
+        },
+        "validation": {
+          "type": "object"
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}
