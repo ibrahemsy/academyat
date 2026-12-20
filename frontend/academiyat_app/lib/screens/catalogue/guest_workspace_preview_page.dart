@@ -76,8 +76,6 @@ class _GuestWorkspacePreviewPageState extends State<GuestWorkspacePreviewPage> {
     _DemoLesson('المعادلة المحاسبية', 'المحاسبة المالية الأساسية', 'الأصول والالتزامات وحقوق الملكية.', 'تعبر المعادلة المحاسبية عن توازن المركز المالي: الأصول = الالتزامات + حقوق الملكية. كل عملية مالية تؤثر في عنصرين أو أكثر مع المحافظة على توازن المعادلة.'),
   ];
 
-  List<String> get _sections => _roleIndex == null ? const [] : _roles[_roleIndex!].sections;
-
   void _chooseRole(int index) {
     setState(() {
       _roleIndex = index;
@@ -117,8 +115,8 @@ class _GuestWorkspacePreviewPageState extends State<GuestWorkspacePreviewPage> {
       children: [
         Card(
           color: Theme.of(context).colorScheme.primaryContainer,
-          child: Padding(
-            padding: const EdgeInsets.all(20),
+          child: const Padding(
+            padding: EdgeInsets.all(20),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('مرحباً بك في MY ACADEMY', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
               const SizedBox(height: 8),
@@ -618,7 +616,7 @@ class _GuestWorkspacePreviewPageState extends State<GuestWorkspacePreviewPage> {
           ('الأرشيف والسجل', 'سجل نشاط تجريبي'),
         ];
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('عناصر ${title} التجريبية', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+      Text('عناصر $title التجريبية', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
       for (final item in records)
         Card(child: ListTile(
           leading: const Icon(Icons.folder_open_outlined),
@@ -686,7 +684,7 @@ class _DemoRegistrationFormState extends State<_DemoRegistrationForm> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('اكتمل الإرسال التجريبي'),
-        content: Text('تم تجهيز طلب ' + _nameController.text.trim() + ' محلياً للمعاينة. لم تُرسل أي بيانات إلى الخادم.'),
+        content: Text('تم تجهيز طلب ${_nameController.text.trim()} محلياً للمعاينة. لم تُرسل أي بيانات إلى الخادم.'),
         actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إغلاق'))],
       ),
     );
