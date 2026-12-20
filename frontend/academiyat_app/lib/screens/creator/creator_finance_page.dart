@@ -203,7 +203,11 @@ class _CreatorFinancePageState extends State<CreatorFinancePage> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         appBar: AppBar(title: const Text('الأرباح والعمولات والتسويات'), actions: [
-          IconButton(tooltip: 'تحديث', onPressed: () => setState(() => _snapshot = _load()), icon: const Icon(Icons.refresh)),
+          IconButton(tooltip: 'تحديث', onPressed: () {
+              setState(() {
+                _snapshot = _load();
+              });
+            }, icon: const Icon(Icons.refresh)),
         ]),
         body: FutureBuilder<Map<String, dynamic>>(
           future: _snapshot,
@@ -214,7 +218,11 @@ class _CreatorFinancePageState extends State<CreatorFinancePage> {
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Text(snapshot.error.toString().replaceFirst('Exception: ', ''), textAlign: TextAlign.center),
                 const SizedBox(height: 12),
-                FilledButton(onPressed: () => setState(() => _snapshot = _load()), child: const Text('إعادة المحاولة')),
+                FilledButton(onPressed: () {
+              setState(() {
+                _snapshot = _load();
+              });
+            }, child: const Text('إعادة المحاولة')),
               ]),
             ));
             final data = snapshot.data!;
