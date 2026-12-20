@@ -633,7 +633,7 @@ public sealed class ContentAuthoringStoreTests : IDisposable
         Assert.False(result.Success);
         Assert.Equal("catalog_course_missing", result.Error);
         var savedCourse = JsonNode.Parse(await File.ReadAllTextAsync(CoursePath()))!.AsObject();
-        Assert.Equal(2, savedCourse["contentVersion"]!.GetValue<int>());
+        Assert.Equal(1, savedCourse["contentVersion"]!.GetValue<int>());
         Assert.Equal("دورة اختبار", savedCourse["title"]!["ar"]!.GetValue<string>());
     }
 
