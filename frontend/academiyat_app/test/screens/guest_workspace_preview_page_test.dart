@@ -361,7 +361,7 @@ void main() {
     expect(find.text('مقدمة إلى الحاسوب'), findsOneWidget);
     await tester.tap(find.text('العودة إلى الواجهة'));
     await tester.pumpAndSettle();
-    expect(find.text('الدورات والبرامج التجريبية'), findsOneWidget);
+    expect(find.text('متابعة التعلم'), findsOneWidget);
 
     await tester.tap(find.text('مبادئ البرمجة بلغة Python'));
     await tester.pumpAndSettle();
@@ -583,7 +583,11 @@ void main() {
 
     await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
     final studentRole = find.text('الدخول كـ الطالب');
-    await tester.ensureVisible(studentRole);
+    await tester.scrollUntilVisible(
+      studentRole,
+      420,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(studentRole);
     await tester.pumpAndSettle();
 
@@ -608,7 +612,11 @@ void main() {
 
     expect(find.text('مرحباً بك في MY ACADEMY'), findsOneWidget);
     final studentRole = find.text('الدخول كـ الطالب');
-    await tester.ensureVisible(studentRole);
+    await tester.scrollUntilVisible(
+      studentRole,
+      420,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(studentRole);
     await tester.pumpAndSettle();
 
