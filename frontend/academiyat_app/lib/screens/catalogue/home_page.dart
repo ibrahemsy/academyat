@@ -11,6 +11,7 @@ import '../student/learning_dashboard_page.dart';
 import '../student/orders_page.dart';
 import '../admin/academy_workspace_page.dart';
 import '../admin/admin_dashboard_page.dart';
+import '../admin/payment_orders_page.dart';
 import '../admin/reports_page.dart';
 import '../instructor/instructor_workspace_page.dart';
 import '../instructor/educator_credentials_page.dart';
