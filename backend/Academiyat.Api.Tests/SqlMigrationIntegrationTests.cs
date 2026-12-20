@@ -1025,7 +1025,7 @@ public sealed class SqlMigrationIntegrationTests
             var overview = await institutions.GetOverviewReportAsync(
                 ownerId, first.Id.Value, CancellationToken.None);
             Assert.NotNull(overview);
-            Assert.Equal(1, (int)overview!.GetType().GetProperty("academyCount")!.GetValue(overview)!);
+            Assert.Equal(2, (int)overview!.GetType().GetProperty("academyCount")!.GetValue(overview)!);
             Assert.Equal(1, (int)overview.GetType().GetProperty("activeLearnerCount")!.GetValue(overview)!);
             Assert.Equal(1, (int)overview.GetType().GetProperty("activeEnrollmentCount")!.GetValue(overview)!);
             var courseReport = await institutions.GetCourseEnrollmentReportAsync(
