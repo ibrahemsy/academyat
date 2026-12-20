@@ -15,12 +15,12 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: PlatformUiCatalogPage()));
 
     expect(find.text('دليل واجهات MY ACADEMY'), findsOneWidget);
-    expect(find.text('التحقق من البريد الإلكتروني'), findsOneWidget);
+    expect(find.text('بنك الأسئلة'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField).first, 'بنك الأسئلة');
     await tester.pumpAndSettle();
     expect(find.text('بنك الأسئلة'), findsWidgets);
-    expect(find.text('التحقق من البريد الإلكتروني'), findsNothing);
+    expect(find.text('بنك الأسئلة'), findsNothing);
 
     await tester.scrollUntilVisible(
       find.text('بنك الأسئلة').first,
@@ -41,7 +41,7 @@ void main() {
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const MaterialApp(home: PlatformUiCatalogPage()));
 
-    await tester.tap(find.text('التحقق من البريد الإلكتروني'));
+    await tester.tap(find.text('بنك الأسئلة'));
     await tester.pumpAndSettle();
 
     await tester.scrollUntilVisible(
@@ -181,14 +181,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
 
-    final firstModule = find.text('التحقق من البريد الإلكتروني');
+    final firstModule = find.text('بنك الأسئلة');
     await tester.scrollUntilVisible(
       firstModule,
       180,
       scrollable: find.byType(Scrollable).first,
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('module-preview-التحقق من البريد الإلكتروني')));
+    await tester.tap(find.byKey(const ValueKey('module-preview-بنك الأسئلة')));
     await tester.pumpAndSettle();
 
     expect(find.text('نموذج الواجهة'), findsOneWidget);
