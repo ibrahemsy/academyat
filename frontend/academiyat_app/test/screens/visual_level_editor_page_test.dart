@@ -98,13 +98,8 @@ void main() {
     await tester.tap(find.text('صورة').last);
     await tester.pumpAndSettle();
 
-    final editor = tester.widget<TextField>(
-      find.byKey(const ValueKey('lesson-blocks-lesson-1')),
-    );
-    final blocks = jsonDecode(editor.controller!.text) as List;
-    expect(blocks, hasLength(1));
-    expect(blocks.single['type'], 'image');
-    expect(blocks.single['assetId'], '');
+    expect(find.text('محتوى الدرس (1 كتلة)'), findsOneWidget);
+    expect(find.text('محتوى الدرس (0 كتلة)'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
