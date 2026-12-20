@@ -913,6 +913,17 @@ app.MapPost("/api/v1/learning/enrollments", async (
     if (userId is null) return Results.Unauthorized();
     var course = await content.ReadCourseAsync(request.AcademyId, request.CourseId, ct);
     if (course is null) return Results.NotFound(new { code = "published_course_not_found" });
+
+    // The legacy enrollment endpoint has no payment-settlement proof. Until the
+    // checkout flow is wired end-to-end, fail closed for every course that is not
+    // explicitly declared free with a zero amount in its published JSON document.
+    if (!await content.IsExplicitlyFreeCourseAsync(request.AcademyId, request.CourseId, ct))
+        return Results.Problem(
+            title: "Course checkout is required",
+            detail: "This course cannot be enrolled in until a verified payment is settled.",
+            statusCode: StatusCodes.Status402PaymentRequired,
+            extensions: new Dictionary<string, object?> { ["code"] = "course_checkout_required" });
+
     var (enrollmentId, error) = await identity.CreateEnrollmentAsync(
         userId.Value, request.AcademyId, request.CourseId, ct);
     if (error is not null)
