@@ -11,6 +11,7 @@ import 'creator_payout_requests_page.dart';
 import 'educator_affiliation_review_page.dart';
 import 'institution_directory_page.dart';
 import 'global_payment_orders_page.dart';
+import 'student_wallet_credit_page.dart';
 
 class AdminDashboardPage extends StatefulWidget {
   const AdminDashboardPage({super.key});
@@ -302,6 +303,17 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                 trailing: const Icon(Icons.chevron_left),
                 onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
                   builder: (_) => const CreatorPayoutRequestsPage(),
+                )),
+              ),
+            ),
+            Card(
+              child: ListTile(
+                leading: const Icon(Icons.add_card_outlined),
+                title: const Text('إضافة رصيد لمحفظة طالب'),
+                subtitle: const Text('تسجيل إضافة رصيد معتمدة مع سبب ومرجع مالي'),
+                trailing: const Icon(Icons.chevron_left),
+                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                  builder: (_) => const StudentWalletCreditPage(),
                 )),
               ),
             ),
