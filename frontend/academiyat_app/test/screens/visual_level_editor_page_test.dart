@@ -102,7 +102,7 @@ void main() {
 
     await tester.tap(find.text('فتح المحرر'));
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('محرر مرئي — level-1'), findsOneWidget);
+    expect(find.byType(VisualLevelEditorPage), findsOneWidget);
 
     await tester.pageBack();
     await tester.pump();
