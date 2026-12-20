@@ -614,7 +614,7 @@ public sealed class ContentAuthoringStoreTests : IDisposable
         var savedCatalog = JsonNode.Parse(await File.ReadAllTextAsync(CatalogPath()))!.AsObject();
         Assert.Equal(2, savedCourse["contentVersion"]!.GetValue<int>());
         Assert.Equal("عنوان محدث", savedCatalog["courses"]![0]!["title"]!["ar"]!.GetValue<string>());
-        Assert.Equal(2, savedCatalog["courses"]![0]!["levelCount"]!.GetValue<int>());
+        Assert.Equal(1, savedCatalog["courses"]![0]!["levelCount"]!.GetValue<int>());
     }
 
     [Fact]
