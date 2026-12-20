@@ -13,7 +13,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
     await tester.tap(find.text('الدخول كـ الطالب'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('دوراتي'));
+    await tester.tap(find.text('دوراتي').first);
     await tester.pumpAndSettle();
 
     expect(find.text('متابعة التعلم'), findsOneWidget);
@@ -73,7 +73,7 @@ void main() {
 
     await tester.tap(find.text('الدخول كـ الطالب'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('دوراتي'));
+    await tester.tap(find.text('دوراتي').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('أساسيات الحاسوب'));
     await tester.pumpAndSettle();
@@ -323,7 +323,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
     await tester.tap(find.text('الدخول كـ الطالب'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('دوراتي'));
+    await tester.tap(find.text('دوراتي').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('أساسيات الحاسوب'));
     await tester.pumpAndSettle();
@@ -353,7 +353,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
     await tester.tap(find.text('الدخول كـ الطالب'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('دوراتي'));
+    await tester.tap(find.text('دوراتي').first);
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('أساسيات الحاسوب'));
@@ -380,7 +380,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
     await tester.tap(find.text('الدخول كـ الطالب'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('دوراتي'));
+    await tester.tap(find.text('دوراتي').first);
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('أساسيات الحاسوب'));
@@ -416,7 +416,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: GuestWorkspacePreviewPage()));
     await tester.tap(find.text('الدخول كـ الطالب'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('دوراتي'));
+    await tester.tap(find.text('دوراتي').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('أساسيات الحاسوب'));
     await tester.pumpAndSettle();
