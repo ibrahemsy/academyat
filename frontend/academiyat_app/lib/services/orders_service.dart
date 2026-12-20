@@ -4,6 +4,9 @@ import '../core/api_config.dart';
 import 'auth_service.dart';
 
 class OrdersService {
+  static bool _hasControlCharacters(String value) =>
+      RegExp(r'[\\x00-\\x1F\\x7F]').hasMatch(value);
+
   static bool _hasWellFormedUtf16(String value) {
     final units = value.codeUnits;
     for (var i = 0; i < units.length; i++) {
@@ -166,7 +169,9 @@ class OrdersService {
     final orderIdPattern = RegExp(
       r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$',
     );
-    if (!orderIdPattern.hasMatch(normalizedOrderId)) {
+    if (!_hasWellFormedUtf16(orderId) ||
+        _hasControlCharacters(orderId) ||
+        !orderIdPattern.hasMatch(normalizedOrderId)) {
       throw ArgumentError.value(
         orderId,
         'orderId',
