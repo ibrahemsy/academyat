@@ -134,7 +134,11 @@ void main() {
 
     for (final role in roles) {
       final roleEntry = find.text('الدخول كـ $role');
-      await tester.ensureVisible(roleEntry);
+      await tester.scrollUntilVisible(
+        roleEntry,
+        220,
+        scrollable: find.byType(Scrollable).first,
+      );
       await tester.tap(roleEntry);
       await tester.pumpAndSettle();
       expect(find.text('أنت الآن تستعرض: $role · وضع تجريبي للقراءة والتجربة'), findsOneWidget);
@@ -543,7 +547,11 @@ void main() {
 
       for (final section in entry.value) {
         final sectionEntry = find.text(section).first;
-        await tester.ensureVisible(sectionEntry);
+        await tester.scrollUntilVisible(
+          sectionEntry,
+          180,
+          scrollable: find.byType(Scrollable).first,
+        );
         await tester.tap(sectionEntry);
         await tester.pumpAndSettle();
         expect(find.text(section), findsWidgets);
@@ -598,10 +606,7 @@ void main() {
     await tester.scrollUntilVisible(
       studentRole,
       420,
-      scrollable: find.ancestor(
-        of: studentRole,
-        matching: find.byType(Scrollable),
-      ).last,
+      scrollable: find.byType(Scrollable).first,
     );
     await tester.tap(studentRole);
     await tester.pumpAndSettle();
