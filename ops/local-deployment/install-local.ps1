@@ -151,8 +151,8 @@ $VerificationScript = Join-Path $Root "verify-local.ps1"
 if (-not (Test-Path -LiteralPath $VerificationScript)) {
     throw "verify-local.ps1 is missing from the deployment package."
 }
-& $VerificationScript
-if ($LASTEXITCODE -ne 0) {
+$VerificationProcess = Start-Process -FilePath "powershell.exe" -ArgumentList @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $VerificationScript) -Wait -PassThru -NoNewWindow
+if ($VerificationProcess.ExitCode -ne 0) {
     throw "Post-install verification failed. Review the failed checks above before using Academiyat."
 }
 
