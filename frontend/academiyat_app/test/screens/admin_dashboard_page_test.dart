@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   testWidgets('institution creation validates the initial owner and localized names',
       (tester) async {
-    tester.view.physicalSize = const Size(1280, 3200);
+    tester.view.physicalSize = const Size(1280, 5200);
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const MaterialApp(home: AdminDashboardPage()));
     await tester.pumpAndSettle();
@@ -14,6 +14,7 @@ void main() {
     expect(find.text('عرض المؤسسات وتعليقها وإعادة تفعيلها وأرشفتها'), findsOneWidget);
 
     final button = find.byKey(const ValueKey('admin-create-institution'));
+    await tester.ensureVisible(button);
     await tester.tap(button);
     await tester.pumpAndSettle();
 
@@ -28,12 +29,13 @@ void main() {
 
   testWidgets('academy creation validates required Arabic and English names',
       (tester) async {
-    tester.view.physicalSize = const Size(1280, 3200);
+    tester.view.physicalSize = const Size(1280, 5200);
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const MaterialApp(home: AdminDashboardPage()));
     await tester.pumpAndSettle();
 
     final button = find.byKey(const ValueKey('admin-create-academy'));
+    await tester.ensureVisible(button);
     await tester.tap(button);
     await tester.pumpAndSettle();
 
@@ -69,10 +71,9 @@ void main() {
     await tester.tap(find.text('تعلم اللغات').last);
     await tester.pumpAndSettle();
 
-    await tester.enterText(
-      find.byKey(const ValueKey('admin-course-instruction-locales')),
-      'ar,en',
-    );
+    final instructionLocales = find.byKey(const ValueKey('admin-course-instruction-locales'));
+    await tester.ensureVisible(instructionLocales);
+    await tester.enterText(instructionLocales, 'ar,en');
     final submit = find.byKey(const ValueKey('admin-create-course'));
     await tester.ensureVisible(submit);
     await tester.tap(submit);
@@ -89,12 +90,13 @@ void main() {
 
   testWidgets('course creation validates identity and localized titles',
       (tester) async {
-    tester.view.physicalSize = const Size(1280, 3200);
+    tester.view.physicalSize = const Size(1280, 5200);
     tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(const MaterialApp(home: AdminDashboardPage()));
     await tester.pumpAndSettle();
 
     final button = find.byKey(const ValueKey('admin-create-course'));
+    await tester.ensureVisible(button);
     await tester.tap(button);
     await tester.pumpAndSettle();
 

@@ -302,6 +302,7 @@ class LessonBlocksEditor extends StatelessWidget {
         ),
       );
     } finally {
+      await WidgetsBinding.instance.endOfFrame;
       for (final controller in controllers.values) {
         controller.dispose();
       }
@@ -353,6 +354,7 @@ class LessonBlocksEditor extends StatelessWidget {
         ),
       );
     } finally {
+      await WidgetsBinding.instance.endOfFrame;
       controller.dispose();
     }
   }

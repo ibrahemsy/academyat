@@ -6,20 +6,18 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   testWidgets('edits localized text through structured fields', (tester) async {
-    String changed = jsonEncode([
-      {
-        'id': 'intro',
-        'type': 'text',
-        'text': {'ar': 'النص القديم', 'en': 'Old text'},
-      },
-    ]);
+    String? changed;
     await tester.pumpWidget(MaterialApp(
-      home: StatefulBuilder(
-        builder: (context, setState) => Scaffold(
-          body: LessonBlocksEditor(
-            value: changed,
-            onChanged: (value) => setState(() => changed = value),
-          ),
+      home: Scaffold(
+        body: LessonBlocksEditor(
+          value: jsonEncode([
+            {
+              'id': 'intro',
+              'type': 'text',
+              'text': {'ar': 'النص القديم', 'en': 'Old text'},
+            },
+          ]),
+          onChanged: (value) => changed = value,
         ),
       ),
     ));
@@ -42,17 +40,16 @@ void main() {
   });
 
   testWidgets('reorders and removes blocks without losing their data', (tester) async {
-    String changed = jsonEncode([
+    String? changed;
+    final initial = jsonEncode([
       {'id': 'first', 'type': 'heading', 'text': {'ar': 'الأول'}},
       {'id': 'second', 'type': 'callout', 'text': {'ar': 'الثاني'}},
     ]);
     await tester.pumpWidget(MaterialApp(
-      home: StatefulBuilder(
-        builder: (context, setState) => Scaffold(
-          body: LessonBlocksEditor(
-            value: changed,
-            onChanged: (value) => setState(() => changed = value),
-          ),
+      home: Scaffold(
+        body: LessonBlocksEditor(
+          value: initial,
+          onChanged: (value) => changed = value,
         ),
       ),
     ));
@@ -61,15 +58,24 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('نقل إلى الأسفل'));
     await tester.pumpAndSettle();
-    var blocks = jsonDecode(changed) as List;
+    var blocks = jsonDecode(changed!) as List;
     expect(blocks.first['id'], 'second');
     expect(blocks.last['id'], 'first');
 
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: LessonBlocksEditor(
+          value: changed!,
+          onChanged: (value) => changed = value,
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('lesson-block-action-menu-0')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('حذف الكتلة'));
     await tester.pumpAndSettle();
-    blocks = jsonDecode(changed) as List;
+    blocks = jsonDecode(changed!) as List;
     expect(blocks, hasLength(1));
     expect(blocks.single['id'], 'first');
     expect(tester.takeException(), isNull);
