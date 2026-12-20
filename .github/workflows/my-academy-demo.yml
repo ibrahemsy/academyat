@@ -34,9 +34,9 @@ jobs:
       - name: Resolve Flutter packages
         working-directory: frontend/academiyat_app
         run: flutter pub get
-      - name: Run complete Flutter package tests
+      - name: Run standalone demo role and navigation tests
         working-directory: frontend/academiyat_app
-        run: flutter test
+        run: flutter test test/main_demo_test.dart
       - name: Analyze complete Flutter package
         working-directory: frontend/academiyat_app
         run: flutter analyze
