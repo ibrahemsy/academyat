@@ -236,6 +236,90 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
     }
   }
 
+  Widget _studentWelcomeCard(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.centerRight,
+          end: Alignment.bottomLeft,
+          colors: [Color(0xFF173B68), Color(0xFF2457A7), Color(0xFF168C83)],
+        ),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'رحلتك التعليمية مستمرة',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 21,
+                    fontWeight: FontWeight.w800,
+                    height: 1.35,
+                  ),
+                ),
+                const SizedBox(height: 7),
+                Text(
+                  'تابع دوراتك، راجع تقدمك، واحتفظ بشهادات إنجازك في مكان واحد.',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.9),
+                    height: 1.5,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 12),
+          Container(
+            width: 58,
+            height: 58,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(17),
+            ),
+            child: const Icon(Icons.school_rounded, color: Colors.white, size: 32),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _sectionHeading(BuildContext context, String title, String subtitle, IconData icon) {
+    return Row(
+      children: [
+        Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.primaryContainer,
+            borderRadius: BorderRadius.circular(13),
+          ),
+          child: Icon(icon, color: Theme.of(context).colorScheme.primary),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: Theme.of(context).textTheme.titleLarge),
+              const SizedBox(height: 2),
+              Text(
+                subtitle,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: const Color(0xFF718096),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Directionality(
@@ -271,9 +355,11 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
         body: RefreshIndicator(
           onRefresh: _refresh,
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.all(MediaQuery.sizeOf(context).width < 600 ? 16 : 24),
             children: [
-              Text('دوراتي', style: Theme.of(context).textTheme.titleLarge),
+              _studentWelcomeCard(context),
+              const SizedBox(height: 24),
+              _sectionHeading(context, 'دوراتي', 'الدورات التي التحقت بها وتقدمك في كل دورة', Icons.menu_book_outlined),
               if (_catalogueNotice != null) ...[
                 const SizedBox(height: 8),
                 Material(
@@ -360,16 +446,15 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                       final status = e['status']?.toString() ?? '';
                       final canOpenCourse = status == 'active' || status == 'completed';
                       return Card(
-                        child: ListTile(
-                          title: Text(title),
-                          subtitle: Text(
-                            'التقدم: ${progress.toStringAsFixed(0)}% — الحالة: ${_enrollmentStatusLabel(status)}',
-                          ),
-                          trailing: Icon(
-                            canOpenCourse ? Icons.chevron_left : Icons.lock_outline,
-                            color: canOpenCourse ? null : Theme.of(context).disabledColor,
-                          ),
-                          enabled: canOpenCourse,
+                        elevation: 0,
+                        margin: const EdgeInsets.only(bottom: 12),
+                        color: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          side: const BorderSide(color: Color(0xFFE5EAF1)),
+                        ),
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
                           onTap: canOpenCourse
                               ? () {
                                   Navigator.of(context).push(
@@ -388,6 +473,73 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                                   );
                                 }
                               : null,
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Container(
+                                      width: 46,
+                                      height: 46,
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFEAF1FB),
+                                        borderRadius: BorderRadius.circular(13),
+                                      ),
+                                      child: const Icon(Icons.auto_stories_rounded, color: Color(0xFF2457A7)),
+                                    ),
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(title, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            'الحالة: ${_enrollmentStatusLabel(status)}',
+                                            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                              color: const Color(0xFF718096),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Icon(
+                                      canOpenCourse ? Icons.chevron_left_rounded : Icons.lock_outline,
+                                      color: canOpenCourse ? Theme.of(context).colorScheme.primary : Theme.of(context).disabledColor,
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 15),
+                                Row(
+                                  children: [
+                                    const Expanded(
+                                      child: Text('نسبة إكمال الدورة', style: TextStyle(fontSize: 12, color: Color(0xFF718096))),
+                                    ),
+                                    Text(
+                                      'التقدم: ${progress.toStringAsFixed(0)}%',
+                                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                ClipRRect(
+                                  borderRadius: BorderRadius.circular(20),
+                                  child: LinearProgressIndicator(
+                                    value: progress / 100,
+                                    minHeight: 8,
+                                    backgroundColor: const Color(0xFFE9EEF5),
+                                  ),
+                                ),
+                                const SizedBox(height: 8),
+                                Text(
+                                  '$academyId • $courseId',
+                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(color: const Color(0xFF8A97A8)),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                       );
                     }).toList(),
@@ -395,8 +547,9 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                 },
               ),
               const SizedBox(height: 24),
-              Text('شهاداتي', style: Theme.of(context).textTheme.titleLarge),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
+              _sectionHeading(context, 'شهاداتي', 'الشهادات التي تم إصدارها لك', Icons.workspace_premium_outlined),
+              const SizedBox(height: 12),
               FutureBuilder<List<Map<String, dynamic>>>(
                 future: _certificates,
                 builder: (context, snapshot) {
@@ -441,15 +594,35 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                           'عدد الدروس: $lessonCount',
                       ].join(' — ');
                       return Card(
+                        elevation: 0,
+                        margin: const EdgeInsets.only(bottom: 10),
+                        color: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(15),
+                          side: const BorderSide(color: Color(0xFFE5EAF1)),
+                        ),
                         child: ListTile(
-                          leading: Icon(
-                            status == 'issued' ? Icons.verified : Icons.block,
-                            color: status == 'issued' ? Colors.green : Theme.of(context).colorScheme.error,
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          leading: Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: status == 'issued' ? const Color(0xFFE5F5EF) : const Color(0xFFFCEBEC),
+                              borderRadius: BorderRadius.circular(13),
+                            ),
+                            child: Icon(
+                              status == 'issued' ? Icons.verified_rounded : Icons.block,
+                              color: status == 'issued' ? const Color(0xFF16845D) : Theme.of(context).colorScheme.error,
+                            ),
                           ),
-                          title: Text(courseTitle),
-                          subtitle: Text(certificateDetails),
+                          title: Text(courseTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
+                          subtitle: Padding(
+                            padding: const EdgeInsets.only(top: 5),
+                            child: Text(certificateDetails),
+                          ),
                           trailing: status == 'issued'
                               ? IconButton(
+                                  tooltip: 'فتح الشهادة',
                                   icon: const Icon(Icons.open_in_new),
                                   onPressed: () => _openCertificate(c),
                                 )
