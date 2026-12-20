@@ -315,15 +315,11 @@ jobs:
       - name: Build local Windows release client
         working-directory: frontend/academiyat_app
         run: flutter build windows --release --dart-define=ACADEMIYAT_API_URL=http://localhost:8080 --dart-define=ACADEMIYAT_CERTIFICATE_PAGE_URL=http://localhost:8081/certificate.html
-      - name: Package local Windows release client
-        shell: pwsh
-        working-directory: frontend/academiyat_app/build/windows/x64/runner
-        run: Compress-Archive -Path Release/* -DestinationPath $env:GITHUB_WORKSPACE/academiyat-windows-local-release.zip
       - name: Upload local Windows release client
         uses: actions/upload-artifact@v4
         with:
           name: academiyat-windows-local-release
-          path: academiyat-windows-local-release.zip
+          path: frontend/academiyat_app/build/windows/x64/runner/Release/
           if-no-files-found: error
       - name: Build Windows release
         if: ${{ vars.ACADEMIYAT_API_URL != '' }}
