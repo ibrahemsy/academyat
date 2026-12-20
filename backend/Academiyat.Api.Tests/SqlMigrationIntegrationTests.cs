@@ -1798,7 +1798,11 @@ public sealed class PostgresFactAttribute : FactAttribute
             await using var connection = await dataSource.OpenConnectionAsync();
             await using (var disableImmutability = new NpgsqlCommand("""
                 ALTER TABLE public.institution_finance_ledger_entries
-                DISABLE TRIGGER trg_institution_finance_ledger_immutable;
+                    DISABLE TRIGGER trg_institution_finance_ledger_immutable;
+                ALTER TABLE public.marketplace_course_order_items
+                    DISABLE TRIGGER trg_marketplace_course_order_items_immutable;
+                ALTER TABLE public.marketplace_course_payment_events
+                    DISABLE TRIGGER trg_marketplace_course_payment_events_immutable;
                 """, connection))
                 await disableImmutability.ExecuteNonQueryAsync();
 
@@ -1851,7 +1855,11 @@ public sealed class PostgresFactAttribute : FactAttribute
             {
                 await using (var enableImmutability = new NpgsqlCommand("""
                     ALTER TABLE public.institution_finance_ledger_entries
-                    ENABLE TRIGGER trg_institution_finance_ledger_immutable;
+                        ENABLE TRIGGER trg_institution_finance_ledger_immutable;
+                    ALTER TABLE public.marketplace_course_order_items
+                        ENABLE TRIGGER trg_marketplace_course_order_items_immutable;
+                    ALTER TABLE public.marketplace_course_payment_events
+                        ENABLE TRIGGER trg_marketplace_course_payment_events_immutable;
                     """, connection))
                     await enableImmutability.ExecuteNonQueryAsync();
             }
