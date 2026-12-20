@@ -1108,8 +1108,11 @@ public sealed class SqlMigrationIntegrationTests
 
             Assert.Null(await institutions.UnlinkAcademyAsync(
                 ownerId, first.Id.Value, academyId, CancellationToken.None));
-            Assert.Empty(await institutions.ListAcademiesAsync(
-                ownerId, first.Id.Value, CancellationToken.None) ?? []);
+            var remainingAcademies = await institutions.ListAcademiesAsync(
+                ownerId, first.Id.Value, CancellationToken.None);
+            Assert.NotNull(remainingAcademies);
+            Assert.Single(remainingAcademies!);
+            Assert.Equal(managerAcademyId, remainingAcademies![0].AcademyId);
 
             Assert.Equal("same_owner", await institutions.TransferOwnershipAsync(
                 ownerId, first.Id.Value, ownerId, CancellationToken.None));
@@ -1823,6 +1826,12 @@ public sealed class PostgresFactAttribute : FactAttribute
                 {
                     deletePaymentEvents.Parameters.AddWithValue("ids", new[] { orderId, historicalOrderId });
                     await deletePaymentEvents.ExecuteNonQueryAsync();
+                }
+                await using (var deleteOrderItems = new NpgsqlCommand(
+                    "DELETE FROM public.marketplace_course_order_items WHERE order_id = ANY(@ids);", connection))
+                {
+                    deleteOrderItems.Parameters.AddWithValue("ids", new[] { orderId, historicalOrderId });
+                    await deleteOrderItems.ExecuteNonQueryAsync();
                 }
                 await using (var deleteOrder = new NpgsqlCommand(
                     "DELETE FROM public.marketplace_course_orders WHERE id = ANY(@ids);", connection))
