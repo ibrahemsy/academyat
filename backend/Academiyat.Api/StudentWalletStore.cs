@@ -109,6 +109,27 @@ public sealed class StudentWalletStore : IAsyncDisposable
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
 
+        // Lock an active student membership before crediting, even when a wallet
+        // account already exists. This prevents credits to suspended or inactive users.
+        await using (var eligibility = new NpgsqlCommand("""
+            SELECT m.user_id
+            FROM public.academy_memberships m
+            JOIN public.academy_users u ON u.id = m.user_id AND u.is_active = true
+            JOIN public.academies a ON a.id = m.academy_id AND a.status = 'active'
+            WHERE m.user_id = @user
+              AND m.role = 'student'
+              AND m.status = 'active'
+            FOR UPDATE OF m, u, a;
+            """, connection, transaction))
+        {
+            eligibility.Parameters.AddWithValue("user", targetUserId);
+            if (await eligibility.ExecuteScalarAsync(cancellationToken) is null)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return (null, null, false, "active_student_not_found");
+            }
+        }
+
         await using (var createAccount = new NpgsqlCommand("""
             INSERT INTO public.student_wallet_accounts
                 (id, user_id, currency_code, balance_minor)
@@ -280,7 +301,7 @@ public sealed class StudentWalletStore : IAsyncDisposable
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
 
         await using (var eligibilityLock = new NpgsqlCommand("""
-            SELECT m.id
+            SELECT m.user_id
             FROM public.academy_memberships m
             JOIN public.academy_users u ON u.id = m.user_id AND u.is_active = true
             JOIN public.academies a ON a.id = m.academy_id AND a.status = 'active'
