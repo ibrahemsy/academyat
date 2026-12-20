@@ -51,7 +51,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.ancestor(of: find.text('اعتماد'), matching: find.byWidgetPredicate((widget) => widget is ButtonStyleButton)).first);
+    await tester.tap(find.widgetWithText(FilledButton, 'اعتماد').first);
     await tester.pumpAndSettle();
 
     expect(find.byType(AlertDialog), findsOneWidget);
