@@ -104,7 +104,7 @@ class _InstitutionDirectoryPageState extends State<InstitutionDirectoryPage> {
 
       final reasonController = TextEditingController();
       String? selectedUserId = candidates.first['userId']?.toString();
-      final confirmed = await showDialog<bool>(
+      final route = DialogRoute<bool>(
         context: context,
         builder: (dialogContext) => StatefulBuilder(
           builder: (context, setDialogState) => AlertDialog(
@@ -165,6 +165,8 @@ class _InstitutionDirectoryPageState extends State<InstitutionDirectoryPage> {
           ),
         ),
       );
+      final confirmed = await Navigator.of(context).push(route);
+      await route.completed;
       if (!mounted) {
         reasonController.dispose();
         return;

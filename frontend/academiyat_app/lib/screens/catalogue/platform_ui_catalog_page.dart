@@ -171,7 +171,7 @@ class _ModulePreviewPageState extends State<_ModulePreviewPage> {
   Future<void> _addRecord() async {
     final controllers = List.generate(widget.module.fields.length, (_) => TextEditingController());
     final formKey = GlobalKey<FormState>();
-    final record = await showDialog<Map<String, String>>(
+    final route = DialogRoute<Map<String, String>>(
       context: context,
       builder: (dialogContext) => Directionality(
         textDirection: TextDirection.rtl,
@@ -217,6 +217,8 @@ class _ModulePreviewPageState extends State<_ModulePreviewPage> {
         ),
       ),
     );
+    final record = await Navigator.of(context).push(route);
+    await route.completed;
     for (final controller in controllers) { controller.dispose(); }
     if (record != null && mounted) {
       setState(() { _records.insert(0, record); _saved = false; });
@@ -232,7 +234,7 @@ class _ModulePreviewPageState extends State<_ModulePreviewPage> {
         TextEditingController(text: existing[field] ?? ''),
     ];
     final formKey = GlobalKey<FormState>();
-    final updated = await showDialog<Map<String, String>>(
+    final route = DialogRoute<Map<String, String>>(
       context: context,
       builder: (dialogContext) => Directionality(
         textDirection: TextDirection.rtl,
@@ -278,6 +280,8 @@ class _ModulePreviewPageState extends State<_ModulePreviewPage> {
         ),
       ),
     );
+    final updated = await Navigator.of(context).push(route);
+    await route.completed;
     for (final controller in controllers) { controller.dispose(); }
     if (updated != null && mounted) {
       setState(() {

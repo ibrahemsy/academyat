@@ -72,7 +72,7 @@ class _CreatorFinancePageState extends State<CreatorFinancePage> {
     String currency = currencies.first;
     String provider = 'bank_transfer';
     String? error;
-    final draft = await showDialog<Map<String, dynamic>>(
+    final route = DialogRoute<Map<String, dynamic>>(
       context: context,
       builder: (dialogContext) => Directionality(
         textDirection: TextDirection.rtl,
@@ -146,6 +146,8 @@ class _CreatorFinancePageState extends State<CreatorFinancePage> {
         )),
       ),
     );
+    final draft = await Navigator.of(context).push(route);
+    await route.completed;
     amount.dispose();
     destination.dispose();
     if (draft == null || !mounted || _busy) return;

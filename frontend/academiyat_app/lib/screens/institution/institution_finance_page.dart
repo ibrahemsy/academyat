@@ -227,7 +227,7 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
       text: 'عكس القيد: ${entry['description'] ?? ''}',
     );
     final reference = TextEditingController();
-    final draft = await showDialog<Map<String, String>>(
+    final route = DialogRoute<Map<String, String>>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('عكس القيد المالي'),
@@ -268,6 +268,8 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
         ],
       ),
     );
+    final draft = await Navigator.of(context).push(route);
+    await route.completed;
     description.dispose();
     reference.dispose();
     if (draft == null) return;
@@ -336,7 +338,7 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
     var type = 'expense';
     var direction = 'debit';
     final idempotencyKey = 'institution-entry-${DateTime.now().microsecondsSinceEpoch}';
-    final draft = await showDialog<Map<String, dynamic>>(
+    final route = DialogRoute<Map<String, dynamic>>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
@@ -424,6 +426,8 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
         ),
       ),
     );
+    final draft = await Navigator.of(context).push(route);
+    await route.completed;
     amount.dispose();
     currency.dispose();
     description.dispose();
@@ -454,7 +458,7 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
     final description = TextEditingController(text: 'استرداد طلب دورة');
     final reference = TextEditingController();
     final idempotencyKey = 'institution-refund-${DateTime.now().microsecondsSinceEpoch}';
-    final draft = await showDialog<Map<String, String>>(
+    final route = DialogRoute<Map<String, String>>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('تسجيل استرداد منفذ'),
@@ -521,6 +525,8 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
         ],
       ),
     );
+    final draft = await Navigator.of(context).push(route);
+    await route.completed;
     orderId.dispose();
     amount.dispose();
     currency.dispose();
