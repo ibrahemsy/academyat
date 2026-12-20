@@ -132,7 +132,7 @@ void main() {
         })),
       );
 
-      expect(
+      await expectLater(
         service.listMyOrdersPage(),
         throwsA(isA<FormatException>()),
       );
@@ -147,7 +147,7 @@ void main() {
         })),
       );
 
-      expect(
+      await expectLater(
         service.listMyOrdersPage(),
         throwsA(isA<FormatException>()),
       );
@@ -163,7 +163,7 @@ void main() {
         })),
       );
 
-      expect(
+      await expectLater(
         service.listMyOrdersPage(),
         throwsA(isA<FormatException>()),
       );
@@ -180,7 +180,7 @@ void main() {
         }),
       );
 
-      expect(
+      await expectLater(
         service.listMyOrdersPage(limit: 101),
         throwsA(isA<ArgumentError>()),
       );
@@ -273,15 +273,15 @@ void main() {
         }),
       );
 
-      expect(
+      await expectLater(
         service.listAcademyPendingOrders('   '),
         throwsA(isA<ArgumentError>()),
       );
-      expect(
+      await expectLater(
         service.listAcademyPendingOrders('academy-1\n'),
         throwsA(isA<ArgumentError>()),
       );
-      expect(
+      await expectLater(
         service.listAcademyPendingOrders('academy-1\u0001'),
         throwsA(isA<ArgumentError>()),
       );
@@ -367,7 +367,7 @@ void main() {
         }),
       );
 
-      expect(
+      await expectLater(
         service.getOrder('order-123'),
         throwsA(isA<ArgumentError>()),
       );
@@ -399,7 +399,7 @@ void main() {
             _json({'orderId': '22222222-2222-4222-8222-222222222222', 'status': 'paid'})),
       );
 
-      expect(
+      await expectLater(
         service.getOrder('11111111-1111-4111-8111-111111111111'),
         throwsA(isA<FormatException>()),
       );
@@ -415,7 +415,7 @@ void main() {
         })),
       );
 
-      expect(
+      await expectLater(
         service.getOrder('11111111-1111-4111-8111-111111111111'),
         throwsA(isA<FormatException>()),
       );
@@ -433,11 +433,11 @@ void main() {
         client: MockClient((_) async => _json({'id': '11111111-1111-4111-8111-111111111111', 'status': ' '})),
       );
 
-      expect(
+      await expectLater(
         missingIdentity.getOrder('11111111-1111-4111-8111-111111111111'),
         throwsA(isA<FormatException>()),
       );
-      expect(
+      await expectLater(
         missingStatus.getOrder('11111111-1111-4111-8111-111111111111'),
         throwsA(isA<FormatException>()),
       );
@@ -548,7 +548,7 @@ void main() {
         })),
       );
 
-      expect(
+      await expectLater(
         service.reviewOrder(
           academyId: 'academy-1',
           orderId: '11111111-1111-4111-8111-111111111111',
@@ -568,7 +568,7 @@ void main() {
         })),
       );
 
-      expect(
+      await expectLater(
         service.reviewOrder(
           academyId: 'academy-1',
           orderId: '11111111-1111-4111-8111-111111111111',
@@ -589,7 +589,7 @@ void main() {
         }),
       );
 
-      expect(
+      await expectLater(
         service.reviewOrder(
           academyId: 'academy-1',
           orderId: '11111111-1111-4111-8111-111111111111',
@@ -636,7 +636,7 @@ void main() {
         }),
       );
 
-      expect(
+      await expectLater(
         service.reviewOrder(
           academyId: 'academy-1',
           orderId: '11111111-1111-4111-8111-111111111111',
@@ -663,7 +663,7 @@ void main() {
           }),
         );
 
-        expect(
+        await expectLater(
           service.reviewOrder(
             academyId: 'academy-1',
             orderId: '11111111-1111-4111-8111-111111111111',
@@ -690,7 +690,7 @@ void main() {
         }),
       );
 
-      expect(
+      await expectLater(
         service.reviewOrder(
           academyId: 'academy-1',
           orderId: '11111111-1111-4111-8111-111111111111',
@@ -712,7 +712,7 @@ void main() {
             })),
       );
 
-      expect(
+      await expectLater(
         service.listAcademyPendingOrders('academy-1'),
         throwsA(isA<FormatException>()),
       );
@@ -728,7 +728,7 @@ void main() {
             })),
       );
 
-      expect(
+      await expectLater(
         service.listAcademyPendingOrders('academy-1'),
         throwsA(isA<FormatException>()),
       );
@@ -747,7 +747,7 @@ void main() {
             })),
       );
 
-      expect(
+      await expectLater(
         service.listAcademyPendingOrders('academy-1'),
         throwsA(isA<FormatException>()),
       );
