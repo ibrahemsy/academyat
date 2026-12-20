@@ -4,6 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   testWidgets('academy_admin sees academy management tools', (tester) async {
+    tester.view.physicalSize = const Size(800, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(const MaterialApp(
       home: AcademyToolsPage(academyId: 'academy-a', role: 'academy_admin'),
     ));
@@ -15,7 +19,6 @@ void main() {
       'طلاب الأكاديمية وتقدمهم',
       'الأعضاء والعضويات',
     ]) {
-      await tester.ensureVisible(find.text(label));
       expect(find.text(label), findsOneWidget, reason: 'missing admin tool: $label');
     }
   });
