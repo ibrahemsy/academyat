@@ -1,3 +1,5 @@
+param([switch]$NoLaunch)
+
 $ErrorActionPreference = "Stop"
 
 $Root = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -125,5 +127,7 @@ if (Test-Path ".\FIRST_LOGIN.txt") {
 }
 Write-Host "Paid checkouts remain disabled until you configure the supported manual-payment currency allowlist."
 Write-Host "Email delivery remains disabled until a real Resend API key and verified sender are configured."
-Start-Process -FilePath (Join-Path $Root "windows\academiyat_app.exe")
-Start-Process "http://localhost:8081"
+if (-not $NoLaunch) {
+    Start-Process -FilePath (Join-Path $Root "windows\academiyat_app.exe")
+    Start-Process "http://localhost:8081"
+}
