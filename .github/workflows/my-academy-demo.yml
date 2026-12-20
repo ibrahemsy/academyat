@@ -9,7 +9,6 @@ on:
   push:
     branches:
       - feature/course-checkout-payment-foundation
-      - fix/api-test-registration-signature
     paths:
       - 'frontend/academiyat_app/**'
       - '.github/workflows/my-academy-demo.yml'
