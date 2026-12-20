@@ -44,7 +44,7 @@ void main() {
         if (attempt == 1) {
           return http.Response(
             jsonEncode({'message': 'temporary network failure'}),
-            503,
+            502,
             headers: {'content-type': 'application/json'},
           );
         }
