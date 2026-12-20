@@ -93,7 +93,7 @@ double calculateWeightedLearningProgress(List<Map<String, dynamic>> courseProgre
     final progress = (course['averageProgressPercent'] as num?)?.toDouble() ?? 0;
     if (count <= 0) continue;
     trackedLessons += count;
-    weightedProgress += count * progress.clamp(0.0, 100.0);
+    weightedProgress += count * progress.clamp(0.0, 100.0).toDouble();
   }
   if (trackedLessons == 0) return 0;
   return weightedProgress / trackedLessons;
