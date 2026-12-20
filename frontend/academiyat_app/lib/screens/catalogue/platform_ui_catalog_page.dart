@@ -212,6 +212,7 @@ class _ModulePreviewPageState extends State<_ModulePreviewPage> {
                     widget.module.fields[i]: controllers[i].text.trim(),
                 });
               },
+              key: const ValueKey('module-add-dialog-submit'),
               child: const Text('إضافة محلية'),
             ),
           ],
