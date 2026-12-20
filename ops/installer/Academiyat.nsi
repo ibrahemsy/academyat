@@ -37,13 +37,14 @@ Section "Install Academiyat" SEC_MAIN
   CreateShortCut "$SMPROGRAMS\Academiyat\Academiyat for Windows.lnk" "$COMMONPROGRAMDATA\Academiyat\windows\academiyat_app.exe"
   CreateShortCut "$SMPROGRAMS\Academiyat\Academiyat Web.lnk" "$SYSDIR\cmd.exe" '/c start "" "http://localhost:8081"'
   CreateShortCut "$SMPROGRAMS\Academiyat\Academiyat - Complete Setup.lnk" "$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" '-NoProfile -ExecutionPolicy Bypass -File "$COMMONPROGRAMDATA\Academiyat\setup-local.ps1"'
+  CreateShortCut "$SMPROGRAMS\Academiyat\Remove setup wrapper.lnk" "$INSTDIR\Uninstall.exe"
 SectionEnd
 
 Section "Uninstall"
   Delete "$SMPROGRAMS\Academiyat\Academiyat for Windows.lnk"
   Delete "$SMPROGRAMS\Academiyat\Academiyat Web.lnk"
-  Delete "$SMPROGRAMS\Academiyat\Academiyat - Complete Setup.lnk"
-  RMDir "$SMPROGRAMS\Academiyat"
+  Delete "$SMPROGRAMS\Academiyat\Remove setup wrapper.lnk"
+  ; Keep the application, its repair shortcut and user data in ProgramData.
   Delete "$INSTDIR\academiyat-local-windows-web-stack.zip"
   Delete "$INSTDIR\setup-local.ps1"
   Delete "$INSTDIR\Uninstall.exe"
