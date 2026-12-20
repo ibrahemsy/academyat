@@ -256,9 +256,54 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
       child: Scaffold(
         appBar: AppBar(title: const Text('لوحة الإدارة العامة')),
         body: ListView(
-          padding: const EdgeInsets.all(20),
+          padding: EdgeInsets.all(MediaQuery.sizeOf(context).width < 600 ? 16 : 24),
           children: [
+            Container(
+              margin: const EdgeInsets.only(bottom: 20),
+              padding: const EdgeInsets.all(22),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.centerRight,
+                  end: Alignment.bottomLeft,
+                  colors: [Color(0xFF173B68), Color(0xFF2457A7), Color(0xFF168C83)],
+                ),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'مركز إدارة المنصة',
+                          style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800),
+                        ),
+                        const SizedBox(height: 7),
+                        Text(
+                          'إدارة الأكاديميات والمؤسسات والدورات وطلبات المراجعة والمدفوعات من لوحة موحدة.',
+                          style: TextStyle(color: Colors.white.withValues(alpha: 0.9), height: 1.5),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  const Icon(Icons.admin_panel_settings_rounded, color: Colors.white, size: 42),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text('مراكز الإدارة والمتابعة', style: Theme.of(context).textTheme.titleLarge),
+            ),
             Card(
+              elevation: 0,
+              color: Colors.white,
+              margin: const EdgeInsets.only(bottom: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(15),
+                side: const BorderSide(color: Color(0xFFE5EAF1)),
+              ),
               child: ListTile(
                 leading: const Icon(Icons.rule_folder_outlined),
                 title: const Text('مراجعة الدورات واعتماد النشر'),
@@ -272,6 +317,13 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
               ),
             ),
             Card(
+              elevation: 0,
+              color: Colors.white,
+              margin: const EdgeInsets.only(bottom: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(15),
+                side: const BorderSide(color: Color(0xFFE5EAF1)),
+              ),
               child: ListTile(
                 leading: const Icon(Icons.fact_check_outlined),
                 title: const Text('مراجعة طلبات منشئي المحتوى'),
@@ -285,6 +337,13 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
               ),
             ),
             Card(
+              elevation: 0,
+              color: Colors.white,
+              margin: const EdgeInsets.only(bottom: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(15),
+                side: const BorderSide(color: Color(0xFFE5EAF1)),
+              ),
               child: ListTile(
                 leading: const Icon(Icons.how_to_reg_outlined),
                 title: const Text('مراجعة طلبات انتساب المدرّسين'),
@@ -296,6 +355,13 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
               ),
             ),
             Card(
+              elevation: 0,
+              color: Colors.white,
+              margin: const EdgeInsets.only(bottom: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(15),
+                side: const BorderSide(color: Color(0xFFE5EAF1)),
+              ),
               child: ListTile(
                 leading: const Icon(Icons.account_balance_wallet_outlined),
                 title: const Text('مراجعة طلبات سحب أرباح المنشئين'),
@@ -307,6 +373,13 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
               ),
             ),
             Card(
+              elevation: 0,
+              color: Colors.white,
+              margin: const EdgeInsets.only(bottom: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(15),
+                side: const BorderSide(color: Color(0xFFE5EAF1)),
+              ),
               child: ListTile(
                 leading: const Icon(Icons.add_card_outlined),
                 title: const Text('إضافة رصيد لمحفظة طالب'),
@@ -318,6 +391,13 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
               ),
             ),
             Card(
+              elevation: 0,
+              color: Colors.white,
+              margin: const EdgeInsets.only(bottom: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(15),
+                side: const BorderSide(color: Color(0xFFE5EAF1)),
+              ),
               child: ListTile(
                 leading: const Icon(Icons.account_balance_outlined),
                 title: const Text('إدارة المؤسسات التعليمية'),
@@ -329,6 +409,13 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
               ),
             ),
             Card(
+              elevation: 0,
+              color: Colors.white,
+              margin: const EdgeInsets.only(bottom: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(15),
+                side: const BorderSide(color: Color(0xFFE5EAF1)),
+              ),
               child: ListTile(
                 leading: const Icon(Icons.payments_outlined),
                 title: const Text('مركز طلبات الدفع لجميع الأكاديميات'),
@@ -340,6 +427,13 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
               ),
             ),
             Card(
+              elevation: 0,
+              color: Colors.white,
+              margin: const EdgeInsets.only(bottom: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(15),
+                side: const BorderSide(color: Color(0xFFE5EAF1)),
+              ),
               child: ListTile(
                 leading: const Icon(Icons.workspace_premium_outlined),
                 title: const Text('خطط الاشتراك والأسعار'),
@@ -351,8 +445,15 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
               ),
             ),
 
-            const SizedBox(height: 16),
-            Text('إنشاء مؤسسة تعليمية', style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 20),
+            Text('إنشاء الكيانات والمحتوى', style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 5),
+            Text(
+              'تظهر النماذج التالية للمسؤول المخوّل فقط، وتُحفظ البيانات عبر واجهة الخادم.',
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(color: const Color(0xFF718096)),
+            ),
+            const SizedBox(height: 12),
+            Text('إنشاء مؤسسة تعليمية', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
             const Text('يُنشئ هذا الإجراء مؤسسة مستقلة ويمنح حساباً موجوداً صلاحية المالك الأول.'),
             const SizedBox(height: 12),
