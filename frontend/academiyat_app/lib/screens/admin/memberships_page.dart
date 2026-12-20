@@ -349,7 +349,7 @@ class _AcademyMembershipsPageState extends State<AcademyMembershipsPage> {
             ],
             const Divider(height: 32),
             Row(children: [Expanded(child: Text('دعوات الأكاديمية', style: Theme.of(context).textTheme.titleMedium)),
-              IconButton(onPressed: _busy ? null : () => setState(() => _invitations = _loadInvitations()), icon: const Icon(Icons.refresh))]),
+              IconButton(tooltip: 'تحديث الدعوات', onPressed: _busy ? null : () => setState(() { _invitations = _loadInvitations(); }), icon: const Icon(Icons.refresh))]),
             FutureBuilder<List<Map<String, dynamic>>>(future: _invitations, builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) return const LinearProgressIndicator();
               if (snapshot.hasError) return Text(snapshot.error.toString().replaceFirst('Exception: ', ''));
@@ -392,7 +392,7 @@ class _AcademyMembershipsPageState extends State<AcademyMembershipsPage> {
                             await Navigator.of(context).push(
                               MaterialPageRoute<void>(builder: (_) => const AuthPage()),
                             );
-                            setState(() => _members = _load());
+                            setState(() { _members = _load(); });
                           },
                           child: const Text('تسجيل الدخول'),
                         ),

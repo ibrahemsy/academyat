@@ -128,7 +128,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
       widget.loadCatalogue?.call() ?? _catalogueService.load();
 
   void _reload() {
-    setState(() => _catalogueFuture = _loadCatalogue());
+    setState(() { _catalogueFuture = _loadCatalogue(); });
   }
 
   List<Map<String, dynamic>> _filterCourses(List<Map<String, dynamic>> courses) {

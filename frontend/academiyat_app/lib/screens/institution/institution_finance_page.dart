@@ -280,7 +280,7 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
             ? null : draft['externalReference'],
       });
       if (!mounted) return;
-      setState(() => _ledger = _load());
+      setState(() { _ledger = _load(); });
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('تم إنشاء القيد العكسي مع الحفاظ على السجل الأصلي.')),
       );
@@ -571,7 +571,7 @@ class _InstitutionFinancePageState extends State<InstitutionFinancePage> {
           actions: [
             IconButton(
               tooltip: 'تحديث السجل المالي',
-              onPressed: _busy ? null : () => setState(() => _ledger = _load()),
+              onPressed: _busy ? null : () => setState(() { _ledger = _load(); }),
               icon: const Icon(Icons.refresh),
             ),
           ],
