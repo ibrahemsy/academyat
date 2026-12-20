@@ -171,6 +171,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('رفض'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.textContaining('تنتهي:'),
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.textContaining('تنتهي:'), findsOneWidget);
     await tester.tap(find.text('رفض'));
     await tester.pumpAndSettle();
@@ -268,6 +273,11 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('أداء الاختبارات حسب الدورة'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.textContaining('نجاح 75.0%'),
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.textContaining('نجاح 75.0%'), findsOneWidget);
     expect(find.textContaining('متوسط الدرجات 81.5%'), findsOneWidget);
     await tester.scrollUntilVisible(
