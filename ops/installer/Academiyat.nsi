@@ -2,8 +2,8 @@ Unicode true
 !include "MUI2.nsh"
 !define PRODUCT_NAME "Academiyat"
 !define PRODUCT_VERSION "1.0.0"
-Name "\${PRODUCT_NAME} \${PRODUCT_VERSION}"
-Caption "\${PRODUCT_NAME} - Windows Setup"
+Name "${PRODUCT_NAME} ${PRODUCT_VERSION}"
+Caption "${PRODUCT_NAME} - Windows Setup"
 OutFile "output\Academiyat-Setup-Windows-x64.exe"
 InstallDir "$PROGRAMFILES64\Academiyat Installer"
 RequestExecutionLevel admin
