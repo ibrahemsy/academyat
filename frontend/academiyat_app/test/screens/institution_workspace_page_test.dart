@@ -412,6 +412,10 @@ void main() {
 
   testWidgets('institution detail actions follow the complete institution role matrix',
       (tester) async {
+    tester.view.physicalSize = const Size(1280, 4200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     Widget pageFor(String role) => MaterialApp(
       home: InstitutionDetailPage(
         institutionId: '7b5e37f0-83e7-4d73-9b72-5f7e9dbb38e4',
@@ -497,23 +501,8 @@ void main() {
     expect(find.byTooltip('دعوة عضو'), findsNothing);
     expect(find.byTooltip('ربط أكاديمية'), findsOneWidget);
     expect(find.byTooltip('فك ارتباط الأكاديمية'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('مؤشرات المؤسسة'),
-      220,
-      scrollable: find.byType(Scrollable).first,
-    );
     expect(find.text('مؤشرات المؤسسة'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('member@example.invalid'),
-      220,
-      scrollable: find.byType(Scrollable).first,
-    );
     expect(find.text('member@example.invalid'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('أكاديمية الشمال'),
-      220,
-      scrollable: find.byType(Scrollable).first,
-    );
     expect(find.text('أكاديمية الشمال'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
@@ -526,24 +515,9 @@ void main() {
       expect(find.byTooltip('ربط أكاديمية'), findsNothing, reason: 'role=$role');
       expect(find.byTooltip('فك ارتباط الأكاديمية'), findsNothing,
           reason: 'role=$role');
-      await tester.scrollUntilVisible(
-        find.text('مؤشرات المؤسسة'),
-        240,
-        scrollable: find.byType(Scrollable).first,
-      );
       expect(find.text('مؤشرات المؤسسة'), findsOneWidget, reason: 'role=$role');
-      await tester.scrollUntilVisible(
-        find.text('member@example.invalid'),
-        240,
-        scrollable: find.byType(Scrollable).first,
-      );
       expect(find.text('member@example.invalid'), findsOneWidget,
           reason: 'read-only member directory for role=$role');
-      await tester.scrollUntilVisible(
-        find.text('أكاديمية الشمال'),
-        240,
-        scrollable: find.byType(Scrollable).first,
-      );
       expect(find.text('أكاديمية الشمال'), findsOneWidget,
           reason: 'read-only academy directory for role=$role');
       expect(tester.takeException(), isNull);
