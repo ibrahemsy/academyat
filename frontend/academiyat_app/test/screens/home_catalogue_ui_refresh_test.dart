@@ -30,7 +30,9 @@ void main() {
     await pumpHome(tester);
 
     expect(find.text('مساحة تعلّمك تبدأ من هنا'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('الأكاديميات (0)'), 220);
     expect(find.text('الأكاديميات (0)'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('الدورات المتاحة: 0'), 220);
     expect(find.text('الدورات المتاحة: 0'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -46,7 +48,15 @@ void main() {
     await tester.tap(find.text('اكتشف الدورات'));
     await tester.pumpAndSettle();
 
-    expect(find.text('الدورات المهنية'), findsOneWidget);
+    final professionalNavigationItem = find.ancestor(
+      of: find.text('الدورات المهنية').first,
+      matching: find.byType(ListTile),
+    );
+    expect(
+      tester.widget<ListTile>(professionalNavigationItem).selected,
+      isTrue,
+    );
+    expect(find.text('الدورات المهنية'), findsWidgets);
     expect(tester.takeException(), isNull);
   });
 }
