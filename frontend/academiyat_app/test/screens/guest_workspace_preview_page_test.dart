@@ -609,8 +609,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('لوحة التعلم'), findsWidgets);
-    final certificatesChip = find.text('الشهادات').first;
-    await tester.ensureVisible(certificatesChip);
+    final certificatesChip = find.text('الشهادات');
+    await tester.scrollUntilVisible(
+      certificatesChip,
+      180,
+      scrollable: find.byType(Scrollable).first,
+      axisDirection: AxisDirection.left,
+    );
     await tester.tap(certificatesChip);
     await tester.pumpAndSettle();
 
