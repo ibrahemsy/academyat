@@ -65,7 +65,7 @@ void main() {
         widget is TextField && widget.controller?.text == 'Europe/London'), findsOneWidget);
     expect(find.byWidgetPredicate((widget) =>
         widget is TextField && widget.controller?.text == '8'), findsOneWidget);
-    expect(tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value, isTrue);
+    expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
     expect(find.text('حفظ الملف وإرساله للمراجعة'), findsOneWidget);
     expect(find.text('إضافة اعتماد مهني'), findsOneWidget);
     expect(find.text('اعتماداتي المسجلة'), findsOneWidget);
@@ -80,7 +80,8 @@ void main() {
     await tester.pumpWidget(page(profile: () async => null));
     await tester.pumpAndSettle();
 
-    expect(find.text('إنشاء ملف المدرّس'), findsNWidgets(2));
+    expect(find.text('إنشاء ملف المدرّس'), findsWidgets);
+    expect(find.widgetWithText(FilledButton, 'إنشاء ملف المدرّس'), findsOneWidget);
     expect(find.text('الاسم المهني'), findsOneWidget);
     expect(find.text('إعادة التحقق'), findsNothing);
     expect(tester.takeException(), isNull);
@@ -104,7 +105,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(attempts, 2);
-    expect(find.text('إنشاء ملف المدرّس'), findsNWidgets(2));
+    expect(find.text('إنشاء ملف المدرّس'), findsWidgets);
+    expect(find.widgetWithText(FilledButton, 'إنشاء ملف المدرّس'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -121,6 +123,11 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(
+      find.text('تعذر تحميل الاعتمادات (HTTP 503).'),
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('إضافة اعتماد مهني'), findsOneWidget);
     expect(find.text('تعذر تحميل الاعتمادات (HTTP 503).'), findsOneWidget);
     await tester.tap(find.byTooltip('تحديث القائمة'));
