@@ -417,6 +417,7 @@ jobs:
           mkdir -p package/content package/private-media
           cp -a content/. package/content/
           cp ops/local-deployment/docker-compose.local.yml package/docker-compose.local.yml
+          cp ops/local-deployment/nginx.conf package/nginx.conf
           cp ops/local-deployment/install-local.ps1 package/install-local.ps1
           cp ops/local-deployment/README_AR.md package/README_AR.md
           cat > package/private-media/README.txt <<'EOF'
