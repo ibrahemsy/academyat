@@ -65,6 +65,10 @@ void main() {
 
   testWidgets('adds a reusable image block to the lesson content document',
       (tester) async {
+    tester.view.physicalSize = const Size(800, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await _openVisualEditor(tester, loadLevel: () async => {
       'id': 'level-1',
       'title': {'ar': 'مستوى المحتوى', 'en': 'Content level'},
@@ -85,12 +89,10 @@ void main() {
     });
 
     final expansionTitle = find.text('محتوى الدرس (0 كتلة)');
-    await tester.ensureVisible(expansionTitle);
     await tester.tap(expansionTitle);
     await tester.pumpAndSettle();
 
     final addButton = find.byTooltip('إضافة كتلة محتوى');
-    await tester.ensureVisible(addButton);
     await tester.tap(addButton);
     await tester.pumpAndSettle();
     await tester.tap(find.text('صورة').last);
