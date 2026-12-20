@@ -9,7 +9,6 @@ import '../auth/change_password_page.dart';
 import '../auth/profile_page.dart';
 import '../student/learning_dashboard_page.dart';
 import '../student/orders_page.dart';
-import '../admin/payment_orders_page.dart';
 import '../admin/academy_workspace_page.dart';
 import '../admin/admin_dashboard_page.dart';
 import '../admin/reports_page.dart';
@@ -210,7 +209,6 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
       if (access.isSuperAdmin) {
         links.add(_navTile(Icons.admin_panel_settings_outlined, 'لوحة الإدارة العامة', () => go(const AdminDashboardPage())));
         links.add(_navTile(Icons.bar_chart_outlined, 'تقارير سريعة', () => go(const AdminReportsPage())));
-        links.add(_navTile(Icons.receipt_long_outlined, 'طلبات الدفع', () => go(PaymentOrdersPage())));
       }
       links.add(_navTile(Icons.person_outline, 'الملف الشخصي', () => go(const ProfilePage())));
       links.add(_navTile(Icons.lock_outline, 'تغيير كلمة المرور', () => go(const ChangePasswordPage())));
