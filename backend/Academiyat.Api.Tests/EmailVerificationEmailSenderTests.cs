@@ -46,10 +46,13 @@ public sealed class EmailVerificationEmailSenderTests
         Assert.Equal("https://api.resend.com/emails", handler.Request!.RequestUri!.ToString());
         Assert.Equal("Bearer", handler.Request.Headers.Authorization!.Scheme);
         Assert.Equal("test-api-key", handler.Request.Headers.Authorization.Parameter);
-        Assert.Contains("student@example.test", handler.Body);
-        Assert.Contains("source=mail&amp;emailVerificationToken=opaque-token%2B%2F%3D", handler.Body);
         using var document = JsonDocument.Parse(handler.Body!);
-        Assert.Contains("24 ساعة", document.RootElement.GetProperty("text").GetString());
+        var html = document.RootElement.GetProperty("html").GetString();
+        var text = document.RootElement.GetProperty("text").GetString();
+        Assert.Contains("student@example.test", handler.Body);
+        Assert.Contains("source=mail&amp;emailVerificationToken=opaque-token%2B%2F%3D", html);
+        Assert.Contains("24 ساعة", html);
+        Assert.Contains("24 ساعة", text);
     }
 
     [Theory]
