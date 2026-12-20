@@ -414,6 +414,68 @@
         }
       ],
       "additionalProperties": false
+    },
+    "pricing": {
+      "type": "object",
+      "required": [
+        "isFree",
+        "amountMinor",
+        "currencyCode"
+      ],
+      "properties": {
+        "isFree": {
+          "type": "boolean"
+        },
+        "amountMinor": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "currencyCode": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "isFree": {
+                "const": true
+              }
+            },
+            "required": [
+              "isFree"
+            ]
+          },
+          "then": {
+            "properties": {
+              "amountMinor": {
+                "const": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "isFree": {
+                "const": false
+              }
+            },
+            "required": [
+              "isFree"
+            ]
+          },
+          "then": {
+            "properties": {
+              "amountMinor": {
+                "minimum": 1
+              }
+            }
+          }
+        }
+      ],
+      "additionalProperties": false
     }
   },
   "$defs": {
