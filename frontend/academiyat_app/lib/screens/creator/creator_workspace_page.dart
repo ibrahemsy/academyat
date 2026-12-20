@@ -325,12 +325,61 @@ class _CreatorWorkspacePageState extends State<CreatorWorkspacePage> {
         body: _loading
             ? const Center(child: CircularProgressIndicator())
             : ListView(
-                padding: const EdgeInsets.all(20),
+                padding: EdgeInsets.all(MediaQuery.sizeOf(context).width < 600 ? 16 : 24),
                 children: [
+                  Container(
+                    margin: const EdgeInsets.only(bottom: 18),
+                    padding: const EdgeInsets.all(22),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.centerRight,
+                        end: Alignment.bottomLeft,
+                        colors: [Color(0xFF173B68), Color(0xFF2457A7), Color(0xFF168C83)],
+                      ),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'مساحتك لصناعة المحتوى التعليمي',
+                                style: TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800),
+                              ),
+                              const SizedBox(height: 7),
+                              Text(
+                                'أنشئ حضورك التعليمي، واربط قنواتك، وتابع حالة طلبك وأعمالك.',
+                                style: TextStyle(color: Colors.white.withValues(alpha: 0.9), height: 1.5),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        const Icon(Icons.video_camera_front_rounded, color: Colors.white, size: 40),
+                      ],
+                    ),
+                  ),
                   if (_workspace != null) ...[
                     Card(
+                      elevation: 0,
+                      color: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        side: const BorderSide(color: Color(0xFFE5EAF1)),
+                      ),
                       child: ListTile(
-                        leading: const Icon(Icons.verified_outlined),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        leading: Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFE5F5EF),
+                            borderRadius: BorderRadius.circular(13),
+                          ),
+                          child: const Icon(Icons.verified_outlined, color: Color(0xFF16845D)),
+                        ),
                         title: Text('الصفحة: ${_workspace!['publicSlug'] ?? '—'}'),
                         subtitle: Text('الحالة: ${_workspaceStatusLabel(_workspace!['status'])}'),
                       ),
