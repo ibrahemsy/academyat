@@ -5,6 +5,13 @@ import 'package:academiyat_app/screens/instructor/educator_credentials_page.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+void _useLargeViewport(WidgetTester tester) {
+  tester.view.physicalSize = const Size(1280, 3600);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.resetPhysicalSize);
+  addTearDown(tester.view.resetDevicePixelRatio);
+}
+
 void main() {
   Widget page({
     required Future<Map<String, dynamic>?> Function() profile,
@@ -24,6 +31,7 @@ void main() {
       );
 
   testWidgets('loads educator profile and credential records on entry', (tester) async {
+    _useLargeViewport(tester);
     await tester.pumpWidget(page(
       profile: () async => {
         'displayName': 'مدرس تجريبي',
@@ -58,23 +66,8 @@ void main() {
     expect(find.byWidgetPredicate((widget) =>
         widget is TextField && widget.controller?.text == '8'), findsOneWidget);
     expect(tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value, isTrue);
-    await tester.scrollUntilVisible(
-      find.text('حفظ الملف وإرساله للمراجعة'),
-      220,
-      scrollable: find.byType(Scrollable).first,
-    );
     expect(find.text('حفظ الملف وإرساله للمراجعة'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('إضافة اعتماد مهني'),
-      220,
-      scrollable: find.byType(Scrollable).first,
-    );
     expect(find.text('إضافة اعتماد مهني'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('بكالوريوس هندسة'),
-      220,
-      scrollable: find.byType(Scrollable).first,
-    );
     expect(find.text('اعتماداتي المسجلة'), findsOneWidget);
     expect(find.text('بكالوريوس هندسة'), findsOneWidget);
     expect(find.textContaining('قيد المراجعة'), findsOneWidget);
@@ -83,14 +76,10 @@ void main() {
   });
 
   testWidgets('missing educator profile displays the creation form', (tester) async {
+    _useLargeViewport(tester);
     await tester.pumpWidget(page(profile: () async => null));
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(
-      find.widgetWithText(FilledButton, 'إنشاء ملف المدرّس'),
-      220,
-      scrollable: find.byType(Scrollable).first,
-    );
     expect(find.text('إنشاء ملف المدرّس'), findsNWidgets(2));
     expect(find.text('الاسم المهني'), findsOneWidget);
     expect(find.text('إعادة التحقق'), findsNothing);
@@ -98,6 +87,7 @@ void main() {
   });
 
   testWidgets('profile server failure offers retry instead of a false create form', (tester) async {
+    _useLargeViewport(tester);
     var attempts = 0;
     await tester.pumpWidget(page(profile: () async {
       attempts++;
@@ -114,16 +104,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(attempts, 2);
-    await tester.scrollUntilVisible(
-      find.widgetWithText(FilledButton, 'إنشاء ملف المدرّس'),
-      220,
-      scrollable: find.byType(Scrollable).first,
-    );
     expect(find.text('إنشاء ملف المدرّس'), findsNWidgets(2));
     expect(tester.takeException(), isNull);
   });
 
   testWidgets('credential-list errors keep profile available and allow refresh', (tester) async {
+    _useLargeViewport(tester);
     var attempts = 0;
     await tester.pumpWidget(page(
       profile: () async => {'displayName': 'مدرس تجريبي'},
@@ -135,11 +121,6 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(
-      find.text('إضافة اعتماد مهني'),
-      220,
-      scrollable: find.byType(Scrollable).first,
-    );
     expect(find.text('إضافة اعتماد مهني'), findsOneWidget);
     expect(find.text('تعذر تحميل الاعتمادات (HTTP 503).'), findsOneWidget);
     await tester.tap(find.byTooltip('تحديث القائمة'));
@@ -151,6 +132,7 @@ void main() {
   });
 
   testWidgets('prevents duplicate submissions for the same credential', (tester) async {
+    _useLargeViewport(tester);
     final pending = Completer<void>();
     var submissions = 0;
     await tester.pumpWidget(page(
@@ -171,11 +153,6 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    await tester.scrollUntilVisible(
-      find.text('إرسال للمراجعة'),
-      220,
-      scrollable: find.byType(Scrollable).first,
-    );
     await tester.tap(find.text('إرسال للمراجعة'));
     await tester.pump();
     expect(submissions, 1);
@@ -192,6 +169,7 @@ void main() {
 
   testWidgets('ignores a credential file picker result after leaving the page',
       (tester) async {
+    _useLargeViewport(tester);
     final pending = Completer<FilePickerResult?>();
     await tester.pumpWidget(MaterialApp(
       home: Scaffold(
@@ -215,11 +193,6 @@ void main() {
 
     await tester.tap(find.text('فتح الملف المهني'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('اختيار مستند PDF ورفعه'),
-      220,
-      scrollable: find.byType(Scrollable).first,
-    );
     await tester.tap(find.text('اختيار مستند PDF ورفعه'));
     await tester.pump();
 
