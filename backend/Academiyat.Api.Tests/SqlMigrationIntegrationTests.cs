@@ -8,12 +8,100 @@ namespace Academiyat.Api.Tests;
 
 public sealed class SqlMigrationIntegrationTests
 {
-    [Fact]
+    [PostgresFact]
+    public async Task Refresh_sessions_rotate_once_revoke_family_on_replay_and_logout()
+    {
+        var connectionString = Environment.GetEnvironmentVariable("ACADEMIYAT_TEST_CONNECTION_STRING")
+            ?? throw new InvalidOperationException(
+                "PostgreSQL integration tests require ACADEMIYAT_TEST_CONNECTION_STRING.");
+
+        var configuration = new ConfigurationManager();
+        configuration["ConnectionStrings:Academiyat"] = connectionString;
+        await using var store = new IdentityStore(configuration, NullLogger<IdentityStore>.Instance);
+        await store.InitializeAsync(configuration);
+
+        var userId = Guid.NewGuid();
+        var email = $"refresh-test-{userId:N}@example.invalid";
+        await using var dataSource = NpgsqlDataSource.Create(connectionString);
+        await using (var connection = await dataSource.OpenConnectionAsync())
+        await using (var createUser = new NpgsqlCommand("""
+            INSERT INTO academy_users
+                (id, email, normalized_email, password_hash, global_role, email_confirmed, is_active)
+            VALUES (@id, @email, @normalized, 'integration-test-only', 'student', true, true);
+            """, connection))
+        {
+            createUser.Parameters.AddWithValue("id", userId);
+            createUser.Parameters.AddWithValue("email", email);
+            createUser.Parameters.AddWithValue("normalized", email.ToUpperInvariant());
+            await createUser.ExecuteNonQueryAsync();
+        }
+
+        try
+        {
+            var originalToken = await store.CreateRefreshSessionAsync(userId, CancellationToken.None);
+            Assert.False(string.IsNullOrWhiteSpace(originalToken));
+
+            var rotated = await store.RotateRefreshSessionAsync(originalToken!, CancellationToken.None);
+            Assert.Equal(userId, rotated.User?.Id);
+            Assert.False(string.IsNullOrWhiteSpace(rotated.RefreshToken));
+
+            var replay = await store.RotateRefreshSessionAsync(originalToken!, CancellationToken.None);
+            Assert.Equal("refresh_token_reuse_detected", replay.Error);
+
+            var afterReplay = await store.RotateRefreshSessionAsync(
+                rotated.RefreshToken!, CancellationToken.None);
+            Assert.Equal("invalid_refresh_token", afterReplay.Error);
+
+            var logoutToken = await store.CreateRefreshSessionAsync(userId, CancellationToken.None);
+            Assert.False(string.IsNullOrWhiteSpace(logoutToken));
+            await store.RevokeRefreshSessionAsync(logoutToken, CancellationToken.None);
+            var afterLogout = await store.RotateRefreshSessionAsync(
+                logoutToken!, CancellationToken.None);
+            Assert.Equal("invalid_refresh_token", afterLogout.Error);
+
+            var concurrentToken = await store.CreateRefreshSessionAsync(userId, CancellationToken.None);
+            Assert.False(string.IsNullOrWhiteSpace(concurrentToken));
+            var concurrentResults = await Task.WhenAll(
+                store.RotateRefreshSessionAsync(concurrentToken!, CancellationToken.None),
+                store.RotateRefreshSessionAsync(concurrentToken!, CancellationToken.None));
+            Assert.Single(concurrentResults.Where(result => result.RefreshToken is not null));
+            Assert.Single(concurrentResults.Where(result => result.Error == "refresh_token_reuse_detected"));
+            var concurrentReplacement = concurrentResults.Single(result => result.RefreshToken is not null);
+            var afterConcurrentReplay = await store.RotateRefreshSessionAsync(
+                concurrentReplacement.RefreshToken!, CancellationToken.None);
+            Assert.Equal("invalid_refresh_token", afterConcurrentReplay.Error);
+
+            var accountDisableToken = await store.CreateRefreshSessionAsync(userId, CancellationToken.None);
+            Assert.False(string.IsNullOrWhiteSpace(accountDisableToken));
+            await using (var disableConnection = await dataSource.OpenConnectionAsync())
+            await using (var disableAccount = new NpgsqlCommand(
+                "UPDATE academy_users SET is_active = false WHERE id = @id;", disableConnection))
+            {
+                disableAccount.Parameters.AddWithValue("id", userId);
+                Assert.Equal(1, await disableAccount.ExecuteNonQueryAsync());
+            }
+
+            var afterAccountDisable = await store.RotateRefreshSessionAsync(
+                accountDisableToken!, CancellationToken.None);
+            Assert.Equal("invalid_refresh_token", afterAccountDisable.Error);
+            Assert.Null(await store.CreateRefreshSessionAsync(userId, CancellationToken.None));
+        }
+        finally
+        {
+            await using var connection = await dataSource.OpenConnectionAsync();
+            await using var deleteUser = new NpgsqlCommand(
+                "DELETE FROM academy_users WHERE id = @id;", connection);
+            deleteUser.Parameters.AddWithValue("id", userId);
+            await deleteUser.ExecuteNonQueryAsync();
+        }
+    }
+
+    [PostgresFact]
     public async Task InitializeAsync_AppliesVersionedMigrationsExactlyOnce()
     {
-        var connectionString = Environment.GetEnvironmentVariable("ACADEMIYAT_TEST_CONNECTION_STRING");
-        if (string.IsNullOrWhiteSpace(connectionString))
-            return; // The PostgreSQL-backed test is enabled in CI; local unit tests remain self-contained.
+        var connectionString = Environment.GetEnvironmentVariable("ACADEMIYAT_TEST_CONNECTION_STRING")
+            ?? throw new InvalidOperationException(
+                "PostgreSQL integration tests require ACADEMIYAT_TEST_CONNECTION_STRING.");
 
         var configuration = new ConfigurationManager();
         configuration["ConnectionStrings:Academiyat"] = connectionString;
@@ -32,12 +120,28 @@ public sealed class SqlMigrationIntegrationTests
             FROM public.academiyat_schema_migrations
             WHERE version IN (
                 '20261206_educator_lifecycle',
-                '20261206_z_creator_marketplace_billing'
+                '20261206_z_creator_marketplace_billing',
+                '20261212_creator_workspace_review',
+                '20261212_educator_profile_review',
+                '20261212_course_checkout_foundation',
+                '20261212_checkout_cross_record_integrity',
+                '20261212_checkout_order_item_integrity',
+                '20261212_checkout_enrollment_link_integrity',
+                '20261212_checkout_event_immutability',
+                '20261213_checkout_order_list_index',
+                '20261213_checkout_idempotency_scope',
+                '20261213_checkout_manual_evidence_integrity',
+                '20261213_checkout_review_note_integrity',
+                '20261213_checkout_snapshot_line_integrity',
+                '20261213_checkout_snapshot_order_totals',
+                '20261213_academy_invitations',
+                '20261213_auth_refresh_sessions',
+                '20261214_educator_evidence_assets'
             );
             """, connection))
         {
             var appliedCount = Convert.ToInt64(await history.ExecuteScalarAsync());
-            Assert.Equal(2L, appliedCount);
+            Assert.Equal(18L, appliedCount);
         }
 
         await using (var workspace = new NpgsqlCommand("""
@@ -46,6 +150,197 @@ public sealed class SqlMigrationIntegrationTests
             """, connection))
         {
             Assert.True((bool)(await workspace.ExecuteScalarAsync() ?? false));
+        }
+
+        await using (var educatorEvidence = new NpgsqlCommand("""
+            SELECT to_regclass('public.educator_evidence_assets') IS NOT NULL
+               AND to_regclass('public.ix_educator_evidence_owner_status') IS NOT NULL
+               AND EXISTS (
+                   SELECT 1 FROM pg_trigger
+                   WHERE tgrelid = 'public.educator_credentials'::regclass
+                     AND tgname = 'educator_credential_evidence_owner_guard'
+                     AND NOT tgisinternal
+               );
+            """, connection))
+        {
+            Assert.True((bool)(await educatorEvidence.ExecuteScalarAsync() ?? false));
+        }
+
+        await using (var refreshSessions = new NpgsqlCommand("""
+            SELECT to_regclass('public.auth_refresh_sessions') IS NOT NULL
+               AND EXISTS (
+                   SELECT 1 FROM pg_indexes
+                   WHERE schemaname = 'public'
+                     AND tablename = 'auth_refresh_sessions'
+                     AND indexname = 'ix_auth_refresh_sessions_family'
+               );
+            """, connection))
+        {
+            Assert.True((bool)(await refreshSessions.ExecuteScalarAsync() ?? false));
+        }
+
+        await using (var learnerIdempotencyIndex = new NpgsqlCommand("""
+            SELECT to_regclass('public.ux_marketplace_course_orders_learner_idempotency') IS NOT NULL
+               AND NOT EXISTS (
+                   SELECT 1 FROM pg_constraint
+                   WHERE conrelid = 'public.marketplace_course_orders'::regclass
+                     AND conname = 'marketplace_course_orders_idempotency_key_key'
+               );
+            """, connection))
+        {
+            Assert.True((bool)(await learnerIdempotencyIndex.ExecuteScalarAsync() ?? false));
+        }
+
+        await using (var orderListIndex = new NpgsqlCommand("""
+            SELECT to_regclass('public.ix_marketplace_course_orders_academy_created') IS NOT NULL;
+            """, connection))
+        {
+            Assert.True((bool)(await orderListIndex.ExecuteScalarAsync() ?? false));
+        }
+
+        await using (var manualEvidenceConstraints = new NpgsqlCommand("""
+            SELECT
+                EXISTS (
+                    SELECT 1 FROM pg_constraint
+                    WHERE conrelid = 'public.marketplace_course_manual_reviews'::regclass
+                      AND conname = 'ck_course_manual_reviews_evidence_length'
+                      AND contype = 'c'
+                )
+                AND EXISTS (
+                    SELECT 1 FROM pg_constraint
+                    WHERE conrelid = 'public.marketplace_course_manual_reviews'::regclass
+                      AND conname = 'ck_course_manual_reviews_evidence_no_controls'
+                      AND contype = 'c'
+                )
+                AND EXISTS (
+                    SELECT 1 FROM pg_constraint
+                    WHERE conrelid = 'public.marketplace_course_manual_reviews'::regclass
+                      AND conname = 'ck_course_manual_reviews_sham_cash_reference'
+                      AND contype = 'c'
+                )
+                AND EXISTS (
+                    SELECT 1 FROM pg_constraint
+                    WHERE conrelid = 'public.marketplace_course_manual_reviews'::regclass
+                      AND conname = 'ck_course_manual_reviews_reviewer_note_length'
+                      AND contype = 'c'
+                );
+            """, connection))
+        {
+            Assert.True((bool)(await manualEvidenceConstraints.ExecuteScalarAsync() ?? false));
+        }
+
+        await using (var checkoutConstraints = new NpgsqlCommand("""
+            SELECT
+                EXISTS (
+                    SELECT 1 FROM pg_constraint
+                    WHERE conrelid = 'public.marketplace_course_orders'::regclass
+                      AND contype = 'f'
+                      AND pg_get_constraintdef(oid) LIKE '%(academy_id, learner_user_id)%'
+                )
+                AND EXISTS (
+                    SELECT 1 FROM pg_constraint
+                    WHERE conrelid = 'public.marketplace_course_payment_attempts'::regclass
+                      AND contype = 'f'
+                      AND pg_get_constraintdef(oid) LIKE '%(order_id, amount_minor, currency_code)%'
+                )
+                AND EXISTS (
+                    SELECT 1 FROM pg_constraint
+                    WHERE conrelid = 'public.marketplace_course_manual_reviews'::regclass
+                      AND contype = 'f'
+                      AND pg_get_constraintdef(oid) LIKE '%(order_id, submitted_by)%'
+                )
+                AND EXISTS (
+                    SELECT 1 FROM pg_constraint
+                    WHERE conrelid = 'public.marketplace_course_manual_reviews'::regclass
+                      AND conname = 'fk_marketplace_course_manual_reviews_order_method'
+                      AND contype = 'f'
+                )
+                AND EXISTS (
+                    SELECT 1 FROM pg_constraint
+                    WHERE conrelid = 'public.marketplace_course_payment_events'::regclass
+                      AND conname = 'fk_marketplace_course_payment_events_attempt_order'
+                      AND contype = 'f'
+                )
+                AND EXISTS (
+                    SELECT 1 FROM pg_trigger
+                    WHERE tgrelid = 'public.marketplace_course_orders'::regclass
+                      AND tgname = 'trg_marketplace_course_order_totals'
+                      AND tgconstraint <> 0
+                )
+                AND EXISTS (
+                    SELECT 1 FROM pg_trigger
+                    WHERE tgrelid = 'public.marketplace_course_orders'::regclass
+                      AND tgname = 'trg_marketplace_course_order_snapshot_line'
+                      AND tgconstraint <> 0
+                )
+                AND EXISTS (
+                    SELECT 1 FROM pg_trigger
+                    WHERE tgrelid = 'public.marketplace_course_order_items'::regclass
+                      AND tgname = 'trg_marketplace_course_order_item_snapshot_line'
+                      AND tgconstraint <> 0
+                )
+                AND EXISTS (
+                    SELECT 1 FROM pg_proc
+                    WHERE proname = 'enforce_marketplace_course_order_snapshot_line'
+                      AND pg_get_functiondef(oid) LIKE '%snapshot_currency IS DISTINCT FROM order_currency%'
+                      AND pg_get_functiondef(oid) LIKE '%snapshot_total IS DISTINCT FROM order_total%'
+                )
+                AND EXISTS (
+                    SELECT 1 FROM pg_trigger
+                    WHERE tgrelid = 'public.marketplace_course_order_items'::regclass
+                      AND tgname = 'trg_marketplace_course_order_item_totals'
+                      AND tgconstraint <> 0
+                )
+                AND EXISTS (
+                    SELECT 1 FROM pg_trigger
+                    WHERE tgrelid = 'public.marketplace_course_order_items'::regclass
+                      AND tgname = 'trg_marketplace_course_order_items_immutable'
+                      AND NOT tgisinternal
+                )
+                AND EXISTS (
+                    SELECT 1 FROM pg_trigger
+                    WHERE tgrelid = 'public.course_enrollment_payment_links'::regclass
+                      AND tgname = 'trg_course_enrollment_payment_link_scope'
+                      AND NOT tgisinternal
+                )
+                AND EXISTS (
+                    SELECT 1 FROM pg_trigger
+                    WHERE tgrelid = 'public.course_enrollment_payment_links'::regclass
+                      AND tgname = 'trg_course_enrollment_payment_link_immutable'
+                      AND NOT tgisinternal
+                )
+                AND EXISTS (
+                    SELECT 1 FROM pg_trigger
+                    WHERE tgrelid = 'public.marketplace_course_payment_events'::regclass
+                      AND tgname = 'trg_marketplace_course_payment_events_immutable'
+                      AND NOT tgisinternal
+                )
+                AND EXISTS (
+                    SELECT 1 FROM pg_trigger
+                    WHERE tgrelid = 'public.marketplace_course_payment_events'::regclass
+                      AND tgname = 'trg_marketplace_course_payment_events_no_truncate'
+                      AND NOT tgisinternal
+                );
+            """, connection))
+        {
+            Assert.True((bool)(await checkoutConstraints.ExecuteScalarAsync() ?? false));
+        }
+    }
+}
+
+
+/// <summary>
+/// Marks database integration tests as skipped when no PostgreSQL test database is configured.
+/// This prevents an unexecuted integration test from being reported as a passing test.
+/// </summary>
+public sealed class PostgresFactAttribute : FactAttribute
+{
+    public PostgresFactAttribute()
+    {
+        if (string.IsNullOrWhiteSpace(
+            Environment.GetEnvironmentVariable("ACADEMIYAT_TEST_CONNECTION_STRING")))
+        {
+            Skip = "Set ACADEMIYAT_TEST_CONNECTION_STRING to run PostgreSQL integration tests.";
         }
     }
 }

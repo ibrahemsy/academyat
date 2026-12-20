@@ -392,6 +392,46 @@ public sealed class EducatorStore : IAsyncDisposable
             : "profile_not_found_or_invalid_state";
     }
 
+
+    public async Task<bool> RegisterCredentialEvidenceAsync(
+        Guid assetId, Guid userId, string storageKey, long sizeBytes, string sha256,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return false;
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            INSERT INTO educator_evidence_assets
+                (id, uploaded_by, storage_key, content_type, size_bytes, sha256, status, created_at)
+            SELECT @id, @user, @key, 'application/pdf', @size, @sha, 'ready', now()
+            WHERE EXISTS (SELECT 1 FROM educator_profiles WHERE user_id = @user)
+            RETURNING id;
+            """, connection);
+        command.Parameters.AddWithValue("id", assetId);
+        command.Parameters.AddWithValue("user", userId);
+        command.Parameters.AddWithValue("key", storageKey);
+        command.Parameters.AddWithValue("size", sizeBytes);
+        command.Parameters.AddWithValue("sha", sha256);
+        return await command.ExecuteScalarAsync(cancellationToken) is Guid;
+    }
+
+    public async Task<string?> GetCredentialEvidenceStorageKeyAsync(
+        Guid credentialId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return null;
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT e.storage_key
+            FROM educator_credentials c
+            JOIN educator_evidence_assets e
+              ON e.storage_key = c.evidence_storage_key
+             AND e.uploaded_by = c.user_id
+             AND e.status = 'ready'
+            WHERE c.id = @credential_id;
+            """, connection);
+        command.Parameters.AddWithValue("credential_id", credentialId);
+        return await command.ExecuteScalarAsync(cancellationToken) as string;
+    }
+
     public async Task<(EducatorCredentialRecord? Credential, string? Error)> AddCredentialAsync(
         Guid userId,
         string credentialType,
@@ -434,10 +474,10 @@ public sealed class EducatorStore : IAsyncDisposable
         {
             await using var evidenceCheck = new NpgsqlCommand("""
                 SELECT EXISTS (
-                    SELECT 1 FROM academy_media_assets
+                    SELECT 1 FROM educator_evidence_assets
                     WHERE storage_key = @storage_key
                       AND uploaded_by = @user_id
-                      AND kind = 'pdf'
+                      AND content_type = 'application/pdf'
                       AND status = 'ready'
                 );
                 """, connection);

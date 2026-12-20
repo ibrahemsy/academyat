@@ -1,0 +1,461 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "adobe_indesign_level_5",
+  "courseId": "adobe_indesign",
+  "title": {
+    "en": "Professional",
+    "ar": "الاحترافي"
+  },
+  "description": {
+    "ar": "مستوى الاحترافي في Adobe InDesign.",
+    "en": "Professional Adobe InDesign level."
+  },
+  "status": "draft",
+  "reviewStatus": "needs_review",
+  "version": 2,
+  "units": [
+    {
+      "id": "adobe_indesign_level_5_unit_01",
+      "title": {
+        "ar": "الوحدة الأولى: مهارات المستوى",
+        "en": "Unit 1: Level Skills"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "adobe_indesign_l5_d1",
+          "title": {
+            "ar": "تصميم نظام تحرير ونشر",
+            "en": "Building an editorial and publishing system"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "حدد شبكة تحريرية وأحجاماً طباعية وأنماطاً للعناوين والمتن والتعليقات. أنشئ دليلاً قصيراً للمحررين يشرح القواعد التي تحافظ على الاتساق.",
+                  "en": "Define a publication grid, type scale and styles for headings, body and captions. Document editorial rules to preserve consistency."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l5_d2",
+          "title": {
+            "ar": "قوالب الكتب والمجلات",
+            "en": "Book and magazine templates"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ قالباً متعدد الصفحات يتضمن Parent Pages وأنماطاً وشبكات وأقساماً وترقيم صفحات. اختبره مع نصوص قصيرة وطويلة وصور بأبعاد مختلفة.",
+                  "en": "Build a multipage template with parent pages, styles, grids, sections and numbering. Test it with varied text lengths and image sizes."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l5_d3",
+          "title": {
+            "ar": "الأتمتة وData Merge",
+            "en": "Automation and Data Merge"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "استخدم Data Merge لإنشاء بطاقات أو شهادات أو مراسلات من مصدر بيانات منظم. افحص الحقول الفارغة وترميز النصوص وأسماء الملفات قبل إنتاج دفعة كبيرة.",
+                  "en": "Use Data Merge for cards, certificates or mailings from structured data. Check empty fields, text encoding and file naming before batch output."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l5_d4",
+          "title": {
+            "ar": "تسليم المشروع والأرشفة",
+            "en": "Project handoff and archiving"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "اجمع المستند والخطوط والروابط وملفات PDF النهائية ضمن حزمة منظمة. وثّق الإصدار ومواصفات التصدير واحتفظ بنسخة أرشيفية قابلة لإعادة الفتح.",
+                  "en": "Package the document, fonts, links and final PDFs in an organized handoff. Record version and export settings and retain a reopenable archive."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l5_d5",
+          "title": {
+            "ar": "مشروع تطبيقي نهائي للنشر",
+            "en": "Final publishing project"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنتج كتيباً من عدة صفحات يشمل غلافاً وفهرساً ومتنًا وصوراً وجداول. نفذ Preflight، ثم صدّر PDF للطباعة ونسخة رقمية، وسلّم الحزمة المصدرية.",
+                  "en": "Produce a multipage booklet with cover, contents, text, images and tables. Run preflight, export print and digital PDFs, and deliver the source package."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "adobe_indesign_level_5_quiz",
+      "title": {
+        "ar": "اختبار المستوى 5",
+        "en": "Level 5 Assessment"
+      },
+      "description": {
+        "ar": "اختبار تدريبي قصير للتحقق من المفاهيم الأساسية.",
+        "en": "A short practice assessment covering the level's core concepts."
+      },
+      "type": "quiz",
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "timeLimitMinutes": 15,
+      "attemptLimit": 3,
+      "shuffleQuestions": true,
+      "questions": [
+        {
+          "id": "adobe_indesign_level_5_quiz_q1",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما فائدة نظام الأنماط التحريرية؟",
+            "en": "What is the benefit of an editorial style system?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "الحفاظ على اتساق المنشور",
+                "en": "Maintaining publication consistency"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "زيادة عدد الصفحات عشوائياً",
+                "en": "Randomly increasing page count"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "إخفاء الصور",
+                "en": "Hiding images"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "إلغاء المراجعة",
+                "en": "Skipping review"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_5_quiz_q2",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "لماذا نختبر القالب مع أطوال نص مختلفة؟",
+            "en": "Why test a template with different text lengths?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "للتأكد من عدم حدوث فيضان أو خلل تخطيط",
+                "en": "To catch overset text and layout problems"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "لتغيير اللغة تلقائياً",
+                "en": "To change language automatically"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "لزيادة حجم الملف",
+                "en": "To increase file size"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "لإزالة الصفحات الرئيسية",
+                "en": "To remove parent pages"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_5_quiz_q3",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما وظيفة Data Merge؟",
+            "en": "What is Data Merge used for?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "إنشاء نسخ مخصصة من مصدر بيانات منظم",
+                "en": "Generating personalized variations from structured data"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "ضغط الفيديو",
+                "en": "Compressing video"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "إنشاء مؤثرات ثلاثية الأبعاد",
+                "en": "Creating 3D effects"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "تعديل نظام التشغيل",
+                "en": "Modifying the operating system"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_5_quiz_q4",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي يجب تضمينه في حزمة التسليم؟",
+            "en": "What should a handoff package include?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "المستند والموارد والخطوط والملفات النهائية المطلوبة",
+                "en": "The document, resources, fonts and required final files"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "لقطات الشاشة فقط",
+                "en": "Screenshots only"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "ملف صوتي فقط",
+                "en": "An audio file only"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "كلمة المرور",
+                "en": "A password"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_5_quiz_q5",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما فائدة النسخة الأرشيفية القابلة لإعادة الفتح؟",
+            "en": "Why keep a reopenable archive copy?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "إتاحة مراجعة المشروع وتحديثه لاحقاً",
+                "en": "To review and update the project later"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "منع كل تعديل",
+                "en": "To prevent all editing"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "حذف الموارد",
+                "en": "To delete resources"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "تحويل المستند إلى صورة",
+                "en": "To turn the document into an image"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        }
+      ],
+      "provenance": {
+        "source": "curriculum_authoring",
+        "reviewStatus": "needs_review"
+      }
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "source": "curriculum_authoring",
+    "sourceFile": "internally_authored_from_course_scope",
+    "reviewStatus": "needs_review"
+  },
+  "importMetadata": {
+    "contentStatus": "25_lessons_authored_across_five_levels_pending_subject_matter_review",
+    "levelNumber": 5
+  }
+}

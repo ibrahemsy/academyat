@@ -1,0 +1,215 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "adobe_photoshop_level_5",
+  "courseId": "adobe_photoshop",
+  "title": {
+    "en": "Professional",
+    "ar": "الاحترافي"
+  },
+  "description": {
+    "ar": "مستوى الاحترافي في Adobe Photoshop.",
+    "en": "Professional Adobe Photoshop level."
+  },
+  "status": "draft",
+  "reviewStatus": "needs_review",
+  "version": 2,
+  "units": [
+    {
+      "id": "adobe_photoshop_level_5_unit_01",
+      "title": {
+        "ar": "الوحدة الأولى: مهارات المستوى",
+        "en": "Unit 1: Level Skills"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "adobe_photoshop_l5_d1",
+          "title": {
+            "ar": "إدارة مشروع Photoshop وتسليم الملفات",
+            "en": "إدارة مشروع Photoshop وتسليم الملفات"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ بنية مجلدات للأصول والملفات المفتوحة والمخرجات والإصدارات. استخدم أسماء ملفات واضحة، واربط الأصول أو ضمّنها بحسب متطلبات التسليم، وافحص الروابط والخطوط قبل النقل.",
+                  "en": "Organize assets, working files, exports and versions. Use clear naming and verify linked assets and fonts before handoff."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_photoshop_l5_d2",
+          "title": {
+            "ar": "بناء نظام قوالب قابل لإعادة الاستخدام",
+            "en": "بناء نظام قوالب قابل لإعادة الاستخدام"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "صمم قوالب متعددة المقاسات باستخدام Artboards وSmart Objects وطبقات نصية منظمة. ضع إرشادات تغيير الصور والنصوص، واختبر القالب مع محتوى طويل وقصير.",
+                  "en": "Build reusable templates with artboards, smart objects and organized type layers. Document replacement rules and test varied content."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_photoshop_l5_d3",
+          "title": {
+            "ar": "المراجعة وضبط الجودة",
+            "en": "المراجعة وضبط الجودة"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "استخدم قائمة فحص تشمل الدقة والأبعاد والحواف والنصوص والملف اللوني والحقوق ومخرجات التصدير. راجع الصورة على أكثر من حجم عرض، وافتح النسخة النهائية بعد التصدير للتحقق منها.",
+                  "en": "Apply a quality checklist for resolution, dimensions, edges, typography, color profile, rights and exports. Reopen final deliverables to verify."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_photoshop_l5_d4",
+          "title": {
+            "ar": "حقوق الصور وإدارة الأصول",
+            "en": "حقوق الصور وإدارة الأصول"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "تحقق من ترخيص الصور والخطوط والفرش والموارد قبل استخدامها تجارياً. احتفظ بمصدر الأصل وشروط الترخيص، ولا تفترض أن وجود صورة على الإنترنت يعني السماح بإعادة استخدامها.",
+                  "en": "Verify licenses for images, fonts, brushes and assets before commercial use. Record provenance and license terms."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_photoshop_l5_d5",
+          "title": {
+            "ar": "مشروع تطبيقي نهائي",
+            "en": "مشروع تطبيقي نهائي"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "نفذ مشروعاً متكاملاً: اختر صوراً مرخصة، أنشئ مستنداً متعدد المقاسات، نفذ قصاً وتصحيحاً لونياً وتركيباً ونصوصاً، ونظم الطبقات والأقنعة. سلّم PSD منظماً ونسخ تصدير مناسبة مع قائمة فحص توضح القرارات الفنية.",
+                  "en": "Complete an end-to-end project using licensed assets, multiple sizes, retouching, compositing and typography. Deliver an organized PSD, exports and a quality checklist."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [],
+  "liveSessions": [],
+  "provenance": {
+    "source": "curriculum_authoring",
+    "sourceFile": "internally_authored_from_course_scope",
+    "reviewStatus": "needs_review"
+  },
+  "importMetadata": {
+    "contentStatus": "25_lessons_authored_across_five_levels_pending_subject_matter_review",
+    "levelNumber": 5
+  }
+}

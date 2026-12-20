@@ -1,0 +1,461 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "adobe_indesign_level_4",
+  "courseId": "adobe_indesign",
+  "title": {
+    "en": "Advanced",
+    "ar": "المتقدم"
+  },
+  "description": {
+    "ar": "مستوى المتقدم في Adobe InDesign.",
+    "en": "Advanced Adobe InDesign level."
+  },
+  "status": "draft",
+  "reviewStatus": "needs_review",
+  "version": 2,
+  "units": [
+    {
+      "id": "adobe_indesign_level_4_unit_01",
+      "title": {
+        "ar": "الوحدة الأولى: مهارات المستوى",
+        "en": "Unit 1: Level Skills"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "adobe_indesign_l4_d1",
+          "title": {
+            "ar": "إعداد ما قبل الطباعة Preflight",
+            "en": "Preflight and print preparation"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "استخدم Preflight للتحقق من الخطوط المفقودة والصور منخفضة الدقة والنص الزائد وألوان الطباعة. أنشئ Profile مناسباً لمواصفات المشروع ولا تعتمد على الإعداد الافتراضي وحده.",
+                  "en": "Use Preflight to detect missing fonts, low-resolution images, overset text and print-color issues. Configure a profile for the job."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l4_d2",
+          "title": {
+            "ar": "النزف وعلامات الطباعة",
+            "en": "Bleed and printer marks"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "اضبط Bleed وSlug وعلامات القص وفق طلب المطبعة. افحص العناصر الممتدة حتى حافة الصفحة، ولا تضف علامات غير مطلوبة إلى ملف التسليم.",
+                  "en": "Set bleed, slug and printer marks according to the print provider. Check edge-to-edge artwork and avoid unnecessary marks."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l4_d3",
+          "title": {
+            "ar": "إدارة الألوان وPDF/X",
+            "en": "Color management and PDF/X"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "افهم Output Intent وملفات ICC وخيارات تحويل الألوان. اختر معيار PDF/X الذي تطلبه المطبعة، وتحقق من الخطوط والشفافية والملف الناتج قبل الإرسال.",
+                  "en": "Understand output intents, ICC profiles and color conversion. Select the PDF/X standard requested by the printer and inspect the result."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l4_d4",
+          "title": {
+            "ar": "الشفافية والتراكب والفواصل",
+            "en": "Transparency, overprint and separations"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "راجع Transparency Flattener عند الحاجة، وافهم Overprint Preview وSeparations Preview. تحقق من التراكب والفواصل اللونية لتجنب مفاجآت الطباعة.",
+                  "en": "Review transparency flattening when needed and use overprint and separations previews to catch print-production issues."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_indesign_l4_d5",
+          "title": {
+            "ar": "الطباعة متعددة اللغات واتجاه RTL",
+            "en": "Multilingual publishing and RTL text"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ أنماطاً للنص العربي واللاتيني، واضبط اتجاه الفقرة والربط والتشكيل وفق إمكانات إصدار البرنامج. اختبر الأرقام وعلامات الترقيم والنص المختلط قبل التصدير.",
+                  "en": "Create styles for Arabic and Latin text. Configure paragraph direction and shaping supported by the installed version, and test mixed-direction text."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "adobe_indesign_level_4_quiz",
+      "title": {
+        "ar": "اختبار المستوى 4",
+        "en": "Level 4 Assessment"
+      },
+      "description": {
+        "ar": "اختبار تدريبي قصير للتحقق من المفاهيم الأساسية.",
+        "en": "A short practice assessment covering the level's core concepts."
+      },
+      "type": "quiz",
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "timeLimitMinutes": 15,
+      "attemptLimit": 3,
+      "shuffleQuestions": true,
+      "questions": [
+        {
+          "id": "adobe_indesign_level_4_quiz_q1",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما وظيفة Preflight؟",
+            "en": "What is Preflight used for?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "كشف مشكلات تجهيز المستند للطباعة",
+                "en": "Detecting document issues before print production"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "إضافة مؤثرات صوتية",
+                "en": "Adding sound effects"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "إنشاء بريد إلكتروني",
+                "en": "Creating email"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "تغيير اتجاه الشاشة",
+                "en": "Changing screen orientation"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_4_quiz_q2",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما المقصود بـ Bleed؟",
+            "en": "What does bleed mean?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "امتداد التصميم خارج حد القص",
+                "en": "Artwork extending beyond the trim edge"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "مسافة بين الأسطر",
+                "en": "Spacing between lines"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "نوع من الخطوط",
+                "en": "A font type"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "ضغط الصور",
+                "en": "Image compression"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_4_quiz_q3",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي يحدده Output Intent؟",
+            "en": "What does Output Intent specify?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "وجهة/خصائص إخراج الألوان في ملف PDF",
+                "en": "The intended output color characteristics of a PDF"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "ترتيب الصفحات",
+                "en": "Page order"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "لغة النص",
+                "en": "Text language"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "عدد الصور",
+                "en": "Number of images"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_4_quiz_q4",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما فائدة Overprint Preview؟",
+            "en": "What is Overprint Preview used for?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "معاينة سلوك تراكب الأحبار",
+                "en": "Previewing how inks overlap"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "معاينة الصوت",
+                "en": "Previewing audio"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "ضغط الصفحات",
+                "en": "Compressing pages"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "تغيير الخط",
+                "en": "Changing fonts"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_indesign_level_4_quiz_q5",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي يجب اختباره في مستند عربي/لاتيني مختلط؟",
+            "en": "What should be tested in mixed Arabic and Latin text?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "اتجاه النص والأرقام وعلامات الترقيم والتشكيل",
+                "en": "Text direction, numbers, punctuation and shaping"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "عدد الألوان فقط",
+                "en": "Color count only"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "حجم الملف فقط",
+                "en": "File size only"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "نوع الطابعة فقط",
+                "en": "Printer type only"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        }
+      ],
+      "provenance": {
+        "source": "curriculum_authoring",
+        "reviewStatus": "needs_review"
+      }
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "source": "curriculum_authoring",
+    "sourceFile": "internally_authored_from_course_scope",
+    "reviewStatus": "needs_review"
+  },
+  "importMetadata": {
+    "contentStatus": "25_lessons_authored_across_five_levels_pending_subject_matter_review",
+    "levelNumber": 4
+  }
+}

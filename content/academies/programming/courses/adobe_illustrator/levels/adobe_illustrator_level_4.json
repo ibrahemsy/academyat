@@ -1,0 +1,461 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "adobe_illustrator_level_4",
+  "courseId": "adobe_illustrator",
+  "title": {
+    "en": "Advanced",
+    "ar": "المتقدم"
+  },
+  "description": {
+    "ar": "مستوى المتقدم في Adobe Illustrator.",
+    "en": "Advanced Adobe Illustrator level."
+  },
+  "status": "draft",
+  "reviewStatus": "needs_review",
+  "version": 2,
+  "units": [
+    {
+      "id": "adobe_illustrator_level_4_unit_01",
+      "title": {
+        "ar": "الوحدة الأولى: مهارات المستوى",
+        "en": "Unit 1: Level Skills"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "adobe_illustrator_l4_d1",
+          "title": {
+            "ar": "تصميم الشعارات ونظام الهوية",
+            "en": "Logo design and brand identity"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "حوّل فكرة العلامة إلى أشكال بسيطة قابلة للتذكر. اختبر الشعار بالأحجام الصغيرة والأحادية اللون، وأنشئ نسخاً أفقية ورأسية مع قواعد المساحة الآمنة.",
+                  "en": "Translate a brand idea into memorable vector forms. Test at small sizes and in monochrome, then create variants and clear-space rules."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_illustrator_l4_d2",
+          "title": {
+            "ar": "الرسوم التوضيحية وبناء المشاهد",
+            "en": "Illustration and scene building"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "قسّم المشهد إلى طبقات أمامية ووسطى وخلفية. استخدم المنظور والتدرجات والظلال المتجهية لبناء عمق بصري مع الحفاظ على اتساق الأسلوب.",
+                  "en": "Build illustrations with foreground, middle-ground and background layers. Use perspective, gradients and vector shadows consistently."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_illustrator_l4_d3",
+          "title": {
+            "ar": "الرسوم البيانية والإنفوغرافيك",
+            "en": "Charts and infographics"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "حوّل البيانات إلى رسوم واضحة باستخدام أدوات الرسم البياني والأشكال والعناوين. تحقق من صحة القيم والتسميات، ولا تستخدم الزخرفة بما يضلل المقارنة.",
+                  "en": "Turn data into clear charts and infographics. Verify values and labels, and avoid decorative choices that distort comparisons."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_illustrator_l4_d4",
+          "title": {
+            "ar": "إعداد الملفات للطباعة",
+            "en": "Preparing artwork for print"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "اضبط نظام الألوان وفق متطلبات المطبعة، واستخدم الألوان الموضعية عند الحاجة، وراجع النزف والهوامش والخطوط والصور المرتبطة. صدّر PDF بإعداد مناسب للمواصفات المطلوبة.",
+                  "en": "Prepare print artwork with the printer's color requirements, spot colors when needed, bleed, margins, fonts and linked images. Export a compliant PDF."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_illustrator_l4_d5",
+          "title": {
+            "ar": "إدارة الألوان والملفات المرتبطة",
+            "en": "Color management and linked assets"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "افهم ملفات ICC وفرق RGB وCMYK، واستخدم Links لتحديث الصور المرتبطة وتضمينها عند التسليم. راجع التحذيرات وتأكد من عدم فقدان الموارد.",
+                  "en": "Understand ICC profiles and RGB/CMYK workflows. Manage linked and embedded assets, resolve warnings and verify resources before handoff."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مدرب مختص قبل النشر."
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "adobe_illustrator_level_4_quiz",
+      "title": {
+        "ar": "اختبار المستوى 4",
+        "en": "Level 4 Assessment"
+      },
+      "description": {
+        "ar": "اختبار تدريبي قصير للتحقق من المفاهيم الأساسية.",
+        "en": "A short practice assessment to check understanding of the core concepts."
+      },
+      "type": "quiz",
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "timeLimitMinutes": 15,
+      "attemptLimit": 3,
+      "shuffleQuestions": true,
+      "questions": [
+        {
+          "id": "adobe_illustrator_level_4_quiz_q1",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما أول اختبار مهم للشعار؟",
+            "en": "What is an important early logo test?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "اختباره بأحجام صغيرة وأحادية اللون",
+                "en": "اختباره بأحجام صغيرة وأحادية اللون"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "إضافة أكبر عدد من التأثيرات",
+                "en": "إضافة أكبر عدد من التأثيرات"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "استخدام تدرج معقد دائماً",
+                "en": "استخدام تدرج معقد دائماً"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "تصديره دون معاينة",
+                "en": "تصديره دون معاينة"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson and compare the key concepts before trying again."
+          }
+        },
+        {
+          "id": "adobe_illustrator_level_4_quiz_q2",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي يجب التحقق منه في الإنفوغرافيك؟",
+            "en": "What should be verified in an infographic?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "صحة البيانات والتسميات",
+                "en": "صحة البيانات والتسميات"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "عدد الزخارف",
+                "en": "عدد الزخارف"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "حجم الملف فقط",
+                "en": "حجم الملف فقط"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "نوع الخط فقط",
+                "en": "نوع الخط فقط"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson and compare the key concepts before trying again."
+          }
+        },
+        {
+          "id": "adobe_illustrator_level_4_quiz_q3",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما المقصود بـ Bleed في الطباعة؟",
+            "en": "What does print bleed mean?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "امتداد التصميم خارج حد القص",
+                "en": "امتداد التصميم خارج حد القص"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "شفافية النص",
+                "en": "شفافية النص"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "نوع من الخطوط",
+                "en": "نوع من الخطوط"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "ضغط الصورة",
+                "en": "ضغط الصورة"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson and compare the key concepts before trying again."
+          }
+        },
+        {
+          "id": "adobe_illustrator_level_4_quiz_q4",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "لماذا تستخدم ملفات ICC؟",
+            "en": "What are ICC profiles used for?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "إدارة اتساق الألوان بين الأجهزة",
+                "en": "إدارة اتساق الألوان بين الأجهزة"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "حذف المسارات",
+                "en": "حذف المسارات"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "تحويل النص إلى صوت",
+                "en": "تحويل النص إلى صوت"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "زيادة عدد ألواح الرسم",
+                "en": "زيادة عدد ألواح الرسم"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson and compare the key concepts before trying again."
+          }
+        },
+        {
+          "id": "adobe_illustrator_level_4_quiz_q5",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "متى نستخدم الصور المرتبطة؟",
+            "en": "Why use linked images?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "عندما نحتاج تحديث الأصل الخارجي وإدارة العلاقة به",
+                "en": "عندما نحتاج تحديث الأصل الخارجي وإدارة العلاقة به"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "لمنع التعديل",
+                "en": "لمنع التعديل"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "لإلغاء الألوان",
+                "en": "لإلغاء الألوان"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "لتحويلها إلى نص",
+                "en": "لتحويلها إلى نص"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson and compare the key concepts before trying again."
+          }
+        }
+      ],
+      "provenance": {
+        "source": "curriculum_authoring",
+        "reviewStatus": "needs_review"
+      }
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "source": "curriculum_authoring",
+    "sourceFile": "internally_authored_from_course_scope",
+    "reviewStatus": "needs_review"
+  },
+  "importMetadata": {
+    "contentStatus": "25_lessons_authored_across_five_levels_pending_subject_matter_review",
+    "levelNumber": 4
+  }
+}

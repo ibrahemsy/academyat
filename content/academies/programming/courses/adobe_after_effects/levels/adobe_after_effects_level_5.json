@@ -1,0 +1,461 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "adobe_after_effects_level_5",
+  "courseId": "adobe_after_effects",
+  "title": {
+    "ar": "الاحترافي",
+    "en": "Professional"
+  },
+  "description": {
+    "ar": "مستوى الاحترافي في المؤثرات البصرية والرسوم المتحركة باستخدام After Effects.",
+    "en": "Professional visual effects and motion graphics level in After Effects."
+  },
+  "status": "draft",
+  "reviewStatus": "needs_review",
+  "version": 2,
+  "units": [
+    {
+      "id": "adobe_after_effects_level_5_unit_01",
+      "title": {
+        "ar": "الوحدة الأولى: مهارات المستوى",
+        "en": "Unit 1: Level Skills"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "adobe_after_effects_l5_d1",
+          "title": {
+            "ar": "تصميم الهوية الحركية Motion Graphics",
+            "en": "Motion graphics identity design"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "حوّل عناصر الهوية البصرية إلى حركة تشمل الشعار والعناوين والأشكال والألوان. حدد قواعد الحركة والسرعة والانتقال لتبقى متسقة عبر الفيديوهات.",
+                  "en": "Animate brand elements such as logos, titles, shapes and colors. Define consistent motion, speed and transition rules across videos."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_after_effects_l5_d2",
+          "title": {
+            "ar": "إنشاء إعلان موشن جرافيك",
+            "en": "Creating a motion-graphics advertisement"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "خطط لإعلان قصير من الفكرة والسيناريو إلى لوحة المشاهد والتحريك والصوت. اجعل الرسالة واضحة خلال المدة المحددة، وراجع وضوح النص على الشاشات الصغيرة.",
+                  "en": "Plan a short motion-graphics advertisement from concept and script to storyboard, animation and sound. Keep the message clear and readable on small screens."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_after_effects_l5_d3",
+          "title": {
+            "ar": "تجهيز قوالب قابلة لإعادة الاستخدام",
+            "en": "Building reusable templates"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ مشروعاً منظماً بعناصر قابلة للاستبدال مثل النصوص والشعارات والألوان. وثّق طريقة تغيير المحتوى، واختبر القالب ببيانات مختلفة قبل تسليمه.",
+                  "en": "Build reusable projects with replaceable text, logos and colors. Document customization steps and test the template with varied content."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_after_effects_l5_d4",
+          "title": {
+            "ar": "التصدير وإدارة الجودة",
+            "en": "Rendering and quality management"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "اختر إعدادات Render Queue أو Media Encoder المتاحة وفق متطلبات التسليم. راجع الدقة ومعدل الإطارات والترميز والصوت والشفافية إن كانت مطلوبة.",
+                  "en": "Choose available Render Queue or Media Encoder settings for delivery. Check dimensions, frame rate, codec, audio and alpha when required."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_after_effects_l5_d5",
+          "title": {
+            "ar": "مشروع تطبيقي نهائي للمؤثرات والحركة",
+            "en": "Final motion graphics and VFX project"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ فيديو قصيراً يجمع نصوصاً متحركة وتركيب طبقات وتتبعاً أو Keying ومؤثرات وصوتاً. سلّم ملف المشروع والوسائط ونسخة نهائية مفحوصة.",
+                  "en": "Create a short video combining animated text, layered compositing, tracking or keying, effects and audio. Deliver the project, media and reviewed final render."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "adobe_after_effects_level_5_quiz",
+      "title": {
+        "ar": "اختبار المستوى 5",
+        "en": "Level 5 Assessment"
+      },
+      "description": {
+        "ar": "اختبار تدريبي قصير للتحقق من المفاهيم الأساسية.",
+        "en": "A short practice quiz covering the level's core concepts."
+      },
+      "type": "quiz",
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "timeLimitMinutes": 15,
+      "attemptLimit": 3,
+      "shuffleQuestions": true,
+      "questions": [
+        {
+          "id": "adobe_after_effects_level_5_quiz_q1",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي يميز الهوية الحركية؟",
+            "en": "What characterizes a motion identity?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "اتساق قواعد الحركة مع الهوية البصرية",
+                "en": "Motion rules consistent with the visual identity"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "استخدام حركة عشوائية",
+                "en": "Random movement"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "إلغاء الألوان",
+                "en": "Removing colors"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "تغيير الشعار في كل لقطة",
+                "en": "Changing the logo in every shot"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_after_effects_level_5_quiz_q2",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي يجب أن يحدده السيناريو الإعلاني؟",
+            "en": "What should an advertisement script define?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "الرسالة والمشاهد والزمن",
+                "en": "The message, scenes and timing"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "نوع لوحة المفاتيح",
+                "en": "Keyboard type"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "حجم القرص فقط",
+                "en": "Disk size only"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "عدد المجلدات",
+                "en": "Folder count"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_after_effects_level_5_quiz_q3",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "لماذا نستخدم قوالب قابلة للتخصيص؟",
+            "en": "Why use customizable templates?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "تسريع إنتاج نسخ متسقة بمحتوى مختلف",
+                "en": "To produce consistent versions with different content faster"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "منع أي تعديل",
+                "en": "To prevent all edits"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "زيادة حجم المشروع",
+                "en": "To increase project size"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "حذف الأصول",
+                "en": "To delete assets"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_after_effects_level_5_quiz_q4",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي يجب التحقق منه عند التصدير؟",
+            "en": "What should be checked when rendering?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "الدقة ومعدل الإطارات والترميز والصوت",
+                "en": "Dimensions, frame rate, codec and audio"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "اسم المستخدم",
+                "en": "User name"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "لون سطح المكتب",
+                "en": "Desktop color"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "عدد النوافذ",
+                "en": "Window count"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_after_effects_level_5_quiz_q5",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ماذا يتضمن التسليم الاحترافي؟",
+            "en": "What does a professional handoff include?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "ملف المشروع والوسائط والنسخة النهائية المفحوصة",
+                "en": "The project file, media and reviewed final render"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "فيديو فقط دائماً",
+                "en": "Video only in every case"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "صورة للشاشة فقط",
+                "en": "A screenshot only"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "اسم المشروع",
+                "en": "Project name"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        }
+      ],
+      "provenance": {
+        "source": "curriculum_authoring",
+        "reviewStatus": "needs_review"
+      }
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "source": "curriculum_authoring",
+    "sourceFile": "internally_authored_from_course_scope",
+    "reviewStatus": "needs_review"
+  },
+  "importMetadata": {
+    "contentStatus": "25_lessons_and_25_draft_quiz_questions_authored_pending_specialist_review",
+    "levelNumber": 5
+  }
+}

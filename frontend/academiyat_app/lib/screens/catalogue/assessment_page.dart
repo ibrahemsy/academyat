@@ -1,0 +1,323 @@
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import '../../core/api_config.dart';
+import '../../services/auth_service.dart';
+
+typedef AssessmentLoader = Future<Map<String, dynamic>> Function();
+
+class AssessmentPage extends StatefulWidget {
+  const AssessmentPage({
+    required this.academyId,
+    required this.courseId,
+    required this.assessmentId,
+    this.enrollmentId,
+    this.levelId,
+    this.loadAssessment,
+    super.key,
+  });
+
+  final String academyId;
+  final String courseId;
+  final String assessmentId;
+  final String? enrollmentId;
+  final String? levelId;
+  final AssessmentLoader? loadAssessment;
+
+  @override
+  State<AssessmentPage> createState() => _AssessmentPageState();
+}
+
+class _AssessmentPageState extends State<AssessmentPage> {
+  final _auth = AuthService();
+  late Future<Map<String, dynamic>> _assessmentFuture;
+  final Map<String, dynamic> _answers = {};
+  bool _submitting = false;
+  String? _resultMessage;
+  bool _resultIsError = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _assessmentFuture = _load();
+  }
+
+  Future<Map<String, dynamic>> _load() async {
+    final injectedLoader = widget.loadAssessment;
+    if (injectedLoader != null) return injectedLoader();
+    final token = await _auth.ensureAccessToken();
+    final headers = <String, String>{};
+    if (token != null) headers['Authorization'] = 'Bearer $token';
+
+    final uri = widget.levelId == null
+        ? Uri.parse(
+            '$apiBaseUrl/api/v1/academies/${Uri.encodeComponent(widget.academyId)}'
+            '/courses/${Uri.encodeComponent(widget.courseId)}',
+          )
+        : Uri.parse(
+            '$apiBaseUrl/api/v1/academies/${Uri.encodeComponent(widget.academyId)}'
+            '/courses/${Uri.encodeComponent(widget.courseId)}'
+            '/levels/${Uri.encodeComponent(widget.levelId!)}',
+          );
+    final response = await http.get(uri, headers: headers).timeout(const Duration(seconds: 15));
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تحميل الاختبار (HTTP ${response.statusCode})');
+    }
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! Map) throw const FormatException('صيغة المستوى غير صحيحة');
+    final level = Map<String, dynamic>.from(decoded);
+    final assessments = (level['assessments'] as List? ?? const [])
+        .whereType<Map>();
+    for (final item in assessments) {
+      if (item['id']?.toString() == widget.assessmentId) {
+        return Map<String, dynamic>.from(item);
+      }
+    }
+    throw Exception('الاختبار غير موجود ضمن هذا المستوى.');
+  }
+
+  Future<void> _submit() async {
+    if (_submitting) return;
+    final enrollmentId = widget.enrollmentId;
+    if (enrollmentId == null) {
+      setState(() {
+        _resultMessage = 'يجب أن تكون مسجلاً في الدورة لتسليم الاختبار.';
+        _resultIsError = true;
+      });
+      return;
+    }
+    setState(() {
+      _submitting = true;
+      _resultMessage = null;
+    });
+    try {
+      final token = await _auth.ensureAccessToken();
+      if (token == null || token.isEmpty) {
+        throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+      }
+      if (!mounted) return;
+      final submitUri = widget.levelId == null
+          ? Uri.parse(
+              '$apiBaseUrl/api/v1/learning/enrollments/${Uri.encodeComponent(enrollmentId)}'
+              '/academies/${Uri.encodeComponent(widget.academyId)}'
+              '/courses/${Uri.encodeComponent(widget.courseId)}'
+              '/assessments/${Uri.encodeComponent(widget.assessmentId)}/attempts',
+            )
+          : Uri.parse(
+              '$apiBaseUrl/api/v1/learning/enrollments/${Uri.encodeComponent(enrollmentId)}'
+              '/academies/${Uri.encodeComponent(widget.academyId)}'
+              '/courses/${Uri.encodeComponent(widget.courseId)}'
+              '/levels/${Uri.encodeComponent(widget.levelId!)}'
+              '/assessments/${Uri.encodeComponent(widget.assessmentId)}/attempts',
+            );
+      final response = await http.post(
+        submitUri,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          'academyId': widget.academyId,
+          'courseId': widget.courseId,
+          'levelId': widget.levelId,
+          'answers': _answers.map((key, value) => MapEntry(
+            key,
+            value is List ? value.map((item) => item.toString()).toList() : [value.toString()],
+          )),
+        }),
+      ).timeout(const Duration(seconds: 20));
+      final body = response.body.isEmpty ? {} : jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200 && response.statusCode != 201) {
+        throw Exception((body is Map ? body['message'] ?? body['code'] : null) ??
+            'تعذر تسليم الاختبار (HTTP ${response.statusCode})');
+      }
+      final score = body is Map ? body['score'] ?? body['percent'] : null;
+      if (mounted) {
+        setState(() {
+          _resultMessage = score != null ? 'تم التسليم. النتيجة: $score' : 'تم تسليم الاختبار بنجاح.';
+          _resultIsError = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _resultMessage = e.toString().replaceFirst('Exception: ', '');
+          _resultIsError = true;
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _submitting = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(title: Text('اختبار ${widget.assessmentId}')),
+        body: FutureBuilder<Map<String, dynamic>>(
+          future: _assessmentFuture,
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            if (snapshot.hasError) {
+              return Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.cloud_off_outlined, size: 40),
+                      const SizedBox(height: 12),
+                      Text(
+                        snapshot.error.toString().replaceFirst('Exception: ', ''),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 16),
+                      FilledButton.icon(
+                        onPressed: () {
+                          setState(() {
+                            _resultMessage = null;
+                            _assessmentFuture = _load();
+                          });
+                        },
+                        icon: const Icon(Icons.refresh),
+                        label: const Text('إعادة المحاولة'),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+            final data = snapshot.data!;
+            final title = data['title'] is Map
+                ? (data['title']['ar'] ?? data['title']['en'] ?? widget.assessmentId)
+                : (data['title'] ?? widget.assessmentId);
+            final questions = (data['questions'] as List? ?? const [])
+                .whereType<Map>()
+                .map((e) => Map<String, dynamic>.from(e))
+                .toList();
+
+            return ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                Text(title.toString(), style: Theme.of(context).textTheme.headlineSmall),
+                const SizedBox(height: 16),
+                if (questions.isEmpty)
+                  const Text('لا توجد أسئلة في هذا الاختبار.')
+                else
+                  for (var i = 0; i < questions.length; i++) ...[
+                    _QuestionCard(
+                      index: i + 1,
+                      question: questions[i],
+                      onChanged: (qid, value) {
+                        if (!_submitting && (_resultMessage == null || _resultIsError)) {
+                          setState(() => _answers[qid] = value);
+                        }
+                      },
+                      value: _answers[questions[i]['id']?.toString() ?? 'q${i + 1}'],
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                if (_resultMessage != null) ...[
+                  Text(
+                    _resultMessage!,
+                    style: TextStyle(
+                      color: _resultIsError
+                          ? Theme.of(context).colorScheme.error
+                          : Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                FilledButton.icon(
+                  onPressed: _submitting || questions.isEmpty || (_resultMessage != null && !_resultIsError) ? null : _submit,
+                  icon: _submitting
+                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Icon(Icons.send),
+                  label: const Text('تسليم الإجابات'),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _QuestionCard extends StatelessWidget {
+  const _QuestionCard({
+    required this.index,
+    required this.question,
+    required this.onChanged,
+    this.value,
+  });
+
+  final int index;
+  final Map<String, dynamic> question;
+  final void Function(String questionId, dynamic value) onChanged;
+  final dynamic value;
+
+  @override
+  Widget build(BuildContext context) {
+    final id = question['id']?.toString() ?? 'q$index';
+    final prompt = question['prompt'] is Map
+        ? (question['prompt']['ar'] ?? question['prompt']['en'] ?? id)
+        : (question['prompt'] ?? question['text'] ?? id);
+    final type = question['type']?.toString() ?? 'short_answer';
+    final choices = (question['choices'] as List? ?? question['options'] as List? ?? const []);
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('$index. ${prompt.toString()}', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            if (type == 'single_choice' || type == 'multiple_choice' || type == 'true_false')
+              ...choices.whereType<Map>().map((c) {
+                final cid = c['id']?.toString() ?? c['value']?.toString() ?? '';
+                final label = c['label'] is Map
+                    ? (c['label']['ar'] ?? c['label']['en'] ?? cid)
+                    : (c['label'] ?? c['text'] ?? cid);
+                if (type == 'single_choice' || type == 'true_false') {
+                  return RadioListTile<String>(
+                    title: Text(label.toString()),
+                    value: cid,
+                    groupValue: value?.toString(),
+                    onChanged: (v) => onChanged(id, v),
+                  );
+                }
+                final selected = value is List && value.contains(cid);
+                return CheckboxListTile(
+                  title: Text(label.toString()),
+                  value: selected,
+                  onChanged: (checked) {
+                    final list = List<String>.from(value is List ? value : const []);
+                    if (checked == true) {
+                      list.add(cid);
+                    } else {
+                      list.remove(cid);
+                    }
+                    onChanged(id, list);
+                  },
+                );
+              })
+            else
+              TextField(
+                onChanged: (v) => onChanged(id, v),
+                decoration: const InputDecoration(
+                  labelText: 'إجابتك',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

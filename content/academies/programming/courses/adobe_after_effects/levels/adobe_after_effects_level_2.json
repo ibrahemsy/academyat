@@ -1,0 +1,461 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "adobe_after_effects_level_2",
+  "courseId": "adobe_after_effects",
+  "title": {
+    "ar": "المبتدئ",
+    "en": "Beginner"
+  },
+  "description": {
+    "ar": "مستوى المبتدئ في المؤثرات البصرية والرسوم المتحركة باستخدام After Effects.",
+    "en": "Beginner visual effects and motion graphics level in After Effects."
+  },
+  "status": "draft",
+  "reviewStatus": "needs_review",
+  "version": 2,
+  "units": [
+    {
+      "id": "adobe_after_effects_level_2_unit_01",
+      "title": {
+        "ar": "الوحدة الأولى: مهارات المستوى",
+        "en": "Unit 1: Level Skills"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "adobe_after_effects_l2_d1",
+          "title": {
+            "ar": "تحريك الخصائص الأساسية",
+            "en": "Animating basic properties"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ حركة انتقال وتكبير ودوران وظهور تدريجي، واضبط توقيت المفاتيح ومدتها. راجع الحركة إطاراً بإطار لتجنب القفزات غير المقصودة.",
+                  "en": "Create position, scale, rotation and fade animations. Adjust keyframe timing and inspect motion frame by frame."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_after_effects_l2_d2",
+          "title": {
+            "ar": "محرر الرسوم البيانية Graph Editor",
+            "en": "The Graph Editor"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "استخدم Graph Editor لفهم سرعة الحركة وتغيرها مع الزمن. عدّل مقابض التأثير لتبدأ الحركة وتنتهي بسلاسة، وقارن بين السرعة والقيمة.",
+                  "en": "Use the Graph Editor to shape motion speed over time. Adjust influence handles for smoother starts and stops, distinguishing speed and value graphs."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_after_effects_l2_d3",
+          "title": {
+            "ar": "الأقنعة Masks",
+            "en": "Masks"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ قناعاً حول جزء من الطبقة، واضبط المسار والنعومة والتمدد والتعتيم. استخدم الأقنعة لإخفاء أجزاء أو إظهارها، وتجنب الحواف القاسية غير المقصودة.",
+                  "en": "Create masks around parts of a layer and adjust path, feather, expansion and opacity to reveal or hide areas cleanly."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_after_effects_l2_d4",
+          "title": {
+            "ar": "النصوص والعناوين المتحركة",
+            "en": "Animated text and titles"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أضف طبقات نصية واضبط الخط والحجم والمحاذاة واللون. حرك النص بالخصائص الأساسية أو أدوات تحريك النص المتاحة، وراعِ زمن القراءة والتباين.",
+                  "en": "Create text layers and set font, size, alignment and color. Animate text with transform properties or text animators, allowing enough reading time."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_after_effects_l2_d5",
+          "title": {
+            "ar": "الانتقالات وبناء مشهد قصير",
+            "en": "Transitions and short scenes"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "استخدم الحركة والشفافية والأقنعة لبناء انتقال بين مشهدين. اربط الانتقال بهدف بصري واضح، وتجنب المؤثرات التي تشتت الانتباه عن الرسالة.",
+                  "en": "Build transitions between scenes with motion, opacity and masks. Give each transition a clear visual purpose and avoid distracting effects."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "adobe_after_effects_level_2_quiz",
+      "title": {
+        "ar": "اختبار المستوى 2",
+        "en": "Level 2 Assessment"
+      },
+      "description": {
+        "ar": "اختبار تدريبي قصير للتحقق من المفاهيم الأساسية.",
+        "en": "A short practice quiz covering the level's core concepts."
+      },
+      "type": "quiz",
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "timeLimitMinutes": 15,
+      "attemptLimit": 3,
+      "shuffleQuestions": true,
+      "questions": [
+        {
+          "id": "adobe_after_effects_level_2_quiz_q1",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي تتحكم به Position؟",
+            "en": "What does Position control?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "موقع الطبقة",
+                "en": "A layer's location"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "لون الصوت",
+                "en": "Audio color"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "حجم الملف",
+                "en": "File size"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "معدل الإطارات",
+                "en": "Frame rate"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_after_effects_level_2_quiz_q2",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما وظيفة Graph Editor؟",
+            "en": "What is the Graph Editor used for?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "تشكيل تغير السرعة أو القيمة مع الزمن",
+                "en": "Shaping how speed or value changes over time"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "استيراد الصور",
+                "en": "Importing images"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "تغيير اسم المشروع",
+                "en": "Renaming a project"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "ضغط الفيديو",
+                "en": "Compressing video"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_after_effects_level_2_quiz_q3",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما فائدة Mask Feather؟",
+            "en": "What does Mask Feather do?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "تنعيم حافة القناع",
+                "en": "Softens the mask edge"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "زيادة مدة الفيديو",
+                "en": "Increases video duration"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "رفع مستوى الصوت",
+                "en": "Raises audio level"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "تغيير حجم النص",
+                "en": "Changes text size"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_after_effects_level_2_quiz_q4",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي يجب مراعاته عند تحريك العناوين؟",
+            "en": "What should be considered when animating titles?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "وضوح النص ووقت القراءة والتباين",
+                "en": "Text clarity, reading time and contrast"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "عدد الطبقات فقط",
+                "en": "Layer count only"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "سرعة المعالج",
+                "en": "Processor speed"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "اسم الملف",
+                "en": "File name"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_after_effects_level_2_quiz_q5",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "متى يكون الانتقال ناجحاً؟",
+            "en": "When is a transition effective?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "عندما يخدم المعنى والربط بين المشاهد",
+                "en": "When it supports meaning and connects scenes"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "عندما يحتوي مؤثرات كثيرة",
+                "en": "When it contains many effects"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "عندما يغطي كل النص",
+                "en": "When it covers all text"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "عندما يطيل الفيديو",
+                "en": "When it lengthens the video"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        }
+      ],
+      "provenance": {
+        "source": "curriculum_authoring",
+        "reviewStatus": "needs_review"
+      }
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "source": "curriculum_authoring",
+    "sourceFile": "internally_authored_from_course_scope",
+    "reviewStatus": "needs_review"
+  },
+  "importMetadata": {
+    "contentStatus": "25_lessons_and_25_draft_quiz_questions_authored_pending_specialist_review",
+    "levelNumber": 2
+  }
+}

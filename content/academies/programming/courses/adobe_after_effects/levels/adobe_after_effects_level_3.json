@@ -1,0 +1,461 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "adobe_after_effects_level_3",
+  "courseId": "adobe_after_effects",
+  "title": {
+    "ar": "المتوسط",
+    "en": "Intermediate"
+  },
+  "description": {
+    "ar": "مستوى المتوسط في المؤثرات البصرية والرسوم المتحركة باستخدام After Effects.",
+    "en": "Intermediate visual effects and motion graphics level in After Effects."
+  },
+  "status": "draft",
+  "reviewStatus": "needs_review",
+  "version": 2,
+  "units": [
+    {
+      "id": "adobe_after_effects_level_3_unit_01",
+      "title": {
+        "ar": "الوحدة الأولى: مهارات المستوى",
+        "en": "Unit 1: Level Skills"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "adobe_after_effects_l3_d1",
+          "title": {
+            "ar": "التركيب Compositing",
+            "en": "Compositing"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "ادمج عدة طبقات من الصور والفيديو والنصوص في مشهد واحد. راعِ ترتيب الطبقات والحجم والمنظور واللون حتى تبدو العناصر جزءاً من بيئة متناسقة.",
+                  "en": "Combine footage, images and text into one composition. Match layer order, scale, perspective and color for a coherent scene."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_after_effects_l3_d2",
+          "title": {
+            "ar": "أوضاع المزج والشفافية",
+            "en": "Blending modes and transparency"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "اختبر Blending Modes للتحكم بتفاعل الطبقات، واستخدم Alpha وLuma عند الحاجة. قارن النتيجة على خلفيات مختلفة وتجنب فقدان تفاصيل مهمة.",
+                  "en": "Explore blending modes and alpha or luma behavior where appropriate. Test against different backgrounds and preserve important detail."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_after_effects_l3_d3",
+          "title": {
+            "ar": "تتبع الحركة Motion Tracking",
+            "en": "Motion tracking"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "حدد نقطة أو منطقة تتبع في اللقطة، وحلل الحركة ثم اربط بيانات التتبع بطبقة نص أو عنصر رسومي. راجع التتبع عند وجود اهتزاز أو حجب أو تغير إضاءة.",
+                  "en": "Track a point or region in footage, analyze motion and apply tracking data to text or graphic layers. Review tracking through occlusion and lighting changes."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_after_effects_l3_d4",
+          "title": {
+            "ar": "المؤثرات وتصحيح اللون",
+            "en": "Effects and color correction"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "طبّق المؤثرات تدريجياً واضبط خصائصها في Effect Controls. استخدم أدوات تصحيح اللون المتاحة لموازنة التعريض والتباين واللون بين العناصر المركبة.",
+                  "en": "Apply effects incrementally and adjust them in Effect Controls. Use available color tools to balance exposure, contrast and color across layers."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_after_effects_l3_d5",
+          "title": {
+            "ar": "العمل مع الصوت والتوقيت",
+            "en": "Working with audio and timing"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أضف موسيقى ومؤثرات صوتية، واضبط مستوياتها ونقاط بدايتها ونهايتها. اربط تغيّر الحركة بالإيقاع عند الحاجة، وتأكد من عدم تجاوز الذروة.",
+                  "en": "Add music and sound effects, trimming their timing and levels. Synchronize motion to rhythm when useful and prevent audio peaks."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "adobe_after_effects_level_3_quiz",
+      "title": {
+        "ar": "اختبار المستوى 3",
+        "en": "Level 3 Assessment"
+      },
+      "description": {
+        "ar": "اختبار تدريبي قصير للتحقق من المفاهيم الأساسية.",
+        "en": "A short practice quiz covering the level's core concepts."
+      },
+      "type": "quiz",
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "timeLimitMinutes": 15,
+      "attemptLimit": 3,
+      "shuffleQuestions": true,
+      "questions": [
+        {
+          "id": "adobe_after_effects_level_3_quiz_q1",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما المقصود بالتركيب Compositing؟",
+            "en": "What is compositing?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "دمج عناصر متعددة في مشهد واحد",
+                "en": "Combining multiple elements into one scene"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "حذف الصوت",
+                "en": "Deleting audio"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "ضغط الصور",
+                "en": "Compressing images"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "تغيير لغة البرنامج",
+                "en": "Changing the app language"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_after_effects_level_3_quiz_q2",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي تتحكم به Blending Modes؟",
+            "en": "What do blending modes control?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "طريقة تفاعل مظهر الطبقات",
+                "en": "How layer appearances interact"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "عدد الإطارات",
+                "en": "Frame count"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "اسم المشروع",
+                "en": "Project name"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "مجلد التخزين",
+                "en": "Storage folder"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_after_effects_level_3_quiz_q3",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما هدف Motion Tracking؟",
+            "en": "What is the goal of motion tracking?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "استخراج حركة من اللقطة وربط عنصر بها",
+                "en": "Extracting movement from footage and attaching an element to it"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "إزالة الصوت",
+                "en": "Removing audio"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "إنشاء مجلد",
+                "en": "Creating a folder"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "تغيير معدل البيانات",
+                "en": "Changing bitrate"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_after_effects_level_3_quiz_q4",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "لماذا نراجع اللون بين العناصر المركبة؟",
+            "en": "Why review color across composited elements?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "لتحقيق تناسق بصري",
+                "en": "To achieve visual consistency"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "لزيادة عدد الطبقات",
+                "en": "To increase layer count"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "لتقليل الدقة دائماً",
+                "en": "To always lower resolution"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "لإخفاء النص",
+                "en": "To hide text"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_after_effects_level_3_quiz_q5",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي يجب الانتباه إليه في الصوت؟",
+            "en": "What should be monitored in audio?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "المستوى والتوقيت والذروة",
+                "en": "Level, timing and peaks"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "لون الخلفية",
+                "en": "Background color"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "عدد الأقنعة",
+                "en": "Number of masks"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "ترتيب المجلدات",
+                "en": "Folder order"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        }
+      ],
+      "provenance": {
+        "source": "curriculum_authoring",
+        "reviewStatus": "needs_review"
+      }
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "source": "curriculum_authoring",
+    "sourceFile": "internally_authored_from_course_scope",
+    "reviewStatus": "needs_review"
+  },
+  "importMetadata": {
+    "contentStatus": "25_lessons_and_25_draft_quiz_questions_authored_pending_specialist_review",
+    "levelNumber": 3
+  }
+}

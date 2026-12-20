@@ -1,0 +1,461 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "level",
+  "id": "adobe_after_effects_level_4",
+  "courseId": "adobe_after_effects",
+  "title": {
+    "ar": "المتقدم",
+    "en": "Advanced"
+  },
+  "description": {
+    "ar": "مستوى المتقدم في المؤثرات البصرية والرسوم المتحركة باستخدام After Effects.",
+    "en": "Advanced visual effects and motion graphics level in After Effects."
+  },
+  "status": "draft",
+  "reviewStatus": "needs_review",
+  "version": 2,
+  "units": [
+    {
+      "id": "adobe_after_effects_level_4_unit_01",
+      "title": {
+        "ar": "الوحدة الأولى: مهارات المستوى",
+        "en": "Unit 1: Level Skills"
+      },
+      "order": 1000,
+      "lessons": [
+        {
+          "id": "adobe_after_effects_l4_d1",
+          "title": {
+            "ar": "التحريك المتقدم والتوقيت",
+            "en": "Advanced animation and timing"
+          },
+          "order": 1000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "استخدم Parenting وNull Objects للتحكم بمجموعة طبقات، واضبط التوقيت والتسلسل الهرمي للحركة. خطط للحركة قبل إضافة التفاصيل حتى تبقى قابلة للتعديل.",
+                  "en": "Use parenting and null objects to control layer groups. Plan timing and motion hierarchy before adding detail to keep animation editable."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_after_effects_l4_d2",
+          "title": {
+            "ar": "تقنيات الشاشة الخضراء Keying",
+            "en": "Green-screen keying techniques"
+          },
+          "order": 2000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "استخدم أدوات Keying المتاحة لعزل الخلفية ذات اللون الموحد. اضبط إزالة اللون والحواف وتسرب الخلفية، وراجع الشعر والتفاصيل الدقيقة على خلفيات متعددة.",
+                  "en": "Use available keying tools to remove a uniform-color background. Refine edges and spill, checking hair and fine detail against multiple backgrounds."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_after_effects_l4_d3",
+          "title": {
+            "ar": "المؤثرات البصرية والتركيب المتقدم",
+            "en": "Advanced visual effects compositing"
+          },
+          "order": 3000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ طبقات عمق وظلالاً وإضاءات متناسقة، وادمج عناصر حقيقية ورسومية. حافظ على اتجاه الضوء والمنظور وحركة الكاميرا بين الطبقات.",
+                  "en": "Build depth, shadows and consistent lighting while combining live footage and graphics. Match light direction, perspective and camera movement."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_after_effects_l4_d4",
+          "title": {
+            "ar": "إدارة الأداء والمعاينة",
+            "en": "Preview and performance management"
+          },
+          "order": 4000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "خفف دقة المعاينة عند الحاجة، واستخدم التخزين المؤقت وإعدادات العرض المناسبة. نظم الطبقات وأخفِ العناصر غير الضرورية أثناء العمل لتسريع الاستجابة.",
+                  "en": "Adjust preview resolution and caching settings when needed. Organize layers and disable unnecessary elements during work to improve responsiveness."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        },
+        {
+          "id": "adobe_after_effects_l4_d5",
+          "title": {
+            "ar": "إدارة المشاريع والقوالب",
+            "en": "Project management and pre-compositions"
+          },
+          "order": 5000,
+          "status": "draft",
+          "reviewStatus": "needs_review",
+          "estimatedMinutes": 25,
+          "content": {
+            "blocks": [
+              {
+                "type": "text",
+                "text": {
+                  "ar": "أنشئ تراكيب مسبقة Pre-compositions لتجميع العناصر، وسمّها بوضوح واستخدمها لإعادة الاستخدام. احفظ نسخاً منظمة وتحقق من الروابط قبل نقل المشروع.",
+                  "en": "Use pre-compositions to group reusable elements. Name them clearly, save organized versions and verify media links before moving a project."
+                }
+              }
+            ]
+          },
+          "media": {
+            "videos": [],
+            "pdfs": []
+          },
+          "assessmentRefs": [],
+          "prerequisites": [],
+          "contentVersion": 1,
+          "review": {
+            "status": "draft",
+            "issues": [
+              "محتوى تعليمي أولي يحتاج مراجعة مختص قبل النشر."
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "assessments": [
+    {
+      "id": "adobe_after_effects_level_4_quiz",
+      "title": {
+        "ar": "اختبار المستوى 4",
+        "en": "Level 4 Assessment"
+      },
+      "description": {
+        "ar": "اختبار تدريبي قصير للتحقق من المفاهيم الأساسية.",
+        "en": "A short practice quiz covering the level's core concepts."
+      },
+      "type": "quiz",
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1,
+      "passThresholdPercent": 70,
+      "timeLimitMinutes": 15,
+      "attemptLimit": 3,
+      "shuffleQuestions": true,
+      "questions": [
+        {
+          "id": "adobe_after_effects_level_4_quiz_q1",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما فائدة Null Object؟",
+            "en": "What is a Null Object useful for?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "التحكم بمجموعة طبقات دون أن يكون عنصراً مرئياً بذاته",
+                "en": "Controlling a group of layers without being a visible element itself"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "إضافة موسيقى",
+                "en": "Adding music"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "تصدير الصور",
+                "en": "Exporting images"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "حذف المؤثرات",
+                "en": "Removing effects"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_after_effects_level_4_quiz_q2",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي يتطلبه Keying الجيد؟",
+            "en": "What does good keying require?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "ضبط الحواف وتسرب اللون ومراجعة خلفيات متعددة",
+                "en": "Refining edges, color spill and checking multiple backgrounds"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "رفع الصوت",
+                "en": "Raising audio"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "زيادة عدد العناوين",
+                "en": "Adding more titles"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "حذف الطبقات",
+                "en": "Deleting layers"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_after_effects_level_4_quiz_q3",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما الذي يجعل التركيب مقنعاً؟",
+            "en": "What makes a composite convincing?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "اتساق الضوء والمنظور والحركة",
+                "en": "Consistent lighting, perspective and motion"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "اختلاف اتجاهات الظلال",
+                "en": "Shadows pointing in different directions"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "ألوان عشوائية",
+                "en": "Random colors"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "عدم مطابقة الحجم",
+                "en": "Mismatched scale"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_after_effects_level_4_quiz_q4",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "كيف يمكن تحسين المعاينة؟",
+            "en": "How can previews be made faster?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "خفض دقتها أو تعطيل العناصر غير اللازمة مؤقتاً",
+                "en": "Lower preview resolution or temporarily disable unnecessary elements"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "زيادة كل المؤثرات",
+                "en": "Increase every effect"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "إغلاق الحفظ",
+                "en": "Disable saving"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "حذف الوسائط",
+                "en": "Delete media"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        },
+        {
+          "id": "adobe_after_effects_level_4_quiz_q5",
+          "type": "single_choice",
+          "prompt": {
+            "ar": "ما فائدة Pre-composition؟",
+            "en": "What is a pre-composition useful for?"
+          },
+          "points": 1,
+          "options": [
+            {
+              "id": "option_1",
+              "text": {
+                "ar": "تجميع عناصر في تركيب فرعي قابل لإعادة الاستخدام",
+                "en": "Grouping elements into a reusable nested composition"
+              }
+            },
+            {
+              "id": "option_2",
+              "text": {
+                "ar": "تحويل الصوت إلى صورة",
+                "en": "Turning audio into an image"
+              }
+            },
+            {
+              "id": "option_3",
+              "text": {
+                "ar": "إزالة الطبقات",
+                "en": "Removing layers"
+              }
+            },
+            {
+              "id": "option_4",
+              "text": {
+                "ar": "تغيير لغة الواجهة",
+                "en": "Changing interface language"
+              }
+            }
+          ],
+          "correctOptionId": "option_1",
+          "explanation": {
+            "ar": "راجع شرح الدرس المرتبط بهذا المفهوم قبل إعادة المحاولة.",
+            "en": "Review the related lesson before retrying."
+          }
+        }
+      ],
+      "provenance": {
+        "source": "curriculum_authoring",
+        "reviewStatus": "needs_review"
+      }
+    }
+  ],
+  "liveSessions": [],
+  "provenance": {
+    "source": "curriculum_authoring",
+    "sourceFile": "internally_authored_from_course_scope",
+    "reviewStatus": "needs_review"
+  },
+  "importMetadata": {
+    "contentStatus": "25_lessons_and_25_draft_quiz_questions_authored_pending_specialist_review",
+    "levelNumber": 4
+  }
+}

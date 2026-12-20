@@ -1,0 +1,117 @@
+{
+  "schemaVersion": "1.0.0",
+  "documentType": "course",
+  "id": "adobe_premiere_7_0",
+  "slug": "adobe-premiere-7-0",
+  "title": {
+    "ar": "أدوبي بريمير 7.0",
+    "en": "Adobe Premiere 7.0"
+  },
+  "description": {
+    "ar": "دورة متدرجة في تحرير الفيديو باستخدام أدوبي بريمير 7.0، تشمل إدارة المشروع والوسائط، المونتاج على الخط الزمني، العناوين والصوت والمؤثرات، ضبط الجودة والتصدير والأرشفة.",
+    "en": "A progressive video-editing course using Adobe Premiere 7.0, covering project and media management, timeline editing, titles, audio, effects, quality control, export and archiving."
+  },
+  "departmentId": "information_technology_engineering",
+  "academic": {
+    "stage": "professional",
+    "gradeOrYear": null,
+    "subjectId": "adobe_premiere_7_0",
+    "specialtyId": null,
+    "qualificationLevel": null,
+    "jurisdiction": null
+  },
+  "delivery": {
+    "mode": "self_paced",
+    "liveProvider": null
+  },
+  "status": "draft",
+  "visibility": "private",
+  "reviewStatus": "needs_review",
+  "language": "ar",
+  "supportedLanguages": [
+    "ar",
+    "en"
+  ],
+  "levelRefs": [
+    {
+      "id": "adobe_premiere_7_0_level_1",
+      "path": "levels/adobe_premiere_7_0_level_1.json",
+      "title": {
+        "en": "Foundation",
+        "ar": "تأسيسي"
+      },
+      "order": 1000,
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1
+    },
+    {
+      "id": "adobe_premiere_7_0_level_2",
+      "path": "levels/adobe_premiere_7_0_level_2.json",
+      "title": {
+        "en": "Beginner",
+        "ar": "مبتدئ"
+      },
+      "order": 2000,
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1
+    },
+    {
+      "id": "adobe_premiere_7_0_level_3",
+      "path": "levels/adobe_premiere_7_0_level_3.json",
+      "title": {
+        "en": "Intermediate",
+        "ar": "متوسط"
+      },
+      "order": 3000,
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1
+    },
+    {
+      "id": "adobe_premiere_7_0_level_4",
+      "path": "levels/adobe_premiere_7_0_level_4.json",
+      "title": {
+        "en": "Advanced",
+        "ar": "متقدم"
+      },
+      "order": 4000,
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1
+    },
+    {
+      "id": "adobe_premiere_7_0_level_5",
+      "path": "levels/adobe_premiere_7_0_level_5.json",
+      "title": {
+        "en": "Professional",
+        "ar": "احترافي"
+      },
+      "order": 5000,
+      "status": "draft",
+      "reviewStatus": "needs_review",
+      "version": 1
+    }
+  ],
+  "assessments": [],
+  "instructorIds": [],
+  "mediaPolicy": {
+    "streamingOnly": true,
+    "allowDownload": false,
+    "watermark": true
+  },
+  "contentVersion": 1,
+  "createdAt": "2026-12-14T00:00:00Z",
+  "updatedAt": "2026-12-14T14:48:00Z",
+  "provenance": {
+    "source": "spa_training_flyer",
+    "sourceFile": "image.webp",
+    "reviewStatus": "needs_review"
+  },
+  "importMetadata": {
+    "departmentId": "information_technology_engineering",
+    "titleVerifiedFromSourceImage": true,
+    "contentStatus": "25_lessons_and_25_draft_quiz_questions_authored_pending_specialist_review"
+  }
+}
