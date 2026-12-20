@@ -219,9 +219,10 @@ class OrdersService {
 
   Future<List<Map<String, dynamic>>> listAcademyPendingOrders(String academyId) async {
     final normalizedAcademyId = academyId.trim();
-    if (normalizedAcademyId.isEmpty ||
-        normalizedAcademyId.length > 128 ||
-        normalizedAcademyId.contains(RegExp(r'[\x00-\x1F\x7F]'))) {
+    if (!_hasWellFormedUtf16(academyId) ||
+        _hasControlCharacters(academyId) ||
+        normalizedAcademyId.isEmpty ||
+        normalizedAcademyId.length > 128) {
       throw ArgumentError.value(
         academyId,
         'academyId',
@@ -287,9 +288,12 @@ class OrdersService {
     final orderIdPattern = RegExp(
       r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$',
     );
-    if (normalizedAcademyId.isEmpty ||
+    if (!_hasWellFormedUtf16(academyId) ||
+        !_hasWellFormedUtf16(orderId) ||
+        _hasControlCharacters(academyId) ||
+        _hasControlCharacters(orderId) ||
+        normalizedAcademyId.isEmpty ||
         normalizedAcademyId.length > 128 ||
-        normalizedAcademyId.contains(RegExp(r'[\x00-\x1F\x7F]')) ||
         !orderIdPattern.hasMatch(normalizedOrderId)) {
       throw ArgumentError(
         'معرّف الأكاديمية ورقم الطلب (UUID) مطلوبان ويجب أن يكونا صالحين.',
