@@ -198,6 +198,7 @@ class _GuestWorkspacePreviewPageState extends State<GuestWorkspacePreviewPage> {
               children: [
               for (var i = 0; i < role.sections.length; i++)
                 Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: ChoiceChip(
+                  key: ValueKey('guest-section-chip-${role.sections[i]}'),
                   label: Text(role.sections[i]), selected: _sectionIndex == i && _openedLesson == null,
                   onSelected: (_) => setState(() { _sectionIndex = i; _openedLesson = null; }),
                 )),
