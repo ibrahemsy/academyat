@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:academiyat_app/screens/instructor/visual_level_editor_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -34,6 +35,15 @@ void main() {
               'id': 'lesson-1',
               'title': {'ar': 'ما هو الحاسوب؟', 'en': 'What is a computer?'},
               'mediaId': 'asset-1',
+              'content': {
+                'blocks': [
+                  {
+                    'id': 'intro-text',
+                    'type': 'text',
+                    'text': {'ar': 'مقدمة الدرس', 'tr': 'Ders girişi'},
+                  },
+                ],
+              },
             },
           ],
         },
@@ -49,6 +59,50 @@ void main() {
     expect(find.text('مقدمة'), findsOneWidget);
     expect(find.text('ما هو الحاسوب؟'), findsOneWidget);
     expect(find.text('asset-1'), findsOneWidget);
+    expect(find.text('محتوى الدرس (1 كتلة)'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('adds a reusable image block to the lesson content document',
+      (tester) async {
+    await _openVisualEditor(tester, loadLevel: () async => {
+      'id': 'level-1',
+      'title': {'ar': 'مستوى المحتوى', 'en': 'Content level'},
+      'version': 3,
+      'units': [
+        {
+          'id': 'unit-1',
+          'title': {'ar': 'الوحدة الأولى', 'en': 'Unit one'},
+          'lessons': [
+            {
+              'id': 'lesson-1',
+              'title': {'ar': 'درس الصور', 'en': 'Image lesson'},
+              'content': {'blocks': <Object>[]},
+            },
+          ],
+        },
+      ],
+    });
+
+    final expansionTitle = find.text('محتوى الدرس (0 كتلة)');
+    await tester.ensureVisible(expansionTitle);
+    await tester.tap(expansionTitle);
+    await tester.pumpAndSettle();
+
+    final addButton = find.byTooltip('إضافة كتلة محتوى');
+    await tester.ensureVisible(addButton);
+    await tester.tap(addButton);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('صورة').last);
+    await tester.pumpAndSettle();
+
+    final editor = tester.widget<TextField>(
+      find.byKey(const ValueKey('lesson-blocks-lesson-1')),
+    );
+    final blocks = jsonDecode(editor.controller!.text) as List;
+    expect(blocks, hasLength(1));
+    expect(blocks.single['type'], 'image');
+    expect(blocks.single['assetId'], '');
     expect(tester.takeException(), isNull);
   });
 
