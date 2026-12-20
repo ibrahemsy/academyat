@@ -10,6 +10,17 @@ const certificatePageBaseUrl = String.fromEnvironment(
   defaultValue: '',
 );
 
+bool _isLocalLoopbackHost(String host) {
+  final normalized = host.toLowerCase().replaceAll('[', '').replaceAll(']', '');
+  return const {
+    'localhost',
+    '127.0.0.1',
+    '::1',
+    // Android emulator bridge to the host machine.
+    '10.0.2.2',
+  }.contains(normalized);
+}
+
 String resolveApiBaseUrl({
   required bool isWeb,
   required TargetPlatform platform,
@@ -36,11 +47,11 @@ String resolveApiBaseUrl({
         'API URL must be an absolute HTTP(S) URL without credentials, query, or fragment.',
       );
     }
-    if (requireHttps && scheme != 'https') {
+    if (requireHttps && scheme != 'https' && !_isLocalLoopbackHost(parsed.host)) {
       throw ArgumentError.value(
         configured,
         'configured',
-        'Release builds require an HTTPS API URL.',
+        'Release builds require HTTPS except for loopback-only local deployments.',
       );
     }
     return override;
