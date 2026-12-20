@@ -17,8 +17,16 @@ void main() {
     expect(find.text('بنك الأسئلة'), findsWidgets);
     expect(find.text('التحقق من البريد الإلكتروني'), findsNothing);
 
-    await tester.ensureVisible(find.text('بنك الأسئلة').first);
-    await tester.tap(find.text('بنك الأسئلة').first);
+    await tester.scrollUntilVisible(
+      find.text('بنك الأسئلة').first,
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.ancestor(
+      of: find.text('بنك الأسئلة').first,
+      matching: find.byType(InkWell),
+    ).first);
     await tester.pumpAndSettle();
     expect(find.text('نموذج الواجهة'), findsOneWidget);
     expect(find.text('سجلات تجريبية'), findsOneWidget);
@@ -125,8 +133,16 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: PlatformUiCatalogPage()));
     for (final title in moduleTitles) {
       final moduleCard = find.text(title).first;
-      await tester.ensureVisible(moduleCard);
-      await tester.tap(moduleCard);
+      await tester.scrollUntilVisible(
+        moduleCard,
+        180,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.ancestor(
+        of: moduleCard,
+        matching: find.byType(InkWell),
+      ).first);
       await tester.pumpAndSettle();
 
       expect(find.text('نموذج الواجهة'), findsOneWidget, reason: title);
@@ -150,8 +166,16 @@ void main() {
     expect(tester.takeException(), isNull);
 
     final firstModule = find.text('التحقق من البريد الإلكتروني');
-    await tester.ensureVisible(firstModule);
-    await tester.tap(firstModule);
+    await tester.scrollUntilVisible(
+      firstModule,
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.ancestor(
+      of: firstModule,
+      matching: find.byType(InkWell),
+    ).first);
     await tester.pumpAndSettle();
 
     expect(find.text('نموذج الواجهة'), findsOneWidget);
