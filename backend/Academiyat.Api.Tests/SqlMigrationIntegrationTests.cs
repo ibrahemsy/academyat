@@ -1742,7 +1742,7 @@ public sealed class PostgresFactAttribute : FactAttribute
                 ownerId, institutionId, null, null, null, 1, 25, CancellationToken.None);
             Assert.NotNull(finalLedger);
             Assert.Equal(9L, finalLedger.TotalEntries);
-            Assert.Equal(2, finalLedger.CurrencyBalances.Count);
+            Assert.Equal(3, finalLedger.CurrencyBalances.Count);
             var balances = finalLedger.CurrencyBalances.ToDictionary(
                 item => (string)item.GetType().GetProperty("currencyCode")!.GetValue(item)!,
                 item => (long)item.GetType().GetProperty("balanceMinor")!.GetValue(item)!);
