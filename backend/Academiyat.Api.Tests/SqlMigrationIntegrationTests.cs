@@ -1782,12 +1782,13 @@ public sealed class PostgresFactAttribute : FactAttribute
                 orderStatus.Parameters.AddWithValue("id", orderId);
                 Assert.Equal("refunded", (string?)await orderStatus.ExecuteScalarAsync());
 
+                Assert.NotNull(firstPost.EntryId);
                 await using var mutate = new NpgsqlCommand("""
                     UPDATE public.institution_finance_ledger_entries
                     SET amount_minor = amount_minor + 1
                     WHERE id = @id;
                     """, connection);
-                mutate.Parameters.AddWithValue("id", firstPost.EntryId);
+                mutate.Parameters.AddWithValue("id", firstPost.EntryId.Value);
                 var exception = await Assert.ThrowsAsync<PostgresException>(
                     () => mutate.ExecuteNonQueryAsync());
                 Assert.Equal("55000", exception.SqlState);
