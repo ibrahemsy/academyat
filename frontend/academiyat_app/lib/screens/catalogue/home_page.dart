@@ -339,10 +339,10 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('MY ACADEMY'),
+          title: const Text('أكاديميات'),
           actions: [
             IconButton(
-              tooltip: 'استعراض جميع واجهات MY ACADEMY',
+              tooltip: 'استعراض جميع واجهات أكاديميات',
               onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const GuestWorkspacePreviewPage())),
               icon: const Icon(Icons.dashboard_customize_outlined),
             ),
@@ -403,7 +403,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                       ..._workspaceLinks(popDrawer: true),
                       const AboutListTile(
                         icon: Icon(Icons.info_outline),
-                        applicationName: 'MY ACADEMY',
+                        applicationName: 'أكاديميات',
                         applicationLegalese: 'تطوير: ابراهيم زينب',
                         aboutBoxChildren: [
                           Text('منصة تعليمية متعددة الأكاديميات والمراحل والمؤسسات.'),
@@ -432,7 +432,7 @@ class _AcademiyatHomePageState extends State<AcademiyatHomePage> {
                     ..._workspaceLinks(popDrawer: false),
                     const AboutListTile(
                       icon: Icon(Icons.info_outline),
-                      applicationName: 'MY ACADEMY',
+                      applicationName: 'أكاديميات',
                       applicationLegalese: 'تطوير: ابراهيم زينب',
                       aboutBoxChildren: [
                         Text('منصة تعليمية متعددة الأكاديميات والمراحل والمؤسسات.'),
