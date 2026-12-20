@@ -2,22 +2,36 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
 import '../../core/api_config.dart';
 import '../../services/auth_service.dart';
 
 class StudentWalletCreditPage extends StatefulWidget {
-  const StudentWalletCreditPage({super.key, this.httpClient, this.loadAccessToken});
+  const StudentWalletCreditPage({
+    super.key,
+    this.httpClient,
+    this.loadAccessToken,
+    this.readStoredValue,
+    this.writeStoredValue,
+    this.deleteStoredValue,
+  });
 
   final http.Client? httpClient;
   final Future<String?> Function()? loadAccessToken;
+  final Future<String?> Function(String key)? readStoredValue;
+  final Future<void> Function(String key, String value)? writeStoredValue;
+  final Future<void> Function(String key)? deleteStoredValue;
 
   @override
   State<StudentWalletCreditPage> createState() => _StudentWalletCreditPageState();
 }
 
 class _StudentWalletCreditPageState extends State<StudentWalletCreditPage> {
+  static const _pendingCreditStorageKey = 'admin-wallet-credit-pending-v1';
+  static const _secureStorage = FlutterSecureStorage();
+
   final _auth = AuthService();
   final _formKey = GlobalKey<FormState>();
   final _userId = TextEditingController();
@@ -47,6 +61,18 @@ class _StudentWalletCreditPageState extends State<StudentWalletCreditPage> {
         (_) => math.Random.secure().nextInt(16).toRadixString(16),
       ).join();
 
+  Future<String?> _readPendingCredit() => widget.readStoredValue?.call(
+        _pendingCreditStorageKey,
+      ) ?? _secureStorage.read(key: _pendingCreditStorageKey);
+
+  Future<void> _writePendingCredit(String value) =>
+      widget.writeStoredValue?.call(_pendingCreditStorageKey, value) ??
+      _secureStorage.write(key: _pendingCreditStorageKey, value: value);
+
+  Future<void> _deletePendingCredit() =>
+      widget.deleteStoredValue?.call(_pendingCreditStorageKey) ??
+      _secureStorage.delete(key: _pendingCreditStorageKey);
+
   Future<void> _submit() async {
     if (_busy || !_formKey.currentState!.validate()) return;
 
@@ -57,24 +83,53 @@ class _StudentWalletCreditPageState extends State<StudentWalletCreditPage> {
     final reference = _reference.text.trim();
     final signature = jsonEncode([userId, currency, amount, note, reference]);
 
-    if (_idempotencyKey != null && _draftSignature != signature) {
-      setState(() {
-        _message = 'هناك محاولة سابقة لم تتأكد نتيجتها. أعد المحاولة بالبيانات نفسها قبل تغييرها حتى لا يُسجل الرصيد مرتين.';
-        _messageIsError = true;
-      });
-      return;
-    }
-    if (_idempotencyKey == null) {
-      _idempotencyKey = _newIdempotencyKey();
-      _draftSignature = signature;
-    }
-
     setState(() {
       _busy = true;
       _message = null;
     });
 
     try {
+      if (_idempotencyKey == null) {
+        final pendingJson = await _readPendingCredit();
+        if (pendingJson != null) {
+          dynamic pending;
+          try {
+            pending = jsonDecode(pendingJson);
+          } on FormatException {
+            throw Exception(
+              'توجد محاولة إضافة رصيد محفوظة محلياً لكن بيانات حمايتها غير قابلة للقراءة. لا تبدأ عملية جديدة قبل مراجعة سجل المحفظة.',
+            );
+          }
+          if (pending is! Map ||
+              pending['idempotencyKey'] is! String ||
+              pending['signature'] is! String ||
+              (pending['idempotencyKey'] as String).length < 8) {
+            throw Exception(
+              'توجد محاولة إضافة رصيد محفوظة محلياً لكن بيانات حمايتها غير مكتملة. لا تبدأ عملية جديدة قبل مراجعة سجل المحفظة.',
+            );
+          }
+          _idempotencyKey = pending['idempotencyKey'] as String;
+          _draftSignature = pending['signature'] as String;
+        }
+      }
+
+      if (_idempotencyKey != null && _draftSignature != signature) {
+        setState(() {
+          _message = 'هناك محاولة سابقة لم تتأكد نتيجتها. أعد المحاولة بالبيانات نفسها قبل تغييرها حتى لا يُسجل الرصيد مرتين.';
+          _messageIsError = true;
+        });
+        return;
+      }
+
+      if (_idempotencyKey == null) {
+        _idempotencyKey = _newIdempotencyKey();
+        _draftSignature = signature;
+        await _writePendingCredit(jsonEncode({
+          'idempotencyKey': _idempotencyKey,
+          'signature': signature,
+        }));
+      }
+
       final token = widget.loadAccessToken != null
           ? await widget.loadAccessToken!.call()
           : await _auth.ensureAccessToken();
@@ -143,6 +198,7 @@ class _StudentWalletCreditPageState extends State<StudentWalletCreditPage> {
         );
       }
 
+      await _deletePendingCredit();
       if (!mounted) return;
       setState(() {
         _message =
