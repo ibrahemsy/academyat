@@ -43,8 +43,16 @@ class _CourseLevelsPageState extends State<CourseLevelsPage> {
     _levelsFuture = _load();
   }
 
-  Future<List<Map<String, dynamic>>> _load() =>
-      widget.loadLevels?.call() ?? _loadLevels();
+  Future<List<Map<String, dynamic>>> _load() async {
+    final levels = await (widget.loadLevels?.call() ?? _loadLevels());
+    // Keep injected loaders and the live API on the same curriculum ordering.
+    levels.sort((a, b) {
+      final left = a['order'] is num ? (a['order'] as num).toInt() : 0;
+      final right = b['order'] is num ? (b['order'] as num).toInt() : 0;
+      return left.compareTo(right);
+    });
+    return levels;
+  }
 
   Future<List<Map<String, dynamic>>> _loadLevels() async {
     final token = await _auth.ensureAccessToken();
