@@ -134,7 +134,7 @@ public sealed class IdentityInputValidationTests
     {
         await using var store = CreateStore();
         var result = await store.RegisterForAcademyAsync(
-            "student@example.org", "A-long-enough-password!", " ", CancellationToken.None);
+            "student@example.org", "A-long-enough-password!", " ", "Test Student", CancellationToken.None);
 
         Assert.Null(result.User);
         Assert.Equal("invalid_academy", result.Error);
