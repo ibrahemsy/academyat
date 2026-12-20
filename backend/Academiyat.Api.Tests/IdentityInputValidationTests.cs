@@ -302,7 +302,7 @@ public sealed class IdentityInputValidationTests
     }
 
     [Theory]
-    [InlineData("academy", "course")]
+    [InlineData("../academy", "course")]
     [InlineData(" ", "course")]
     [InlineData("academy", "")]
     public async Task Enrollment_rejects_invalid_identity_before_database_access(
