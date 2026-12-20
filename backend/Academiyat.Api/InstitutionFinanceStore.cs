@@ -365,10 +365,11 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
             return matches ? (existing.Id, null) : (null, "idempotency_key_conflict");
         }
 
-        string academyId;
-        long orderTotal;
-        long recognizedRevenue;
-        string orderCurrency;
+        string academyId = string.Empty;
+        long orderTotal = 0;
+        long recognizedRevenue = 0;
+        string orderCurrency = string.Empty;
+        bool orderFound;
         await using (var order = new NpgsqlCommand("""
             SELECT o.academy_id, o.total_minor, o.currency_code, revenue.amount_minor
             FROM public.marketplace_course_orders o
@@ -385,15 +386,21 @@ public sealed class InstitutionFinanceStore : IAsyncDisposable
             order.Parameters.AddWithValue("institution_id", institutionId);
             order.Parameters.AddWithValue("order_id", orderId);
             await using var reader = await order.ExecuteReaderAsync(cancellationToken);
-            if (!await reader.ReadAsync(cancellationToken))
+            orderFound = await reader.ReadAsync(cancellationToken);
+            if (orderFound)
             {
-                await transaction.RollbackAsync(cancellationToken);
-                return (null, "paid_institution_order_not_found");
+                academyId = reader.GetString(0);
+                orderTotal = reader.GetInt64(1);
+                orderCurrency = reader.GetString(2).Trim();
+                recognizedRevenue = reader.GetInt64(3);
             }
-            academyId = reader.GetString(0);
-            orderTotal = reader.GetInt64(1);
-            orderCurrency = reader.GetString(2).Trim();
-            recognizedRevenue = reader.GetInt64(3);
+        }
+
+        // Npgsql does not permit transaction rollback while its data reader is active.
+        if (!orderFound)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            return (null, "paid_institution_order_not_found");
         }
 
         if (orderCurrency != currencyCode)
