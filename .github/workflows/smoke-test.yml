@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - test/flutter-institution-role-access-matrix
+      - feature/academiyat-ui-refresh
     paths:
       - ".github/workflows/smoke-test.yml"
   workflow_dispatch:
