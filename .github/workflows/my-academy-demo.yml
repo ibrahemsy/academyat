@@ -111,7 +111,9 @@ jobs:
           retention-days: 30
 
   build-windows:
-    runs-on: windows-latest
+    # Pin the known Visual Studio 2022 image; windows-latest can move to an image
+    # without the VS C++ workload required by Flutter's Windows runner.
+    runs-on: windows-2022
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
