@@ -16,12 +16,31 @@
 
 ## المتطلبات
 
-- Windows 10/11 64-bit.
-- Docker Desktop for Windows مع Docker Compose v2، مع تشغيل محرك Docker.
-- اتصال إنترنت أول مرة لتنزيل صور PostgreSQL و.NET وNginx.
-- مساحة قرص كافية لقاعدة البيانات وملفات الفيديو/PDF.
+- Windows 10 Pro/Enterprise/Education 22H2 (build 19045) أو Windows 11 بالإصدار 23H2 (build 22631) أو أحدث.
+- نظام 64-bit، وذاكرة RAM لا تقل عن 8 GB، ومساحة حرة لا تقل عن 12 GB على قرص النظام.
+- تفعيل Intel VT-x أو AMD-V من BIOS/UEFI.
+- صلاحية مسؤول Windows لتفعيل WSL 2 وتثبيت Docker Desktop عند الحاجة.
+- اتصال إنترنت في الإعداد الأول لتنزيل Docker Desktop وصور الخدمات.
 
-## التثبيت
+لا يلزم تثبيت Flutter أو .NET SDK أو PostgreSQL أو Nginx أو Git يدوياً عند استخدام ملف Setup.exe؛ فالمثبّت يجهّز هذه المكونات ضمن الحزمة أو عبر Docker Compose. قبول شروط Docker Desktop لأول تشغيل يبقى إجراءً يوافق عليه المستخدم بنفسه.
+
+## التثبيت التلقائي (الموصى به)
+
+1. شغّل `Academiyat-Setup-Windows-x64.exe` بصلاحية مسؤول Windows.
+2. اتبع المعالج. سيقوم المثبّت بتجهيز التطبيق وWSL 2 وDocker Desktop وسحب صور PostgreSQL و.NET 10 وNginx.
+3. قد يطلب Windows إعادة التشغيل بعد تفعيل WSL 2. بعد إعادة التشغيل افتح قائمة ابدأ واختر **Academiyat - Complete Setup** لإكمال التثبيت.
+4. عند أول تشغيل، قد يعرض Docker Desktop شروط الاستخدام؛ اقرأها ووافق عليها في نافذة Docker Desktop حتى يبدأ المحرك.
+5. أدخل بريد حساب SuperAdmin الأول عندما يطلبه المثبّت. ستُحفظ بيانات الدخول في `%ProgramData%\Academiyat\FIRST_LOGIN.txt`.
+
+روابط التشغيل:
+
+- Web: http://localhost:8081
+- API: http://localhost:8080
+- Windows: من اختصار **Academiyat for Windows** في قائمة ابدأ.
+
+## التثبيت اليدوي من الحزمة المضغوطة
+
+هذه الطريقة للمسؤول الذي لديه Docker Desktop وDocker Compose v2 مثبتان ويعملان مسبقاً.
 
 1. فك ضغط الحزمة كاملة في مجلد ثابت، مثل `C:\Academiyat`.
 2. افتح PowerShell داخل المجلد.
