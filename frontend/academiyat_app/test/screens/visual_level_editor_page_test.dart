@@ -101,8 +101,9 @@ void main() {
     ));
 
     await tester.tap(find.text('فتح المحرر'));
+    await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
-    expect(find.byType(VisualLevelEditorPage), findsOneWidget);
+    expect(find.text('محرر مرئي — level-1'), findsOneWidget);
 
     await tester.pageBack();
     await tester.pump();
