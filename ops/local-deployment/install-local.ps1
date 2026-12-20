@@ -53,7 +53,6 @@ if (-not (Test-Path ".\.env")) {
         "BOOTSTRAP_ADMIN_EMAIL=$AdminEmail",
         "BOOTSTRAP_ADMIN_PASSWORD=$AdminPassword",
         "ACADEMIYAT_WEB_ORIGIN=http://localhost:8081",
-        "ACADEMIYAT_PUBLIC_API_ORIGIN=http://localhost:8080",
         "ALLOW_PUBLIC_REGISTRATION=false",
         "RESEND_API_KEY=",
         "ACADEMIYAT_EMAIL_FROM=",
