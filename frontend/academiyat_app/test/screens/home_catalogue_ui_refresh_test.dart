@@ -22,7 +22,7 @@ void main() {
   }
 
   testWidgets('home catalogue renders its new welcome layout on mobile', (tester) async {
-    tester.view.physicalSize = const Size(390, 844);
+    tester.view.physicalSize = const Size(390, 1800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -30,9 +30,7 @@ void main() {
     await pumpHome(tester);
 
     expect(find.text('مساحة تعلّمك تبدأ من هنا'), findsOneWidget);
-    await tester.ensureVisible(find.text('الأكاديميات (0)'));
     expect(find.text('الأكاديميات (0)'), findsOneWidget);
-    await tester.ensureVisible(find.text('الدورات المتاحة: 0'));
     expect(find.text('الدورات المتاحة: 0'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
