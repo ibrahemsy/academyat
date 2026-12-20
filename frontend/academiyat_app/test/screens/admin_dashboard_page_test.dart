@@ -13,7 +13,7 @@ void main() {
     expect(find.text('إدارة المؤسسات التعليمية'), findsOneWidget);
     expect(find.text('عرض المؤسسات وتعليقها وإعادة تفعيلها وأرشفتها'), findsOneWidget);
 
-    final button = find.text('إنشاء المؤسسة وتعيين المالك');
+    final button = find.byKey(const ValueKey('admin-create-institution'));
     await tester.tap(button);
     await tester.pumpAndSettle();
 
@@ -33,7 +33,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: AdminDashboardPage()));
     await tester.pumpAndSettle();
 
-    final button = find.text('إنشاء الأكاديمية');
+    final button = find.byKey(const ValueKey('admin-create-academy'));
     await tester.tap(button);
     await tester.pumpAndSettle();
 
@@ -50,7 +50,7 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: AdminDashboardPage()));
     await tester.pumpAndSettle();
 
-    final button = find.text('إنشاء الدورة');
+    final button = find.byKey(const ValueKey('admin-create-course'));
     await tester.tap(button);
     await tester.pumpAndSettle();
 
