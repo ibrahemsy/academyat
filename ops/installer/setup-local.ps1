@@ -93,6 +93,10 @@ elseif ($wslExitCode -eq 0) { $needsWslUpdate = $true }
 if ($needsWslUpdate) {
     Write-Step "Updating WSL to a Docker-compatible version"
     & wsl.exe --update
+    if ($LASTEXITCODE -eq 3010) {
+        Write-Host "WSL update requires a Windows restart. Restart, then run 'Academiyat - Complete Setup'." -ForegroundColor Yellow
+        exit 3010
+    }
     if ($LASTEXITCODE -ne 0) { throw "WSL could not be updated automatically. Run 'wsl --update' from an elevated PowerShell window, restart if requested, then run Academiyat setup again." }
 }
 & wsl.exe --set-default-version 2
@@ -118,6 +122,10 @@ if (-not $dockerDesktopPath) {
     if ($winget) {
         & $winget.Source install --exact --id Docker.DockerDesktop --silent --accept-source-agreements --accept-package-agreements --disable-interactivity
         $wingetExitCode = $LASTEXITCODE
+        if ($wingetExitCode -eq 3010) {
+            Write-Host "Docker Desktop installation requires a Windows restart. Restart, then run 'Academiyat - Complete Setup'." -ForegroundColor Yellow
+            exit 3010
+        }
         $dockerDesktopPath = $dockerDesktopCandidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
         if ($wingetExitCode -ne 0 -and -not $dockerDesktopPath) {
             throw "Docker Desktop installation through Windows Package Manager failed with exit code $wingetExitCode."
@@ -128,7 +136,7 @@ if (-not $dockerDesktopPath) {
         $dockerInstallerUrl = "https://desktop.docker.com/win/main/amd64/Docker%20Desktop%20Installer.exe"
         Write-Host "Downloading Docker Desktop from the official Docker distribution endpoint..."
         Invoke-WebRequest -Uri $dockerInstallerUrl -OutFile $dockerInstaller
-        $dockerProcess = Start-Process -FilePath $dockerInstaller -ArgumentList @("install", "--quiet", "--backend=wsl-2") -Wait -PassThru
+        $dockerProcess = Start-Process -FilePath $dockerInstaller -ArgumentList @("install", "--backend=wsl-2") -Wait -PassThru
         if ($dockerProcess.ExitCode -eq 3010) {
             Write-Host "Docker Desktop requires a Windows restart. Restart, then run 'Academiyat - Complete Setup'." -ForegroundColor Yellow
             exit 3010
