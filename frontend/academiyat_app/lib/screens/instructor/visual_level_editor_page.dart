@@ -393,8 +393,12 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
     final id = 'block-${DateTime.now().microsecondsSinceEpoch}';
     final Map<String, dynamic> block = switch (type) {
       'text' => {'id': id, 'type': 'text', 'text': {'ar': '', 'en': ''}},
+      'rich_text' => {'id': id, 'type': 'rich_text', 'text': {'ar': '', 'en': ''}},
       'heading' => {'id': id, 'type': 'heading', 'text': {'ar': '', 'en': ''}},
+      'quote' => {'id': id, 'type': 'quote', 'text': {'ar': '', 'en': ''}},
       'image' => {'id': id, 'type': 'image', 'assetId': '', 'altText': {'ar': '', 'en': ''}},
+      'diagram' => {'id': id, 'type': 'diagram', 'assetId': '', 'altText': {'ar': '', 'en': ''}},
+      'flashcards' => {'id': id, 'type': 'flashcards', 'assetIds': <String>[]},
       'audio' => {'id': id, 'type': 'audio', 'assetId': '', 'targetLocale': ''},
       'audio_text' => {
           'id': id, 'type': 'audio_text', 'audioAssetId': '',
@@ -1298,8 +1302,12 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                                             onSelected: (type) => _appendLessonBlock(_units[i].lessons[j], type),
                                             itemBuilder: (context) => const [
                                               PopupMenuItem(value: 'text', child: Text('نص متعدد اللغات')),
+                                              PopupMenuItem(value: 'rich_text', child: Text('نص منسق')),
                                               PopupMenuItem(value: 'heading', child: Text('عنوان')),
+                                              PopupMenuItem(value: 'quote', child: Text('اقتباس')),
                                               PopupMenuItem(value: 'image', child: Text('صورة')),
+                                              PopupMenuItem(value: 'diagram', child: Text('مخطط أو رسم توضيحي')),
+                                              PopupMenuItem(value: 'flashcards', child: Text('بطاقات تعليمية')),
                                               PopupMenuItem(value: 'audio', child: Text('تسجيل صوتي')),
                                               PopupMenuItem(value: 'audio_text', child: Text('صوت مع نص وتوقيت')),
                                               PopupMenuItem(value: 'video', child: Text('فيديو')),

@@ -32,7 +32,10 @@ class LessonBlocksEditor extends StatelessWidget {
       'text': 'نص متعدد اللغات',
       'rich_text': 'نص منسق',
       'heading': 'عنوان',
+      'quote': 'اقتباس',
       'image': 'صورة',
+      'diagram': 'مخطط أو رسم توضيحي',
+      'flashcards': 'بطاقات تعليمية',
       'audio': 'تسجيل صوتي',
       'audio_text': 'صوت مع نص وتوقيت',
       'video': 'فيديو',
@@ -92,6 +95,7 @@ class LessonBlocksEditor extends StatelessWidget {
       case 'text':
       case 'rich_text':
       case 'heading':
+      case 'quote':
         return const [
           _BlockFieldSpec('text.ar', 'النص بالعربية', multiline: true),
           _BlockFieldSpec('text.en', 'النص بالإنجليزية', multiline: true),
@@ -100,13 +104,18 @@ class LessonBlocksEditor extends StatelessWidget {
         return const [
           _BlockFieldSpec('text.ar', 'نص التنبيه بالعربية', multiline: true),
           _BlockFieldSpec('text.en', 'نص التنبيه بالإنجليزية', multiline: true),
-          _BlockFieldSpec('calloutTone', 'نوع التنبيه (info / warning / success)'),
+          _BlockFieldSpec('calloutTone', 'نوع التنبيه (info / tip / warning / success)'),
         ];
       case 'image':
+      case 'diagram':
         return const [
-          _BlockFieldSpec('assetId', 'معرّف الصورة assetId'),
+          _BlockFieldSpec('assetId', 'معرّف الصورة أو المخطط assetId'),
           _BlockFieldSpec('altText.ar', 'وصف الصورة بالعربية'),
           _BlockFieldSpec('altText.en', 'وصف الصورة بالإنجليزية'),
+        ];
+      case 'flashcards':
+        return const [
+          _BlockFieldSpec('assetIds', 'معرّفات الصور المرتبطة بالبطاقات (JSON)', json: true, multiline: true),
         ];
       case 'audio':
         return const [
