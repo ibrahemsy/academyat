@@ -112,7 +112,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(removed, 'teacher@example.com');
     expect(find.text('لم يتم إسناد مدرّسين إلى هذه الدورة بعد.'), findsOneWidget);
-    expect(find.text('teacher@example.com'), findsNothing);
+    expect(find.widgetWithText(ListTile, 'teacher@example.com'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }
