@@ -265,6 +265,35 @@ jobs:
       - name: Run learning-intelligence service tests
         run: python -m pytest -q
 
+  build-web-local:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Flutter (pinned compatible toolchain)
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+      - name: Resolve Flutter packages
+        working-directory: frontend/academiyat_app
+        run: flutter pub get
+      - name: Verify built-in runtime dependency policy
+        run: python tools/mobile/verify_builtin_runtime.py
+      - name: Build local Web release client
+        working-directory: frontend/academiyat_app
+        run: flutter build web --release --base-href / --dart-define=ACADEMIYAT_API_URL=http://localhost:8080
+      - name: Include verified certificate page
+        working-directory: frontend/academiyat_app
+        run: cp ../../certificate.html build/web/certificate.html
+      - name: Verify local Web bundle
+        run: python tools/mobile/verify_web_bundle.py
+      - name: Upload local Web release client
+        uses: actions/upload-artifact@v4
+        with:
+          name: academiyat-web-local-release
+          path: frontend/academiyat_app/build/web/
+          if-no-files-found: error
+          retention-days: 30
+
   build-windows:
     runs-on: windows-2022
     steps:
@@ -281,18 +310,18 @@ jobs:
         run: flutter pub get
       - name: Verify built-in runtime dependency policy
         run: python tools/mobile/verify_builtin_runtime.py
-      - name: Build local Windows profile
+      - name: Build local Windows release client
         working-directory: frontend/academiyat_app
-        run: flutter build windows --profile --dart-define=ACADEMIYAT_API_URL=http://localhost:8080
-      - name: Package local Windows profile
+        run: flutter build windows --release --dart-define=ACADEMIYAT_API_URL=http://localhost:8080
+      - name: Package local Windows release client
         shell: pwsh
         working-directory: frontend/academiyat_app/build/windows/x64/runner
-        run: Compress-Archive -Path Profile/* -DestinationPath $env:GITHUB_WORKSPACE/academiyat-windows-local-profile.zip
-      - name: Upload local Windows profile
+        run: Compress-Archive -Path Release/* -DestinationPath $env:GITHUB_WORKSPACE/academiyat-windows-local-release.zip
+      - name: Upload local Windows release client
         uses: actions/upload-artifact@v4
         with:
-          name: academiyat-windows-local-profile
-          path: academiyat-windows-local-profile.zip
+          name: academiyat-windows-local-release
+          path: academiyat-windows-local-release.zip
           if-no-files-found: error
       - name: Build Windows release
         if: ${{ vars.ACADEMIYAT_API_URL != '' }}
@@ -360,3 +389,48 @@ jobs:
           name: academiyat-ios-release-unsigned
           path: frontend/academiyat_app/build/ios/iphoneos/Runner.app/
           if-no-files-found: error
+
+  package-local-windows-web-stack:
+    runs-on: ubuntu-latest
+    needs: [build-api, build-windows, build-web-local]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download published .NET API
+        uses: actions/download-artifact@v4
+        with:
+          name: academiyat-api-linux
+          path: package/api
+      - name: Download Windows release client
+        uses: actions/download-artifact@v4
+        with:
+          name: academiyat-windows-local-release
+          path: package/windows
+      - name: Download Web release client
+        uses: actions/download-artifact@v4
+        with:
+          name: academiyat-web-local-release
+          path: package/web
+      - name: Assemble local deployment files and curriculum
+        run: |
+          mkdir -p package/content package/private-media
+          cp -a content/. package/content/
+          cp ops/local-deployment/docker-compose.local.yml package/docker-compose.local.yml
+          cp ops/local-deployment/install-local.ps1 package/install-local.ps1
+          cp ops/local-deployment/README_AR.md package/README_AR.md
+          cat > package/private-media/README.txt <<'EOF'
+          This directory stores private educator evidence and course media.
+          It is mounted into the API container and is not served by the Web server.
+          Back it up together with the PostgreSQL volume.
+          EOF
+          test -f package/api/Academiyat.Api.dll
+          test -f package/windows/academiyat_app.exe
+          test -f package/web/index.html
+          test -f package/content/catalog/courses-index.json
+          zip -qr academiyat-local-windows-web-stack.zip package
+      - name: Upload local Windows and Web deployment bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: academiyat-local-windows-web-stack
+          path: academiyat-local-windows-web-stack.zip
+          if-no-files-found: error
+          retention-days: 30
