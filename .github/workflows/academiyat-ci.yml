@@ -416,6 +416,7 @@ jobs:
           cp ops/local-deployment/nginx.conf package/nginx.conf
           cp ops/local-deployment/install-local.ps1 package/install-local.ps1
           cp ops/local-deployment/README_AR.md package/README_AR.md
+          cp ops/local-deployment/verify-local.ps1 package/verify-local.ps1
           cat > package/private-media/README.txt <<'EOF'
           This directory stores private educator evidence and course media.
           It is mounted into the API container and is not served by the Web server.
@@ -425,6 +426,7 @@ jobs:
           test -f package/windows/academiyat_app.exe
           test -f package/web/index.html
           test -f package/content/catalog/courses-index.json
+          test -f package/verify-local.ps1
           (cd package && zip -qr ../academiyat-local-windows-web-stack.zip .)
       - name: Upload local Windows and Web deployment bundle
         uses: actions/upload-artifact@v4

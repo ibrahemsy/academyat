@@ -65,8 +65,8 @@ public sealed class SqlMigrationIntegrationTests
             var concurrentResults = await Task.WhenAll(
                 store.RotateRefreshSessionAsync(concurrentToken!, CancellationToken.None),
                 store.RotateRefreshSessionAsync(concurrentToken!, CancellationToken.None));
-            Assert.Single(concurrentResults.Where(result => result.RefreshToken is not null));
-            Assert.Single(concurrentResults.Where(result => result.Error == "refresh_token_reuse_detected"));
+            Assert.Single(concurrentResults, result => result.RefreshToken is not null);
+            Assert.Single(concurrentResults, result => result.Error == "refresh_token_reuse_detected");
             var concurrentReplacement = concurrentResults.Single(result => result.RefreshToken is not null);
             var afterConcurrentReplay = await store.RotateRefreshSessionAsync(
                 concurrentReplacement.RefreshToken!, CancellationToken.None);
