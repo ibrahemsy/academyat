@@ -330,16 +330,16 @@ jobs:
         run: flutter pub get
       - name: Verify built-in runtime dependency policy
         run: python tools/mobile/verify_builtin_runtime.py
-      - name: Build local iOS Simulator profile (unsigned)
+      - name: Build local iOS Simulator debug QA bundle (unsigned)
         working-directory: frontend/academiyat_app
-        run: flutter build ios --simulator --release --no-codesign --dart-define=ACADEMIYAT_API_URL=http://localhost:8080
+        run: flutter build ios --simulator --debug --no-codesign --dart-define=ACADEMIYAT_API_URL=http://localhost:8080
       - name: Package local iOS Simulator profile
         working-directory: frontend/academiyat_app
-        run: ditto -c -k --sequesterRsrc --keepParent build/ios/iphonesimulator/Runner.app "$RUNNER_TEMP/academiyat-ios-simulator-local-profile.zip"
+        run: ditto -c -k --sequesterRsrc --keepParent build/ios/iphonesimulator/Runner.app "$RUNNER_TEMP/academiyat-ios-simulator-debug-qa.zip"
       - name: Upload local iOS Simulator profile
         uses: actions/upload-artifact@v4
         with:
-          name: academiyat-ios-simulator-local-profile
+          name: academiyat-ios-simulator-debug-qa
           path: ${{ runner.temp }}/academiyat-ios-simulator-local-profile.zip
           if-no-files-found: error
       - name: Build iOS release (unsigned)

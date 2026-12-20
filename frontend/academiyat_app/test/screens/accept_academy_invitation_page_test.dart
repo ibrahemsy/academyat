@@ -71,7 +71,7 @@ void main() {
     await tester.pump();
 
     expect(calls, 1);
-    expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNull);
+    expect(_acceptButton(tester).onPressed, isNull);
     completer.complete(null);
     await tester.pumpAndSettle();
 

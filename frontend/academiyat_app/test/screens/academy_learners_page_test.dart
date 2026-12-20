@@ -132,6 +132,9 @@ void main() {
     await tester.ensureVisible(find.text('legacy@example.test'));
     await tester.tap(find.text('legacy@example.test'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('malformed@example.test'));
+    await tester.tap(find.text('malformed@example.test'));
+    await tester.pumpAndSettle();
 
     expect(find.text('100%'), findsOneWidget);
     expect(find.text('0%'), findsOneWidget);

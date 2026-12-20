@@ -39,8 +39,8 @@ void main() {
   testWidgets('role workspaces render before optional creator lookup completes',
       (tester) async {
     final creatorLookup = Completer<bool>();
-    tester.view.physicalSize = const Size(1280, 900));
-    tester.view.devicePixelRatio = 1);
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(MaterialApp(
       home: AcademiyatHomePage(
         loadCatalogue: () async => _catalogue(),
@@ -65,8 +65,8 @@ void main() {
 
   testWidgets('home displays academies and course cards from the catalogue',
       (tester) async {
-    tester.view.physicalSize = const Size(1280, 900));
-    tester.view.devicePixelRatio = 1);
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(MaterialApp(
       home: AcademiyatHomePage(
         loadCatalogue: () async => _catalogue(),
@@ -87,8 +87,8 @@ void main() {
 
   testWidgets('search filters the course list and clear restores results',
       (tester) async {
-    tester.view.physicalSize = const Size(1280, 900));
-    tester.view.devicePixelRatio = 1);
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(MaterialApp(
       home: AcademiyatHomePage(
         loadCatalogue: () async => _catalogue(),
@@ -113,8 +113,8 @@ void main() {
   testWidgets('guest mode shows a clear visitor banner and login entry',
       (tester) async {
     GuestMode.enter();
-    tester.view.physicalSize = const Size(1280, 900));
-    tester.view.devicePixelRatio = 1);
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(MaterialApp(
       home: AcademiyatHomePage(loadCatalogue: () async => _catalogue()),
     ));
@@ -130,8 +130,8 @@ void main() {
   testWidgets('drawer sign-in refreshes server-authoritative role navigation',
       (tester) async {
     GuestMode.enter();
-    tester.view.physicalSize = const Size(1280, 900));
-    tester.view.devicePixelRatio = 1);
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(MaterialApp(
       home: AcademiyatHomePage(
         loadCatalogue: () async => _catalogue(),
@@ -168,8 +168,8 @@ void main() {
   testWidgets('catalogue load failure offers retry and recovers',
       (tester) async {
     var attempts = 0;
-    tester.view.physicalSize = const Size(1280, 900));
-    tester.view.devicePixelRatio = 1);
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
     await tester.pumpWidget(MaterialApp(
       home: AcademiyatHomePage(
         enableAccountCapabilityLookup: false,
