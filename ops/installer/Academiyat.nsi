@@ -15,8 +15,6 @@ ShowUnInstDetails show
 !define MUI_WELCOMEPAGE_TEXT "This installer deploys the Academiyat Windows and Web clients, the .NET API, PostgreSQL data service, and curriculum files. It also checks WSL 2 and installs Docker Desktop when needed. An Internet connection is required for runtime downloads."
 !define MUI_FINISHPAGE_TITLE "Academiyat setup"
 !define MUI_FINISHPAGE_TEXT "The application setup wizard has finished. If Windows requested a restart, restart first and then choose Academiyat - Complete Setup from the Start menu."
-!define MUI_FINISHPAGE_RUN "$PROGRAMDATA\Academiyat\windows\academiyat_app.exe"
-!define MUI_FINISHPAGE_RUN_TEXT "Launch Academiyat for Windows"
 !insertmacro MUI_PAGE_WELCOME
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
@@ -36,9 +34,9 @@ Section "Install Academiyat" SEC_MAIN
     MessageBox MB_ICONEXCLAMATION|MB_OK "Automatic setup did not finish (exit code $0). The package is installed. Open the Start menu and run Academiyat - Complete Setup after correcting the reported issue."
   \${EndIf}
   CreateDirectory "$SMPROGRAMS\Academiyat"
-  CreateShortCut "$SMPROGRAMS\Academiyat\Academiyat for Windows.lnk" "$PROGRAMDATA\Academiyat\windows\academiyat_app.exe"
+  CreateShortCut "$SMPROGRAMS\Academiyat\Academiyat for Windows.lnk" "$COMMONPROGRAMDATA\Academiyat\windows\academiyat_app.exe"
   CreateShortCut "$SMPROGRAMS\Academiyat\Academiyat Web.lnk" "$SYSDIR\cmd.exe" '/c start "" "http://localhost:8081"'
-  CreateShortCut "$SMPROGRAMS\Academiyat\Academiyat - Complete Setup.lnk" "$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" '-NoProfile -ExecutionPolicy Bypass -File "$PROGRAMDATA\Academiyat\setup-local.ps1"'
+  CreateShortCut "$SMPROGRAMS\Academiyat\Academiyat - Complete Setup.lnk" "$SYSDIR\WindowsPowerShell\v1.0\powershell.exe" '-NoProfile -ExecutionPolicy Bypass -File "$COMMONPROGRAMDATA\Academiyat\setup-local.ps1"'
 SectionEnd
 
 Section "Uninstall"
