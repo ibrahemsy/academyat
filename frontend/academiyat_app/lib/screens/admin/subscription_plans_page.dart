@@ -47,25 +47,14 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
     return decoded.whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList();
   }
 
-  Future<void> _disposeDialogControllers(
-    Iterable<TextEditingController> controllers,
-  ) async {
-    // showDialog completes when pop is requested, while the reverse transition
-    // can still paint its TextFields. Dispose only after that transition ends.
-    await Future<void>.delayed(const Duration(milliseconds: 350));
-    for (final controller in controllers) {
-      controller.dispose();
-    }
-  }
-
   Future<void> _createPlan() async {
-    final key = TextEditingController();
-    final ar = TextEditingController();
-    final en = TextEditingController();
-    final country = TextEditingController();
-    final currency = TextEditingController(text: 'USD');
-    final amount = TextEditingController(text: '0');
-    final product = TextEditingController();
+    var key = '';
+    var ar = '';
+    var en = '';
+    var country = '';
+    var currency = 'USD';
+    var amount = '0';
+    var product = '';
     String interval = 'monthly';
     String provider = 'web';
     String? error;
@@ -74,11 +63,11 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
       child: StatefulBuilder(builder: (context, setDialogState) => AlertDialog(
         title: const Text('إنشاء خطة اشتراك'),
         content: SizedBox(width: 560, child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(controller: key, decoration: const InputDecoration(labelText: 'معرّف الخطة (plan key)', border: OutlineInputBorder())),
+          TextFormField(initialValue: key, onChanged: (value) => key = value, decoration: const InputDecoration(labelText: 'معرّف الخطة (plan key)', border: OutlineInputBorder())),
           const SizedBox(height: 8),
-          TextField(controller: ar, decoration: const InputDecoration(labelText: 'اسم الخطة بالعربية', border: OutlineInputBorder())),
+          TextFormField(initialValue: ar, onChanged: (value) => ar = value, decoration: const InputDecoration(labelText: 'اسم الخطة بالعربية', border: OutlineInputBorder())),
           const SizedBox(height: 8),
-          TextField(controller: en, decoration: const InputDecoration(labelText: 'اسم الخطة بالإنجليزية', border: OutlineInputBorder())),
+          TextFormField(initialValue: en, onChanged: (value) => en = value, decoration: const InputDecoration(labelText: 'اسم الخطة بالإنجليزية', border: OutlineInputBorder())),
           const SizedBox(height: 8),
           DropdownButtonFormField<String>(value: interval, decoration: const InputDecoration(labelText: 'دورة الفوترة', border: OutlineInputBorder()),
             items: const [
@@ -95,23 +84,23 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
               DropdownMenuItem(value: 'local_provider', child: Text('مزود محلي')),
             ], onChanged: (v) => setDialogState(() => provider = v ?? 'web')),
           const SizedBox(height: 8),
-          TextField(controller: country, textCapitalization: TextCapitalization.characters, decoration: const InputDecoration(labelText: 'رمز الدولة (اختياري، حرفان)', border: OutlineInputBorder())),
+          TextFormField(initialValue: country, onChanged: (value) => country = value, textCapitalization: TextCapitalization.characters, decoration: const InputDecoration(labelText: 'رمز الدولة (اختياري، حرفان)', border: OutlineInputBorder())),
           const SizedBox(height: 8),
-          TextField(controller: currency, textCapitalization: TextCapitalization.characters, decoration: const InputDecoration(labelText: 'رمز العملة (3 أحرف)', border: OutlineInputBorder())),
+          TextFormField(initialValue: currency, onChanged: (value) => currency = value, textCapitalization: TextCapitalization.characters, decoration: const InputDecoration(labelText: 'رمز العملة (3 أحرف)', border: OutlineInputBorder())),
           const SizedBox(height: 8),
-          TextField(controller: amount, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'السعر بأصغر وحدة نقدية', helperText: 'لا تفترض أن جميع العملات تستخدم منزلتين عشريتين.', border: OutlineInputBorder())),
+          TextFormField(initialValue: amount, onChanged: (value) => amount = value, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'السعر بأصغر وحدة نقدية', helperText: 'لا تفترض أن جميع العملات تستخدم منزلتين عشريتين.', border: OutlineInputBorder())),
           const SizedBox(height: 8),
-          TextField(controller: product, decoration: const InputDecoration(labelText: 'معرّف المنتج لدى المتجر (اختياري)', border: OutlineInputBorder())),
+          TextFormField(initialValue: product, onChanged: (value) => product = value, decoration: const InputDecoration(labelText: 'معرّف المنتج لدى المتجر (اختياري)', border: OutlineInputBorder())),
           if (error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(error!, style: TextStyle(color: Theme.of(context).colorScheme.error))),
         ]))),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
           FilledButton(onPressed: () {
-            final planKey = key.text.trim().toLowerCase();
-            final countryCode = country.text.trim().toUpperCase();
-            final currencyCode = currency.text.trim().toUpperCase();
-            final amountMinor = int.tryParse(amount.text.trim());
-            if (!RegExp(r'^[a-z0-9][a-z0-9_-]{1,63}$').hasMatch(planKey) || ar.text.trim().isEmpty || en.text.trim().isEmpty) {
+            final planKey = key.trim().toLowerCase();
+            final countryCode = country.trim().toUpperCase();
+            final currencyCode = currency.trim().toUpperCase();
+            final amountMinor = int.tryParse(amount.trim());
+            if (!RegExp(r'^[a-z0-9][a-z0-9_-]{1,63}$').hasMatch(planKey) || ar.trim().isEmpty || en.trim().isEmpty) {
               setDialogState(() => error = 'أدخل معرّفاً صالحاً واسم الخطة باللغتين.');
               return;
             }
@@ -123,29 +112,28 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
             }
             Navigator.pop(dialogContext, {
               'planKey': planKey,
-              'displayName': {'ar': ar.text.trim(), 'en': en.text.trim()},
+              'displayName': {'ar': ar.trim(), 'en': en.trim()},
               'billingInterval': interval,
               'currencyCode': currencyCode,
               'provider': provider,
               'countryCode': countryCode.isEmpty ? null : countryCode,
-              'providerProductId': product.text.trim().isEmpty ? null : product.text.trim(),
+              'providerProductId': product.trim().isEmpty ? null : product.trim(),
               'amountMinor': amountMinor,
             });
           }, child: const Text('إنشاء الخطة')),
         ],
       ))),
     );
-    await _disposeDialogControllers([key, ar, en, country, currency, amount, product]);
     if (draft == null || !mounted) return;
     await _send('/api/v1/admin/subscription-plans', draft, 'تم إنشاء خطة الاشتراك.');
   }
 
   Future<void> _addPrice(Map<String, dynamic> plan) async {
-    final country = TextEditingController();
-    final currency = TextEditingController(text: 'USD');
-    final amount = TextEditingController();
-    final product = TextEditingController();
-    final reason = TextEditingController();
+    var country = '';
+    var currency = 'USD';
+    var amount = '';
+    var product = '';
+    var reason = '';
     String provider = 'web';
     String? error;
     final draft = await showDialog<Map<String, dynamic>>(context: context, builder: (dialogContext) => Directionality(
@@ -161,26 +149,26 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
               DropdownMenuItem(value: 'local_provider', child: Text('مزود محلي')),
             ], onChanged: (v) => setDialogState(() => provider = v ?? 'web')),
           const SizedBox(height: 8),
-          TextField(controller: country, textCapitalization: TextCapitalization.characters, decoration: const InputDecoration(labelText: 'رمز الدولة (اختياري)', border: OutlineInputBorder())),
+          TextFormField(initialValue: country, onChanged: (value) => country = value, textCapitalization: TextCapitalization.characters, decoration: const InputDecoration(labelText: 'رمز الدولة (اختياري)', border: OutlineInputBorder())),
           const SizedBox(height: 8),
-          TextField(controller: currency, textCapitalization: TextCapitalization.characters, decoration: const InputDecoration(labelText: 'رمز العملة', border: OutlineInputBorder())),
+          TextFormField(initialValue: currency, onChanged: (value) => currency = value, textCapitalization: TextCapitalization.characters, decoration: const InputDecoration(labelText: 'رمز العملة', border: OutlineInputBorder())),
           const SizedBox(height: 8),
-          TextField(controller: amount, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'السعر بأصغر وحدة نقدية', border: OutlineInputBorder())),
+          TextFormField(initialValue: amount, onChanged: (value) => amount = value, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'السعر بأصغر وحدة نقدية', border: OutlineInputBorder())),
           const SizedBox(height: 8),
-          TextField(controller: product, decoration: const InputDecoration(labelText: 'معرّف المنتج (اختياري)', border: OutlineInputBorder())),
+          TextFormField(initialValue: product, onChanged: (value) => product = value, decoration: const InputDecoration(labelText: 'معرّف المنتج (اختياري)', border: OutlineInputBorder())),
           const SizedBox(height: 8),
-          TextField(controller: reason, minLines: 2, maxLines: 3, decoration: const InputDecoration(labelText: 'سبب تغيير السعر', border: OutlineInputBorder())),
+          TextFormField(initialValue: reason, onChanged: (value) => reason = value, minLines: 2, maxLines: 3, decoration: const InputDecoration(labelText: 'سبب تغيير السعر', border: OutlineInputBorder())),
           if (error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(error!, style: TextStyle(color: Theme.of(context).colorScheme.error))),
         ]))),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
           FilledButton(onPressed: () {
-            final countryCode = country.text.trim().toUpperCase();
-            final currencyCode = currency.text.trim().toUpperCase();
-            final amountMinor = int.tryParse(amount.text.trim());
+            final countryCode = country.trim().toUpperCase();
+            final currencyCode = currency.trim().toUpperCase();
+            final amountMinor = int.tryParse(amount.trim());
             if (!RegExp(r'^[A-Z]{3}$').hasMatch(currencyCode) ||
                 (countryCode.isNotEmpty && !RegExp(r'^[A-Z]{2}$').hasMatch(countryCode)) ||
-                amountMinor == null || amountMinor < 0 || reason.text.trim().isEmpty) {
+                amountMinor == null || amountMinor < 0 || reason.trim().isEmpty) {
               setDialogState(() => error = 'أدخل رمز عملة صحيحاً ورمز دولة صحيحاً إن وجد وسعراً وسبب التغيير.');
               return;
             }
@@ -188,15 +176,14 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
               'currencyCode': currencyCode,
               'provider': provider,
               'countryCode': countryCode.isEmpty ? null : countryCode,
-              'providerProductId': product.text.trim().isEmpty ? null : product.text.trim(),
+              'providerProductId': product.trim().isEmpty ? null : product.trim(),
               'amountMinor': amountMinor,
-              'reason': reason.text.trim(),
+              'reason': reason.trim(),
             });
           }, child: const Text('حفظ السعر')),
         ],
       ))),
     );
-    await _disposeDialogControllers([country, currency, amount, product, reason]);
     if (draft == null || !mounted) return;
     final id = plan['id']?.toString() ?? '';
     if (id.isEmpty) return;
