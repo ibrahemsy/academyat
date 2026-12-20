@@ -111,7 +111,7 @@ void main() {
         'status': 'active',
       },
       {
-        'enrollmentId': 'missing-id',
+        'enrollmentId': '   ',
         'academyId': 'academy-a',
         'courseId': 'course-a',
         'status': 'active',
