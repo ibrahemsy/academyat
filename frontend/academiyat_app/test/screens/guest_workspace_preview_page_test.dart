@@ -154,7 +154,11 @@ void main() {
       420,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.tap(studentEntry);
+    await tester.pumpAndSettle();
+    await tester.tap(find.ancestor(
+      of: studentEntry,
+      matching: find.byType(InkWell),
+    ).first);
     await tester.pumpAndSettle();
     expect(find.text('لوحة التعلم'), findsOneWidget);
     expect(find.byType(ChoiceChip), findsWidgets);
