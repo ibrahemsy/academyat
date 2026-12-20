@@ -329,7 +329,11 @@ class _StudentLearningPageState extends State<StudentLearningPage> {
                         OutlinedButton.icon(
                           onPressed: _refreshing
                               ? null
-                              : () => setState(() => _enrollments = _loadEnrollments()),
+                              : () {
+                                  setState(() {
+                                    _enrollments = _loadEnrollments();
+                                  });
+                                },
                           icon: const Icon(Icons.refresh),
                           label: const Text('إعادة تحميل الدورات'),
                         ),

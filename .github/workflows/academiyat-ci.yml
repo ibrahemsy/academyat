@@ -123,6 +123,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Set up Java 17 for Android Gradle builds
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
       - name: Setup Flutter (Android 5 compatible toolchain)
         uses: subosito/flutter-action@v2
         with:
@@ -327,7 +332,7 @@ jobs:
         run: python tools/mobile/verify_builtin_runtime.py
       - name: Build local iOS Simulator profile (unsigned)
         working-directory: frontend/academiyat_app
-        run: flutter build ios --simulator --profile --no-codesign --dart-define=ACADEMIYAT_API_URL=http://localhost:8080
+        run: flutter build ios --simulator --release --no-codesign --dart-define=ACADEMIYAT_API_URL=http://localhost:8080
       - name: Package local iOS Simulator profile
         working-directory: frontend/academiyat_app
         run: ditto -c -k --sequesterRsrc --keepParent build/ios/iphonesimulator/Runner.app "$RUNNER_TEMP/academiyat-ios-simulator-local-profile.zip"

@@ -162,7 +162,11 @@ class _StudentProgressPageState extends State<StudentProgressPage> {
           actions: [
             IconButton(
               icon: const Icon(Icons.refresh),
-              onPressed: () => setState(() => _future = _load()),
+              onPressed: () {
+                setState(() {
+                  _future = _load();
+                });
+              },
             ),
           ],
         ),
@@ -196,7 +200,11 @@ class _StudentProgressPageState extends State<StudentProgressPage> {
                           runSpacing: 8,
                           children: [
                             FilledButton.icon(
-                              onPressed: () => setState(() => _future = _load()),
+                              onPressed: () {
+                setState(() {
+                  _future = _load();
+                });
+              },
                               icon: const Icon(Icons.refresh),
                               label: const Text('إعادة المحاولة'),
                             ),
@@ -209,7 +217,9 @@ class _StudentProgressPageState extends State<StudentProgressPage> {
                                     ),
                                   );
                                   if (mounted) {
-                                    setState(() => _future = _load());
+                                    setState(() {
+                                      _future = _load();
+                                    });
                                   }
                                 },
                                 icon: const Icon(Icons.login),
@@ -249,7 +259,11 @@ class _StudentProgressPageState extends State<StudentProgressPage> {
                       ),
                       const SizedBox(height: 16),
                       OutlinedButton.icon(
-                        onPressed: () => setState(() => _future = _load()),
+                        onPressed: () {
+                setState(() {
+                  _future = _load();
+                });
+              },
                         icon: const Icon(Icons.refresh),
                         label: const Text('تحديث القائمة'),
                       ),
