@@ -253,21 +253,92 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
         body: ListView(
           padding: const EdgeInsets.all(24),
           children: [
-            Text(_title, style: Theme.of(context).textTheme.headlineSmall),
-            const SizedBox(height: 8),
-            Text('الأكاديمية: ${widget.academyId}'),
-            Text('رمز الدورة: ${widget.courseId}'),
-            if (_metadataLabel('category', 'التصنيف') case final category?) ...[
-              const SizedBox(height: 6),
-              Text(category),
-            ],
-            if (_metadataLabel('language', 'لغة الدورة') case final language?) ...[
-              const SizedBox(height: 6),
-              Text(language),
-            ],
+            Container(
+              padding: const EdgeInsets.all(20),
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  begin: Alignment.centerRight,
+                  end: Alignment.bottomLeft,
+                  colors: [Color(0xFF173B68), Color(0xFF2457A7), Color(0xFF168C83)],
+                ),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _title,
+                          style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800, height: 1.35),
+                        ),
+                        const SizedBox(height: 9),
+                        Text(
+                          'اكتشف محتوى الدورة وخيارات التسجيل والتعلّم.',
+                          style: TextStyle(color: Colors.white.withValues(alpha: 0.9), height: 1.45),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  const Icon(Icons.auto_stories_rounded, color: Colors.white, size: 38),
+                ],
+              ),
+            ),
+            const SizedBox(height: 18),
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.all(15),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(15),
+                border: Border.all(color: const Color(0xFFE5EAF1)),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.account_balance_outlined, size: 19, color: Color(0xFF2457A7)),
+                      const SizedBox(width: 8),
+                      Expanded(child: Text('الأكاديمية: ${widget.academyId}')),
+                    ],
+                  ),
+                  const SizedBox(height: 9),
+                  Row(
+                    children: [
+                      const Icon(Icons.tag_outlined, size: 19, color: Color(0xFF2457A7)),
+                      const SizedBox(width: 8),
+                      Expanded(child: Text('رمز الدورة: ${widget.courseId}')),
+                    ],
+                  ),
+                  if (_metadataLabel('category', 'التصنيف') case final category?) ...[
+                    const SizedBox(height: 9),
+                    Row(
+                      children: [
+                        const Icon(Icons.category_outlined, size: 19, color: Color(0xFF2457A7)),
+                        const SizedBox(width: 8),
+                        Expanded(child: Text(category)),
+                      ],
+                    ),
+                  ],
+                  if (_metadataLabel('language', 'لغة الدورة') case final language?) ...[
+                    const SizedBox(height: 9),
+                    Row(
+                      children: [
+                        const Icon(Icons.language_outlined, size: 19, color: Color(0xFF2457A7)),
+                        const SizedBox(width: 8),
+                        Expanded(child: Text(language)),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
             if (_description.isNotEmpty) ...[
-              const SizedBox(height: 16),
-              Text('نبذة عن الدورة', style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: 20),
+              Text('نبذة عن الدورة', style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 6),
               Text(_description, style: Theme.of(context).textTheme.bodyMedium),
             ],
