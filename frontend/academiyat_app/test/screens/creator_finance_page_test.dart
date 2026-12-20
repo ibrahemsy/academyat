@@ -114,6 +114,10 @@ void main() {
 
   testWidgets('payout currency choices exclude invalid codes and normalize valid codes',
       (tester) async {
+    tester.view.physicalSize = const Size(1200, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(MaterialApp(
       home: CreatorFinancePage(loadFinance: () async => {
         'balances': [
@@ -131,6 +135,8 @@ void main() {
       find.byKey(const ValueKey('creator-payout-request')),
     );
     expect(payoutButton.onPressed, isNotNull);
+    await tester.ensureVisible(find.byKey(const ValueKey('creator-payout-request')));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(const ValueKey('creator-payout-request')));
     await tester.pumpAndSettle();
