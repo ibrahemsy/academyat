@@ -59,7 +59,7 @@ void main() {
 
   group('validateMediaStreamUri', () {
     const apiUrl = 'https://api.example.org';
-    const assetId = '12345678-1234-1234-1234-123456789abc';
+    const assetId = '12345678-1234-1234-8234-123456789abc';
     const path = '/api/v1/media/$assetId/stream';
 
     test('accepts a same-origin stream with one non-empty PDF token', () {
