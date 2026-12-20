@@ -104,6 +104,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('بيانات الدخول غير صحيحة.'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('الدخول كزائر واستكشاف التطبيق'),
+      180,
+    );
     expect(find.text('الدخول كزائر واستكشاف التطبيق'), findsOneWidget);
     expect(find.text('open-auth'), findsNothing);
     expect(tester.takeException(), isNull);
@@ -116,11 +120,14 @@ void main() {
 
     await tester.tap(find.text('إنشاء حساب أو الانضمام لأكاديمية'));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(find.text('إنشاء الحساب'), 180);
     await tester.tap(find.text('إنشاء الحساب'));
     await tester.pumpAndSettle();
     expect(find.text('أدخل الاسم المعروض.'), findsOneWidget);
 
+    await tester.scrollUntilVisible(find.text('الاسم المعروض'), 140);
     await tester.enterText(find.byType(TextField).at(1), 'متعلم تجريبي');
+    await tester.scrollUntilVisible(find.text('إنشاء الحساب'), 180);
     await tester.tap(find.text('إنشاء الحساب'));
     await tester.pumpAndSettle();
     expect(find.text('رمز الأكاديمية مطلوب لإرسال طلب الانضمام.'), findsOneWidget);
@@ -133,6 +140,10 @@ void main() {
     final service = _FakeAuthService();
     await _openAuthPage(tester, service);
 
+    await tester.scrollUntilVisible(
+      find.text('الدخول كزائر واستكشاف التطبيق'),
+      180,
+    );
     await tester.tap(find.text('الدخول كزائر واستكشاف التطبيق'));
     await tester.pumpAndSettle();
 
