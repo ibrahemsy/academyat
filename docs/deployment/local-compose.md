@@ -27,8 +27,8 @@ The API rejects production startup when the signing key is missing or shorter th
 
 Email verification and password reset are implemented through the Resend HTTP API. To enable them, configure all of these values in `.env`:
 
-- `RESEND_API_KEY`: a real Resend API key.
-- `ACADEMIYAT_EMAIL_FROM`: a sender identity verified with Resend.
+- `RESEND_API_KEY`: a real Resend API key. It is blank by default, so delivery remains disabled until configured.
+- `ACADEMIYAT_EMAIL_FROM`: a sender identity verified with Resend. It is blank by default.
 - `ACADEMIYAT_EMAIL_VERIFICATION_URL`: the Flutter Web origin/path that opens the app with the `emailVerificationToken` query parameter.
 - `ACADEMIYAT_PASSWORD_RESET_URL`: the Flutter Web origin/path that opens the app with the `token` query parameter.
 
@@ -36,7 +36,7 @@ The local `http://localhost:8081/` examples work only when the user opens the li
 
 ### Manual checkout currencies
 
-Set `PAYMENTS_ALLOWED_CURRENCY_1` and any additional `PAYMENTS_ALLOWED_CURRENCY_2` through `PAYMENTS_ALLOWED_CURRENCY_5` values to ISO 4217 codes your platform can actually collect. Paid manual checkout returns HTTP 503 until at least one currency is configured. This allowlist enables the existing manual-evidence order flow; it does not connect a card processor or Google Play Billing.
+Set `PAYMENTS_ALLOWED_CURRENCY_1` and any additional `PAYMENTS_ALLOWED_CURRENCY_2` through `PAYMENTS_ALLOWED_CURRENCY_5` values to ISO 4217 codes your platform can actually collect. They are all blank by default; no currency is implicitly approved or enabled. Paid manual checkout returns HTTP 503 until at least one currency is configured. This allowlist enables the existing manual-evidence order flow; it does not connect a card processor or Google Play Billing.
 
 Then run:
 
