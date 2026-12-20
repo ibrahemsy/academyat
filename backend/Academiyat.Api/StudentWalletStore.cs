@@ -71,7 +71,7 @@ public sealed class StudentWalletStore : IAsyncDisposable
                     balanceAfterMinor = reader.GetInt64(5),
                     note = reader.GetString(6),
                     externalReference = reader.IsDBNull(7) ? null : reader.GetString(7),
-                    relatedOrderId = reader.IsDBNull(8) ? null : reader.GetGuid(8),
+                    relatedOrderId = reader.IsDBNull(8) ? (Guid?)null : reader.GetGuid(8),
                     createdAt = new DateTimeOffset(
                         DateTime.SpecifyKind(reader.GetDateTime(9), DateTimeKind.Utc))
                 });
