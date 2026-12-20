@@ -142,6 +142,21 @@ jobs:
       - name: Analyze Flutter client
         working-directory: frontend/academiyat_app
         run: flutter analyze
+      - name: Build local Flutter Web profile
+        working-directory: frontend/academiyat_app
+        run: flutter build web --profile --base-href ./ --dart-define=ACADEMIYAT_API_URL=http://localhost:8080
+      - name: Verify local Web bundle assets
+        run: python tools/mobile/verify_web_bundle.py
+      - name: Include certificate page in local Web artifact
+        working-directory: frontend/academiyat_app
+        run: cp ../../certificate.html build/web/certificate.html
+      - name: Upload local Flutter Web profile
+        uses: actions/upload-artifact@v4
+        with:
+          name: academiyat-local-web-profile
+          path: frontend/academiyat_app/build/web/
+          if-no-files-found: error
+
       - name: Build Flutter Web release
         if: ${{ vars.ACADEMIYAT_API_URL != '' }}
         working-directory: frontend/academiyat_app
@@ -244,7 +259,7 @@ jobs:
         run: python -m pytest -q
 
   build-windows:
-    runs-on: windows-latest
+    runs-on: windows-2022
     steps:
       - uses: actions/checkout@v4
       - name: Setup Flutter
@@ -259,6 +274,19 @@ jobs:
         run: flutter pub get
       - name: Verify built-in runtime dependency policy
         run: python tools/mobile/verify_builtin_runtime.py
+      - name: Build local Windows profile
+        working-directory: frontend/academiyat_app
+        run: flutter build windows --profile --dart-define=ACADEMIYAT_API_URL=http://localhost:8080
+      - name: Package local Windows profile
+        shell: pwsh
+        working-directory: frontend/academiyat_app/build/windows/x64/runner
+        run: Compress-Archive -Path Profile/* -DestinationPath $env:GITHUB_WORKSPACE/academiyat-windows-local-profile.zip
+      - name: Upload local Windows profile
+        uses: actions/upload-artifact@v4
+        with:
+          name: academiyat-windows-local-profile
+          path: academiyat-windows-local-profile.zip
+          if-no-files-found: error
       - name: Build Windows release
         if: ${{ vars.ACADEMIYAT_API_URL != '' }}
         working-directory: frontend/academiyat_app
@@ -293,6 +321,18 @@ jobs:
         run: flutter pub get
       - name: Verify built-in runtime dependency policy
         run: python tools/mobile/verify_builtin_runtime.py
+      - name: Build local iOS Simulator profile (unsigned)
+        working-directory: frontend/academiyat_app
+        run: flutter build ios --simulator --profile --no-codesign --dart-define=ACADEMIYAT_API_URL=http://localhost:8080
+      - name: Package local iOS Simulator profile
+        working-directory: frontend/academiyat_app
+        run: ditto -c -k --sequesterRsrc --keepParent build/ios/iphonesimulator/Runner.app "$RUNNER_TEMP/academiyat-ios-simulator-local-profile.zip"
+      - name: Upload local iOS Simulator profile
+        uses: actions/upload-artifact@v4
+        with:
+          name: academiyat-ios-simulator-local-profile
+          path: ${{ runner.temp }}/academiyat-ios-simulator-local-profile.zip
+          if-no-files-found: error
       - name: Build iOS release (unsigned)
         if: ${{ vars.ACADEMIYAT_API_URL != '' }}
         working-directory: frontend/academiyat_app
