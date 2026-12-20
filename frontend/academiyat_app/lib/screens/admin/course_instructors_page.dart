@@ -204,6 +204,13 @@ class _CourseInstructorsPageState extends State<CourseInstructorsPage> {
       if (injectedRemove != null) {
         await injectedRemove(email);
         await _load();
+        if (mounted) {
+          setState(() {
+            _instructors = _instructors
+                .where((item) => item['email']?.toString() != email)
+                .toList(growable: false);
+          });
+        }
         return;
       }
       final token = await _token();
@@ -220,6 +227,13 @@ class _CourseInstructorsPageState extends State<CourseInstructorsPage> {
         throw Exception(_message(response));
       }
       await _load();
+      if (mounted) {
+        setState(() {
+          _instructors = _instructors
+              .where((item) => item['email']?.toString() != email)
+              .toList(growable: false);
+        });
+      }
     } catch (error) {
       if (mounted) setState(() => _error = error.toString().replaceFirst('Exception: ', ''));
     } finally {
