@@ -3,6 +3,7 @@
 /// lib/screens. The previous monolithic entrypoint contained duplicate class
 /// and main() declarations; it is intentionally no longer compiled here.
 import 'main_v2.dart' as structured;
+import 'models/academy.dart';
 
 export 'core/api_config.dart';
 export 'models/academy.dart';
@@ -62,7 +63,6 @@ List<Map<String, dynamic>> filterCourseCatalogue(
     return terms.every(searchable.contains);
   }).toList();
 }
-
 
 /// Validates the email format accepted by academy membership invitations.
 bool isValidAcademyMemberEmail(String value) {
