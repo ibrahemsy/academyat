@@ -27,10 +27,10 @@ public sealed class SqlMigrationCatalogTests
         using var directory = new TemporaryDirectory();
         File.WriteAllText(
             Path.Combine(directory.Path, "20261212_checkout_cross_record_integrity.sql"),
-            "BEGIN;\\nSELECT 2;\\nCOMMIT;");
+            "BEGIN;\nSELECT 2;\nCOMMIT;");
         File.WriteAllText(
             Path.Combine(directory.Path, "20261212_course_checkout_foundation.sql"),
-            "BEGIN;\\nSELECT 1;\\nCOMMIT;");
+            "BEGIN;\nSELECT 1;\nCOMMIT;");
 
         var migrations = SqlMigrationCatalog.Discover(directory.Path);
 
