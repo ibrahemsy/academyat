@@ -81,7 +81,11 @@ class _ProfilePageState extends State<ProfilePage> {
             IconButton(
               tooltip: 'تحديث الملف الشخصي',
               icon: const Icon(Icons.refresh),
-              onPressed: () => setState(() => _profile = _load()),
+              onPressed: () {
+                setState(() {
+                  _profile = _load();
+                });
+              },
             ),
           ],
         ),
@@ -115,7 +119,11 @@ class _ProfilePageState extends State<ProfilePage> {
                           runSpacing: 8,
                           children: [
                             FilledButton.icon(
-                              onPressed: () => setState(() => _profile = _load()),
+                              onPressed: () {
+                setState(() {
+                  _profile = _load();
+                });
+              },
                               icon: const Icon(Icons.refresh),
                               label: const Text('إعادة المحاولة'),
                             ),
