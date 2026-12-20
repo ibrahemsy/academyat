@@ -1129,7 +1129,7 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
     );
   }
 
-  Widget _courseProgressReport() {
+  Widget _buildCourseProgressReport() {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -1206,7 +1206,7 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
     );
   }
 
-  Widget _assessmentPerformanceReport() {
+  Widget _buildAssessmentPerformanceReport() {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -1284,7 +1284,7 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
     );
   }
 
-  Widget _enrollmentTrendReport() {
+  Widget _buildEnrollmentTrendReport() {
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -1520,9 +1520,9 @@ class _InstitutionDetailPageState extends State<InstitutionDetailPage> {
               ),
             _overviewReport(),
             _courseEnrollmentReport(),
-            _courseProgressReport(),
-            _assessmentPerformanceReport(),
-            _enrollmentTrendReport(),
+            _buildCourseProgressReport(),
+            _buildAssessmentPerformanceReport(),
+            _buildEnrollmentTrendReport(),
             _section(
               title: 'أعضاء المؤسسة',
               future: _members,
