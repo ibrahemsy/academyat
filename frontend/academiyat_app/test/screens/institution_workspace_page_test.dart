@@ -334,6 +334,11 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(
+      find.byTooltip('إعادة إرسال الدعوة'),
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.textContaining('تنتهي:'), findsOneWidget);
     await tester.tap(find.byTooltip('إعادة إرسال الدعوة'));
     await tester.pumpAndSettle();
@@ -465,6 +470,11 @@ void main() {
     await tester.pumpWidget(pageFor('institution_owner'));
     await tester.pumpAndSettle();
     // The active institution_admin is eligible; the active institution_viewer is not.
+    await tester.scrollUntilVisible(
+      find.byTooltip('نقل الملكية إلى هذا العضو'),
+      220,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.byTooltip('نقل الملكية إلى هذا العضو'), findsOneWidget);
 
     await tester.pumpWidget(pageFor('institution_admin'));
