@@ -340,7 +340,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: academiyat-ios-simulator-debug-qa
-          path: ${{ runner.temp }}/academiyat-ios-simulator-local-profile.zip
+          path: ${{ runner.temp }}/academiyat-ios-simulator-debug-qa.zip
           if-no-files-found: error
       - name: Build iOS release (unsigned)
         if: ${{ vars.ACADEMIYAT_API_URL != '' }}
