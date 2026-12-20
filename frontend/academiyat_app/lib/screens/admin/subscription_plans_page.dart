@@ -47,6 +47,17 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
     return decoded.whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList();
   }
 
+  Future<void> _disposeDialogControllers(
+    Iterable<TextEditingController> controllers,
+  ) async {
+    // showDialog completes when pop is requested, while the reverse transition
+    // can still paint its TextFields. Dispose only after that transition ends.
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    for (final controller in controllers) {
+      controller.dispose();
+    }
+  }
+
   Future<void> _createPlan() async {
     final key = TextEditingController();
     final ar = TextEditingController();
@@ -124,7 +135,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
         ],
       ))),
     );
-    key.dispose(); ar.dispose(); en.dispose(); country.dispose(); currency.dispose(); amount.dispose(); product.dispose();
+    await _disposeDialogControllers([key, ar, en, country, currency, amount, product]);
     if (draft == null || !mounted) return;
     await _send('/api/v1/admin/subscription-plans', draft, 'تم إنشاء خطة الاشتراك.');
   }
@@ -185,7 +196,7 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
         ],
       ))),
     );
-    country.dispose(); currency.dispose(); amount.dispose(); product.dispose(); reason.dispose();
+    await _disposeDialogControllers([country, currency, amount, product, reason]);
     if (draft == null || !mounted) return;
     final id = plan['id']?.toString() ?? '';
     if (id.isEmpty) return;
@@ -241,7 +252,11 @@ class _SubscriptionPlansPageState extends State<SubscriptionPlansPage> {
             if (snapshot.hasError) return Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [
               Text(snapshot.error.toString().replaceFirst('Exception: ', ''), textAlign: TextAlign.center),
               const SizedBox(height: 12),
-              FilledButton(onPressed: () => setState(() => _plans = _load()), child: const Text('إعادة المحاولة')),
+              FilledButton(onPressed: () {
+            setState(() {
+              _plans = _load();
+            });
+          }, child: const Text('إعادة المحاولة')),
             ])));
             final rows = snapshot.data ?? [];
             return ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 96), children: [
