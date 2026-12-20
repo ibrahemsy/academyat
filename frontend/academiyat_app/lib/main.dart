@@ -67,7 +67,7 @@ List<Map<String, dynamic>> filterCourseCatalogue(
 /// Validates the email format accepted by academy membership invitations.
 bool isValidAcademyMemberEmail(String value) {
   final email = value.trim();
-  if (email.isEmpty || email.length > 254 || email.contains(RegExp(r'\\s'))) return false;
+  if (email.isEmpty || email.length > 254 || email.contains(RegExp(r'\s'))) return false;
   final separator = email.lastIndexOf('@');
   if (separator <= 0 || separator != email.indexOf('@')) return false;
   final local = email.substring(0, separator);
