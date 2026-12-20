@@ -175,8 +175,8 @@ void main() {
       of: find.byType(AlertDialog),
       matching: find.byType(TextFormField),
     );
-    expect(tester.widget<TextFormField>(fields.at(0)).keyboardType, TextInputType.emailAddress);
-    expect(tester.widget<TextFormField>(fields.at(2)).obscureText, isTrue);
+    expect(tester.widget<TextField>(find.descendant(of: fields.at(0), matching: find.byType(TextField))).keyboardType, TextInputType.emailAddress);
+    expect(tester.widget<TextField>(find.descendant(of: fields.at(2), matching: find.byType(TextField))).obscureText, isTrue);
 
     await tester.enterText(fields.at(0), 'not-an-email');
     await tester.enterText(fields.at(1), '123456');
@@ -195,7 +195,7 @@ void main() {
       of: find.byType(AlertDialog),
       matching: find.byType(TextFormField),
     );
-    expect(tester.widget<TextFormField>(fields.at(1)).keyboardType, const TextInputType.numberWithOptions(decimal: true, signed: false));
+    expect(tester.widget<TextField>(find.descendant(of: fields.at(1), matching: find.byType(TextField))).keyboardType, const TextInputType.numberWithOptions(decimal: true, signed: false));
     await tester.enterText(fields.at(0), 'عرض تجريبي');
     await tester.enterText(fields.at(1), '120');
     await tester.enterText(fields.at(2), '31/12/2026');
