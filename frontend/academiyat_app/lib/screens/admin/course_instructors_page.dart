@@ -203,14 +203,12 @@ class _CourseInstructorsPageState extends State<CourseInstructorsPage> {
       final injectedRemove = widget.removeInstructor;
       if (injectedRemove != null) {
         await injectedRemove(email);
-        await _load();
-        if (mounted) {
-          setState(() {
-            _instructors = _instructors
-                .where((item) => item['email']?.toString() != email)
-                .toList(growable: false);
-          });
-        }
+        if (!mounted) return;
+        setState(() {
+          _instructors = _instructors
+              .where((item) => item['email']?.toString() != email)
+              .toList(growable: false);
+        });
         return;
       }
       final token = await _token();
