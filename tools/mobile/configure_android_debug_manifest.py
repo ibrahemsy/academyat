@@ -49,7 +49,7 @@ for pattern, found in matches:
 
 # Verify the generated app module now explicitly targets API 23.
 if not re.search(
-    r"(?m)^\s*(?:minSdk\s*=\s*21|minSdkVersion\s+(?:=\s*)?21)\s*$",
+    r"(?m)^\s*(?:minSdk\s*=\s*23|minSdkVersion\s+(?:=\s*)?23)\s*$",
     gradle,
 ):
     raise SystemExit("Failed to enforce Android minSdk 23 (Android 6.0).")
