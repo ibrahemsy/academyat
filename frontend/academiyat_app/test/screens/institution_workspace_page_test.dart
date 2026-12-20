@@ -7,7 +7,10 @@ import 'package:http/testing.dart';
 void main() {
   Widget buildPage(Future<List<Map<String, dynamic>>> Function() loader) {
     return MaterialApp(
-      home: InstitutionWorkspacePage(loadInstitutions: loader),
+      home: InstitutionWorkspacePage(
+        loadInstitutions: loader,
+        loadInvitations: () async => <Map<String, dynamic>>[],
+      ),
     );
   }
 
