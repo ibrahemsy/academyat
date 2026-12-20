@@ -426,57 +426,69 @@ class LessonBlocksEditor extends StatelessWidget {
                       ],
                     ),
                   ),
-                  IconButton(
-                    key: ValueKey('lesson-block-edit-' + index.toString()),
-                    tooltip: 'تحرير الكتلة',
-                    visualDensity: VisualDensity.compact,
-                    onPressed: () async {
-                      final updated = await _editBlock(context, blocks[index]);
-                      if (updated == null) return;
-                      final next = List<Map<String, dynamic>>.from(blocks);
-                      next[index] = updated;
-                      _publish(next);
+                  PopupMenuButton<String>(
+                    key: ValueKey('lesson-block-action-menu-' + index.toString()),
+                    tooltip: 'إجراءات الكتلة',
+                    onSelected: (action) async {
+                      if (action == 'edit') {
+                        final updated = await _editBlock(context, blocks[index]);
+                        if (updated == null) return;
+                        final next = List<Map<String, dynamic>>.from(blocks);
+                        next[index] = updated;
+                        _publish(next);
+                      } else if (action == 'up' && index > 0) {
+                        final next = List<Map<String, dynamic>>.from(blocks);
+                        final item = next.removeAt(index);
+                        next.insert(index - 1, item);
+                        _publish(next);
+                      } else if (action == 'down' && index < blocks.length - 1) {
+                        final next = List<Map<String, dynamic>>.from(blocks);
+                        final item = next.removeAt(index);
+                        next.insert(index + 1, item);
+                        _publish(next);
+                      } else if (action == 'delete') {
+                        final next = List<Map<String, dynamic>>.from(blocks)
+                          ..removeAt(index);
+                        _publish(next);
+                      }
                     },
-                    icon: const Icon(Icons.edit_outlined),
-                  ),
-                  IconButton(
-                    key: ValueKey('lesson-block-up-' + index.toString()),
-                    tooltip: 'نقل إلى الأعلى',
-                    visualDensity: VisualDensity.compact,
-                    onPressed: index == 0
-                        ? null
-                        : () {
-                            final next = List<Map<String, dynamic>>.from(blocks);
-                            final item = next.removeAt(index);
-                            next.insert(index - 1, item);
-                            _publish(next);
-                          },
-                    icon: const Icon(Icons.arrow_upward),
-                  ),
-                  IconButton(
-                    key: ValueKey('lesson-block-down-' + index.toString()),
-                    tooltip: 'نقل إلى الأسفل',
-                    visualDensity: VisualDensity.compact,
-                    onPressed: index == blocks.length - 1
-                        ? null
-                        : () {
-                            final next = List<Map<String, dynamic>>.from(blocks);
-                            final item = next.removeAt(index);
-                            next.insert(index + 1, item);
-                            _publish(next);
-                          },
-                    icon: const Icon(Icons.arrow_downward),
-                  ),
-                  IconButton(
-                    key: ValueKey('lesson-block-delete-' + index.toString()),
-                    tooltip: 'حذف الكتلة',
-                    visualDensity: VisualDensity.compact,
-                    onPressed: () {
-                      final next = List<Map<String, dynamic>>.from(blocks)
-                        ..removeAt(index);
-                      _publish(next);
-                    },
-                    icon: const Icon(Icons.delete_outline),
+                    itemBuilder: (context) => [
+                      const PopupMenuItem(
+                        value: 'edit',
+                        child: ListTile(
+                          dense: true,
+                          leading: Icon(Icons.edit_outlined),
+                          title: Text('تحرير الكتلة'),
+                        ),
+                      ),
+                      PopupMenuItem(
+                        value: 'up',
+                        enabled: index > 0,
+                        child: const ListTile(
+                          dense: true,
+                          leading: Icon(Icons.arrow_upward),
+                          title: Text('نقل إلى الأعلى'),
+                        ),
+                      ),
+                      PopupMenuItem(
+                        value: 'down',
+                        enabled: index < blocks.length - 1,
+                        child: const ListTile(
+                          dense: true,
+                          leading: Icon(Icons.arrow_downward),
+                          title: Text('نقل إلى الأسفل'),
+                        ),
+                      ),
+                      const PopupMenuItem(
+                        value: 'delete',
+                        child: ListTile(
+                          dense: true,
+                          leading: Icon(Icons.delete_outline),
+                          title: Text('حذف الكتلة'),
+                        ),
+                      ),
+                    ],
+                    icon: const Icon(Icons.more_vert),
                   ),
                 ],
               ),

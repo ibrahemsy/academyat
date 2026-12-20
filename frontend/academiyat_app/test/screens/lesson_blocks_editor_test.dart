@@ -51,13 +51,17 @@ void main() {
       ),
     ));
 
-    await tester.tap(find.byKey(const ValueKey('lesson-block-down-0')));
+    await tester.tap(find.byKey(const ValueKey('lesson-block-action-menu-0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('نقل إلى الأسفل'));
     await tester.pumpAndSettle();
     var blocks = jsonDecode(changed!) as List;
     expect(blocks.first['id'], 'second');
     expect(blocks.last['id'], 'first');
 
-    await tester.tap(find.byKey(const ValueKey('lesson-block-delete-0')));
+    await tester.tap(find.byKey(const ValueKey('lesson-block-action-menu-0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حذف الكتلة'));
     await tester.pumpAndSettle();
     blocks = jsonDecode(changed!) as List;
     expect(blocks, hasLength(1));
