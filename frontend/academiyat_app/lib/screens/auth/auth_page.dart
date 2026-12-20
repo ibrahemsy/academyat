@@ -167,6 +167,48 @@ class _AuthPageState extends State<AuthPage> {
             child: ListView(
               padding: const EdgeInsets.all(24),
               children: [
+                Container(
+                  margin: const EdgeInsets.only(bottom: 22),
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.centerRight,
+                      end: Alignment.bottomLeft,
+                      colors: [Color(0xFF173B68), Color(0xFF2457A7), Color(0xFF168C83)],
+                    ),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 54,
+                        height: 54,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.15),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: const Icon(Icons.school_rounded, color: Colors.white, size: 30),
+                      ),
+                      const SizedBox(width: 14),
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'أهلاً بك في أكاديميات',
+                              style: TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800),
+                            ),
+                            SizedBox(height: 5),
+                            Text(
+                              'سجّل دخولك لمتابعة تعلمك وإدارة مساحتك التعليمية.',
+                              style: TextStyle(color: Colors.white70, height: 1.45),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
                 if (_checkingSession) ...[
                   const LinearProgressIndicator(),
                   const SizedBox(height: 12),
