@@ -249,16 +249,19 @@ class CheckoutService {
     return Map<String, dynamic>.from(body);
   }
 
+
   Future<Map<String, dynamic>> requestWalletCheckout({
     required String academyId,
     required String courseId,
   }) async {
     final normalizedAcademyId = academyId.trim();
     final normalizedCourseId = courseId.trim();
+
     bool hasUnsafeIdentifier(String value) =>
         value.isEmpty ||
         value.length > 128 ||
-        value.contains(RegExp(r'[\\x00-\\x1F\\x7F]'));
+        value.contains(RegExp(r'[\x00-\x1F\x7F]'));
+
     if (hasUnsafeIdentifier(normalizedAcademyId) ||
         hasUnsafeIdentifier(normalizedCourseId)) {
       throw ArgumentError('رمز الأكاديمية أو الدورة غير صالح.');
@@ -272,18 +275,22 @@ class CheckoutService {
     final storageKey =
         'course-wallet-checkout:$normalizedAcademyId:$normalizedCourseId';
     String? idempotencyKey;
-    final previous = await _read(storageKey);
-    if (previous != null) {
+    final previousJson = await _read(storageKey);
+    if (previousJson != null) {
       try {
-        final decoded = jsonDecode(previous);
+        final decoded = jsonDecode(previousJson);
         if (decoded is Map &&
             decoded['academyId'] == normalizedAcademyId &&
             decoded['courseId'] == normalizedCourseId &&
             decoded['idempotencyKey'] is String) {
-          idempotencyKey = (decoded['idempotencyKey'] as String).trim();
+          final storedKey =
+              (decoded['idempotencyKey'] as String).trim();
+          if (storedKey.length >= 8 && storedKey.length <= 128) {
+            idempotencyKey = storedKey;
+          }
         }
-      } catch (_) {
-        // Replace a corrupt retry record with a new idempotency key.
+      } on FormatException {
+        // Replace a malformed local record with a new request identity.
       }
     }
     idempotencyKey ??= List.generate(
@@ -350,7 +357,10 @@ class CheckoutService {
         _ => response.statusCode == 503
             ? 'خدمة المحفظة غير جاهزة حالياً. لم يتم تأكيد الدفع.'
             : (body is Map
-                    ? (body['message'] ?? body['title'] ?? body['detail'] ?? code)
+                    ? (body['message'] ??
+                        body['title'] ??
+                        body['detail'] ??
+                        code)
                     : null)
                 ?.toString() ??
                 'تعذر الدفع من المحفظة (HTTP ${response.statusCode}).',
@@ -364,140 +374,34 @@ class CheckoutService {
       );
     }
 
-    final orderId = body['orderId']?.toString().trim() ?? '';
-    final enrollmentId = body['enrollmentId']?.toString().trim() ?? '';
-    final uuidPattern = RegExp(
-      r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89aAbB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}    required String academyId,
-    required String courseId,
-  }) async {
-    final normalizedAcademyId = academyId.trim();
-    final normalizedCourseId = courseId.trim();
-    final hasUnsafeIdentifier = (String value) =>
-        value.isEmpty ||
-        value.length > 128 ||
-        value.contains(RegExp(r'[\x00-\x1F\x7F]'));
-    if (hasUnsafeIdentifier(normalizedAcademyId) ||
-        hasUnsafeIdentifier(normalizedCourseId)) {
-      throw ArgumentError('رمز الأكاديمية أو الدورة غير صالح.');
-    }
-
-    final token = await _token();
-    if (token == null) {
-      throw Exception('سجّل الدخول أولاً للتسجيل في الدورة.');
-    }
-
-    final response = await _post(
-          Uri.parse('$_base/api/v1/learning/enrollments'),
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer $token',
-          },
-          body: jsonEncode({
-            'academyId': normalizedAcademyId,
-            'courseId': normalizedCourseId,
-          }),
-        )
-        .timeout(const Duration(seconds: 15));
-
-    dynamic body;
-    try {
-      body = response.body.isEmpty
-          ? <String, dynamic>{}
-          : jsonDecode(utf8.decode(response.bodyBytes));
-    } on FormatException {
-      throw const FormatException('تعذر قراءة استجابة التسجيل من الخادم.');
-    }
-
-    if (response.statusCode != 200 && response.statusCode != 201) {
-      final code = body is Map ? body['code']?.toString() : null;
-      final message = switch (code) {
-        'course_checkout_required' =>
-          'هذه دورة مدفوعة؛ يجب إكمال طلب الدفع وانتظار اعتماد الأكاديمية قبل فتح المحتوى.',
-        'enrollment_state_conflict' =>
-          'حالة تسجيلك السابقة لا تسمح بإعادة التسجيل تلقائياً. تواصل مع إدارة الأكاديمية.',
-        'published_course_not_found' => 'الدورة غير منشورة أو لم تعد متاحة.',
-        _ => response.statusCode == 402
-            ? 'هذه الدورة تتطلب إتمام الدفع أولاً.'
-            : response.statusCode == 403
-                ? 'يجب أن تكون عضواً فعالاً بصفة طالب في الأكاديمية للتسجيل.'
-                : response.statusCode == 503
-                    ? 'خدمة التسجيل غير متاحة حالياً. حاول لاحقاً.'
-                    : (body is Map
-                            ? (body['message'] ??
-                                body['title'] ??
-                                body['detail'] ??
-                                code)
-                            : null)
-                        ?.toString() ??
-                        'تعذر التسجيل في الدورة (HTTP ${response.statusCode})',
-      };
-      throw Exception(message);
-    }
-
-    if (body is! Map) {
-      throw const FormatException('استجابة التسجيل لا تحتوي بيانات صالحة.');
-    }
-
-    final enrollmentId = body['enrollmentId']?.toString().trim() ?? '';
+    final normalizedBody = Map<String, dynamic>.from(body);
+    final orderId = normalizedBody['orderId']?.toString().trim() ?? '';
+    final enrollmentId =
+        normalizedBody['enrollmentId']?.toString().trim() ?? '';
     final uuidPattern = RegExp(
       r'^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$',
     );
-    if (!uuidPattern.hasMatch(enrollmentId) ||
-        body['academyId']?.toString() != normalizedAcademyId ||
-        body['courseId']?.toString() != normalizedCourseId ||
-        body['status']?.toString() != 'active') {
-      throw const FormatException(
-        'استجابة التسجيل ناقصة أو لا تطابق الأكاديمية والدورة المطلوبة.',
-      );
-    }
+    final currencyCode =
+        normalizedBody['currencyCode']?.toString() ?? '';
+    final balanceAfterMinor = normalizedBody['balanceAfterMinor'];
 
-    await _storage.write(
-      key: 'enrollment:$normalizedAcademyId:$normalizedCourseId',
-      value: enrollmentId,
-    );
-    return enrollmentId;
-  }
-
-  Future<Map<String, dynamic>> startEnrollmentOrCheckout({
-    required String academyId,
-    required String courseId,
-    required Map<String, dynamic> course,
-    required String method,
-    required String evidence,
-  }) async {
-    if (isExplicitlyFreeCoursePricing(course)) {
-      final enrollmentId = await enroll(
-        academyId: academyId,
-        courseId: courseId,
-      );
-      return {'type': 'enrollment', 'enrollmentId': enrollmentId};
-    }
-    if (!hasValidPaidCoursePricing(course)) {
-      throw Exception('تسعير هذه الدورة غير صالح أو غير مكتمل.');
-    }
-    final order = await requestManualPayment(
-      academyId: academyId,
-      courseId: courseId,
-      method: method,
-      evidence: evidence,
-    );
-    return {'type': 'checkout_order', ...order};
-  }
-}
-,
-    );
     if (!uuidPattern.hasMatch(orderId) ||
         !uuidPattern.hasMatch(enrollmentId) ||
-        body['status'] != 'paid' ||
-        body['paymentMethod'] != 'wallet' ||
-        body['enrollmentCreated'] != true) {
+        normalizedBody['status'] != 'paid' ||
+        normalizedBody['paymentMethod'] != 'wallet' ||
+        normalizedBody['enrollmentCreated'] != true ||
+        !RegExp(r'^[A-Z]{3}$').hasMatch(currencyCode) ||
+        balanceAfterMinor is! num ||
+        !balanceAfterMinor.isFinite ||
+        balanceAfterMinor < 0 ||
+        balanceAfterMinor % 1 != 0) {
       throw const FormatException(
         'لم يؤكد الخادم الدفع والتسجيل معاً؛ احتفظنا بمفتاح المحاولة للمراجعة الآمنة.',
       );
     }
 
     await _delete(storageKey);
-    return Map<String, dynamic>.from(body);
+    return normalizedBody;
   }
 
   Future<String> enroll({
@@ -506,7 +410,7 @@ class CheckoutService {
   }) async {
     final normalizedAcademyId = academyId.trim();
     final normalizedCourseId = courseId.trim();
-    final hasUnsafeIdentifier = (String value) =>
+    bool hasUnsafeIdentifier(String value) =>
         value.isEmpty ||
         value.length > 128 ||
         value.contains(RegExp(r'[\x00-\x1F\x7F]'));
@@ -516,22 +420,25 @@ class CheckoutService {
     }
 
     final token = await _token();
-    if (token == null) {
+    if (token == null || token.isEmpty) {
       throw Exception('سجّل الدخول أولاً للتسجيل في الدورة.');
     }
 
     final response = await _post(
-          Uri.parse('$_base/api/v1/learning/enrollments'),
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer $token',
-          },
-          body: jsonEncode({
-            'academyId': normalizedAcademyId,
-            'courseId': normalizedCourseId,
-          }),
-        )
-        .timeout(const Duration(seconds: 15));
+      Uri.parse('$_base/api/v1/learning/enrollments'),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+      body: jsonEncode({
+        'academyId': normalizedAcademyId,
+        'courseId': normalizedCourseId,
+      }),
+    ).timeout(const Duration(seconds: 15));
+
+    if (response.statusCode == 401) {
+      await _auth.clearToken();
+    }
 
     dynamic body;
     try {
@@ -585,9 +492,9 @@ class CheckoutService {
       );
     }
 
-    await _storage.write(
-      key: 'enrollment:$normalizedAcademyId:$normalizedCourseId',
-      value: enrollmentId,
+    await _write(
+      'enrollment:$normalizedAcademyId:$normalizedCourseId',
+      enrollmentId,
     );
     return enrollmentId;
   }

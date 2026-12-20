@@ -211,4 +211,152 @@ void main() {
       expect(auth.cleared, isTrue);
     });
   });
+
+  group('CheckoutService wallet checkout', () {
+    const successPayload = {
+      'orderId': '123e4567-e89b-42d3-a456-426614174000',
+      'enrollmentId': '223e4567-e89b-42d3-a456-426614174000',
+      'status': 'paid',
+      'paymentMethod': 'wallet',
+      'currencyCode': 'USD',
+      'balanceAfterMinor': 5000,
+      'replayed': false,
+      'enrollmentCreated': true,
+    };
+
+    test('submits wallet checkout and validates the paid enrollment response',
+        () async {
+      final store = _CheckoutStore();
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(request.url.path, '/api/v1/learning/checkout/wallet');
+        expect(request.headers['Authorization'], 'Bearer valid-access-token');
+        expect(request.headers['Idempotency-Key'], isNotEmpty);
+        expect(jsonDecode(request.body), {
+          'academyId': 'academy-1',
+          'courseId': 'course-1',
+        });
+        return http.Response(
+          jsonEncode(successPayload),
+          201,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      final service = CheckoutService(
+        baseUrl: 'https://api.example.test',
+        auth: _CheckoutAuth(),
+        client: client,
+        readStoredValue: store.read,
+        writeStoredValue: store.write,
+        deleteStoredValue: store.delete,
+      );
+
+      final result = await service.requestWalletCheckout(
+        academyId: ' academy-1 ',
+        courseId: ' course-1 ',
+      );
+
+      expect(result['orderId'], successPayload['orderId']);
+      expect(result['enrollmentId'], successPayload['enrollmentId']);
+      expect(result['balanceAfterMinor'], 5000);
+      expect(store.values, isEmpty);
+      client.close();
+    });
+
+    test('reuses the persisted key after an ambiguous response and app restart',
+        () async {
+      final store = _CheckoutStore();
+      String? firstKey;
+      final firstClient = MockClient((request) async {
+        firstKey = request.headers['Idempotency-Key'];
+        return http.Response(
+          jsonEncode({'title': 'temporarily unavailable'}),
+          503,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      final firstService = CheckoutService(
+        baseUrl: 'https://api.example.test',
+        auth: _CheckoutAuth(),
+        client: firstClient,
+        readStoredValue: store.read,
+        writeStoredValue: store.write,
+        deleteStoredValue: store.delete,
+      );
+
+      await expectLater(
+        firstService.requestWalletCheckout(
+          academyId: 'academy-1',
+          courseId: 'course-1',
+        ),
+        throwsException,
+      );
+      expect(firstKey, isNotEmpty);
+      expect(store.values, hasLength(1));
+      firstClient.close();
+
+      String? retryKey;
+      final retryClient = MockClient((request) async {
+        retryKey = request.headers['Idempotency-Key'];
+        return http.Response(
+          jsonEncode({...successPayload, 'replayed': true}),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      final retryService = CheckoutService(
+        baseUrl: 'https://api.example.test',
+        auth: _CheckoutAuth(),
+        client: retryClient,
+        readStoredValue: store.read,
+        writeStoredValue: store.write,
+        deleteStoredValue: store.delete,
+      );
+
+      final result = await retryService.requestWalletCheckout(
+        academyId: 'academy-1',
+        courseId: 'course-1',
+      );
+
+      expect(retryKey, firstKey);
+      expect(result['replayed'], isTrue);
+      expect(store.values, isEmpty);
+      retryClient.close();
+    });
+
+    test('does not clear the retry key when server response is incomplete',
+        () async {
+      final store = _CheckoutStore();
+      final service = CheckoutService(
+        baseUrl: 'https://api.example.test',
+        auth: _CheckoutAuth(),
+        client: MockClient((_) async => http.Response(
+          jsonEncode({
+            'orderId': 'not-a-uuid',
+            'enrollmentId': 'not-a-uuid',
+            'status': 'paid',
+            'paymentMethod': 'wallet',
+            'currencyCode': 'USD',
+            'balanceAfterMinor': 0,
+            'enrollmentCreated': true,
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        )),
+        readStoredValue: store.read,
+        writeStoredValue: store.write,
+        deleteStoredValue: store.delete,
+      );
+
+      await expectLater(
+        service.requestWalletCheckout(
+          academyId: 'academy-1',
+          courseId: 'course-1',
+        ),
+        throwsA(isA<FormatException>()),
+      );
+      expect(store.values, hasLength(1));
+    });
+  });
+
 }
