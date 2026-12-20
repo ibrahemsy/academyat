@@ -259,7 +259,7 @@ public sealed class StudentWalletStore : IAsyncDisposable
         return (transactionIdNew, newBalance, false, null);
     }
 
-    public async Task<(Guid? OrderId, string? Status, bool Replayed, long? BalanceMinor, string? Error)>
+    public async Task<(Guid? OrderId, string? Status, bool Replayed, long? BalanceMinor, Guid? EnrollmentId, string? Error)>
         CheckoutCourseAsync(
             Guid learnerId,
             string academyId,
@@ -271,10 +271,10 @@ public sealed class StudentWalletStore : IAsyncDisposable
         idempotencyKey = (idempotencyKey ?? string.Empty).Trim();
         if (!StudentWalletPolicy.IsValidWalletCheckout(
             learnerId, academyId, courseId, idempotencyKey, price))
-            return (null, null, false, null, "invalid_checkout_request");
+            return (null, null, false, null, null, "invalid_checkout_request");
 
         if (_dataSource is null)
-            return (null, null, false, null, "database_unavailable");
+            return (null, null, false, null, null, "database_unavailable");
 
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
@@ -294,7 +294,7 @@ public sealed class StudentWalletStore : IAsyncDisposable
             if (await eligibilityLock.ExecuteScalarAsync(cancellationToken) is null)
             {
                 await transaction.RollbackAsync(cancellationToken);
-                return (null, null, false, null, "active_student_membership_required");
+                return (null, null, false, null, null, "active_student_membership_required");
             }
         }
 
@@ -306,6 +306,11 @@ public sealed class StudentWalletStore : IAsyncDisposable
                     FROM public.marketplace_course_order_items i
                     WHERE i.order_id = o.id
                     ORDER BY i.id
+                    LIMIT 1),
+                   (SELECT e.id FROM public.course_enrollments e
+                    WHERE e.academy_id = o.academy_id
+                      AND e.course_id = o.course_snapshot->>'courseId'
+                      AND e.user_id = o.learner_user_id
                     LIMIT 1)
             FROM public.marketplace_course_orders o
             WHERE o.learner_user_id = @learner
@@ -319,6 +324,7 @@ public sealed class StudentWalletStore : IAsyncDisposable
             {
                 var orderId = reader.GetGuid(0);
                 var status = reader.GetString(1);
+                var enrollmentId = reader.IsDBNull(10) ? (Guid?)null : reader.GetGuid(10);
                 var sameRequest = reader.GetString(2) == academyId
                     && reader.GetString(3) == "wallet"
                     && reader.GetString(4).Trim() == price.CurrencyCode
@@ -334,13 +340,13 @@ public sealed class StudentWalletStore : IAsyncDisposable
                 if (!sameRequest)
                 {
                     await transaction.RollbackAsync(cancellationToken);
-                    return (null, null, false, null, "idempotency_key_conflict");
+                    return (null, null, false, null, null, "idempotency_key_conflict");
                 }
 
                 var currentBalance = await ReadBalanceAsync(
                     connection, transaction, learnerId, price.CurrencyCode, cancellationToken);
                 await transaction.CommitAsync(cancellationToken);
-                return (orderId, status, true, currentBalance, null);
+                return (orderId, status, true, currentBalance, enrollmentId, null);
             }
         }
 
@@ -358,8 +364,8 @@ public sealed class StudentWalletStore : IAsyncDisposable
             {
                 await transaction.RollbackAsync(cancellationToken);
                 return status is "active" or "completed"
-                    ? (null, null, false, null, "course_enrollment_exists")
-                    : (null, null, false, null, "enrollment_state_conflict");
+                    ? (null, null, false, null, null, "course_enrollment_exists")
+                    : (null, null, false, null, null, "enrollment_state_conflict");
             }
         }
 
@@ -379,7 +385,7 @@ public sealed class StudentWalletStore : IAsyncDisposable
             if (await pending.ExecuteScalarAsync(cancellationToken) is not null)
             {
                 await transaction.RollbackAsync(cancellationToken);
-                return (null, null, false, null, "checkout_order_pending");
+                return (null, null, false, null, null, "checkout_order_pending");
             }
         }
 
@@ -399,7 +405,7 @@ public sealed class StudentWalletStore : IAsyncDisposable
             {
                 await reader.CloseAsync();
                 await transaction.RollbackAsync(cancellationToken);
-                return (null, null, false, null, "insufficient_wallet_balance");
+                return (null, null, false, null, null, "insufficient_wallet_balance");
             }
             accountId = reader.GetGuid(0);
             currentBalance = reader.GetInt64(1);
@@ -408,7 +414,7 @@ public sealed class StudentWalletStore : IAsyncDisposable
         if (currentBalance < price.TotalMinor)
         {
             await transaction.RollbackAsync(cancellationToken);
-            return (null, null, false, currentBalance, "insufficient_wallet_balance");
+            return (null, null, false, currentBalance, null, "insufficient_wallet_balance");
         }
 
         var newBalance = currentBalance - price.TotalMinor;
@@ -469,7 +475,7 @@ public sealed class StudentWalletStore : IAsyncDisposable
             if (await updateWallet.ExecuteNonQueryAsync(cancellationToken) != 1)
             {
                 await transaction.RollbackAsync(cancellationToken);
-                return (null, null, false, null, "wallet_balance_conflict");
+                return (null, null, false, null, null, "wallet_balance_conflict");
             }
         }
 
@@ -526,7 +532,7 @@ public sealed class StudentWalletStore : IAsyncDisposable
             if (await settleOrder.ExecuteNonQueryAsync(cancellationToken) != 1)
             {
                 await transaction.RollbackAsync(cancellationToken);
-                return (null, null, false, null, "wallet_settlement_conflict");
+                return (null, null, false, null, null, "wallet_settlement_conflict");
             }
         }
 
@@ -554,7 +560,7 @@ public sealed class StudentWalletStore : IAsyncDisposable
             if (value is not Guid id)
             {
                 await transaction.RollbackAsync(cancellationToken);
-                return (null, null, false, null, "enrollment_state_conflict");
+                return (null, null, false, null, null, "enrollment_state_conflict");
             }
             enrollmentId = id;
         }
@@ -615,7 +621,7 @@ public sealed class StudentWalletStore : IAsyncDisposable
         }
 
         await transaction.CommitAsync(cancellationToken);
-        return (orderIdNew, "paid", false, newBalance, null);
+        return (orderIdNew, "paid", false, newBalance, enrollmentId, null);
     }
 
     private static async Task<long?> ReadBalanceAsync(
