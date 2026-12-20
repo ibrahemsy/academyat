@@ -191,7 +191,7 @@ void main() {
     await tester.scrollUntilVisible(
       find.byKey(const ValueKey('module-add-record')),
       180,
-      scrollable: find.byType(Scrollable).first,
+      scrollable: find.byKey(const ValueKey('module-preview-scroll')),
     );
     await tester.tap(find.byKey(const ValueKey('module-add-record')));
     await tester.pumpAndSettle();
@@ -207,8 +207,14 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
 
     await tester.pumpWidget(const MaterialApp(home: PlatformUiCatalogPage()));
-    await tester.tap(find.text('استعادة كلمة المرور'));
+    await tester.ensureVisible(find.byKey(const ValueKey('module-preview-استعادة كلمة المرور')));
+    await tester.tap(find.byKey(const ValueKey('module-preview-استعادة كلمة المرور')));
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.byKey(const ValueKey('module-add-record')),
+      180,
+      scrollable: find.byKey(const ValueKey('module-preview-scroll')),
+    );
     await tester.tap(find.byKey(const ValueKey('module-add-record')));
     await tester.pumpAndSettle();
 
