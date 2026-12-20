@@ -393,6 +393,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
             ),
             const SizedBox(height: 12),
             FilledButton.icon(
+              key: const ValueKey('admin-create-institution'),
               onPressed: _busy ? null : _createInstitution,
               icon: const Icon(Icons.add_business_outlined),
               label: const Text('إنشاء المؤسسة وتعيين المالك'),
@@ -443,6 +444,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
             ),
             const SizedBox(height: 12),
             FilledButton(
+              key: const ValueKey('admin-create-academy'),
               onPressed: _busy ? null : _createAcademy,
               child: const Text('إنشاء الأكاديمية'),
             ),
@@ -495,6 +497,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
             ],
             const SizedBox(height: 12),
             FilledButton(
+              key: const ValueKey('admin-create-course'),
               onPressed: _busy ? null : _createCourse,
               child: Text(_isFree ? 'إنشاء دورة مجانية' : 'إنشاء دورة مدفوعة'),
             ),
