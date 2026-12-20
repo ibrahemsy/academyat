@@ -100,9 +100,11 @@ void main() {
     expect(find.text('خطط الاشتراك والأسعار'), findsOneWidget);
 
     await tester.pageBack();
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
     token.complete('late-access-token');
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('open-token-pending-plans'), findsOneWidget);
     expect(find.text('خطط الاشتراك والأسعار'), findsNothing);
