@@ -105,7 +105,7 @@ class _CreatorPayoutRequestsPageState extends State<CreatorPayoutRequestsPage> {
   Future<void> _review(Map<String, dynamic> row, String status) async {
     final id = row['id']?.toString();
     if (id == null || id.isEmpty || _saving != null) return;
-    final reference = TextEditingController(text: row['providerPayoutReference']?.toString() ?? '');
+    var providerReference = row['providerPayoutReference']?.toString() ?? '';
     final requiresReference = status == 'paid';
     final accepted = await showDialog<bool>(
       context: context,
@@ -116,8 +116,9 @@ class _CreatorPayoutRequestsPageState extends State<CreatorPayoutRequestsPage> {
           content: Column(mainAxisSize: MainAxisSize.min, children: [
             Text('الحالة الجديدة: $status'),
             const SizedBox(height: 12),
-            TextField(
-              controller: reference,
+            TextFormField(
+              initialValue: providerReference,
+              onChanged: (value) => providerReference = value,
               decoration: InputDecoration(
                 labelText: 'مرجع التحويل ${requiresReference ? '(مطلوب)' : '(اختياري)'}',
                 helperText: 'أدخل مرجع عملية التحويل لدى مزود الدفع، ولا تدخل بيانات سرية.',
@@ -128,15 +129,14 @@ class _CreatorPayoutRequestsPageState extends State<CreatorPayoutRequestsPage> {
           actions: [
             TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
             FilledButton(onPressed: () {
-              if (requiresReference && reference.text.trim().isEmpty) return;
+              if (requiresReference && providerReference.trim().isEmpty) return;
               Navigator.pop(dialogContext, true);
             }, child: const Text('تأكيد')),
           ],
         ),
       ),
     );
-    final providerReference = reference.text.trim();
-    reference.dispose();
+    providerReference = providerReference.trim();
     if (accepted != true || !mounted) return;
     setState(() => _saving = id);
     try {
