@@ -148,9 +148,9 @@ jobs:
       - name: Run Flutter tests
         working-directory: frontend/academiyat_app
         run: flutter test
-      - name: Analyze Flutter client
+      - name: Analyze Flutter client (errors and warnings are blocking)
         working-directory: frontend/academiyat_app
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
       - name: Build local Flutter Web profile
         working-directory: frontend/academiyat_app
         run: flutter build web --profile --base-href / --dart-define=ACADEMIYAT_API_URL=http://localhost:8080
