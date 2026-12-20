@@ -76,4 +76,24 @@ void main() {
     expect(find.text('recovered'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+  testWidgets('non-admin membership receives a clear view-only tools state',
+      (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: AcademyToolsPage(
+        academyId: 'technology',
+        role: 'instructor',
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('أدوات الأكاديمية — technology'), findsOneWidget);
+    expect(
+      find.text('لا تتوفر أدوات إدارة لهذه العضوية. يمكنك التواصل مع مدير الأكاديمية لتحديد الصلاحيات المناسبة.'),
+      findsOneWidget,
+    );
+    expect(find.text('مراجعة طلبات الدفع'), findsNothing);
+    expect(find.text('البرامج والدورات والمستويات'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
 }
