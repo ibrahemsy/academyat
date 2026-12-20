@@ -80,6 +80,7 @@ class _PlatformUiCatalogPageState extends State<PlatformUiCatalogPage> {
             itemBuilder: (context, index) {
               final module = visible[index];
               return Card(clipBehavior: Clip.antiAlias, child: InkWell(
+                key: ValueKey('module-preview-${module.title}'),
                 onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _ModulePreviewPage(module: module))),
                 child: Padding(padding: const EdgeInsets.all(14), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Row(children: [CircleAvatar(child: Icon(module.icon)), const Spacer(), const Icon(Icons.open_in_new, size: 18)]),
@@ -397,6 +398,7 @@ class _ModulePreviewPageState extends State<_ModulePreviewPage> {
           ),
         );
         return SingleChildScrollView(
+          key: const ValueKey('module-preview-scroll'),
           padding: const EdgeInsets.all(18),
           child: Column(children: [
             wide
