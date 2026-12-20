@@ -114,6 +114,7 @@ public sealed class AssessmentGradingServiceTests : IDisposable
           "assessments": [{
             "id": "assessment-one",
             "status": "published",
+            "reviewStatus": "approved",
             "version": 1,
             "passThresholdPercent": 70,
             "questions": [{
@@ -124,7 +125,7 @@ public sealed class AssessmentGradingServiceTests : IDisposable
                 { "id": "true", "text": "صح" },
                 { "id": "false", "text": "خطأ" }
               ],
-              "correctOptionId": "true"
+              "correctOptionIds": ["true"]
             }]
           }]
         }
