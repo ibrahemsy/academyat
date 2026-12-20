@@ -159,7 +159,7 @@ public sealed class StudentWalletStore : IAsyncDisposable
                    amount_minor, balance_after_minor, note, external_reference,
                    actor_user_id
             FROM public.student_wallet_transactions
-            WHERE user_id = @user AND idempotency_key = @key;
+            WHERE user_id = @user AND source = 'admin_credit' AND idempotency_key = @key;
             """, connection, transaction))
         {
             existing.Parameters.AddWithValue("user", targetUserId);
