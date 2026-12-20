@@ -75,3 +75,47 @@ flutter build web \
 The app passes the API base URL and certificate number as URL query parameters.
 The page still verifies the certificate against the public API endpoint before showing
 the print action. Configure API CORS to allow the static page's origin when they differ.
+
+## Run the Flutter clients against the local API
+
+Start the Compose API and PostgreSQL first, then from `frontend/academiyat_app` run the matching command:
+
+### Windows desktop
+
+```sh
+flutter pub get
+flutter run -d windows --dart-define=ACADEMIYAT_API_URL=http://localhost:8080
+```
+
+### Web
+
+```sh
+flutter run -d chrome --web-port 8081 --dart-define=ACADEMIYAT_API_URL=http://localhost:8080
+```
+
+### Android emulator
+
+Generate the Android platform files and apply the debug-only cleartext networking configuration before building:
+
+```sh
+flutter create --platforms=android --project-name academiyat_app --org com.academiyat .
+python ../../tools/mobile/configure_android_debug_manifest.py
+flutter run -d android --dart-define=ACADEMIYAT_API_URL=http://10.0.2.2:8080
+```
+
+The `10.0.2.2` address is for the standard Android emulator. For a physical Android device connected over USB, use `adb reverse tcp:8080 tcp:8080` and set the API URL to `http://127.0.0.1:8080`; for Wi-Fi testing, use the computer's reachable LAN address and permit the API port on the computer's firewall.
+
+### iOS Simulator
+
+On macOS with Xcode installed, generate the iOS runner and use the local API origin:
+
+```sh
+flutter create --platforms=ios --project-name academiyat_app --org com.academiyat .
+flutter run -d ios --dart-define=ACADEMIYAT_API_URL=http://127.0.0.1:8080
+```
+
+A simulator build is not a signed iPhone distribution package. Installing on physical iPhones or publishing to the App Store requires the application's Apple signing identity, provisioning profile, and the relevant Apple developer account setup.
+
+### Local CI artifacts
+
+The CI pipeline also uploads local-profile client artifacts for Web, Windows and the iOS Simulator, plus an Android emulator QA APK. These are development/testing builds configured for a local API, not production releases. The Android emulator APK expects the API at `10.0.2.2:8080`; Windows and Web expect `localhost:8080`. The iOS Simulator package expects `127.0.0.1:8080`. A real-device build must be configured with an API origin reachable from that device.
