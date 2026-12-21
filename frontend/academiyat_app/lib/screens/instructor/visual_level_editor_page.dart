@@ -754,7 +754,11 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
               width: 620,
               child: SingleChildScrollView(
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  TextField(controller: id, decoration: const InputDecoration(labelText: 'رمز السؤال', border: OutlineInputBorder())),
+                  TextField(
+                    key: const ValueKey('assessment-question-id'),
+                    controller: id,
+                    decoration: const InputDecoration(labelText: 'رمز السؤال', border: OutlineInputBorder()),
+                  ),
                   const SizedBox(height: 10),
                   TextField(
                     key: const ValueKey('assessment-question-prompt'),
@@ -800,11 +804,17 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                   ),
                   if (type != 'short_answer') ...[
                     const SizedBox(height: 10),
-                    TextField(controller: optionLines, minLines: 4, maxLines: 8, decoration: const InputDecoration(
-                      labelText: 'الخيارات — سطر لكل خيار: الرمز|نص الخيار',
-                      helperText: 'مثال: option_a|الإجابة الأولى',
-                      border: OutlineInputBorder(),
-                    )),
+                    TextField(
+                      key: const ValueKey('assessment-question-options'),
+                      controller: optionLines,
+                      minLines: 4,
+                      maxLines: 8,
+                      decoration: const InputDecoration(
+                        labelText: 'الخيارات — سطر لكل خيار: الرمز|نص الخيار',
+                        helperText: 'مثال: option_a|الإجابة الأولى',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
                     const SizedBox(height: 10),
                     TextField(
                       key: const ValueKey('assessment-question-correct-options'),
@@ -999,10 +1009,15 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                     const SizedBox(height: 10),
                     Row(children: [
                       Expanded(child: Text('الأسئلة: ' + draftQuestions.length.toString(), style: Theme.of(context).textTheme.titleMedium)),
-                      TextButton.icon(onPressed: () async {
-                        final question = await _editQuestionDialog();
-                        if (question != null) setDialogState(() => draftQuestions.add(question));
-                      }, icon: const Icon(Icons.add), label: const Text('إضافة سؤال')),
+                      TextButton.icon(
+                        key: const ValueKey('assessment-add-question'),
+                        onPressed: () async {
+                          final question = await _editQuestionDialog();
+                          if (question != null) setDialogState(() => draftQuestions.add(question));
+                        },
+                        icon: const Icon(Icons.add),
+                        label: const Text('إضافة سؤال'),
+                      ),
                     ]),
                     if (draftQuestions.isEmpty)
                       const Padding(padding: EdgeInsets.all(12), child: Text('لم تتم إضافة أسئلة بعد. أضف سؤالاً واحداً على الأقل.')),
