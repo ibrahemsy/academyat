@@ -95,8 +95,19 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
   }
 
   String _titleOf(dynamic title, String fallback) {
-    if (title is Map) return (title['ar'] ?? title['en'] ?? fallback).toString();
-    return (title ?? fallback).toString();
+    if (title is Map) {
+      for (final locale in widget.locales) {
+        final localized = title[locale]?.toString().trim() ?? '';
+        if (localized.isNotEmpty) return localized;
+      }
+      for (final value in title.values) {
+        final localized = value?.toString().trim() ?? '';
+        if (localized.isNotEmpty) return localized;
+      }
+      return fallback;
+    }
+    final plain = title?.toString().trim() ?? '';
+    return plain.isEmpty ? fallback : plain;
   }
 
   bool _looksLikePdf(String? url, String? type, String? mediaId) {
