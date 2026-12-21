@@ -76,7 +76,7 @@ public sealed class AuthTokenService(IConfiguration configuration)
             || !Guid.TryParseExact(fields[1], "N", out userId)
             || !long.TryParse(fields[2], out var expires))
             return false;
-        return expires >= DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        return expires > DateTimeOffset.UtcNow.ToUnixTimeSeconds();
     }
 
     public string Create(AcademyUser user)
