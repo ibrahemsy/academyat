@@ -36,7 +36,7 @@ void main() {
     expect(find.textContaining('الأسئلة المتبقية: 1'), findsOneWidget);
 
     await tester.enterText(
-      find.widgetWithText(TextField, 'إجابتك').first,
+      find.byType(TextField).first,
       'إجابة السؤال الأول',
     );
     await tester.tap(find.text('تسليم الإجابات'));
