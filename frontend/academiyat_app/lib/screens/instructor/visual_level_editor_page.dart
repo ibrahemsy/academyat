@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
@@ -815,11 +814,11 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
         };
 
     String? error;
-    Animation<double>? dialogAnimation;
+    Future<dynamic>? dialogRouteCompleted;
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
       builder: (dialogContext) {
-        dialogAnimation = ModalRoute.of(dialogContext)?.animation;
+        dialogRouteCompleted = ModalRoute.of(dialogContext)?.completed;
         return Directionality(
         textDirection: TextDirection.rtl,
         child: StatefulBuilder(
@@ -1187,29 +1186,11 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
       },
     );
 
-    // showDialog completes as soon as Navigator.pop returns the result, before
-    // the reverse transition has necessarily removed the route's TextFields.
-    // Wait for the route animation to reach dismissed before disposing any
-    // controller still listened to by those widgets.
-    FocusManager.instance.primaryFocus?.unfocus();
-    final animation = dialogAnimation;
-    if (animation != null && animation.status != AnimationStatus.dismissed) {
-      final routeDismissed = Completer<void>();
-      late final AnimationStatusListener listener;
-      listener = (status) {
-        if (status == AnimationStatus.dismissed) {
-          animation.removeStatusListener(listener);
-          if (!routeDismissed.isCompleted) routeDismissed.complete();
-        }
-      };
-      animation.addStatusListener(listener);
-      if (animation.status == AnimationStatus.dismissed &&
-          !routeDismissed.isCompleted) {
-        animation.removeStatusListener(listener);
-        routeDismissed.complete();
-      }
-      await routeDismissed.future;
-    }
+    // The dialog result future completes before the reverse transition and
+    // overlay removal finish. ModalRoute.completed waits for the route to be
+    // fully dismissed, so its TextFields are gone before their controllers
+    // are disposed.
+    if (dialogRouteCompleted != null) await dialogRouteCompleted;
     await WidgetsBinding.instance.endOfFrame;
     id.dispose();
     for (final controller in promptControllers.values) {
