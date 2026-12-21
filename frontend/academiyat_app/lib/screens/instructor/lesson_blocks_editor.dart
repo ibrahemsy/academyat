@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import '../../core/course_locale_profile.dart';
 
 /// Structured editor for lesson blocks. Keeps the lesson document as JSON while
 /// giving instructors field-based controls for the most common block types.
@@ -35,16 +36,20 @@ class LessonBlocksEditor extends StatelessWidget {
       'fa': 'بالفارسية',
       'ur': 'بالأردية',
     };
-    final name = names[locale] ?? '($locale)';
+    final baseLanguage = locale.split('-').first.toLowerCase();
+    final name = names[baseLanguage] ?? '($locale)';
     return '$fieldLabel $name';
   }
 
   List<_BlockFieldSpec> _localizedFields(String path, String label) {
-    final uniqueLocales = locales
-        .map((locale) => locale.trim().toLowerCase())
-        .where((locale) => locale.isNotEmpty)
-        .toSet();
-    return uniqueLocales
+    final uniqueLocales = <String, String>{};
+    for (final rawLocale in locales) {
+      final locale = rawLocale.trim();
+      if (locale.isNotEmpty) {
+        uniqueLocales.putIfAbsent(locale.toLowerCase(), () => locale);
+      }
+    }
+    return uniqueLocales.values
         .map((locale) => _BlockFieldSpec(
               '$path.$locale',
               _localeLabel(locale, label),
@@ -98,14 +103,8 @@ class LessonBlocksEditor extends StatelessWidget {
     final type = block['type']?.toString() ?? '';
     final text = block['text'];
     if (text is Map) {
-      for (final locale in locales) {
-        final localized = text[locale]?.toString().trim() ?? '';
-        if (localized.isNotEmpty) return localized;
-      }
-      final fallback = text.values
-          .map((item) => item?.toString().trim() ?? '')
-          .firstWhere((item) => item.isNotEmpty, orElse: () => '');
-      if (fallback.isNotEmpty) return fallback;
+      final localized = localizedCourseValue(text, locales).trim();
+      if (localized.isNotEmpty) return localized;
     } else if (text is String && text.trim().isNotEmpty) {
       return text.trim();
     }
@@ -226,7 +225,15 @@ class LessonBlocksEditor extends StatelessWidget {
     Object? value = source;
     for (final part in path.split('.')) {
       if (value is! Map) return null;
-      value = value[part];
+      if (value.containsKey(part)) {
+        value = value[part];
+      } else {
+        final matchingKey = value.keys.cast<Object?>().firstWhere(
+              (key) => key.toString().toLowerCase() == part.toLowerCase(),
+              orElse: () => null,
+            );
+        value = matchingKey == null ? null : value[matchingKey];
+      }
     }
     return value;
   }
@@ -235,14 +242,24 @@ class LessonBlocksEditor extends StatelessWidget {
     final parts = path.split('.');
     Map<String, dynamic> current = target;
     for (var i = 0; i < parts.length - 1; i++) {
-      final existing = current[parts[i]];
+      final part = parts[i];
+      final existingKey = current.keys.firstWhere(
+        (key) => key.toLowerCase() == part.toLowerCase(),
+        orElse: () => part,
+      );
+      final existing = current[existingKey];
       final child = existing is Map
           ? Map<String, dynamic>.from(existing)
           : <String, dynamic>{};
-      current[parts[i]] = child;
+      current[existingKey] = child;
       current = child;
     }
-    current[parts.last] = value;
+    final finalPart = parts.last;
+    final existingFinalKey = current.keys.firstWhere(
+      (key) => key.toLowerCase() == finalPart.toLowerCase(),
+      orElse: () => finalPart,
+    );
+    current[existingFinalKey] = value;
   }
 
   Future<Map<String, dynamic>?> _editBlock(

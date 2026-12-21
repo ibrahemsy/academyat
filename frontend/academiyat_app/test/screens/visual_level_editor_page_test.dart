@@ -22,6 +22,159 @@ Future<void> _openVisualEditor(
 
 void main() {
 
+  testWidgets('visual editor does not display titles from hidden locales',
+      (tester) async {
+    tester.view.physicalSize = const Size(1400, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await _openVisualEditor(
+      tester,
+      locales: const ['pt-BR'],
+      loadLevel: () async => {
+        'id': 'level-hidden-title',
+        'title': {
+          'ar': 'عنوان عربي مخفي',
+          'en': 'Hidden English title',
+        },
+        'version': 1,
+        'units': [
+          {
+            'id': 'unit-hidden-title',
+            'title': {
+              'ar': 'وحدة عربية مخفية',
+              'en': 'Hidden English unit',
+            },
+            'lessons': [
+              {
+                'id': 'lesson-hidden-title',
+                'title': {
+                  'ar': 'درس عربي مخفي',
+                  'en': 'Hidden English lesson',
+                },
+                'content': {'blocks': []},
+              },
+            ],
+          },
+        ],
+      },
+    );
+
+    expect(find.text('عنوان عربي مخفي'), findsNothing);
+    expect(find.text('Hidden English title'), findsNothing);
+    expect(find.text('وحدة عربية مخفية'), findsNothing);
+    expect(find.text('Hidden English unit'), findsNothing);
+    expect(find.text('درس عربي مخفي'), findsNothing);
+    expect(find.text('Hidden English lesson'), findsNothing);
+
+    final levelTitleField = tester.widget<TextField>(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is TextField &&
+            widget.decoration?.labelText == 'عنوان المستوى',
+      ),
+    );
+    final unitTitleField = tester.widget<TextField>(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is TextField &&
+            widget.decoration?.labelText == 'عنوان الوحدة',
+      ),
+    );
+    final lessonTitleField = tester.widget<TextField>(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is TextField &&
+            widget.decoration?.labelText == 'عنوان الدرس',
+      ),
+    );
+    expect(levelTitleField.controller?.text, 'level-1');
+    expect(unitTitleField.controller?.text, 'unit-hidden-title');
+    expect(lessonTitleField.controller?.text, 'lesson-hidden-title');
+    expect(tester.takeException(), isNull);
+  });
+
+
+
+  testWidgets('edits titles in every visible locale without rendering hidden translations',
+      (tester) async {
+    tester.view.physicalSize = const Size(1800, 2600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await _openVisualEditor(
+      tester,
+      locales: const ['ar', 'tr', 'en', 'pt-BR'],
+      loadLevel: () async => {
+        'id': 'level-1',
+        'title': {
+          'ar': 'أساسيات الحاسوب',
+          'tr': 'Bilgisayar temelleri',
+          'en': 'Computer basics',
+          'pt-BR': 'Fundamentos do computador',
+          'fr': 'Titre du niveau masqué',
+        },
+        'version': 1,
+        'units': [
+          {
+            'id': 'unit-1',
+            'title': {
+              'ar': 'مقدمة',
+              'tr': 'Giriş',
+              'en': 'Introduction',
+              'PT-br': 'Introdução',
+              'fr': 'Unité masquée',
+            },
+            'lessons': [
+              {
+                'id': 'lesson-1',
+                'title': {
+                  'ar': 'ما هو الحاسوب؟',
+                  'tr': 'Bilgisayar nedir?',
+                  'en': 'What is a computer?',
+                  'pt-BR': 'O que é um computador?',
+                  'fr': 'Leçon masquée',
+                },
+                'content': {'blocks': []},
+              },
+            ],
+          },
+        ],
+      },
+    );
+
+    TextField field(String key) => tester.widget<TextField>(find.byKey(ValueKey(key)));
+
+    expect(field('level-title-locale-tr').controller?.text, 'Bilgisayar temelleri');
+    expect(field('level-title-locale-en').controller?.text, 'Computer basics');
+    expect(field('level-title-locale-pt-BR').controller?.text, 'Fundamentos do computador');
+    expect(
+      field('unit-title-locale-unit-1-pt-BR').controller?.text,
+      'Introdução',
+    );
+    expect(
+      field('lesson-title-locale-lesson-1-pt-BR').controller?.text,
+      'O que é um computador?',
+    );
+
+    await tester.enterText(
+      find.byKey(const ValueKey('level-title-locale-pt-BR')),
+      'Fundamentos de informática',
+    );
+    expect(
+      field('level-title-locale-pt-BR').controller?.text,
+      'Fundamentos de informática',
+    );
+    expect(find.text('Titre du niveau masqué'), findsNothing);
+    expect(find.text('Unité masquée'), findsNothing);
+    expect(find.text('Leçon masquée'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+
+
   testWidgets('educator can author multilingual prompts and answer choices',
       (tester) async {
     tester.view.physicalSize = const Size(1400, 2000);
