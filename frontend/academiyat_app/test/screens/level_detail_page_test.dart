@@ -3,6 +3,53 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('level catalogue selects the first visible language profile',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: LevelDetailPage(
+        academyId: 'academy-locale',
+        courseId: 'course-locale',
+        levelId: 'level-locale',
+        locales: const ['tr', 'en'],
+        loadLevel: () async => {
+          'title': {'ar': 'المستوى الأول', 'tr': 'Birinci seviye'},
+          'units': [
+            {
+              'id': 'unit-01',
+              'title': {'ar': 'الوحدة الأولى', 'tr': 'Birinci ünite'},
+              'lessons': [
+                {
+                  'id': 'lesson-01',
+                  'title': {'ar': 'مقدمة الدرس', 'tr': 'Derse giriş'},
+                },
+              ],
+            },
+          ],
+          'assessments': [
+            {
+              'id': 'quiz-01',
+              'title': {'ar': 'اختبار الوحدة', 'tr': 'Ünite sınavı'},
+            },
+          ],
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Birinci seviye'), findsOneWidget);
+    expect(find.text('المستوى الأول'), findsNothing);
+    expect(find.text('Birinci ünite'), findsOneWidget);
+    await tester.tap(find.text('Birinci ünite'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Derse giriş'), findsOneWidget);
+    expect(find.text('Ünite sınavı'), findsOneWidget);
+    expect(find.text('مقدمة الدرس'), findsNothing);
+    expect(find.text('اختبار الوحدة'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+
   testWidgets('level displays localized units, lessons and assessments',
       (tester) async {
     await tester.pumpWidget(MaterialApp(
