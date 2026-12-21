@@ -248,6 +248,39 @@ public static class EducatorCreatorEndpoints
             return Results.Ok(new { id = affiliationId, status = request.Decision == "approve" ? "active" : "rejected" });
         }).RequireAuthorization("SuperAdmin");
 
+        app.MapPut("/api/v1/admin/educators/affiliations/{affiliationId:guid}/status", async (
+            Guid affiliationId, ChangeEducatorAffiliationStatusRequest request,
+            ClaimsPrincipal principal, EducatorAffiliationManagementStore affiliations,
+            IdentityStore identity, CancellationToken ct) =>
+        {
+            var actorId = ActorId(principal);
+            if (actorId is null) return Results.Unauthorized();
+            if (!await identity.IsActiveUserAsync(actorId.Value, ct)) return Results.Forbid();
+
+            var error = await affiliations.ChangeStatusAsync(
+                actorId.Value, affiliationId, request.Status ?? "", ct);
+            if (error is not null)
+                return error switch
+                {
+                    "affiliation_not_found" => Results.NotFound(new { code = error }),
+                    "affiliation_already_ended" => Results.Conflict(new { code = error }),
+                    "invalid_actor" or "invalid_affiliation" or "invalid_affiliation_status" =>
+                        Results.BadRequest(new { code = error }),
+                    "database_unavailable" => Results.Problem(
+                        title: "Educator database is not configured", statusCode: 503),
+                    _ => Results.BadRequest(new { code = error })
+                };
+
+            await identity.RecordAuditEventAsync(
+                actorId, null, "educator.affiliation_status_changed",
+                "educator_affiliation", affiliationId.ToString("D"),
+                new JsonObject { ["status"] = request.Status?.Trim().ToLowerInvariant() }, ct);
+            return Results.Ok(new {
+                id = affiliationId,
+                status = request.Status?.Trim().ToLowerInvariant()
+            });
+        }).RequireAuthorization("SuperAdmin");
+
         app.MapPost("/api/v1/educator/affiliations", async (
             RequestAffiliationRequest request,
             ClaimsPrincipal principal,
@@ -355,3 +388,4 @@ public sealed record LinkYouTubeChannelRequest(
 
 public sealed record ReviewEducatorCredentialRequest(string Decision, string? Notes);
 public sealed record ReviewEducatorAffiliationRequest(string Decision);
+public sealed record ChangeEducatorAffiliationStatusRequest(string? Status);
