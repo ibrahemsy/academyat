@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import '../../core/api_config.dart';
+import '../../core/course_locale_profile.dart';
 import '../../services/auth_service.dart';
 import 'lesson_blocks_editor.dart';
 
@@ -93,11 +94,19 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
       }
       _units.clear();
       final t = map['title'];
-      _levelTitle.text = t is Map ? (t['ar'] ?? '').toString() : (t ?? '').toString();
+      _levelTitle.text = localizedCourseValue(
+        t,
+        _activeEditorLocales,
+        fallback: widget.levelId,
+      );
       for (final u in (map['units'] as List? ?? const []).whereType<Map>()) {
         final unit = _UnitDraft(
           id: u['id']?.toString() ?? 'unit-${_units.length + 1}',
-          title: (u['title'] is Map ? u['title']['ar'] : u['title'])?.toString() ?? '',
+          title: localizedCourseValue(
+            u['title'],
+            _activeEditorLocales,
+            fallback: u['id']?.toString() ?? '',
+          ),
           original: Map<String, dynamic>.from(u),
         );
         for (final l in (u['lessons'] as List? ?? const []).whereType<Map>()) {
@@ -118,7 +127,11 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
               .toList();
           unit.lessons.add(_LessonDraft(
             id: l['id']?.toString() ?? 'lesson-${unit.lessons.length + 1}',
-            title: (l['title'] is Map ? l['title']['ar'] : l['title'])?.toString() ?? '',
+            title: localizedCourseValue(
+              l['title'],
+              _activeEditorLocales,
+              fallback: l['id']?.toString() ?? '',
+            ),
             mediaId: l['mediaId']?.toString() ?? attachedAssetId ?? '',
             media: Map<String, dynamic>.from(lessonMedia),
             blocks: lessonBlocks,
@@ -139,16 +152,17 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
     }
   }
 
-  Map<String, dynamic> _localizedTitle(dynamic existing, String arabic) {
+  Map<String, dynamic> _localizedTitle(dynamic existing, String title) {
     final previous = existing is Map
         ? Map<String, dynamic>.from(existing)
         : <String, dynamic>{};
-    final english = previous['en']?.toString().trim();
-    return {
-      ...previous,
-      'ar': arabic,
-      'en': english == null || english.isEmpty ? arabic : english,
-    };
+    final primaryLocale = _activeEditorLocales.first;
+    final matchingKey = previous.keys.cast<String>().firstWhere(
+          (key) => key.toLowerCase() == primaryLocale.toLowerCase(),
+          orElse: () => primaryLocale,
+        );
+    previous[matchingKey] = title;
+    return previous;
   }
 
   Future<void> _reviewContent(String documentType, String documentId, String decision) async {
