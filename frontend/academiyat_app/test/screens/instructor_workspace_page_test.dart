@@ -1,4 +1,5 @@
 import 'package:academiyat_app/screens/instructor/instructor_workspace_page.dart';
+import 'package:academiyat_app/screens/catalogue/course_levels_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -68,6 +69,45 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('المستويات والدروس'), findsOneWidget);
     expect(find.text('تقدم الطلاب'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+
+  testWidgets('passes course learning locales into instructor course tools',
+      (tester) async {
+    await tester.pumpWidget(buildPage(() async => [
+      {
+        'academyId': 'academy-north',
+        'id': 'course-turkish',
+        'title': {'ar': 'دورة تركية', 'tr': 'Türkçe Kurs'},
+        'learningProfile': {
+          'instructionLocales': ['ar'],
+          'targetLocales': ['tr'],
+          'bridgeLocales': ['en'],
+          'visibleLanguages': ['tr', 'en'],
+          'showBridgeLanguage': true,
+        },
+      },
+    ]));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Türkçe Kurs'), findsOneWidget);
+    await tester.tap(find.text('Türkçe Kurs'));
+    await tester.pumpAndSettle();
+    final levelsAction = find.ancestor(
+      of: find.text('المستويات والدروس'),
+      matching: find.byType(ListTile),
+    );
+    await tester.ensureVisible(levelsAction);
+    await tester.tap(levelsAction);
+    // The sheet closes before the route is pushed; the destination then loads
+    // remote data and keeps an indeterminate progress indicator visible.
+    await tester.pump(const Duration(milliseconds: 400));
+
+    final levelsPage = tester.widget<CourseLevelsPage>(
+      find.byType(CourseLevelsPage),
+    );
+    expect(levelsPage.locales, ['tr', 'en']);
     expect(tester.takeException(), isNull);
   });
 

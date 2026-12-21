@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import '../../core/course_locale_profile.dart';
 import '../../models/pricing.dart';
+
+export '../../core/course_locale_profile.dart';
 import '../../services/auth_service.dart';
 import '../../services/checkout_service.dart';
 import '../../services/guest_mode.dart';
@@ -41,13 +44,10 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
 
   Map<String, dynamic> get _course => widget.courseSummary ?? {};
 
-  String _localizedValue(dynamic value) {
-    if (value is Map) {
-      final localized = value['ar'] ?? value['en'];
-      return localized?.toString().trim() ?? '';
-    }
-    return value?.toString().trim() ?? '';
-  }
+  String _localizedValue(dynamic value) => localizedCourseValue(
+        value,
+        _courseLocales,
+      );
 
   String get _title {
     final title = _localizedValue(_course['title']);
@@ -66,6 +66,8 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     final value = _localizedValue(_course[key]);
     return value.isEmpty ? null : '$label: $value';
   }
+
+  List<String> get _courseLocales => courseVisibleLocales(_course);
 
   Future<void> _ensureLoggedIn() async {
     if (await _auth.isLoggedIn) return;
@@ -390,6 +392,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                             courseId: widget.courseId,
                             enrollmentId: _enrollmentId,
                             courseTitle: _title,
+                            locales: _courseLocales,
                           ),
                         ),
                       );

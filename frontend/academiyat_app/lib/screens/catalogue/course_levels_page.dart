@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../../core/api_config.dart';
+import '../../core/course_locale_profile.dart';
 import '../../services/auth_service.dart';
 import 'level_detail_page.dart';
 import '../instructor/visual_level_editor_page.dart';
@@ -15,6 +16,7 @@ class CourseLevelsPage extends StatefulWidget {
     required this.courseId,
     this.enrollmentId,
     this.courseTitle,
+    this.locales = const ['ar', 'tr', 'en'],
     this.canEdit = false,
     this.canCreateLevel = true,
     this.loadLevels,
@@ -25,6 +27,7 @@ class CourseLevelsPage extends StatefulWidget {
   final String courseId;
   final String? enrollmentId;
   final String? courseTitle;
+  final List<String> locales;
   final bool canEdit;
   final bool canCreateLevel;
   final CourseLevelsLoader? loadLevels;
@@ -93,10 +96,11 @@ class _CourseLevelsPageState extends State<CourseLevelsPage> {
     return levels;
   }
 
-  String _titleOf(dynamic title, String fallback) {
-    if (title is Map) return (title['ar'] ?? title['en'] ?? fallback).toString();
-    return (title ?? fallback).toString();
-  }
+  String _titleOf(dynamic title, String fallback) => localizedCourseValue(
+        title,
+        widget.locales,
+        fallback: fallback,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -257,6 +261,7 @@ class _CourseLevelsPageState extends State<CourseLevelsPage> {
                                       courseId: widget.courseId,
                                       levelId: levelId,
                                       canManageLiveSessions: widget.canCreateLevel,
+                                      locales: widget.locales,
                                     ),
                                   ),
                                 );
@@ -268,6 +273,7 @@ class _CourseLevelsPageState extends State<CourseLevelsPage> {
                                       courseId: widget.courseId,
                                       levelId: levelId,
                                       enrollmentId: widget.enrollmentId,
+                                      locales: widget.locales,
                                     ),
                                   ),
                                 );
@@ -289,6 +295,7 @@ class _CourseLevelsPageState extends State<CourseLevelsPage> {
                                   courseId: widget.courseId,
                                   levelId: levelId,
                                   enrollmentId: widget.enrollmentId,
+                                  locales: widget.locales,
                                 ),
                               ),
                             );

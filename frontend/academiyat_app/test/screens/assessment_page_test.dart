@@ -3,6 +3,38 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:academiyat_app/screens/catalogue/assessment_page.dart';
 
 void main() {
+  testWidgets('uses the first visible course locale for the assessment title',
+      (tester) async {
+    tester.view.physicalSize = const Size(1000, 1500);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(MaterialApp(
+      home: AssessmentPage(
+        academyId: 'academy-demo',
+        courseId: 'course-demo',
+        assessmentId: 'assessment-localized-title',
+        locales: const ['tr', 'en'],
+        loadAssessment: () async => {
+          'id': 'assessment-localized-title',
+          'title': {
+            'ar': 'اختبار متعدد اللغات',
+            'tr': 'Çok dilli sınav',
+            'en': 'Multilingual assessment',
+          },
+          'questions': <Object>[],
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Çok dilli sınav'), findsOneWidget);
+    expect(find.text('اختبار متعدد اللغات'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+
 
   testWidgets('renders assessment prompts and choices in configured languages',
       (tester) async {

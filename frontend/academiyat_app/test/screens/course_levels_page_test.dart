@@ -34,6 +34,36 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('course level titles follow the configured visible languages',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: CourseLevelsPage(
+        academyId: 'language',
+        courseId: 'turkish',
+        courseTitle: 'Türkçe Öğren',
+        locales: const ['tr', 'en'],
+        loadLevels: () async => [
+          {
+            'id': 'level-a1',
+            'order': 1,
+            'title': {
+              'ar': 'المبتدئ',
+              'tr': 'Başlangıç',
+              'en': 'Beginner',
+            },
+          },
+        ],
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Başlangıç'), findsOneWidget);
+    expect(find.text('المبتدئ'), findsNothing);
+    expect(find.text('Türkçe Öğren'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('empty curriculum explains that no levels are published',
       (tester) async {
     await tester.pumpWidget(MaterialApp(

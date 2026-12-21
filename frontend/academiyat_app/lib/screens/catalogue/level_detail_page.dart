@@ -12,6 +12,7 @@ import 'pdf_viewer_page.dart';
 import 'video_player_page.dart';
 
 typedef LevelDetailLoader = Future<Map<String, dynamic>> Function();
+typedef LevelAssessmentLoader = Future<Map<String, dynamic>> Function(String assessmentId);
 
 class LevelDetailPage extends StatefulWidget {
   const LevelDetailPage({
@@ -20,6 +21,8 @@ class LevelDetailPage extends StatefulWidget {
     required this.levelId,
     this.enrollmentId,
     this.loadLevel,
+    this.loadAssessment,
+    this.locales = const ['ar', 'tr', 'en'],
     super.key,
   });
 
@@ -28,6 +31,8 @@ class LevelDetailPage extends StatefulWidget {
   final String levelId;
   final String? enrollmentId;
   final LevelDetailLoader? loadLevel;
+  final LevelAssessmentLoader? loadAssessment;
+  final List<String> locales;
 
   @override
   State<LevelDetailPage> createState() => _LevelDetailPageState();
@@ -90,8 +95,19 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
   }
 
   String _titleOf(dynamic title, String fallback) {
-    if (title is Map) return (title['ar'] ?? title['en'] ?? fallback).toString();
-    return (title ?? fallback).toString();
+    if (title is Map) {
+      for (final locale in widget.locales) {
+        final localized = title[locale]?.toString().trim() ?? '';
+        if (localized.isNotEmpty) return localized;
+      }
+      for (final value in title.values) {
+        final localized = value?.toString().trim() ?? '';
+        if (localized.isNotEmpty) return localized;
+      }
+      return fallback;
+    }
+    final plain = title?.toString().trim() ?? '';
+    return plain.isEmpty ? fallback : plain;
   }
 
   bool _looksLikePdf(String? url, String? type, String? mediaId) {
@@ -444,13 +460,20 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                         onTap: () {
                           Navigator.of(context).push(
                             MaterialPageRoute<void>(
-                              builder: (_) => AssessmentPage(
-                                academyId: widget.academyId,
-                                courseId: widget.courseId,
-                                assessmentId: a['id']?.toString() ?? '',
-                                enrollmentId: widget.enrollmentId,
-                                levelId: widget.levelId,
-                              ),
+                              builder: (_) {
+                                final assessmentId = a['id']?.toString() ?? '';
+                                return AssessmentPage(
+                                  academyId: widget.academyId,
+                                  courseId: widget.courseId,
+                                  assessmentId: assessmentId,
+                                  enrollmentId: widget.enrollmentId,
+                                  levelId: widget.levelId,
+                                  locales: widget.locales,
+                                  loadAssessment: widget.loadAssessment == null
+                                      ? null
+                                      : () => widget.loadAssessment!(assessmentId),
+                                );
+                              },
                             ),
                           );
                         },

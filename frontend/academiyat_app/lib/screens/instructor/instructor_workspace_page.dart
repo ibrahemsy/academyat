@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../../core/api_config.dart';
+import '../../core/course_locale_profile.dart';
 import '../../services/auth_service.dart';
 import '../auth/auth_page.dart';
 import '../admin/create_level_page.dart';
@@ -139,8 +140,13 @@ class _InstructorWorkspacePageState extends State<InstructorWorkspacePage> {
     return courses;
   }
 
-  void _openCourseTools(String academyId, String courseId, String title, Map<String, dynamic> course) {
-    showModalBottomSheet<void>(
+  Future<void> _openCourseTools(
+    String academyId,
+    String courseId,
+    String title,
+    Map<String, dynamic> course,
+  ) async {
+    final selectedAction = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
       builder: (ctx) => Directionality(
@@ -154,18 +160,7 @@ class _InstructorWorkspacePageState extends State<InstructorWorkspacePage> {
               ListTile(
                 leading: const Icon(Icons.list_alt),
                 title: const Text('المستويات والدروس'),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  Navigator.of(context).push(MaterialPageRoute<void>(
-                    builder: (_) => CourseLevelsPage(
-                      academyId: academyId,
-                      courseId: courseId,
-                      courseTitle: title,
-                      canEdit: true,
-                      canCreateLevel: course['canCreateLevel'] == true,
-                    ),
-                  ));
-                },
+                onTap: () => Navigator.pop(ctx, 'levels'),
               ),
               if (course['canCreateLevel'] == true)
                 ListTile(
@@ -215,6 +210,21 @@ class _InstructorWorkspacePageState extends State<InstructorWorkspacePage> {
         ),
       ),
     );
+
+    // Wait for the bottom-sheet route to finish closing before pushing the
+    // selected destination. This avoids competing route transitions on the
+    // same Navigator and guarantees the destination becomes active.
+    if (!mounted || selectedAction != 'levels') return;
+    await Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => CourseLevelsPage(
+        academyId: academyId,
+        courseId: courseId,
+        courseTitle: title,
+        locales: courseVisibleLocales(course),
+        canEdit: true,
+        canCreateLevel: course['canCreateLevel'] == true,
+      ),
+    ));
   }
 
   @override
@@ -382,9 +392,11 @@ class _InstructorWorkspacePageState extends State<InstructorWorkspacePage> {
                 final c = list[i - 2];
                 final academyId = c['academyId']?.toString() ?? '';
                 final courseId = c['id']?.toString() ?? c['courseId']?.toString() ?? '';
-                final title = c['title'] is Map
-                    ? (c['title']['ar'] ?? c['title']['en'] ?? courseId)
-                    : (c['title'] ?? courseId);
+                final title = localizedCourseValue(
+                  c['title'],
+                  courseVisibleLocales(c),
+                  fallback: courseId,
+                );
                 return Card(
                   elevation: 0,
                   color: Colors.white,

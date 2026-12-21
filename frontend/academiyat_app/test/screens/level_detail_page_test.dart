@@ -3,6 +3,53 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('level catalogue selects the first visible language profile',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: LevelDetailPage(
+        academyId: 'academy-locale',
+        courseId: 'course-locale',
+        levelId: 'level-locale',
+        locales: const ['tr', 'en'],
+        loadLevel: () async => {
+          'title': {'ar': 'المستوى الأول', 'tr': 'Birinci seviye'},
+          'units': [
+            {
+              'id': 'unit-01',
+              'title': {'ar': 'الوحدة الأولى', 'tr': 'Birinci ünite'},
+              'lessons': [
+                {
+                  'id': 'lesson-01',
+                  'title': {'ar': 'مقدمة الدرس', 'tr': 'Derse giriş'},
+                },
+              ],
+            },
+          ],
+          'assessments': [
+            {
+              'id': 'quiz-01',
+              'title': {'ar': 'اختبار الوحدة', 'tr': 'Ünite sınavı'},
+            },
+          ],
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Birinci seviye'), findsOneWidget);
+    expect(find.text('المستوى الأول'), findsNothing);
+    expect(find.text('Birinci ünite'), findsOneWidget);
+    await tester.tap(find.text('Birinci ünite'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Derse giriş'), findsOneWidget);
+    expect(find.text('Ünite sınavı'), findsOneWidget);
+    expect(find.text('مقدمة الدرس'), findsNothing);
+    expect(find.text('اختبار الوحدة'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+
   testWidgets('level displays localized units, lessons and assessments',
       (tester) async {
     await tester.pumpWidget(MaterialApp(
@@ -10,6 +57,40 @@ void main() {
         academyId: 'technology',
         courseId: 'flutter',
         levelId: 'level-01',
+        locales: const ['ar', 'tr', 'en'],
+        loadAssessment: (_) async => {
+          'id': 'quiz-01',
+          'title': 'اختبار الوحدة الأولى',
+          'questions': [
+            {
+              'id': 'q1',
+              'prompt': {
+                'ar': 'ما معنى كلمة مرحباً؟',
+                'tr': 'Merhaba ne anlama gelir?',
+                'en': 'What does hello mean?',
+              },
+              'type': 'single_choice',
+              'options': [
+                {
+                  'id': 'a',
+                  'text': {
+                    'ar': 'وداعاً',
+                    'tr': 'Hoşça kal',
+                    'en': 'Goodbye',
+                  },
+                },
+                {
+                  'id': 'b',
+                  'text': {
+                    'ar': 'أهلاً',
+                    'tr': 'Selam',
+                    'en': 'Welcome',
+                  },
+                },
+              ],
+            },
+          ],
+        },
         loadLevel: () async => {
           'title': {'ar': 'أساسيات البرمجة'},
           'units': [
@@ -42,6 +123,15 @@ void main() {
     expect(find.text('مقدمة إلى البرمجة'), findsOneWidget);
     expect(find.text('الاختبارات'), findsOneWidget);
     expect(find.text('اختبار الوحدة الأولى'), findsOneWidget);
+    await tester.tap(find.text('اختبار الوحدة الأولى'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('ما معنى كلمة مرحباً؟'), findsOneWidget);
+    expect(find.text('Merhaba ne anlama gelir?'), findsOneWidget);
+    expect(find.text('What does hello mean?'), findsOneWidget);
+    expect(find.text('وداعاً'), findsOneWidget);
+    expect(find.text('Hoşça kal'), findsOneWidget);
+    expect(find.text('Goodbye'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
