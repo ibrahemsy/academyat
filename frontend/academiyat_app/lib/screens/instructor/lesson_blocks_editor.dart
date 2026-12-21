@@ -8,11 +8,50 @@ class LessonBlocksEditor extends StatelessWidget {
   const LessonBlocksEditor({
     required this.value,
     required this.onChanged,
+    this.locales = const ['ar', 'tr', 'en'],
     super.key,
   });
 
   final String value;
   final ValueChanged<String> onChanged;
+
+  /// Locale codes exposed by the academy's language profile. The default
+  /// matches the Arabic → Turkish learning profile with English as bridge.
+  final List<String> locales;
+
+  String _localeLabel(String locale, String fieldLabel) {
+    const names = <String, String>{
+      'ar': 'بالعربية',
+      'tr': 'بالتركية',
+      'en': 'بالإنجليزية',
+      'fr': 'بالفرنسية',
+      'de': 'بالألمانية',
+      'es': 'بالإسبانية',
+      'it': 'بالإيطالية',
+      'ru': 'بالروسية',
+      'zh': 'بالصينية',
+      'ja': 'باليابانية',
+      'ko': 'بالكورية',
+      'fa': 'بالفارسية',
+      'ur': 'بالأردية',
+    };
+    final name = names[locale] ?? '($locale)';
+    return '$fieldLabel $name';
+  }
+
+  List<_BlockFieldSpec> _localizedFields(String path, String label) {
+    final uniqueLocales = locales
+        .map((locale) => locale.trim().toLowerCase())
+        .where((locale) => locale.isNotEmpty)
+        .toSet();
+    return uniqueLocales
+        .map((locale) => _BlockFieldSpec(
+              '$path.$locale',
+              _localeLabel(locale, label),
+              multiline: true,
+            ))
+        .toList();
+  }
 
   List<Map<String, dynamic>>? _decodeBlocks() {
     try {
@@ -59,8 +98,14 @@ class LessonBlocksEditor extends StatelessWidget {
     final type = block['type']?.toString() ?? '';
     final text = block['text'];
     if (text is Map) {
-      final value = (text['ar'] ?? text['en'] ?? '').toString().trim();
-      if (value.isNotEmpty) return value;
+      for (final locale in locales) {
+        final localized = text[locale]?.toString().trim() ?? '';
+        if (localized.isNotEmpty) return localized;
+      }
+      final fallback = text.values
+          .map((item) => item?.toString().trim() ?? '')
+          .firstWhere((item) => item.isNotEmpty, orElse: () => '');
+      if (fallback.isNotEmpty) return fallback;
     } else if (text is String && text.trim().isNotEmpty) {
       return text.trim();
     }
@@ -96,22 +141,17 @@ class LessonBlocksEditor extends StatelessWidget {
       case 'rich_text':
       case 'heading':
       case 'quote':
-        return const [
-          _BlockFieldSpec('text.ar', 'النص بالعربية', multiline: true),
-          _BlockFieldSpec('text.en', 'النص بالإنجليزية', multiline: true),
-        ];
+        return _localizedFields('text', 'النص');
       case 'callout':
-        return const [
-          _BlockFieldSpec('text.ar', 'نص التنبيه بالعربية', multiline: true),
-          _BlockFieldSpec('text.en', 'نص التنبيه بالإنجليزية', multiline: true),
-          _BlockFieldSpec('calloutTone', 'نوع التنبيه (info / tip / warning / success)'),
+        return [
+          ..._localizedFields('text', 'نص التنبيه'),
+          const _BlockFieldSpec('calloutTone', 'نوع التنبيه (info / tip / warning / success)'),
         ];
       case 'image':
       case 'diagram':
-        return const [
-          _BlockFieldSpec('assetId', 'معرّف الصورة أو المخطط assetId'),
-          _BlockFieldSpec('altText.ar', 'وصف الصورة بالعربية'),
-          _BlockFieldSpec('altText.en', 'وصف الصورة بالإنجليزية'),
+        return [
+          const _BlockFieldSpec('assetId', 'معرّف الصورة أو المخطط assetId'),
+          ..._localizedFields('altText', 'وصف الصورة'),
         ];
       case 'flashcards':
         return const [
