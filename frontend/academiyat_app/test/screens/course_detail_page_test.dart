@@ -3,6 +3,41 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+
+  test('course language profile resolves the visible languages in order', () {
+    expect(
+      courseVisibleLocales({
+        'learningProfile': {
+          'instructionLocales': ['ar'],
+          'targetLocales': ['tr'],
+          'bridgeLocales': ['en'],
+          'visibleLanguages': ['ar', 'tr', 'en'],
+          'showBridgeLanguage': true,
+        },
+      }),
+      ['ar', 'tr', 'en'],
+    );
+  });
+
+  test('course language profile can hide bridge languages', () {
+    expect(
+      courseVisibleLocales({
+        'learningProfile': {
+          'instructionLocales': ['ar'],
+          'targetLocales': ['tr'],
+          'bridgeLocales': ['en'],
+          'visibleLanguages': ['ar', 'tr', 'en'],
+          'showBridgeLanguage': false,
+        },
+      }),
+      ['ar', 'tr'],
+    );
+  });
+
+  test('course without a language profile uses the standard language set', () {
+    expect(courseVisibleLocales({'title': 'General course'}), ['ar', 'tr', 'en']);
+  });
+
   testWidgets('free course detail renders localized information and status',
       (tester) async {
     await tester.pumpWidget(const MaterialApp(
