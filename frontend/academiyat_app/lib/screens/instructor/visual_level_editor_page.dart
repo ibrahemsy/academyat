@@ -17,6 +17,7 @@ class VisualLevelEditorPage extends StatefulWidget {
     required this.levelId,
     this.canManageLiveSessions = false,
     this.loadLevel,
+    this.locales = const ['ar', 'tr', 'en'],
     super.key,
   });
 
@@ -25,6 +26,7 @@ class VisualLevelEditorPage extends StatefulWidget {
   final String levelId;
   final bool canManageLiveSessions;
   final VisualLevelLoader? loadLevel;
+  final List<String> locales;
 
   @override
   State<VisualLevelEditorPage> createState() => _VisualLevelEditorPageState();
@@ -1343,6 +1345,7 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                                       children: [
                                         LessonBlocksEditor(
                                           value: _units[i].lessons[j].blocksCtrl.text,
+                                          locales: widget.locales,
                                           onChanged: (value) => setState(() {
                                             _units[i].lessons[j].blocksCtrl.text = value;
                                           }),
