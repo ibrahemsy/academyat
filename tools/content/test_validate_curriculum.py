@@ -82,6 +82,30 @@ class CurriculumValidatorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "duplicate question ID"):
             validate_assessments(assessment, "test course")
 
+
+    def test_assessment_accepts_boolean_required_flags(self):
+        for required in (True, False):
+            with self.subTest(required=required):
+                validate_assessments([{
+                    "id": "quiz-1",
+                    "questions": [{"id": "question-1", "required": required, "options": []}],
+                }], "test course")
+
+    def test_assessment_rejects_non_boolean_required_flags(self):
+        for required in ("false", 0, None, []):
+            with self.subTest(required=required):
+                with self.assertRaisesRegex(ValueError, "required flag must be a boolean"):
+                    validate_assessments([{
+                        "id": "quiz-1",
+                        "questions": [{"id": "question-1", "required": required, "options": []}],
+                    }], "test course")
+
+    def test_legacy_assessment_without_required_flag_remains_valid(self):
+        validate_assessments([{
+            "id": "quiz-1",
+            "questions": [{"id": "question-1", "options": []}],
+        }], "legacy course")
+
     def test_language_course_accepts_any_target_locale(self):
         validate_course_learning_profile({
             "contentDomain": "language_learning",
