@@ -155,6 +155,31 @@ class CurriculumValidatorTests(unittest.TestCase):
                         },
                     }, "invalid-bridge-setting")
 
+
+    def test_course_profile_accepts_extended_bcp47_locale_tags(self):
+        validate_course_learning_profile({
+            "learningProfile": {
+                "kind": "language",
+                "instructionLocales": ["ar-SA"],
+                "targetLocales": ["pt-BR"],
+                "bridgeLocales": ["zh-Hans-CN"],
+                "visibleLanguages": ["ar-SA", "pt-BR", "zh-Hans-CN"],
+                "showBridgeLanguage": True,
+            },
+        }, "extended-bcp47-course")
+
+    def test_course_profile_rejects_malformed_bcp47_locale_tags(self):
+        for locale in ("pt-", "en--US", "abcdefghi", "en-US-"):
+            with self.subTest(locale=locale):
+                with self.assertRaisesRegex(ValueError, "contains an invalid locale"):
+                    validate_course_learning_profile({
+                        "learningProfile": {
+                            "kind": "language",
+                            "instructionLocales": ["ar"],
+                            "targetLocales": [locale],
+                        },
+                    }, "invalid-bcp47-course")
+
     def test_language_course_requires_target_locale(self):
         with self.assertRaisesRegex(ValueError, "requires at least one targetLocale"):
             validate_course_learning_profile({
