@@ -22,6 +22,81 @@ Future<void> _openVisualEditor(
 
 void main() {
 
+  testWidgets('visual editor does not display titles from hidden locales',
+      (tester) async {
+    tester.view.physicalSize = const Size(1400, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await _openVisualEditor(
+      tester,
+      locales: const ['pt-BR'],
+      loadLevel: () async => {
+        'id': 'level-hidden-title',
+        'title': {
+          'ar': 'عنوان عربي مخفي',
+          'en': 'Hidden English title',
+        },
+        'version': 1,
+        'units': [
+          {
+            'id': 'unit-hidden-title',
+            'title': {
+              'ar': 'وحدة عربية مخفية',
+              'en': 'Hidden English unit',
+            },
+            'lessons': [
+              {
+                'id': 'lesson-hidden-title',
+                'title': {
+                  'ar': 'درس عربي مخفي',
+                  'en': 'Hidden English lesson',
+                },
+                'content': {'blocks': []},
+              },
+            ],
+          },
+        ],
+      },
+    );
+
+    expect(find.text('عنوان عربي مخفي'), findsNothing);
+    expect(find.text('Hidden English title'), findsNothing);
+    expect(find.text('وحدة عربية مخفية'), findsNothing);
+    expect(find.text('Hidden English unit'), findsNothing);
+    expect(find.text('درس عربي مخفي'), findsNothing);
+    expect(find.text('Hidden English lesson'), findsNothing);
+
+    final levelTitleField = tester.widget<TextField>(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is TextField &&
+            widget.decoration?.labelText == 'عنوان المستوى',
+      ),
+    );
+    final unitTitleField = tester.widget<TextField>(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is TextField &&
+            widget.decoration?.labelText == 'عنوان الوحدة',
+      ),
+    );
+    final lessonTitleField = tester.widget<TextField>(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is TextField &&
+            widget.decoration?.labelText == 'عنوان الدرس',
+      ),
+    );
+    expect(levelTitleField.controller?.text, 'level-hidden-title');
+    expect(unitTitleField.controller?.text, 'unit-hidden-title');
+    expect(lessonTitleField.controller?.text, 'lesson-hidden-title');
+    expect(tester.takeException(), isNull);
+  });
+
+
+
   testWidgets('educator can author multilingual prompts and answer choices',
       (tester) async {
     tester.view.physicalSize = const Size(1400, 2000);
