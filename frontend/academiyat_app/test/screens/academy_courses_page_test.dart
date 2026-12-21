@@ -60,9 +60,10 @@ void main() {
     await tester.enterText(fields.at(1), 'تعلم التركية');
     await tester.enterText(fields.at(2), 'Learn Turkish');
 
-    await tester.tap(
-      find.byKey(const ValueKey('course-language-profile-toggle')),
-    );
+    final languageProfileToggle =
+        find.byKey(const ValueKey('course-language-profile-toggle'));
+    await tester.ensureVisible(languageProfileToggle);
+    await tester.tap(languageProfileToggle);
     await tester.pumpAndSettle();
 
     expect(
@@ -138,7 +139,9 @@ void main() {
 
     expect(find.text('Türkçe Kurs'), findsOneWidget);
     await tester.tap(find.text('Türkçe Kurs'));
-    await tester.pumpAndSettle();
+    // CourseLevelsPage begins an asynchronous API load; don't wait for its
+    // indeterminate loading indicator to stop before reading constructor data.
+    await tester.pump(const Duration(milliseconds: 400));
 
     final levelsPage = tester.widget<CourseLevelsPage>(
       find.byType(CourseLevelsPage),
