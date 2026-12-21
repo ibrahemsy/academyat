@@ -1,4 +1,5 @@
 import 'package:academiyat_app/screens/admin/academy_courses_page.dart';
+import 'package:academiyat_app/screens/catalogue/course_levels_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -45,6 +46,36 @@ void main() {
     expect(find.text('عدد البرامج: 1'), findsOneWidget);
     expect(find.text('أساسيات بايثون'), findsOneWidget);
     expect(find.text('python-basics • published'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+
+  testWidgets('passes the course language profile into academy authoring',
+      (tester) async {
+    await tester.pumpWidget(page(() async => [
+      {
+        'id': 'turkish-course',
+        'title': {'ar': 'دورة تركية', 'tr': 'Türkçe Kurs'},
+        'status': 'draft',
+        'learningProfile': {
+          'instructionLocales': ['ar'],
+          'targetLocales': ['tr'],
+          'bridgeLocales': ['en'],
+          'visibleLanguages': ['tr', 'en'],
+          'showBridgeLanguage': true,
+        },
+      },
+    ]));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Türkçe Kurs'), findsOneWidget);
+    await tester.tap(find.text('Türkçe Kurs'));
+    await tester.pumpAndSettle();
+
+    final levelsPage = tester.widget<CourseLevelsPage>(
+      find.byType(CourseLevelsPage),
+    );
+    expect(levelsPage.locales, ['tr', 'en']);
     expect(tester.takeException(), isNull);
   });
 
