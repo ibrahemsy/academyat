@@ -1414,6 +1414,7 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
               ),
             ],
           ),
+          ),
         );
       },
     );
