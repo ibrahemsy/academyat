@@ -16,6 +16,7 @@ class AssessmentPage extends StatefulWidget {
     this.levelId,
     this.loadAssessment,
     this.submitAssessment,
+    this.locales = const ['ar', 'tr', 'en'],
     super.key,
   });
 
@@ -26,6 +27,7 @@ class AssessmentPage extends StatefulWidget {
   final String? levelId;
   final AssessmentLoader? loadAssessment;
   final AssessmentSubmitter? submitAssessment;
+  final List<String> locales;
 
   @override
   State<AssessmentPage> createState() => _AssessmentPageState();
@@ -353,6 +355,7 @@ class _AssessmentPageState extends State<AssessmentPage> {
                     _QuestionCard(
                       index: i + 1,
                       question: questions[i],
+                      locales: widget.locales,
                       onChanged: (qid, value) {
                         if (!_submitting && (_resultMessage == null || _resultIsError)) {
                           setState(() => _answers[qid] = value);
@@ -395,20 +398,75 @@ class _QuestionCard extends StatelessWidget {
     required this.index,
     required this.question,
     required this.onChanged,
+    required this.locales,
     this.value,
   });
 
   final int index;
   final Map<String, dynamic> question;
   final void Function(String questionId, dynamic value) onChanged;
+  final List<String> locales;
   final dynamic value;
+
+  List<MapEntry<String, String>> _localizedEntries(dynamic source) {
+    if (source is! Map) {
+      final text = source?.toString().trim() ?? '';
+      return text.isEmpty ? const [] : [MapEntry(locales.isEmpty ? 'ar' : locales.first, text)];
+    }
+
+    final entries = <MapEntry<String, String>>[];
+    final seen = <String>{};
+    for (final locale in locales) {
+      final key = locale.trim();
+      if (key.isEmpty || !seen.add(key)) continue;
+      final text = source[key]?.toString().trim() ?? '';
+      if (text.isNotEmpty) entries.add(MapEntry(key, text));
+    }
+    if (entries.isEmpty) {
+      for (final entry in source.entries) {
+        final text = entry.value?.toString().trim() ?? '';
+        if (text.isNotEmpty) entries.add(MapEntry(entry.key.toString(), text));
+      }
+    }
+    return entries;
+  }
+
+  Widget _localizedContent(
+    BuildContext context,
+    dynamic source, {
+    bool prominent = false,
+  }) {
+    final entries = _localizedEntries(source);
+    if (entries.length <= 1) {
+      return Text(
+        entries.isEmpty ? '' : entries.first.value,
+        style: prominent ? Theme.of(context).textTheme.titleMedium : null,
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < entries.length; i++)
+          Padding(
+            padding: EdgeInsets.only(top: i == 0 ? 0 : 3),
+            child: Text(
+              entries[i].value,
+              style: i == 0
+                  ? (prominent ? Theme.of(context).textTheme.titleMedium : null)
+                  : Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+            ),
+          ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final id = question['id']?.toString() ?? 'q$index';
-    final prompt = question['prompt'] is Map
-        ? (question['prompt']['ar'] ?? question['prompt']['en'] ?? id)
-        : (question['prompt'] ?? question['text'] ?? id);
+    final prompt = question['prompt'] ?? question['text'] ?? id;
     final type = question['type']?.toString() ?? 'short_answer';
     final choices = (question['choices'] as List? ?? question['options'] as List? ?? const []);
 
@@ -429,9 +487,12 @@ class _QuestionCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: Text(
-                    '$index. ${prompt.toString()}',
-                    style: Theme.of(context).textTheme.titleMedium,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('$index. '),
+                      Expanded(child: _localizedContent(context, prompt, prominent: true)),
+                    ],
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -458,12 +519,10 @@ class _QuestionCard extends StatelessWidget {
             if (type == 'single_choice' || type == 'multiple_choice' || type == 'true_false')
               ...choices.whereType<Map>().map((c) {
                 final cid = c['id']?.toString() ?? c['value']?.toString() ?? '';
-                final label = c['label'] is Map
-                    ? (c['label']['ar'] ?? c['label']['en'] ?? cid)
-                    : (c['label'] ?? c['text'] ?? cid);
+                final label = c['label'] ?? c['text'] ?? cid;
                 if (type == 'single_choice' || type == 'true_false') {
                   return RadioListTile<String>(
-                    title: Text(label.toString()),
+                    title: _localizedContent(context, label),
                     value: cid,
                     groupValue: value?.toString(),
                     onChanged: (v) => onChanged(id, v),
@@ -471,7 +530,7 @@ class _QuestionCard extends StatelessWidget {
                 }
                 final selected = value is List && value.contains(cid);
                 return CheckboxListTile(
-                  title: Text(label.toString()),
+                  title: _localizedContent(context, label),
                   value: selected,
                   onChanged: (checked) {
                     final list = List<String>.from(value is List ? value : const []);
