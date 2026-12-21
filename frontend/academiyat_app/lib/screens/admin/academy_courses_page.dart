@@ -8,11 +8,20 @@ import '../catalogue/course_levels_page.dart';
 import 'course_instructors_page.dart';
 
 typedef AcademyCoursesLoader = Future<List<Map<String, dynamic>>> Function();
+typedef AcademyCourseCreator = Future<void> Function(
+  Map<String, dynamic> course,
+);
 
 class AcademyCoursesPage extends StatefulWidget {
-  const AcademyCoursesPage({required this.academyId, this.loadCourses, super.key});
+  const AcademyCoursesPage({
+    required this.academyId,
+    this.loadCourses,
+    this.createCourse,
+    super.key,
+  });
   final String academyId;
   final AcademyCoursesLoader? loadCourses;
+  final AcademyCourseCreator? createCourse;
   @override
   State<AcademyCoursesPage> createState() => _AcademyCoursesPageState();
 }
@@ -53,10 +62,36 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
     final currency = TextEditingController(text: 'USD');
     bool isFree = true;
     String stage = 'professional';
+    bool isLanguageCourse = false;
+    String instructionLocale = 'ar';
+    String targetLocale = 'tr';
+    String bridgeLocale = 'en';
+    bool showBridgeLanguage = true;
     String? error;
+    Future<dynamic>? dialogRouteCompleted;
+    const languageOptions = <DropdownMenuItem<String>>[
+      DropdownMenuItem(value: 'ar', child: Text('العربية (ar)')),
+      DropdownMenuItem(value: 'tr', child: Text('التركية (tr)')),
+      DropdownMenuItem(value: 'en', child: Text('الإنجليزية (en)')),
+      DropdownMenuItem(value: 'fr', child: Text('الفرنسية (fr)')),
+      DropdownMenuItem(value: 'de', child: Text('الألمانية (de)')),
+      DropdownMenuItem(value: 'es', child: Text('الإسبانية (es)')),
+      DropdownMenuItem(value: 'it', child: Text('الإيطالية (it)')),
+      DropdownMenuItem(value: 'ru', child: Text('الروسية (ru)')),
+      DropdownMenuItem(value: 'zh', child: Text('الصينية (zh)')),
+      DropdownMenuItem(value: 'ja', child: Text('اليابانية (ja)')),
+      DropdownMenuItem(value: 'ko', child: Text('الكورية (ko)')),
+      DropdownMenuItem(value: 'fa', child: Text('الفارسية (fa)')),
+      DropdownMenuItem(value: 'ur', child: Text('الأردية (ur)')),
+      DropdownMenuItem(value: 'pt', child: Text('البرتغالية (pt)')),
+      DropdownMenuItem(value: 'hi', child: Text('الهندية (hi)')),
+      DropdownMenuItem(value: 'id', child: Text('الإندونيسية (id)')),
+    ];
     final draft = await showDialog<Map<String, dynamic>>(
       context: context,
-      builder: (dialogContext) => Directionality(
+      builder: (dialogContext) {
+        dialogRouteCompleted = ModalRoute.of(dialogContext)?.completed;
+        return Directionality(
         textDirection: TextDirection.rtl,
         child: StatefulBuilder(builder: (context, setDialogState) => AlertDialog(
           title: const Text('إنشاء برنامج / دورة'),
@@ -80,6 +115,73 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
               ],
               onChanged: (v) => setDialogState(() => stage = v ?? 'professional'),
             ),
+            const Divider(height: 24),
+            SwitchListTile(
+              key: const ValueKey('course-language-profile-toggle'),
+              contentPadding: EdgeInsets.zero,
+              title: const Text('دورة لتعلّم اللغات'),
+              subtitle: const Text('تفعيل ملف لغوي لتحديد لغة الشرح واللغة المستهدفة واللغة الوسيطة.'),
+              value: isLanguageCourse,
+              onChanged: (value) => setDialogState(() => isLanguageCourse = value),
+            ),
+            if (isLanguageCourse) ...[
+              DropdownButtonFormField<String>(
+                key: const ValueKey('course-instruction-locale'),
+                value: instructionLocale,
+                isExpanded: true,
+                decoration: const InputDecoration(
+                  labelText: 'لغة الشرح / اللغة الأم',
+                  border: OutlineInputBorder(),
+                ),
+                items: languageOptions,
+                onChanged: (value) => setDialogState(
+                  () => instructionLocale = value ?? instructionLocale,
+                ),
+              ),
+              const SizedBox(height: 8),
+              DropdownButtonFormField<String>(
+                key: const ValueKey('course-target-locale'),
+                value: targetLocale,
+                isExpanded: true,
+                decoration: const InputDecoration(
+                  labelText: 'اللغة المستهدفة للتعلّم',
+                  border: OutlineInputBorder(),
+                ),
+                items: languageOptions,
+                onChanged: (value) => setDialogState(
+                  () => targetLocale = value ?? targetLocale,
+                ),
+              ),
+              const SizedBox(height: 8),
+              DropdownButtonFormField<String>(
+                key: const ValueKey('course-bridge-locale'),
+                value: bridgeLocale,
+                isExpanded: true,
+                decoration: const InputDecoration(
+                  labelText: 'اللغة الوسيطة',
+                  border: OutlineInputBorder(),
+                ),
+                items: languageOptions,
+                onChanged: (value) => setDialogState(
+                  () => bridgeLocale = value ?? bridgeLocale,
+                ),
+              ),
+              SwitchListTile(
+                key: const ValueKey('course-show-bridge-language'),
+                contentPadding: EdgeInsets.zero,
+                title: const Text('إظهار اللغة الوسيطة للطالب'),
+                value: showBridgeLanguage,
+                onChanged: (value) => setDialogState(
+                  () => showBridgeLanguage = value,
+                ),
+              ),
+              Text(
+                'ستظهر اللغات بهذا الترتيب: '
+                '${[instructionLocale, targetLocale, if (showBridgeLanguage) bridgeLocale].join('، ')}',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 8),
+            ],
             SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('برنامج مجاني'), value: isFree, onChanged: (v) => setDialogState(() => isFree = v)),
             if (!isFree) ...[
               TextField(controller: amount, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'السعر بأصغر وحدة نقدية', helperText: 'مثال: 1000 تعني 10.00', border: OutlineInputBorder())),
@@ -90,32 +192,87 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
           ]))),
           actions: [
             TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
-            FilledButton(onPressed: () {
-              final courseId = id.text.trim();
-              final courseTitle = title.text.trim();
-              if (!RegExp(r'^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$').hasMatch(courseId) ||
-                  courseTitle.isEmpty || titleEn.text.trim().isEmpty) {
-                setDialogState(() => error = 'أدخل رمز دورة صالحاً وعنواناً بالعربية والإنجليزية.');
-                return;
-              }
-              final price = int.tryParse(amount.text.trim());
-              final currencyCode = currency.text.trim().toUpperCase();
-              if (!isFree && (price == null || price <= 0 || !RegExp(r'^[A-Z]{3}$').hasMatch(currencyCode))) {
-                setDialogState(() => error = 'أدخل سعراً موجباً ورمز عملة من ثلاثة أحرف.'); return;
-              }
-              Navigator.pop(dialogContext, {
-                'id': courseId,
-                'title': {'ar': courseTitle, 'en': titleEn.text.trim()},
-                'description': {'ar': description.text.trim(), 'en': description.text.trim()},
-                'academic': {'stage': stage},
-                'pricing': {'isFree': isFree, 'amountMinor': isFree ? 0 : price, 'currencyCode': currencyCode},
-                'levelRefs': <Map<String, dynamic>>[],
-              });
-            }, child: const Text('إنشاء الدورة')),
+            FilledButton(
+              onPressed: () {
+                final courseId = id.text.trim();
+                final courseTitle = title.text.trim();
+                if (!RegExp(r'^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$').hasMatch(courseId) ||
+                    courseTitle.isEmpty || titleEn.text.trim().isEmpty) {
+                  setDialogState(
+                    () => error = 'أدخل رمز دورة صالحاً وعنواناً بالعربية والإنجليزية.',
+                  );
+                  return;
+                }
+
+                final price = int.tryParse(amount.text.trim());
+                final currencyCode = currency.text.trim().toUpperCase();
+                if (!isFree &&
+                    (price == null ||
+                        price <= 0 ||
+                        !RegExp(r'^[A-Z]{3}$').hasMatch(currencyCode))) {
+                  setDialogState(
+                    () => error = 'أدخل سعراً موجباً ورمز عملة من ثلاثة أحرف.',
+                  );
+                  return;
+                }
+
+                if (isLanguageCourse &&
+                    (instructionLocale == targetLocale ||
+                        (showBridgeLanguage &&
+                            (bridgeLocale == instructionLocale ||
+                                bridgeLocale == targetLocale)))) {
+                  setDialogState(
+                    () => error = 'اختر لغة شرح ولغة مستهدفة ولغة وسيطة مختلفة.',
+                  );
+                  return;
+                }
+
+                final courseDraft = <String, dynamic>{
+                  'id': courseId,
+                  'title': {
+                    'ar': courseTitle,
+                    'en': titleEn.text.trim(),
+                  },
+                  'description': {
+                    'ar': description.text.trim(),
+                    'en': description.text.trim(),
+                  },
+                  'academic': {'stage': stage},
+                  'pricing': {
+                    'isFree': isFree,
+                    'amountMinor': isFree ? 0 : price,
+                    'currencyCode': currencyCode,
+                  },
+                  'levelRefs': <Map<String, dynamic>>[],
+                };
+
+                if (isLanguageCourse) {
+                  courseDraft['contentDomain'] = 'language_learning';
+                  courseDraft['learningProfile'] = {
+                    'kind': 'language',
+                    'instructionLocales': [instructionLocale],
+                    'targetLocales': [targetLocale],
+                    'bridgeLocales': [bridgeLocale],
+                    'visibleLanguages': [
+                      instructionLocale,
+                      targetLocale,
+                      if (showBridgeLanguage) bridgeLocale,
+                    ],
+                    'showBridgeLanguage': showBridgeLanguage,
+                  };
+                }
+
+                Navigator.pop(dialogContext, courseDraft);
+              },
+              child: const Text('إنشاء الدورة'),
+            ),
           ],
         )),
-      ),
+        );
+      },
     );
+    if (dialogRouteCompleted != null) await dialogRouteCompleted;
+    await WidgetsBinding.instance.endOfFrame;
     id.dispose(); title.dispose(); titleEn.dispose(); description.dispose(); amount.dispose(); currency.dispose();
     if (mounted) {
       setState(() => _courseDialogOpen = false);
@@ -126,25 +283,47 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
     if (draft == null || _busy) return;
     setState(() { _busy = true; _message = null; });
     try {
-      final token = await _auth.ensureAccessToken();
-      if (!mounted) return;
-      if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً.');
-      final uri = Uri.parse('$apiBaseUrl/api/v1/admin/academies/' + Uri.encodeComponent(widget.academyId) + '/courses');
-      final response = await http.post(uri,
-        headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
-        body: jsonEncode({'documentType': 'course', ...draft}),
-      ).timeout(const Duration(seconds: 20));
-      if (response.statusCode == 401) {
-        await _auth.clearToken();
-        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+      final creator = widget.createCourse;
+      if (creator != null) {
+        await creator(Map<String, dynamic>.from(draft));
+      } else {
+        final token = await _auth.ensureAccessToken();
+        if (!mounted) return;
+        if (token == null || token.isEmpty) {
+          throw Exception('سجّل الدخول أولاً.');
+        }
+        final uri = Uri.parse(
+          '$apiBaseUrl/api/v1/admin/academies/' +
+          Uri.encodeComponent(widget.academyId) + '/courses',
+        );
+        final response = await http.post(
+          uri,
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
+          },
+          body: jsonEncode({'documentType': 'course', ...draft}),
+        ).timeout(const Duration(seconds: 20));
+        if (response.statusCode == 401) {
+          await _auth.clearToken();
+          throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+        }
+        if (response.statusCode != 200 && response.statusCode != 201) {
+          final body = response.body.isEmpty
+              ? {}
+              : jsonDecode(utf8.decode(response.bodyBytes));
+          final code = body is Map ? body['code'] ?? body['title'] : null;
+          throw Exception(
+            code?.toString() ??
+                'تعذر إنشاء الدورة (HTTP ${response.statusCode}).',
+          );
+        }
       }
-      if (response.statusCode != 200 && response.statusCode != 201) {
-        final body = response.body.isEmpty ? {} : jsonDecode(utf8.decode(response.bodyBytes));
-        final code = body is Map ? body['code'] ?? body['title'] : null;
-        throw Exception(code?.toString() ?? 'تعذر إنشاء الدورة (HTTP ' + response.statusCode.toString() + ').');
-      }
       if (!mounted) return;
-      setState(() { _message = 'تم إنشاء الدورة. أضف مستوياتها ودروسها من قائمة البرامج.'; _courses = _load(); });
+      setState(() {
+        _message = 'تم إنشاء الدورة. أضف مستوياتها ودروسها من قائمة البرامج.';
+        _courses = _load();
+      });
     } catch (e) {
       if (mounted) setState(() => _message = e.toString().replaceFirst('Exception: ', ''));
     } finally {
