@@ -19,6 +19,61 @@ Future<void> _openVisualEditor(
 }
 
 void main() {
+
+  testWidgets('educator can mark an assessment question as optional',
+      (tester) async {
+    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await _openVisualEditor(tester, loadLevel: () async => {
+      'id': 'level-1',
+      'title': {'ar': 'مستوى الاختبارات', 'en': 'Assessment level'},
+      'version': 1,
+      'units': <Object>[],
+    });
+
+    await tester.tap(find.text('اختبار'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('assessment-id-field')),
+      'assessment-required',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('assessment-title-field')),
+      'اختبار قواعد الإلزام',
+    );
+
+    await tester.tap(find.byKey(const ValueKey('assessment-add-question')));
+    await tester.pumpAndSettle();
+
+    final requiredToggle = find.byKey(
+      const ValueKey('assessment-question-required'),
+    );
+    expect(tester.widget<SwitchListTile>(requiredToggle).value, isTrue);
+    await tester.tap(requiredToggle);
+    await tester.pumpAndSettle();
+    expect(tester.widget<SwitchListTile>(requiredToggle).value, isFalse);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('assessment-question-prompt')),
+      'سؤال اختياري للمتعلم',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('assessment-question-correct-options')),
+      'option_a',
+    );
+    await tester.tap(find.text('حفظ السؤال'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('• اختياري •'), findsOneWidget);
+    await tester.tap(find.text('إلغاء'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+
   testWidgets('renders localized level, units and lesson drafts',
       (tester) async {
     await _openVisualEditor(tester, loadLevel: () async => {
