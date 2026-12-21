@@ -718,6 +718,15 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
     }
   }
 
+  List<String> get _activeEditorLocales {
+    final configured = widget.locales
+        .map((locale) => locale.trim())
+        .where((locale) => locale.isNotEmpty)
+        .toSet()
+        .toList();
+    return configured.isEmpty ? const ['ar'] : configured;
+  }
+
   Future<Map<String, dynamic>?> _editQuestionDialog({Map<String, dynamic>? existing}) async {
     final id = TextEditingController(
       text: existing?['id']?.toString() ??
@@ -1259,7 +1268,15 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                       final index = entry.key;
                       final question = entry.value;
                       final promptValue = question['prompt'];
-                      final promptText = promptValue is Map ? (promptValue['ar'] ?? promptValue['en'] ?? '') : promptValue;
+                      final promptText = promptValue is Map
+                          ? (_activeEditorLocales
+                                  .map((locale) => promptValue[locale])
+                                  .firstWhere(
+                                    (value) => value != null && value.toString().trim().isNotEmpty,
+                                    orElse: () => promptValue.values.firstOrNull,
+                                  ) ??
+                              '')
+                          : promptValue;
                       final typeLabel = switch (question['type']?.toString()) {
                         'multiple_choice' => 'اختيارات متعددة',
                         'true_false' => 'صح أو خطأ',
