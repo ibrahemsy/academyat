@@ -149,9 +149,14 @@ jobs:
           name: academiyat-web
           path: frontend/academiyat_app/build/web/
           if-no-files-found: error
+      - name: Test Android build configuration helper
+        run: python -m unittest discover -s tools/mobile -p 'test_*.py'
       - name: Generate Android platform scaffolding
         working-directory: frontend/academiyat_app
         run: flutter create --platforms=android --project-name academiyat_app --org com.academiyat .
+      - name: Set Android compile SDK required by current plugins
+        working-directory: frontend/academiyat_app
+        run: python ../../tools/mobile/configure_android_compile_sdk.py
       - name: Allow local HTTP only for the Android debug QA build
         working-directory: frontend/academiyat_app
         run: python ../../tools/mobile/configure_android_debug_manifest.py
