@@ -6,6 +6,39 @@ import '../../services/guest_mode.dart';
 import '../auth/auth_page.dart';
 import 'course_levels_page.dart';
 
+List<String> courseVisibleLocales(Map<String, dynamic> course) {
+  final profile = course['learningProfile'];
+  if (profile is! Map) return const ['ar', 'tr', 'en'];
+
+  List<String> readLocales(String key) {
+    final value = profile[key];
+    if (value is! List) return const [];
+    return value
+        .whereType<String>()
+        .map((locale) => locale.trim())
+        .where((locale) => locale.isNotEmpty)
+        .toList();
+  }
+
+  final bridgeLocales = readLocales('bridgeLocales').toSet();
+  final configuredVisible = readLocales('visibleLanguages');
+  final visible = configuredVisible.isNotEmpty
+      ? configuredVisible
+      : <String>[
+          ...readLocales('instructionLocales'),
+          ...readLocales('targetLocales'),
+          if (profile['showBridgeLanguage'] != false)
+            ...readLocales('bridgeLocales'),
+        ];
+
+  final filtered = visible
+      .where((locale) =>
+          profile['showBridgeLanguage'] != false || !bridgeLocales.contains(locale))
+      .toSet()
+      .toList(growable: false);
+  return filtered.isEmpty ? const ['ar', 'tr', 'en'] : filtered;
+}
+
 class CourseDetailPage extends StatefulWidget {
   const CourseDetailPage({
     super.key,
@@ -67,33 +100,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     return value.isEmpty ? null : '$label: $value';
   }
 
-  List<String> get _courseLocales {
-    final profile = _course['learningProfile'];
-    if (profile is! Map) return const ['ar', 'tr', 'en'];
-
-    List<String> readLocales(String key) {
-      final value = profile[key];
-      if (value is! List) return const [];
-      return value
-          .whereType<String>()
-          .map((locale) => locale.trim())
-          .where((locale) => locale.isNotEmpty)
-          .toList();
-    }
-
-    final configuredVisible = readLocales('visibleLanguages');
-    if (configuredVisible.isNotEmpty) {
-      return configuredVisible.toSet().toList(growable: false);
-    }
-
-    final visible = <String>[
-      ...readLocales('instructionLocales'),
-      ...readLocales('targetLocales'),
-      if (profile['showBridgeLanguage'] != false)
-        ...readLocales('bridgeLocales'),
-    ].toSet().toList(growable: false);
-    return visible.isEmpty ? const ['ar', 'tr', 'en'] : visible;
-  }
+  List<String> get _courseLocales => courseVisibleLocales(_course);
 
   Future<void> _ensureLoggedIn() async {
     if (await _auth.isLoggedIn) return;
