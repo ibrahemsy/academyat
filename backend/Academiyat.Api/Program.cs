@@ -31,6 +31,7 @@ builder.Services.AddHttpClient<LearningIntelligenceClient>(client =>
 builder.Services.AddSingleton<IdentityStore>();
 builder.Services.AddSingleton<CreatorWorkspaceStore>();
 builder.Services.AddSingleton<EducatorStore>();
+builder.Services.AddSingleton<EducatorAffiliationManagementStore>();
 builder.Services.AddSingleton<ContentAuthoringStore>();
 builder.Services.AddSingleton<AssessmentGradingService>();
 builder.Services.AddSingleton<PrivateMediaStore>();
