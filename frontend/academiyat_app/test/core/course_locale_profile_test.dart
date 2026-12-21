@@ -133,8 +133,11 @@ void main() {
         localizedCourseEntries(
           {'ar': 'مرحبا', 'tr': 'Merhaba', 'en': 'Hello'},
           ['tr', 'ar'],
-        ),
-        [const MapEntry('tr', 'Merhaba'), const MapEntry('ar', 'مرحبا')],
+        ).map((entry) => [entry.key, entry.value]).toList(),
+        [
+          ['tr', 'Merhaba'],
+          ['ar', 'مرحبا'],
+        ],
       );
       expect(
         localizedCourseEntries({'ar': 'مرحبا', 'en': 'Hello'}, ['tr']),
@@ -158,10 +161,10 @@ void main() {
         localizedCourseEntries(
           {'PT-br': 'Português', 'ZH-hans-cn': '中文', 'ar': 'العربية'},
           ['pt-BR', 'zh-Hans-CN'],
-        ),
+        ).map((entry) => [entry.key, entry.value]).toList(),
         [
-          const MapEntry('pt-BR', 'Português'),
-          const MapEntry('zh-Hans-CN', '中文'),
+          ['pt-BR', 'Português'],
+          ['zh-Hans-CN', '中文'],
         ],
       );
     });
