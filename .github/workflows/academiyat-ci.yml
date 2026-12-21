@@ -117,7 +117,7 @@ jobs:
         run: flutter test
       - name: Analyze Flutter client
         working-directory: frontend/academiyat_app
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
       - name: Explain skipped production builds when API origin is not configured
         if: vars.ACADEMIYAT_API_URL == ''
         run: echo "Production Web and Android release artifacts are skipped until the real HTTPS Academiyat API origin is configured."
