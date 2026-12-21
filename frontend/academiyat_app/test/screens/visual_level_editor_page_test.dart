@@ -89,7 +89,7 @@ void main() {
             widget.decoration?.labelText == 'عنوان الدرس',
       ),
     );
-    expect(levelTitleField.controller?.text, 'level-hidden-title');
+    expect(levelTitleField.controller?.text, 'level-1');
     expect(unitTitleField.controller?.text, 'unit-hidden-title');
     expect(lessonTitleField.controller?.text, 'lesson-hidden-title');
     expect(tester.takeException(), isNull);
