@@ -77,6 +77,8 @@ def validate_assessments(assessments: Any, scope: str) -> None:
             if not SAFE_ID.fullmatch(question_id) or question_id in question_ids:
                 raise ValueError(f"Assessment {assessment_id} has an invalid or duplicate question ID")
             question_ids.add(question_id)
+            if "required" in question and not isinstance(question["required"], bool):
+                raise ValueError(f"Question {question_id} required flag must be a boolean")
             options = question.get("options", [])
             if not isinstance(options, list):
                 raise ValueError(f"Question {question_id} options must be an array")
