@@ -142,6 +142,23 @@ void main() {
       localeCode: 'zh-Hans-CN',
     );
 
+    await tester.enterText(
+      find.byKey(const ValueKey('course-title-locale-ar-SA')),
+      'Curso global',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('course-title-locale-pt-BR')),
+      'Curso de idiomas',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('course-title-locale-zh-Hans-CN')),
+      '全球语言课程',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('course-description-locale-pt-BR')),
+      'Curso multilíngue para estudantes.',
+    );
+
     await tester.ensureVisible(find.text('إنشاء الدورة'));
     await tester.tap(find.text('إنشاء الدورة'));
     await tester.pumpAndSettle();
@@ -154,6 +171,12 @@ void main() {
     expect(profile['bridgeLocales'], ['zh-Hans-CN']);
     expect(profile['visibleLanguages'], ['ar-SA', 'pt-BR', 'zh-Hans-CN']);
     expect(profile['showBridgeLanguage'], isTrue);
+    final titles = createdCourse!['title'] as Map;
+    expect(titles['ar-SA'], 'Curso global');
+    expect(titles['pt-BR'], 'Curso de idiomas');
+    expect(titles['zh-Hans-CN'], '全球语言课程');
+    final descriptions = createdCourse!['description'] as Map;
+    expect(descriptions['pt-BR'], 'Curso multilíngue para estudantes.');
     expect(tester.takeException(), isNull);
   });
 
