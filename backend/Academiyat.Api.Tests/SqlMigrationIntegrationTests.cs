@@ -7,6 +7,7 @@ using Xunit;
 
 namespace Academiyat.Api.Tests;
 
+[Collection(PostgreSqlIntegrationCollection.Name)]
 public sealed class SqlMigrationIntegrationTests
 {
     [PostgresFact]
