@@ -2168,7 +2168,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
       if (!mounted) return;
       final body = response.body.isEmpty ? <String, dynamic>{} : jsonDecode(response.body);
       if (response.statusCode == 409) {
-        await _reloadLevelAfterConflict(token);
+        await _reloadCourseAfterConflict(token);
         return;
       }
       if (response.statusCode != 201) {
