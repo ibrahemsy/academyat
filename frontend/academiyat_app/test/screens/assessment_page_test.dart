@@ -7,6 +7,7 @@ void main() {
   testWidgets('blocks submission until every required question is answered',
       (tester) async {
     var submissions = 0;
+    Map<String, List<String>>? submittedAnswers;
     await tester.pumpWidget(MaterialApp(
       home: AssessmentPage(
         academyId: 'academy-demo',
@@ -21,8 +22,9 @@ void main() {
             {'id': 'q2', 'prompt': 'السؤال الاختياري', 'type': 'short_answer', 'required': false},
           ],
         },
-        submitAssessment: (_) async {
+        submitAssessment: (answers) async {
           submissions++;
+          submittedAnswers = answers;
           return {'score': 1, 'maxScore': 1, 'passed': true};
         },
       ),
@@ -45,6 +47,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(submissions, 1);
+    expect(submittedAnswers, {'q1': ['إجابة السؤال الأول']});
     expect(find.textContaining('تم التسليم'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
