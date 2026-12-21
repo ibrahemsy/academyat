@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
@@ -814,9 +815,12 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
         };
 
     String? error;
+    Animation<double>? dialogAnimation;
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
-      builder: (dialogContext) => Directionality(
+      builder: (dialogContext) {
+        dialogAnimation = ModalRoute.of(dialogContext)?.animation;
+        return Directionality(
         textDirection: TextDirection.rtl,
         child: StatefulBuilder(
           builder: (context, setDialogState) => AlertDialog(
@@ -1179,13 +1183,33 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
             ],
           ),
         ),
-      ),
+        );
+      },
     );
 
-    // Keep text controllers alive until the dialog route has completed its
-    // closing frame; disposing them immediately after Navigator.pop can race
-    // with TextField's focus/semantics teardown.
+    // showDialog completes as soon as Navigator.pop returns the result, before
+    // the reverse transition has necessarily removed the route's TextFields.
+    // Wait for the route animation to reach dismissed before disposing any
+    // controller still listened to by those widgets.
     FocusManager.instance.primaryFocus?.unfocus();
+    final animation = dialogAnimation;
+    if (animation != null && animation.status != AnimationStatus.dismissed) {
+      final routeDismissed = Completer<void>();
+      late final AnimationStatusListener listener;
+      listener = (status) {
+        if (status == AnimationStatus.dismissed) {
+          animation.removeStatusListener(listener);
+          if (!routeDismissed.isCompleted) routeDismissed.complete();
+        }
+      };
+      animation.addStatusListener(listener);
+      if (animation.status == AnimationStatus.dismissed &&
+          !routeDismissed.isCompleted) {
+        animation.removeStatusListener(listener);
+        routeDismissed.complete();
+      }
+      await routeDismissed.future;
+    }
     await WidgetsBinding.instance.endOfFrame;
     id.dispose();
     for (final controller in promptControllers.values) {
