@@ -8,11 +8,20 @@ import '../catalogue/course_levels_page.dart';
 import 'course_instructors_page.dart';
 
 typedef AcademyCoursesLoader = Future<List<Map<String, dynamic>>> Function();
+typedef AcademyCourseCreator = Future<void> Function(
+  Map<String, dynamic> course,
+);
 
 class AcademyCoursesPage extends StatefulWidget {
-  const AcademyCoursesPage({required this.academyId, this.loadCourses, super.key});
+  const AcademyCoursesPage({
+    required this.academyId,
+    this.loadCourses,
+    this.createCourse,
+    super.key,
+  });
   final String academyId;
   final AcademyCoursesLoader? loadCourses;
+  final AcademyCourseCreator? createCourse;
   @override
   State<AcademyCoursesPage> createState() => _AcademyCoursesPageState();
 }
@@ -53,10 +62,36 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
     final currency = TextEditingController(text: 'USD');
     bool isFree = true;
     String stage = 'professional';
+    bool isLanguageCourse = false;
+    String instructionLocale = 'ar';
+    String targetLocale = 'tr';
+    String bridgeLocale = 'en';
+    bool showBridgeLanguage = true;
     String? error;
+    Future<dynamic>? dialogRouteCompleted;
+    const languageOptions = <DropdownMenuItem<String>>[
+      DropdownMenuItem(value: 'ar', child: Text('العربية (ar)')),
+      DropdownMenuItem(value: 'tr', child: Text('التركية (tr)')),
+      DropdownMenuItem(value: 'en', child: Text('الإنجليزية (en)')),
+      DropdownMenuItem(value: 'fr', child: Text('الفرنسية (fr)')),
+      DropdownMenuItem(value: 'de', child: Text('الألمانية (de)')),
+      DropdownMenuItem(value: 'es', child: Text('الإسبانية (es)')),
+      DropdownMenuItem(value: 'it', child: Text('الإيطالية (it)')),
+      DropdownMenuItem(value: 'ru', child: Text('الروسية (ru)')),
+      DropdownMenuItem(value: 'zh', child: Text('الصينية (zh)')),
+      DropdownMenuItem(value: 'ja', child: Text('اليابانية (ja)')),
+      DropdownMenuItem(value: 'ko', child: Text('الكورية (ko)')),
+      DropdownMenuItem(value: 'fa', child: Text('الفارسية (fa)')),
+      DropdownMenuItem(value: 'ur', child: Text('الأردية (ur)')),
+      DropdownMenuItem(value: 'pt', child: Text('البرتغالية (pt)')),
+      DropdownMenuItem(value: 'hi', child: Text('الهندية (hi)')),
+      DropdownMenuItem(value: 'id', child: Text('الإندونيسية (id)')),
+    ];
     final draft = await showDialog<Map<String, dynamic>>(
       context: context,
-      builder: (dialogContext) => Directionality(
+      builder: (dialogContext) {
+        dialogRouteCompleted = ModalRoute.of(dialogContext)?.completed;
+        return Directionality(
         textDirection: TextDirection.rtl,
         child: StatefulBuilder(builder: (context, setDialogState) => AlertDialog(
           title: const Text('إنشاء برنامج / دورة'),
