@@ -1,4 +1,6 @@
 using Npgsql;
+using NpgsqlTypes;
+using System.Text.Json.Nodes;
 
 namespace Academiyat.Api;
 
@@ -63,18 +65,29 @@ public sealed class EducatorAffiliationManagementStore : IAsyncDisposable
             // Lock the row before checking the transition so concurrent admin
             // requests cannot reactivate or terminate the same affiliation twice.
             string? currentStatus;
+            string? academyId;
             await using (var current = new NpgsqlCommand("""
-                SELECT status
+                SELECT status, academy_id
                 FROM educator_affiliations
                 WHERE id = @id
                 FOR UPDATE;
                 """, connection, transaction))
             {
                 current.Parameters.AddWithValue("id", affiliationId);
-                currentStatus = await current.ExecuteScalarAsync(cancellationToken) as string;
+                await using var reader = await current.ExecuteReaderAsync(cancellationToken);
+                if (await reader.ReadAsync(cancellationToken))
+                {
+                    currentStatus = reader.GetString(0);
+                    academyId = reader.GetString(1);
+                }
+                else
+                {
+                    currentStatus = null;
+                    academyId = null;
+                }
             }
 
-            if (currentStatus is null)
+            if (currentStatus is null || academyId is null)
             {
                 await transaction.RollbackAsync(cancellationToken);
                 return "affiliation_not_found";
@@ -106,6 +119,25 @@ public sealed class EducatorAffiliationManagementStore : IAsyncDisposable
             {
                 await transaction.RollbackAsync(cancellationToken);
                 return "affiliation_state_changed";
+            }
+
+            // Persist the audit record in the same transaction as the lifecycle
+            // update. A failed audit insert must roll back the status transition.
+            await using (var audit = new NpgsqlCommand("""
+                INSERT INTO academy_audit_events
+                    (id, actor_user_id, academy_id, action, resource_type, resource_id, metadata)
+                VALUES (@id, @actor, @academy, @action, @resource_type, @resource_id, @metadata);
+                """, connection, transaction))
+            {
+                audit.Parameters.AddWithValue("id", Guid.NewGuid());
+                audit.Parameters.AddWithValue("actor", actorUserId);
+                audit.Parameters.AddWithValue("academy", academyId);
+                audit.Parameters.AddWithValue("action", "educator.affiliation_status_changed");
+                audit.Parameters.AddWithValue("resource_type", "educator_affiliation");
+                audit.Parameters.AddWithValue("resource_id", affiliationId.ToString("D"));
+                audit.Parameters.Add("metadata", NpgsqlDbType.Jsonb).Value =
+                    new JsonObject { ["status"] = status }.ToJsonString();
+                await audit.ExecuteNonQueryAsync(cancellationToken);
             }
 
             await transaction.CommitAsync(cancellationToken);

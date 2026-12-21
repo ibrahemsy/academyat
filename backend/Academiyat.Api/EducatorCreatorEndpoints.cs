@@ -280,10 +280,6 @@ public static class EducatorCreatorEndpoints
                     _ => Results.BadRequest(new { code = error })
                 };
 
-            await identity.RecordAuditEventAsync(
-                actorId, null, "educator.affiliation_status_changed",
-                "educator_affiliation", affiliationId.ToString("D"),
-                new JsonObject { ["status"] = request.Status?.Trim().ToLowerInvariant() }, ct);
             return Results.Ok(new {
                 id = affiliationId,
                 status = request.Status?.Trim().ToLowerInvariant()
