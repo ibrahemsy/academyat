@@ -4,6 +4,69 @@ import 'package:academiyat_app/screens/catalogue/assessment_page.dart';
 
 void main() {
 
+  testWidgets('renders assessment prompts and choices in configured languages',
+      (tester) async {
+    tester.view.physicalSize = const Size(1100, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(MaterialApp(
+      home: AssessmentPage(
+        academyId: 'academy-demo',
+        courseId: 'course-demo',
+        assessmentId: 'assessment-localized',
+        loadAssessment: () async => {
+          'id': 'assessment-localized',
+          'title': 'اختبار متعدد اللغات',
+          'questions': [
+            {
+              'id': 'q1',
+              'prompt': {
+                'ar': 'ما معنى كلمة مرحباً؟',
+                'tr': 'Merhaba ne anlama gelir?',
+                'en': 'What does hello mean?',
+              },
+              'type': 'single_choice',
+              'options': [
+                {
+                  'id': 'a',
+                  'text': {
+                    'ar': 'وداعاً',
+                    'tr': 'Hoşça kal',
+                    'en': 'Goodbye',
+                  },
+                },
+                {
+                  'id': 'b',
+                  'text': {
+                    'ar': 'أهلاً',
+                    'tr': 'Selam',
+                    'en': 'Welcome',
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('ما معنى كلمة مرحباً؟'), findsOneWidget);
+    expect(find.text('Merhaba ne anlama gelir?'), findsOneWidget);
+    expect(find.text('What does hello mean?'), findsOneWidget);
+    expect(find.text('وداعاً'), findsOneWidget);
+    expect(find.text('Hoşça kal'), findsOneWidget);
+    expect(find.text('Goodbye'), findsOneWidget);
+    expect(find.text('أهلاً'), findsOneWidget);
+    expect(find.text('Selam'), findsOneWidget);
+    expect(find.text('Welcome'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+
+
   testWidgets('shows an Arabic message when the server rejects a required answer',
       (tester) async {
     tester.view.physicalSize = const Size(1000, 1600);
