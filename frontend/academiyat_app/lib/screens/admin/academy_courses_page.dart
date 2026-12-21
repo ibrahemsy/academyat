@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../../core/api_config.dart';
+import '../../core/course_locale_profile.dart';
 import '../../services/auth_service.dart';
 import '../catalogue/course_levels_page.dart';
 import 'course_instructors_page.dart';
@@ -151,11 +152,11 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
     }
   }
 
-  String _titleOf(Map<String, dynamic> course) {
-    final value = course['title'];
-    if (value is Map) return (value['ar'] ?? value['en'] ?? course['id'] ?? '—').toString();
-    return (value ?? course['id'] ?? '—').toString();
-  }
+  String _titleOf(Map<String, dynamic> course) => localizedCourseValue(
+        course['title'],
+        courseVisibleLocales(course),
+        fallback: course['id']?.toString() ?? '—',
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -207,6 +208,7 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                     academyId: widget.academyId,
                     courseId: course['id'].toString(),
                     courseTitle: _titleOf(course),
+                    locales: courseVisibleLocales(course),
                     canEdit: true,
                   ))),
                 )),
