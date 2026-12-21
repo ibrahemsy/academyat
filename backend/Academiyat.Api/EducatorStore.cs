@@ -50,6 +50,20 @@ public sealed record EducatorAffiliationRecord(
     DateTimeOffset? EndsAt,
     DateTimeOffset CreatedAt);
 
+public sealed record AdminEducatorAffiliationRecord(
+    Guid Id,
+    Guid UserId,
+    string Email,
+    string DisplayName,
+    string AcademyId,
+    string Role,
+    string Status,
+    Guid? ApprovedBy,
+    DateTimeOffset? ApprovedAt,
+    DateTimeOffset? StartsAt,
+    DateTimeOffset? EndsAt,
+    DateTimeOffset CreatedAt);
+
 public sealed record AdminEducatorReviewRecord(
     Guid UserId,
     string Email,
@@ -728,33 +742,40 @@ public sealed class EducatorStore : IAsyncDisposable
         return (bool)(await command.ExecuteScalarAsync(cancellationToken) ?? false);
     }
 
-    public async Task<IReadOnlyList<EducatorAffiliationRecord>> ListAllAffiliationsAsync(
+    public async Task<IReadOnlyList<AdminEducatorAffiliationRecord>> ListAllAffiliationsAsync(
         CancellationToken cancellationToken)
     {
-        if (_dataSource is null) return Array.Empty<EducatorAffiliationRecord>();
+        if (_dataSource is null) return Array.Empty<AdminEducatorAffiliationRecord>();
 
-        var list = new List<EducatorAffiliationRecord>();
+        var list = new List<AdminEducatorAffiliationRecord>();
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var command = new NpgsqlCommand("""
-            SELECT id, user_id, academy_id, role, status, approved_by, approved_at, starts_at, ends_at, created_at
-            FROM educator_affiliations
-            ORDER BY created_at DESC
+            SELECT a.id, a.user_id, u.email,
+                   COALESCE(NULLIF(p.display_name, ''), u.email) AS display_name,
+                   a.academy_id, a.role, a.status, a.approved_by,
+                   a.approved_at, a.starts_at, a.ends_at, a.created_at
+            FROM educator_affiliations a
+            INNER JOIN academy_users u ON u.id = a.user_id
+            LEFT JOIN educator_profiles p ON p.user_id = a.user_id
+            ORDER BY a.created_at DESC
             LIMIT 1000;
             """, connection);
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         while (await reader.ReadAsync(cancellationToken))
         {
-            list.Add(new EducatorAffiliationRecord(
+            list.Add(new AdminEducatorAffiliationRecord(
                 reader.GetGuid(0),
                 reader.GetGuid(1),
                 reader.GetString(2),
                 reader.GetString(3),
                 reader.GetString(4),
-                reader.IsDBNull(5) ? null : reader.GetGuid(5),
-                reader.IsDBNull(6) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(6), DateTimeKind.Utc)),
-                reader.IsDBNull(7) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(7), DateTimeKind.Utc)),
+                reader.GetString(5),
+                reader.GetString(6),
+                reader.IsDBNull(7) ? null : reader.GetGuid(7),
                 reader.IsDBNull(8) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(8), DateTimeKind.Utc)),
-                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(9), DateTimeKind.Utc))));
+                reader.IsDBNull(9) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(9), DateTimeKind.Utc)),
+                reader.IsDBNull(10) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(10), DateTimeKind.Utc)),
+                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(11), DateTimeKind.Utc))));
         }
 
         return list;

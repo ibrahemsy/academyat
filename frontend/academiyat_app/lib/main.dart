@@ -4652,6 +4652,25 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     });
   }
 
+  String _affiliationStatusLabel(String status) => switch (status) {
+    'pending' => 'بانتظار الموافقة',
+    'active' => 'نشط',
+    'suspended' => 'معلّق مؤقتاً',
+    'ended' => 'منتهٍ نهائياً',
+    'rejected' => 'مرفوض',
+    _ => 'غير معروف',
+  };
+
+  String _affiliationRoleLabel(String role) => switch (role) {
+    'teacher' => 'مدرّس',
+    'trainer' => 'مدرّب',
+    'lecturer' => 'محاضر',
+    'teaching_assistant' => 'مساعد تدريس',
+    'academic_reviewer' => 'مراجع أكاديمي',
+    'department_head' => 'رئيس قسم',
+    _ => role,
+  };
+
   Future<void> _changeAffiliationStatus(
     Map<String, dynamic> affiliation,
     String requestedStatus,
@@ -5387,12 +5406,17 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                                       spacing: 8,
                                       runSpacing: 6,
                                       children: [
-                                        Chip(label: Text('الحالة: $status')),
-                                        Chip(label: Text('الدور: ${item['role'] ?? '—'}')),
+                                        Chip(label: Text('الحالة: ${_affiliationStatusLabel(status)}')),
+                                        Chip(label: Text('الدور: ${_affiliationRoleLabel(item['role']?.toString() ?? '')}')),
                                       ],
                                     ),
+                                    Text(
+                                      item['displayName']?.toString() ?? 'مدرّس',
+                                      style: Theme.of(context).textTheme.titleMedium,
+                                    ),
+                                    Text('البريد الإلكتروني: ${item['email'] ?? '—'}'),
                                     Text('الأكاديمية: ${item['academyId'] ?? '—'}'),
-                                    Text('حساب المدرّس: ${item['userId'] ?? '—'}'),
+                                    Text('معرّف الحساب: ${item['userId'] ?? '—'}'),
                                     Text('تاريخ الطلب: ${item['createdAt'] ?? '—'}'),
                                     if (item['endsAt'] != null)
                                       Text('تاريخ الإنهاء: ${item['endsAt']}'),
