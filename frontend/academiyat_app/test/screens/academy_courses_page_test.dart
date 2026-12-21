@@ -84,7 +84,8 @@ void main() {
 
     expect(find.text('Türkçe Kurs'), findsOneWidget);
     await tester.tap(find.text('Türkçe Kurs'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
 
     final levelsPage = tester.widget<CourseLevelsPage>(
       find.byType(CourseLevelsPage),
