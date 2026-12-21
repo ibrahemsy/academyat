@@ -188,6 +188,19 @@ public sealed class AssessmentGradingService(
             if (!questionIds.Add(questionId))
                 return (null, "duplicate_question_id");
 
+            var required = true;
+            if (question.TryGetProperty("required", out var requiredValue))
+            {
+                if (requiredValue.ValueKind is not (JsonValueKind.True or JsonValueKind.False))
+                    return (null, "invalid_question_required_flag");
+                required = requiredValue.GetBoolean();
+            }
+
+            var hasAnswer = answers.TryGetValue(questionId, out var submittedValues)
+                && submittedValues.Any(value => !string.IsNullOrWhiteSpace(value));
+            if (required && !hasAnswer)
+                return (null, "required_question_unanswered");
+
             var points = 1m;
             if (question.TryGetProperty("points", out var pointsValue)
                 && (pointsValue.ValueKind != JsonValueKind.Number
@@ -223,9 +236,10 @@ public sealed class AssessmentGradingService(
                 if (expected.Count == 0)
                     return (null, "question_has_no_answer_key");
 
-                if (answers.TryGetValue(questionId, out var suppliedText))
+                if (hasAnswer)
                 {
-                    if (suppliedText.Length != 1 || suppliedText[0] is null)
+                    var suppliedText = submittedValues!;
+                    if (suppliedText.Length != 1)
                         return (null, "short_answer_accepts_one_answer");
                     if (expected.Contains(NormalizeAnswer(suppliedText[0])))
                         score += points;
@@ -284,9 +298,10 @@ public sealed class AssessmentGradingService(
             if ((questionType is "single_choice" or "true_false") && correct.Count != 1)
                 return (null, "single_choice_requires_one_correct_option");
 
-            if (answers.TryGetValue(questionId, out var supplied))
+            if (hasAnswer)
             {
-                if (supplied.Any(optionId => optionId is null || !validOptions.Contains(optionId)))
+                var supplied = submittedValues!;
+                if (supplied.Any(optionId => !validOptions.Contains(optionId)))
                     return (null, "invalid_answer_option");
                 var suppliedSet = new HashSet<string>(supplied, StringComparer.Ordinal);
                 if (suppliedSet.Count != supplied.Length)
