@@ -3,6 +3,20 @@ import 'package:academiyat_app/screens/catalogue/course_levels_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+
+Future<void> _selectCustomLocale(
+  WidgetTester tester, {
+  required String dropdownKey,
+  required String fieldKey,
+  required String localeCode,
+}) async {
+  await tester.tap(find.byKey(ValueKey(dropdownKey)));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text('أخرى — أدخل رمز BCP-47').last);
+  await tester.pumpAndSettle();
+  await tester.enterText(find.byKey(ValueKey(fieldKey)), localeCode);
+}
+
 void main() {
   Widget page(AcademyCoursesLoader load) => MaterialApp(
         home: AcademyCoursesPage(academyId: 'academy-1', loadCourses: load),
@@ -76,6 +90,126 @@ void main() {
       find.byType(CourseLevelsPage),
     );
     expect(levelsPage.locales, ['tr', 'en']);
+    expect(tester.takeException(), isNull);
+  });
+
+
+  testWidgets('creates a language course with custom BCP-47 locale codes',
+      (tester) async {
+    tester.view.physicalSize = const Size(1200, 2200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    Map<String, dynamic>? createdCourse;
+    await tester.pumpWidget(MaterialApp(
+      home: AcademyCoursesPage(
+        academyId: 'academy-1',
+        loadCourses: () async => [],
+        createCourse: (course) async => createdCourse = course,
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).at(0), 'global-language-course');
+    await tester.enterText(find.byType(TextField).at(1), 'دورة اللغات العالمية');
+    await tester.enterText(find.byType(TextField).at(2), 'Global language course');
+
+    await tester.tap(find.byKey(const ValueKey('course-language-profile-toggle')));
+    await tester.pumpAndSettle();
+
+    await _selectCustomLocale(
+      tester,
+      dropdownKey: 'course-instruction-locale',
+      fieldKey: 'course-instruction-locale-custom',
+      localeCode: 'ar-SA',
+    );
+    await _selectCustomLocale(
+      tester,
+      dropdownKey: 'course-target-locale',
+      fieldKey: 'course-target-locale-custom',
+      localeCode: 'pt-BR',
+    );
+    await _selectCustomLocale(
+      tester,
+      dropdownKey: 'course-bridge-locale',
+      fieldKey: 'course-bridge-locale-custom',
+      localeCode: 'zh-Hans-CN',
+    );
+
+    await tester.ensureVisible(find.text('إنشاء الدورة'));
+    await tester.tap(find.text('إنشاء الدورة'));
+    await tester.pumpAndSettle();
+
+    expect(createdCourse, isNotNull);
+    expect(createdCourse!['contentDomain'], 'language_learning');
+    final profile = createdCourse!['learningProfile'] as Map;
+    expect(profile['instructionLocales'], ['ar-SA']);
+    expect(profile['targetLocales'], ['pt-BR']);
+    expect(profile['bridgeLocales'], ['zh-Hans-CN']);
+    expect(profile['visibleLanguages'], ['ar-SA', 'pt-BR', 'zh-Hans-CN']);
+    expect(profile['showBridgeLanguage'], isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('rejects malformed custom BCP-47 locale codes before creation',
+      (tester) async {
+    tester.view.physicalSize = const Size(1200, 2200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    var createCalls = 0;
+    await tester.pumpWidget(MaterialApp(
+      home: AcademyCoursesPage(
+        academyId: 'academy-1',
+        loadCourses: () async => [],
+        createCourse: (_) async => createCalls++,
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(0), 'bad-locale-course');
+    await tester.enterText(find.byType(TextField).at(1), 'دورة اختبارية');
+    await tester.enterText(find.byType(TextField).at(2), 'Locale test course');
+    await tester.tap(find.byKey(const ValueKey('course-language-profile-toggle')));
+    await tester.pumpAndSettle();
+
+    await _selectCustomLocale(
+      tester,
+      dropdownKey: 'course-instruction-locale',
+      fieldKey: 'course-instruction-locale-custom',
+      localeCode: 'he-',
+    );
+    await _selectCustomLocale(
+      tester,
+      dropdownKey: 'course-target-locale',
+      fieldKey: 'course-target-locale-custom',
+      localeCode: 'pt-BR',
+    );
+    await _selectCustomLocale(
+      tester,
+      dropdownKey: 'course-bridge-locale',
+      fieldKey: 'course-bridge-locale-custom',
+      localeCode: 'ja',
+    );
+
+    await tester.ensureVisible(find.text('إنشاء الدورة'));
+    await tester.tap(find.text('إنشاء الدورة'));
+    await tester.pumpAndSettle();
+
+    expect(createCalls, 0);
+    expect(
+      find.text('أدخل رموز لغات صحيحة بصيغة BCP-47، مثل he أو pt-BR.'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('إلغاء'));
+    await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
 
