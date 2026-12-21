@@ -112,6 +112,55 @@ public sealed class ContentAuthoringStoreTests : IDisposable
         Assert.Empty(savedCatalog["courses"]!.AsArray());
     }
 
+
+    [Fact]
+    public async Task Create_course_copies_learning_profile_into_academy_catalog()
+    {
+        var catalog = new JsonObject
+        {
+            ["academies"] = new JsonArray
+            {
+                new JsonObject
+                {
+                    ["id"] = "academy-one",
+                    ["title"] = new JsonObject { ["ar"] = "أكاديمية الاختبار" },
+                    ["stage"] = "professional"
+                }
+            },
+            ["courses"] = new JsonArray()
+        };
+        await File.WriteAllTextAsync(CatalogPath(), catalog.ToJsonString());
+
+        var result = await _store.CreateCourseAsync(
+            "academy-one",
+            new JsonObject
+            {
+                ["documentType"] = "course",
+                ["id"] = "turkish-a1",
+                ["title"] = new JsonObject { ["ar"] = "تعلم التركية", ["tr"] = "Türkçe Öğren" },
+                ["academic"] = new JsonObject { ["stage"] = "professional" },
+                ["contentDomain"] = "language_learning",
+                ["learningProfile"] = new JsonObject
+                {
+                    ["kind"] = "language",
+                    ["instructionLocales"] = new JsonArray("ar"),
+                    ["targetLocales"] = new JsonArray("tr"),
+                    ["bridgeLocales"] = new JsonArray("en"),
+                    ["visibleLanguages"] = new JsonArray("ar", "tr", "en"),
+                    ["showBridgeLanguage"] = true
+                }
+            },
+            CancellationToken.None);
+
+        Assert.True(result.Success);
+        var savedCatalog = JsonNode.Parse(await File.ReadAllTextAsync(CatalogPath()))!.AsObject();
+        var entry = savedCatalog["courses"]![0]!;
+        Assert.Equal("language_learning", entry["contentDomain"]!.GetValue<string>());
+        Assert.Equal("language", entry["learningProfile"]!["kind"]!.GetValue<string>());
+        Assert.Equal("tr", entry["learningProfile"]!["targetLocales"]![0]!.GetValue<string>());
+        Assert.Equal("en", entry["learningProfile"]!["bridgeLocales"]![0]!.GetValue<string>());
+    }
+
     [Fact]
     public async Task Read_course_rejects_content_directory_symbolic_link()
     {
@@ -418,6 +467,16 @@ public sealed class ContentAuthoringStoreTests : IDisposable
         persisted["provenance"]!["createdByUserId"] = Guid.NewGuid().ToString("D");
         persisted["provenance"]!["reviewedByUserId"] = Guid.NewGuid().ToString("D");
         persisted["provenance"]!["reviewedAt"] = "2026-12-12T10:00:00Z";
+        persisted["contentDomain"] = "language_learning";
+        persisted["learningProfile"] = new JsonObject
+        {
+            ["kind"] = "language",
+            ["instructionLocales"] = new JsonArray("ar"),
+            ["targetLocales"] = new JsonArray("tr"),
+            ["bridgeLocales"] = new JsonArray("en"),
+            ["visibleLanguages"] = new JsonArray("ar", "tr", "en"),
+            ["showBridgeLanguage"] = true
+        };
         await File.WriteAllTextAsync(CoursePath(), persisted.ToJsonString());
 
         var replacement = (JsonObject)persisted.DeepClone();
@@ -425,6 +484,8 @@ public sealed class ContentAuthoringStoreTests : IDisposable
         replacement["status"] = "draft";
         replacement["visibility"] = "private";
         replacement["provenance"]!["reviewStatus"] = "needs_review";
+        replacement["learningProfile"]!["targetLocales"] = new JsonArray("de");
+        replacement["learningProfile"]!["visibleLanguages"] = new JsonArray("ar", "de", "en");
 
         var result = await _store.UpdateCourseAsync(
             "academy-one", "course-one", replacement, 1, CancellationToken.None);
@@ -444,6 +505,8 @@ public sealed class ContentAuthoringStoreTests : IDisposable
         Assert.Equal("published", catalog["courses"]![0]!["status"]!.GetValue<string>());
         Assert.Equal("public", catalog["courses"]![0]!["visibility"]!.GetValue<string>());
         Assert.Equal("approved", catalog["courses"]![0]!["reviewStatus"]!.GetValue<string>());
+        Assert.Equal("language_learning", catalog["courses"]![0]!["contentDomain"]!.GetValue<string>());
+        Assert.Equal("de", catalog["courses"]![0]!["learningProfile"]!["targetLocales"]![0]!.GetValue<string>());
     }
 
     [Fact]
