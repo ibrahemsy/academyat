@@ -23,13 +23,14 @@ List<String> courseVisibleLocales(Map<String, dynamic> course) {
 
   final bridgeLocales = readLocales('bridgeLocales').toSet();
   final configuredVisible = readLocales('visibleLanguages');
+  final instructionLocales = readLocales('instructionLocales');
+  final targetLocales = readLocales('targetLocales');
   final visible = configuredVisible.isNotEmpty
       ? configuredVisible
       : <String>[
-          ...readLocales('instructionLocales'),
-          ...readLocales('targetLocales'),
-          if (profile['showBridgeLanguage'] != false)
-            ...readLocales('bridgeLocales'),
+          ...instructionLocales,
+          ...targetLocales,
+          if (profile['showBridgeLanguage'] != false) ...bridgeLocales,
         ];
 
   final filtered = visible
@@ -37,7 +38,14 @@ List<String> courseVisibleLocales(Map<String, dynamic> course) {
           profile['showBridgeLanguage'] != false || !bridgeLocales.contains(locale))
       .toSet()
       .toList(growable: false);
-  return filtered.isEmpty ? const ['ar', 'tr', 'en'] : filtered;
+  final hasLanguageConfiguration = configuredVisible.isNotEmpty ||
+      instructionLocales.isNotEmpty ||
+      targetLocales.isNotEmpty ||
+      bridgeLocales.isNotEmpty;
+  if (filtered.isEmpty && !hasLanguageConfiguration) {
+    return const ['ar', 'tr', 'en'];
+  }
+  return filtered;
 }
 
 class CourseDetailPage extends StatefulWidget {
