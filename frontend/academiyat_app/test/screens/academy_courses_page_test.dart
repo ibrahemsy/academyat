@@ -29,6 +29,7 @@ void main() {
     await tester.enterText(fields.at(0), 'invalid course id');
     await tester.enterText(fields.at(1), 'دورة تجريبية');
     await tester.enterText(fields.at(2), 'Test course');
+    await tester.ensureVisible(find.text('إنشاء الدورة'));
     await tester.tap(find.text('إنشاء الدورة'));
     await tester.pumpAndSettle();
 
@@ -73,16 +74,18 @@ void main() {
     expect(find.byKey(const ValueKey('course-target-locale')), findsOneWidget);
     expect(find.byKey(const ValueKey('course-bridge-locale')), findsOneWidget);
 
-    await tester.tap(
-      find.byKey(const ValueKey('course-target-locale')),
-    );
+    final targetLocaleDropdown =
+        find.byKey(const ValueKey('course-target-locale'));
+    await tester.ensureVisible(targetLocaleDropdown);
+    await tester.tap(targetLocaleDropdown);
     await tester.pumpAndSettle();
     await tester.tap(find.text('الألمانية (de)').last);
     await tester.pumpAndSettle();
 
-    await tester.tap(
-      find.byKey(const ValueKey('course-show-bridge-language')),
-    );
+    final bridgeLanguageToggle =
+        find.byKey(const ValueKey('course-show-bridge-language'));
+    await tester.ensureVisible(bridgeLanguageToggle);
+    await tester.tap(bridgeLanguageToggle);
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('إنشاء الدورة'));
