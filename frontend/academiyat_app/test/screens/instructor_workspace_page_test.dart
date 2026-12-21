@@ -95,7 +95,9 @@ void main() {
     await tester.tap(find.text('Türkçe Kurs'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('المستويات والدروس'));
-    await tester.pumpAndSettle();
+    // The destination loads remote level data and keeps an indeterminate
+    // progress indicator visible; wait for the route transition, not all frames.
+    await tester.pump(const Duration(milliseconds: 400));
 
     final levelsPage = tester.widget<CourseLevelsPage>(
       find.byType(CourseLevelsPage),
