@@ -21,22 +21,22 @@ class LessonBlocksEditor extends StatelessWidget {
 
   String _localeLabel(String locale, String fieldLabel) {
     const names = <String, String>{
-      'ar': 'العربية',
-      'tr': 'التركية',
-      'en': 'الإنجليزية',
-      'fr': 'الفرنسية',
-      'de': 'الألمانية',
-      'es': 'الإسبانية',
-      'it': 'الإيطالية',
-      'ru': 'الروسية',
-      'zh': 'الصينية',
-      'ja': 'اليابانية',
-      'ko': 'الكورية',
-      'fa': 'الفارسية',
-      'ur': 'الأردية',
+      'ar': 'بالعربية',
+      'tr': 'بالتركية',
+      'en': 'بالإنجليزية',
+      'fr': 'بالفرنسية',
+      'de': 'بالألمانية',
+      'es': 'بالإسبانية',
+      'it': 'بالإيطالية',
+      'ru': 'بالروسية',
+      'zh': 'بالصينية',
+      'ja': 'باليابانية',
+      'ko': 'بالكورية',
+      'fa': 'بالفارسية',
+      'ur': 'بالأردية',
     };
-    final name = names[locale] ?? locale;
-    return '$fieldLabel بـ$name ($locale)';
+    final name = names[locale] ?? '($locale)';
+    return '$fieldLabel $name';
   }
 
   List<_BlockFieldSpec> _localizedFields(String path, String label) {
