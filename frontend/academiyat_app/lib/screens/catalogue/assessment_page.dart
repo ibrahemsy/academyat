@@ -88,6 +88,20 @@ class _AssessmentPageState extends State<AssessmentPage> {
     return answer != null && answer.toString().trim().isNotEmpty;
   }
 
+  String _submissionErrorMessage(Object? code) {
+    return switch (code?.toString()) {
+      'required_question_unanswered' =>
+        'أجب عن جميع الأسئلة الإلزامية قبل تسليم الاختبار.',
+      'invalid_question_required_flag' =>
+        'تعريف أحد أسئلة الاختبار غير صالح. يرجى إبلاغ المدرّس.',
+      'invalid_answers' =>
+        'تعذر قراءة الإجابات المرسلة. راجع إجاباتك ثم حاول مجدداً.',
+      'unknown_question_answer' =>
+        'تغيرت أسئلة الاختبار. أعد تحميل الاختبار قبل التسليم.',
+      _ => code?.toString() ?? 'تعذر تسليم الاختبار. حاول مجدداً.',
+    };
+  }
+
   Future<void> _submit(List<Map<String, dynamic>> questions) async {
     if (_submitting) return;
     final unanswered = questions
@@ -162,8 +176,13 @@ class _AssessmentPageState extends State<AssessmentPage> {
             ? <String, dynamic>{}
             : jsonDecode(utf8.decode(response.bodyBytes));
         if (response.statusCode != 200 && response.statusCode != 201) {
-          throw Exception((decoded is Map ? decoded['message'] ?? decoded['code'] : null) ??
-              'تعذر تسليم الاختبار (HTTP ${response.statusCode})');
+          final code = decoded is Map
+              ? decoded['message'] ?? decoded['code']
+              : null;
+          final message = _submissionErrorMessage(
+            code ?? 'تعذر تسليم الاختبار (HTTP ${response.statusCode})',
+          );
+          throw Exception(message);
         }
         if (decoded is! Map) throw const FormatException('استجابة تسليم الاختبار غير صحيحة.');
         body = Map<String, dynamic>.from(decoded);
