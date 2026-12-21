@@ -206,8 +206,9 @@ class _AssessmentPageState extends State<AssessmentPage> {
       }
     } catch (e) {
       if (mounted) {
+        final rawMessage = e.toString().replaceFirst('Exception: ', '');
         setState(() {
-          _resultMessage = e.toString().replaceFirst('Exception: ', '');
+          _resultMessage = _submissionErrorMessage(rawMessage);
           _resultIsError = true;
         });
       }
