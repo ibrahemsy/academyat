@@ -38,6 +38,48 @@ void main() {
     expect(courseVisibleLocales({'title': 'General course'}), ['ar', 'tr', 'en']);
   });
 
+
+  testWidgets('course detail never displays a translation hidden by the course profile',
+      (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: CourseDetailPage(
+        academyId: 'academy-demo',
+        courseId: 'course-hidden-locale',
+        courseSummary: {
+          'title': {'ar': 'عنوان مخفي', 'en': 'Hidden title'},
+          'description': {'ar': 'وصف مخفي', 'en': 'Hidden description'},
+          'learningProfile': {
+            'visibleLanguages': ['tr'],
+            'bridgeLocales': ['en'],
+            'showBridgeLanguage': false,
+          },
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('course-hidden-locale'), findsWidgets);
+    expect(find.text('عنوان مخفي'), findsNothing);
+    expect(find.text('Hidden title'), findsNothing);
+    expect(find.text('وصف مخفي'), findsNothing);
+    expect(find.text('Hidden description'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('does not restore the defaults when every configured locale is hidden',
+      () {
+    expect(
+      courseVisibleLocales({
+        'learningProfile': {
+          'visibleLanguages': ['en'],
+          'bridgeLocales': ['en'],
+          'showBridgeLanguage': false,
+        },
+      }),
+      isEmpty,
+    );
+  });
+
   testWidgets('free course detail renders localized information and status',
       (tester) async {
     await tester.pumpWidget(const MaterialApp(
