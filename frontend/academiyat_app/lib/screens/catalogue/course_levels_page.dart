@@ -15,6 +15,7 @@ class CourseLevelsPage extends StatefulWidget {
     required this.courseId,
     this.enrollmentId,
     this.courseTitle,
+    this.locales = const ['ar', 'tr', 'en'],
     this.canEdit = false,
     this.canCreateLevel = true,
     this.loadLevels,
@@ -25,6 +26,7 @@ class CourseLevelsPage extends StatefulWidget {
   final String courseId;
   final String? enrollmentId;
   final String? courseTitle;
+  final List<String> locales;
   final bool canEdit;
   final bool canCreateLevel;
   final CourseLevelsLoader? loadLevels;
@@ -257,6 +259,7 @@ class _CourseLevelsPageState extends State<CourseLevelsPage> {
                                       courseId: widget.courseId,
                                       levelId: levelId,
                                       canManageLiveSessions: widget.canCreateLevel,
+                                      locales: widget.locales,
                                     ),
                                   ),
                                 );
@@ -268,6 +271,7 @@ class _CourseLevelsPageState extends State<CourseLevelsPage> {
                                       courseId: widget.courseId,
                                       levelId: levelId,
                                       enrollmentId: widget.enrollmentId,
+                                      locales: widget.locales,
                                     ),
                                   ),
                                 );
@@ -289,6 +293,7 @@ class _CourseLevelsPageState extends State<CourseLevelsPage> {
                                   courseId: widget.courseId,
                                   levelId: levelId,
                                   enrollmentId: widget.enrollmentId,
+                                  locales: widget.locales,
                                 ),
                               ),
                             );
