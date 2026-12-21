@@ -719,31 +719,86 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
   }
 
   Future<Map<String, dynamic>?> _editQuestionDialog({Map<String, dynamic>? existing}) async {
-    final id = TextEditingController(text: existing?['id']?.toString() ?? ('question-' + DateTime.now().microsecondsSinceEpoch.toString()));
-    final promptValue = existing?['prompt'];
-    final prompt = TextEditingController(
-      text: promptValue is Map ? (promptValue['ar'] ?? promptValue['en'] ?? '').toString() : promptValue?.toString() ?? '',
+    final id = TextEditingController(
+      text: existing?['id']?.toString() ??
+          ('question-' + DateTime.now().microsecondsSinceEpoch.toString()),
     );
-    final points = TextEditingController(text: existing?['points']?.toString() ?? '1');
+    final localeCodes = _activeEditorLocales;
+    final primaryLocale = localeCodes.first;
+    final promptValue = existing?['prompt'];
+    final existingPromptValues = promptValue is Map
+        ? Map<String, dynamic>.from(promptValue)
+        : <String, dynamic>{
+            if (promptValue != null && promptValue.toString().trim().isNotEmpty)
+              primaryLocale: promptValue.toString(),
+          };
+    final promptControllers = <String, TextEditingController>{
+      for (final locale in localeCodes)
+        locale: TextEditingController(
+          text: existingPromptValues[locale]?.toString() ?? '',
+        ),
+    };
+    final points = TextEditingController(
+      text: existing?['points']?.toString() ?? '1',
+    );
     final typeValue = existing?['type']?.toString() ?? 'single_choice';
-    String type = const {'single_choice', 'multiple_choice', 'short_answer', 'true_false'}.contains(typeValue) ? typeValue : 'single_choice';
+    String type = const {
+      'single_choice',
+      'multiple_choice',
+      'short_answer',
+      'true_false',
+    }.contains(typeValue)
+        ? typeValue
+        : 'single_choice';
     var required = existing?['required'] != false;
+
     final options = (existing?['options'] as List? ?? const [])
-        .whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList();
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList();
     if (options.isEmpty && type != 'short_answer') {
-      options.addAll([{'id': 'option_a', 'text': 'الخيار الأول'}, {'id': 'option_b', 'text': 'الخيار الثاني'}]);
+      options.addAll([
+        {'id': 'option_a', 'text': {primaryLocale: 'الخيار الأول'}},
+        {'id': 'option_b', 'text': {primaryLocale: 'الخيار الثاني'}},
+      ]);
     }
+
+    String optionTextForLocale(Map<String, dynamic> option, String locale) {
+      final raw = option['text'] ?? option['label'];
+      if (raw is Map) return raw[locale]?.toString() ?? '';
+      return locale == primaryLocale ? raw?.toString() ?? '' : '';
+    }
+
+    final optionLineControllers = <String, TextEditingController>{
+      for (final locale in localeCodes)
+        locale: TextEditingController(
+          text: options
+              .map((option) =>
+                  '\${option['id'] ?? ''}|\${optionTextForLocale(option, locale)}')
+              .join('\n'),
+        ),
+    };
     final optionIds = TextEditingController(
       text: (existing?['correctOptionIds'] as List? ??
-        (existing?['correctOptionId'] == null ? const [] : [existing?['correctOptionId']]))
-        .map((v) => v.toString()).join(', '),
+              (existing?['correctOptionId'] == null
+                  ? const []
+                  : [existing?['correctOptionId']]))
+          .map((value) => value.toString())
+          .join(', '),
     );
     final correctTexts = TextEditingController(
-      text: (existing?['correctTextAnswers'] as List? ?? const []).map((v) => v.toString()).join('\n'),
+      text: (existing?['correctTextAnswers'] as List? ?? const [])
+          .map((value) => value.toString())
+          .join('\n'),
     );
-    final optionLines = TextEditingController(
-      text: options.map((o) => (o['id'] ?? '').toString() + '|' + (o['text'] ?? o['label'] ?? '').toString()).join('\n'),
-    );
+
+    String trueFalseLines(String locale) => switch (locale) {
+          'ar' => 'true|صح\nfalse|خطأ',
+          'tr' => 'true|Doğru\nfalse|Yanlış',
+          'en' => 'true|True\nfalse|False',
+          _ => 'true|True\nfalse|False',
+        };
+
     String? error;
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
@@ -753,129 +808,213 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
           builder: (context, setDialogState) => AlertDialog(
             title: Text(existing == null ? 'إضافة سؤال' : 'تحرير السؤال'),
             content: SizedBox(
-              width: 620,
+              width: 680,
               child: SingleChildScrollView(
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  TextField(
-                    key: const ValueKey('assessment-question-id'),
-                    controller: id,
-                    decoration: const InputDecoration(labelText: 'رمز السؤال', border: OutlineInputBorder()),
-                  ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    key: const ValueKey('assessment-question-prompt'),
-                    controller: prompt,
-                    minLines: 2,
-                    maxLines: 4,
-                    decoration: const InputDecoration(labelText: 'نص السؤال', border: OutlineInputBorder()),
-                  ),
-                  const SizedBox(height: 10),
-                  DropdownButtonFormField<String>(
-                    value: type,
-                    decoration: const InputDecoration(labelText: 'نوع السؤال', border: OutlineInputBorder()),
-                    items: const [
-                      DropdownMenuItem(value: 'single_choice', child: Text('اختيار من متعدد — إجابة واحدة')),
-                      DropdownMenuItem(value: 'multiple_choice', child: Text('اختيارات متعددة — أكثر من إجابة')),
-                      DropdownMenuItem(value: 'true_false', child: Text('صح أو خطأ')),
-                      DropdownMenuItem(value: 'short_answer', child: Text('إجابة نصية قصيرة')),
-                    ],
-                    onChanged: (value) => setDialogState(() {
-                      type = value ?? 'single_choice';
-                      if (type == 'true_false') {
-                        optionLines.text = 'true|صح\nfalse|خطأ';
-                        optionIds.text = 'true';
-                      } else if (type != 'short_answer' && optionLines.text.trim().isEmpty) {
-                        optionLines.text = 'option_a|الخيار الأول\noption_b|الخيار الثاني';
-                      }
-                    }),
-                  ),
-                  const SizedBox(height: 10),
-                  TextField(
-                    key: const ValueKey('assessment-question-points'),
-                    controller: points,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(labelText: 'الدرجة', border: OutlineInputBorder()),
-                  ),
-                  SwitchListTile(
-                    key: const ValueKey('assessment-question-required'),
-                    contentPadding: EdgeInsets.zero,
-                    title: const Text('سؤال إلزامي'),
-                    subtitle: const Text('يجب على الطالب الإجابة عن هذا السؤال قبل تسليم الاختبار.'),
-                    value: required,
-                    onChanged: (value) => setDialogState(() => required = value),
-                  ),
-                  if (type != 'short_answer') ...[
-                    const SizedBox(height: 10),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
                     TextField(
-                      key: const ValueKey('assessment-question-options'),
-                      controller: optionLines,
-                      minLines: 4,
-                      maxLines: 8,
+                      key: const ValueKey('assessment-question-id'),
+                      controller: id,
                       decoration: const InputDecoration(
-                        labelText: 'الخيارات — سطر لكل خيار: الرمز|نص الخيار',
-                        helperText: 'مثال: option_a|الإجابة الأولى',
+                        labelText: 'رمز السؤال',
                         border: OutlineInputBorder(),
                       ),
                     ),
                     const SizedBox(height: 10),
-                    TextField(
-                      key: const ValueKey('assessment-question-correct-options'),
-                      controller: optionIds,
-                      decoration: InputDecoration(
-                      labelText: type == 'single_choice' || type == 'true_false' ? 'رمز الإجابة الصحيحة' : 'رموز الإجابات الصحيحة مفصولة بفواصل',
-                      helperText: 'استخدم رموز الخيارات المكتوبة أعلاه.',
-                      border: const OutlineInputBorder(),
-                    )),
-                  ] else ...[
+                    for (final locale in localeCodes) ...[
+                      TextField(
+                        key: ValueKey(
+                          locale == primaryLocale
+                              ? 'assessment-question-prompt'
+                              : 'assessment-question-prompt-$locale',
+                        ),
+                        controller: promptControllers[locale],
+                        minLines: 2,
+                        maxLines: 4,
+                        decoration: InputDecoration(
+                          labelText: 'نص السؤال ($locale)',
+                          border: const OutlineInputBorder(),
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                    ],
+                    DropdownButtonFormField<String>(
+                      value: type,
+                      decoration: const InputDecoration(
+                        labelText: 'نوع السؤال',
+                        border: OutlineInputBorder(),
+                      ),
+                      items: const [
+                        DropdownMenuItem(
+                          value: 'single_choice',
+                          child: Text('اختيار من متعدد — إجابة واحدة'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'multiple_choice',
+                          child: Text('اختيارات متعددة — أكثر من إجابة'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'true_false',
+                          child: Text('صح أو خطأ'),
+                        ),
+                        DropdownMenuItem(
+                          value: 'short_answer',
+                          child: Text('إجابة نصية قصيرة'),
+                        ),
+                      ],
+                      onChanged: (value) => setDialogState(() {
+                        type = value ?? 'single_choice';
+                        if (type == 'true_false') {
+                          for (final locale in localeCodes) {
+                            optionLineControllers[locale]!.text =
+                                trueFalseLines(locale);
+                          }
+                          optionIds.text = 'true';
+                        } else if (type != 'short_answer' &&
+                            optionLineControllers[primaryLocale]!.text
+                                .trim()
+                                .isEmpty) {
+                          optionLineControllers[primaryLocale]!.text =
+                              'option_a|الخيار الأول\noption_b|الخيار الثاني';
+                        }
+                      }),
+                    ),
                     const SizedBox(height: 10),
                     TextField(
-                      key: const ValueKey('assessment-question-correct-text'),
-                      controller: correctTexts,
-                      minLines: 2,
-                      maxLines: 5,
+                      key: const ValueKey('assessment-question-points'),
+                      controller: points,
+                      keyboardType:
+                          const TextInputType.numberWithOptions(decimal: true),
                       decoration: const InputDecoration(
-                      labelText: 'الإجابات النصية المقبولة',
-                      helperText: 'اكتب كل صيغة مقبولة في سطر مستقل.',
-                      border: OutlineInputBorder(),
-                    )),
+                        labelText: 'الدرجة',
+                        border: OutlineInputBorder(),
+                      ),
+                    ),
+                    SwitchListTile(
+                      key: const ValueKey('assessment-question-required'),
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('سؤال إلزامي'),
+                      subtitle: const Text(
+                        'يجب على الطالب الإجابة عن هذا السؤال قبل تسليم الاختبار.',
+                      ),
+                      value: required,
+                      onChanged: (value) =>
+                          setDialogState(() => required = value),
+                    ),
+                    if (type != 'short_answer') ...[
+                      const SizedBox(height: 10),
+                      for (final locale in localeCodes) ...[
+                        TextField(
+                          key: ValueKey(
+                            locale == primaryLocale
+                                ? 'assessment-question-options'
+                                : 'assessment-question-options-$locale',
+                          ),
+                          controller: optionLineControllers[locale],
+                          minLines: 3,
+                          maxLines: 7,
+                          decoration: InputDecoration(
+                            labelText: 'خيارات السؤال ($locale)',
+                            helperText:
+                                'سطر لكل خيار: الرمز|النص. استخدم الرموز نفسها في جميع اللغات.',
+                            border: const OutlineInputBorder(),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                      ],
+                      TextField(
+                        key: const ValueKey(
+                            'assessment-question-correct-options'),
+                        controller: optionIds,
+                        decoration: InputDecoration(
+                          labelText: type == 'single_choice' ||
+                                  type == 'true_false'
+                              ? 'رمز الإجابة الصحيحة'
+                              : 'رموز الإجابات الصحيحة مفصولة بفواصل',
+                          helperText: 'استخدم رموز الخيارات المكتوبة أعلاه.',
+                          border: const OutlineInputBorder(),
+                        ),
+                      ),
+                    ] else ...[
+                      const SizedBox(height: 10),
+                      TextField(
+                        key: const ValueKey('assessment-question-correct-text'),
+                        controller: correctTexts,
+                        minLines: 2,
+                        maxLines: 5,
+                        decoration: const InputDecoration(
+                          labelText: 'الإجابات النصية المقبولة',
+                          helperText: 'اكتب كل صيغة مقبولة في سطر مستقل.',
+                          border: OutlineInputBorder(),
+                        ),
+                      ),
+                    ],
+                    if (error != null) ...[
+                      const SizedBox(height: 8),
+                      Text(
+                        error!,
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                      ),
+                    ],
                   ],
-                  if (error != null) ...[
-                    const SizedBox(height: 8),
-                    Text(error!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-                  ],
-                ]),
+                ),
               ),
             ),
             actions: [
-              TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
+              TextButton(
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('إلغاء'),
+              ),
               FilledButton(
                 onPressed: () {
                   final questionId = id.text.trim();
-                  final questionPrompt = prompt.text.trim();
                   final score = num.tryParse(points.text.trim());
-                  final safeQuestionId = questionId.isNotEmpty && questionId.length <= 80 &&
-                      ((questionId.codeUnitAt(0) >= 48 && questionId.codeUnitAt(0) <= 57) ||
-                       (questionId.codeUnitAt(0) >= 65 && questionId.codeUnitAt(0) <= 90) ||
-                       (questionId.codeUnitAt(0) >= 97 && questionId.codeUnitAt(0) <= 122)) &&
-                      questionId.codeUnits.every((unit) =>
-                        (unit >= 48 && unit <= 57) || (unit >= 65 && unit <= 90) ||
-                        (unit >= 97 && unit <= 122) || unit == 45 || unit == 95);
-                  if (!safeQuestionId || questionPrompt.isEmpty || score == null || score <= 0) {
-                    setDialogState(() => error = 'رمز السؤال يجب أن يكون صالحاً، وأدخل نصاً ودرجة أكبر من صفر.');
+                  final safeQuestionId =
+                      RegExp(r'^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$')
+                          .hasMatch(questionId);
+                  final localizedPrompt =
+                      Map<String, dynamic>.from(existingPromptValues);
+                  for (final locale in localeCodes) {
+                    final value = promptControllers[locale]!.text.trim();
+                    if (value.isEmpty) {
+                      localizedPrompt.remove(locale);
+                    } else {
+                      localizedPrompt[locale] = value;
+                    }
+                  }
+                  final promptMissing = localizedPrompt.values.every(
+                    (value) => value.toString().trim().isEmpty,
+                  );
+                  if (!safeQuestionId ||
+                      promptMissing ||
+                      score == null ||
+                      score <= 0) {
+                    setDialogState(() => error =
+                        'رمز السؤال يجب أن يكون صالحاً، وأدخل نصاً في لغة واحدة على الأقل ودرجة أكبر من صفر.');
                     return;
                   }
+
                   final question = <String, dynamic>{
                     ...?existing,
                     'id': questionId,
-                    'prompt': _localizedTitle(existing?['prompt'], questionPrompt),
+                    'prompt': localizedPrompt,
                     'type': type,
                     'points': score,
                     'required': required,
                   };
+
                   if (type == 'short_answer') {
-                    final accepted = correctTexts.text.split('\n').map((v) => v.trim()).where((v) => v.isNotEmpty).toList();
+                    final accepted = correctTexts.text
+                        .split('\n')
+                        .map((value) => value.trim())
+                        .where((value) => value.isNotEmpty)
+                        .toList();
                     if (accepted.isEmpty) {
-                      setDialogState(() => error = 'أدخل إجابة نصية صحيحة واحدة على الأقل.');
+                      setDialogState(() => error =
+                          'أدخل إجابة نصية صحيحة واحدة على الأقل.');
                       return;
                     }
                     question.remove('options');
@@ -883,44 +1022,131 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                     question.remove('correctOptionIds');
                     question['correctTextAnswers'] = accepted;
                   } else {
-                    final parsed = <Map<String, dynamic>>[];
-                    final seen = <String>{};
-                    for (final line in optionLines.text.split('\n')) {
-                      if (line.trim().isEmpty) continue;
-                      final separator = line.indexOf('|');
-                      if (separator <= 0 || separator == line.length - 1) {
-                        setDialogState(() => error = 'صيغة الخيار غير صحيحة. استخدم الرمز|نص الخيار.');
-                        return;
+                    Map<String, String>? parseOptionLines(String locale) {
+                      final parsed = <String, String>{};
+                      for (final line
+                          in optionLineControllers[locale]!.text.split('\n')) {
+                        if (line.trim().isEmpty) continue;
+                        final separator = line.indexOf('|');
+                        if (separator <= 0 || separator == line.length - 1) {
+                          error =
+                              'صيغة أحد الخيارات غير صحيحة في اللغة $locale. استخدم الرمز|نص الخيار.';
+                          return null;
+                        }
+                        final optionId = line.substring(0, separator).trim();
+                        final optionText =
+                            line.substring(separator + 1).trim();
+                        if (!RegExp(r'^[A-Za-z0-9][A-Za-z0-9_-]{0,79}$')
+                                .hasMatch(optionId) ||
+                            optionText.isEmpty ||
+                            parsed.containsKey(optionId)) {
+                          error =
+                              'رموز الخيارات في اللغة $locale يجب أن تكون صالحة وفريدة، والنص غير فارغ.';
+                          return null;
+                        }
+                        parsed[optionId] = optionText;
                       }
-                      final optionId = line.substring(0, separator).trim();
-                      final optionText = line.substring(separator + 1).trim();
-                      final safeId = optionId.isNotEmpty && optionId.length <= 80 &&
-                          optionId.codeUnits.every((unit) =>
-                            (unit >= 48 && unit <= 57) || (unit >= 65 && unit <= 90) ||
-                            (unit >= 97 && unit <= 122) || unit == 45 || unit == 95);
-                      if (!safeId || optionText.isEmpty || !seen.add(optionId)) {
-                        setDialogState(() => error = 'رموز الخيارات يجب أن تكون صالحة وفريدة، والنص غير فارغ.');
-                        return;
-                      }
-                      parsed.add({'id': optionId, 'text': optionText});
+                      return parsed;
                     }
-                    final correct = optionIds.text.split(',').map((v) => v.trim()).where((v) => v.isNotEmpty).toSet();
-                    if (parsed.length < 2 || correct.isEmpty || correct.any((v) => !seen.contains(v))) {
-                      setDialogState(() => error = 'أدخل خيارين على الأقل وحدد إجابة صحيحة من بينها.');
+
+                    final primaryOptions = parseOptionLines(primaryLocale);
+                    if (primaryOptions == null) {
+                      setDialogState(() {});
+                      return;
+                    }
+                    if (primaryOptions.length < 2) {
+                      setDialogState(() => error =
+                          'أدخل خيارين على الأقل في اللغة الأساسية ($primaryLocale).');
+                      return;
+                    }
+
+                    final localizedOptionTexts =
+                        <String, Map<String, String>>{
+                      for (final optionId in primaryOptions.keys)
+                        optionId: {primaryLocale: primaryOptions[optionId]!},
+                    };
+                    for (final locale in localeCodes.skip(1)) {
+                      final raw = optionLineControllers[locale]!.text.trim();
+                      if (raw.isEmpty) continue;
+                      final translated = parseOptionLines(locale);
+                      if (translated == null) {
+                        setDialogState(() {});
+                        return;
+                      }
+                      if (translated.length != primaryOptions.length ||
+                          translated.keys.any(
+                            (optionId) => !primaryOptions.containsKey(optionId),
+                          )) {
+                        setDialogState(() => error =
+                            'يجب استخدام رموز الخيارات نفسها في جميع اللغات.');
+                        return;
+                      }
+                      for (final entry in translated.entries) {
+                        localizedOptionTexts[entry.key]![locale] = entry.value;
+                      }
+                    }
+
+                    final correct = optionIds.text
+                        .split(',')
+                        .map((value) => value.trim())
+                        .where((value) => value.isNotEmpty)
+                        .toSet();
+                    if (correct.isEmpty ||
+                        correct.any(
+                            (optionId) => !primaryOptions.containsKey(optionId))) {
+                      setDialogState(() => error =
+                          'حدد إجابة صحيحة واحدة على الأقل من الخيارات المدخلة.');
                       return;
                     }
                     if (type == 'single_choice' && correct.length != 1) {
-                      setDialogState(() => error = 'سؤال الاختيار الواحد يحتاج إجابة صحيحة واحدة فقط.');
+                      setDialogState(() => error =
+                          'سؤال الاختيار الواحد يحتاج إجابة صحيحة واحدة فقط.');
                       return;
                     }
                     if (type == 'true_false' &&
-                        (parsed.length != 2 ||
-                         !seen.contains('true') ||
-                         !seen.contains('false') ||
-                         correct.length != 1)) {
-                      setDialogState(() => error = 'سؤال صح أو خطأ يجب أن يحتوي الخيارين true وfalse وإجابة صحيحة واحدة فقط.');
+                        (primaryOptions.length != 2 ||
+                            !primaryOptions.containsKey('true') ||
+                            !primaryOptions.containsKey('false') ||
+                            correct.length != 1)) {
+                      setDialogState(() => error =
+                          'سؤال صح أو خطأ يجب أن يحتوي الخيارين true وfalse وإجابة صحيحة واحدة فقط.');
                       return;
                     }
+
+                    final previousOptionsById = {
+                      for (final option in options)
+                        if (option['id'] != null)
+                          option['id'].toString(): option,
+                    };
+                    final parsed = <Map<String, dynamic>>[];
+                    for (final optionId in primaryOptions.keys) {
+                      final previous = previousOptionsById[optionId];
+                      final option = previous == null
+                          ? <String, dynamic>{'id': optionId}
+                          : Map<String, dynamic>.from(previous);
+                      final rawText = option['text'] ?? option['label'];
+                      final textMap = rawText is Map
+                          ? Map<String, dynamic>.from(rawText)
+                          : <String, dynamic>{
+                              if (rawText != null &&
+                                  rawText.toString().trim().isNotEmpty)
+                                primaryLocale: rawText.toString(),
+                            };
+                      for (final locale in localeCodes) {
+                        final translated =
+                            localizedOptionTexts[optionId]?[locale];
+                        if (translated == null) {
+                          textMap.remove(locale);
+                        } else {
+                          textMap[locale] = translated;
+                        }
+                      }
+                      option.remove('label');
+                      option['id'] = optionId;
+                      option['text'] = textMap;
+                      parsed.add(option);
+                    }
+
                     question.remove('correctTextAnswers');
                     question['options'] = parsed;
                     question.remove('correctOptionId');
@@ -931,6 +1157,7 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                       question['correctOptionIds'] = correct.toList();
                     }
                   }
+
                   Navigator.pop(dialogContext, question);
                 },
                 child: const Text('حفظ السؤال'),
@@ -940,12 +1167,17 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
         ),
       ),
     );
+
     id.dispose();
-    prompt.dispose();
+    for (final controller in promptControllers.values) {
+      controller.dispose();
+    }
+    for (final controller in optionLineControllers.values) {
+      controller.dispose();
+    }
     points.dispose();
     optionIds.dispose();
     correctTexts.dispose();
-    optionLines.dispose();
     return result;
   }
 
