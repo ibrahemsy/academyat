@@ -781,10 +781,15 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
     final optionLineControllers = <String, TextEditingController>{
       for (final locale in localeCodes)
         locale: TextEditingController(
-          text: options
-              .map((option) =>
-                  '\${option['id'] ?? ''}|\${optionTextForLocale(option, locale)}')
-              .join('\n'),
+          text: options.any(
+                  (option) => optionTextForLocale(option, locale).trim().isNotEmpty,
+                )
+              ? options
+                  .map((option) =>
+                      (option['id']?.toString() ?? '') + '|' +
+                      optionTextForLocale(option, locale))
+                  .join('\n')
+              : '',
         ),
     };
     final optionIds = TextEditingController(
