@@ -192,40 +192,80 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
           ]))),
           actions: [
             TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إلغاء')),
-            FilledButton(onPressed: () {
-              final courseId = id.text.trim();
-              final courseTitle = title.text.trim();
-              if (!RegExp(r'^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$').hasMatch(courseId) ||
-                  courseTitle.isEmpty || titleEn.text.trim().isEmpty) {
-                setDialogState(() => error = 'أدخل رمز دورة صالحاً وعنواناً بالعربية والإنجليزية.');
-                return;
-              }
-              final price = int.tryParse(amount.text.trim());
-              final currencyCode = currency.text.trim().toUpperCase();
-              if (!isFree && (price == null || price <= 0 || !RegExp(r'^[A-Z]{3}
-                'title': {'ar': courseTitle, 'en': titleEn.text.trim()},
-                'description': {'ar': description.text.trim(), 'en': description.text.trim()},
-                'academic': {'stage': stage},
-                'pricing': {'isFree': isFree, 'amountMinor': isFree ? 0 : price, 'currencyCode': currencyCode},
-                'levelRefs': <Map<String, dynamic>>[],
-              };
-              if (isLanguageCourse) {
-                courseDraft['contentDomain'] = 'language_learning';
-                courseDraft['learningProfile'] = {
-                  'kind': 'language',
-                  'instructionLocales': [instructionLocale],
-                  'targetLocales': [targetLocale],
-                  'bridgeLocales': [bridgeLocale],
-                  'visibleLanguages': [
-                    instructionLocale,
-                    targetLocale,
-                    if (showBridgeLanguage) bridgeLocale,
-                  ],
-                  'showBridgeLanguage': showBridgeLanguage,
+            FilledButton(
+              onPressed: () {
+                final courseId = id.text.trim();
+                final courseTitle = title.text.trim();
+                if (!RegExp(r'^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$').hasMatch(courseId) ||
+                    courseTitle.isEmpty || titleEn.text.trim().isEmpty) {
+                  setDialogState(
+                    () => error = 'أدخل رمز دورة صالحاً وعنواناً بالعربية والإنجليزية.',
+                  );
+                  return;
+                }
+
+                final price = int.tryParse(amount.text.trim());
+                final currencyCode = currency.text.trim().toUpperCase();
+                if (!isFree &&
+                    (price == null ||
+                        price <= 0 ||
+                        !RegExp(r'^[A-Z]{3}$').hasMatch(currencyCode))) {
+                  setDialogState(
+                    () => error = 'أدخل سعراً موجباً ورمز عملة من ثلاثة أحرف.',
+                  );
+                  return;
+                }
+
+                if (isLanguageCourse &&
+                    (instructionLocale == targetLocale ||
+                        (showBridgeLanguage &&
+                            (bridgeLocale == instructionLocale ||
+                                bridgeLocale == targetLocale)))) {
+                  setDialogState(
+                    () => error = 'اختر لغة شرح ولغة مستهدفة ولغة وسيطة مختلفة.',
+                  );
+                  return;
+                }
+
+                final courseDraft = <String, dynamic>{
+                  'id': courseId,
+                  'title': {
+                    'ar': courseTitle,
+                    'en': titleEn.text.trim(),
+                  },
+                  'description': {
+                    'ar': description.text.trim(),
+                    'en': description.text.trim(),
+                  },
+                  'academic': {'stage': stage},
+                  'pricing': {
+                    'isFree': isFree,
+                    'amountMinor': isFree ? 0 : price,
+                    'currencyCode': currencyCode,
+                  },
+                  'levelRefs': <Map<String, dynamic>>[],
                 };
-              }
-              Navigator.pop(dialogContext, courseDraft);
-            }, child: const Text('إنشاء الدورة')),
+
+                if (isLanguageCourse) {
+                  courseDraft['contentDomain'] = 'language_learning';
+                  courseDraft['learningProfile'] = {
+                    'kind': 'language',
+                    'instructionLocales': [instructionLocale],
+                    'targetLocales': [targetLocale],
+                    'bridgeLocales': [bridgeLocale],
+                    'visibleLanguages': [
+                      instructionLocale,
+                      targetLocale,
+                      if (showBridgeLanguage) bridgeLocale,
+                    ],
+                    'showBridgeLanguage': showBridgeLanguage,
+                  };
+                }
+
+                Navigator.pop(dialogContext, courseDraft);
+              },
+              child: const Text('إنشاء الدورة'),
+            ),
           ],
         )),
         );
