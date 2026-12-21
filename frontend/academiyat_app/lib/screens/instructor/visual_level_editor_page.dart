@@ -199,6 +199,8 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
           ],
         ),
       );
+      FocusManager.instance.primaryFocus?.unfocus();
+      await WidgetsBinding.instance.endOfFrame;
       controller.dispose();
       if (notes == null || notes.trim().isEmpty) return;
     } else {
@@ -676,6 +678,8 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
       ),
     );
     if (values != true || !mounted) {
+      FocusManager.instance.primaryFocus?.unfocus();
+      await WidgetsBinding.instance.endOfFrame;
       id.dispose(); title.dispose(); meeting.dispose(); start.dispose(); end.dispose();
       return;
     }
@@ -1423,6 +1427,10 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
         ),
       ),
     );
+    // Let the dialog's closing frame detach TextFields and focus listeners
+    // before disposing the controllers they reference.
+    FocusManager.instance.primaryFocus?.unfocus();
+    await WidgetsBinding.instance.endOfFrame;
     idController.dispose();
     titleController.dispose();
     thresholdController.dispose();
