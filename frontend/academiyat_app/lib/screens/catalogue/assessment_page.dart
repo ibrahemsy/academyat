@@ -113,10 +113,19 @@ class _AssessmentPageState extends State<AssessmentPage> {
       _resultMessage = null;
     });
     try {
-      final normalizedAnswers = _answers.map((key, value) => MapEntry(
-        key,
-        value is List ? value.map((item) => item.toString()).toList() : [value.toString()],
-      ));
+      final normalizedAnswers = <String, List<String>>{};
+      for (final entry in _answers.entries) {
+        final values = entry.value is List
+            ? (entry.value as List).map((item) => item.toString()).toList()
+            : [entry.value.toString()];
+        final cleaned = values
+            .map((item) => item.trim())
+            .where((item) => item.isNotEmpty)
+            .toList();
+        if (cleaned.isNotEmpty) {
+          normalizedAnswers[entry.key] = cleaned;
+        }
+      }
       Map<String, dynamic> body;
       final injectedSubmitter = widget.submitAssessment;
       if (injectedSubmitter != null) {
