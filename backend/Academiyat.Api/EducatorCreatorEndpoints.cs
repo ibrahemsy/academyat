@@ -214,6 +214,14 @@ public static class EducatorCreatorEndpoints
             return Results.Ok(new { id = credentialId, status = request.Decision == "verify" ? "verified" : "rejected" });
         }).RequireAuthorization("SuperAdmin");
 
+        app.MapGet("/api/v1/admin/educators/affiliations", async (
+            EducatorStore educator, CancellationToken ct) =>
+        {
+            if (!educator.IsAvailable)
+                return Results.Problem(title: "Educator database is not configured", statusCode: 503);
+            return Results.Ok(await educator.ListAllAffiliationsAsync(ct));
+        }).RequireAuthorization("SuperAdmin");
+
         app.MapGet("/api/v1/admin/educators/affiliations/review-queue", async (
             EducatorStore educator, CancellationToken ct) =>
         {

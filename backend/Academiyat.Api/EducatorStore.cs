@@ -728,6 +728,38 @@ public sealed class EducatorStore : IAsyncDisposable
         return (bool)(await command.ExecuteScalarAsync(cancellationToken) ?? false);
     }
 
+    public async Task<IReadOnlyList<EducatorAffiliationRecord>> ListAllAffiliationsAsync(
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return Array.Empty<EducatorAffiliationRecord>();
+
+        var list = new List<EducatorAffiliationRecord>();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT id, user_id, academy_id, role, status, approved_by, approved_at, starts_at, ends_at, created_at
+            FROM educator_affiliations
+            ORDER BY created_at DESC
+            LIMIT 1000;
+            """, connection);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            list.Add(new EducatorAffiliationRecord(
+                reader.GetGuid(0),
+                reader.GetGuid(1),
+                reader.GetString(2),
+                reader.GetString(3),
+                reader.GetString(4),
+                reader.IsDBNull(5) ? null : reader.GetGuid(5),
+                reader.IsDBNull(6) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(6), DateTimeKind.Utc)),
+                reader.IsDBNull(7) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(7), DateTimeKind.Utc)),
+                reader.IsDBNull(8) ? null : new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(8), DateTimeKind.Utc)),
+                new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(9), DateTimeKind.Utc))));
+        }
+
+        return list;
+    }
+
     public async Task<IReadOnlyList<EducatorAffiliationRecord>> ListPendingAffiliationsAsync(CancellationToken cancellationToken)
     {
         if (_dataSource is null) return Array.Empty<EducatorAffiliationRecord>();
