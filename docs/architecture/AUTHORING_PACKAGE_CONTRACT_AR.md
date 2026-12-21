@@ -40,17 +40,29 @@ assets/
   "contentDomain": "language_learning",
   "language": "ar",
   "supportedLanguages": ["ar", "tr", "en"],
+  "title": {
+    "ar": "تعلم اللغة التركية",
+    "tr": "Türkçe öğren",
+    "en": "Learn Turkish"
+  },
+  "description": {
+    "ar": "دورة لتعلم التركية من الصفر.",
+    "tr": "Türkçeyi sıfırdan öğrenin.",
+    "en": "Learn Turkish from the beginning."
+  },
   "learningProfile": {
     "kind": "language",
     "instructionLocales": ["ar"],
     "targetLocales": ["tr"],
     "bridgeLocales": ["en"],
+    "visibleLanguages": ["ar", "tr", "en"],
+    "showBridgeLanguage": true,
     "terminologyLocales": ["tr", "en"]
   }
 }
 ```
 
-`targetLocales` لا تقبل الإنجليزية افتراضياً أو حصرياً؛ يمكن أن تكون `tr` أو `de` أو `ja` أو أي لغة أخرى. وتحدد `instructionLocales` لغات شرح الدرس. لغة الواجهة التي يختارها الطالب وتفضيله للغة الجسر يبقيان إعداداً مستقلاً في ملف الطالب.
+`targetLocales` لا تقبل الإنجليزية افتراضياً أو حصرياً؛ يمكن أن تكون `tr` أو `de` أو `ja` أو أي رمز BCP-47 صالح مثل `pt-BR` أو `zh-Hans-CN`. وتحدد `instructionLocales` لغات شرح الدرس. تحدد `visibleLanguages` اللغات وترتيب عرضها للطالب، وتتحكم `showBridgeLanguage` بإظهار لغة الجسر أو إخفائها. يجب إضافة ترجمة `title` لكل لغة ظاهرة، ويمكن إضافة ترجمة `description` بالطريقة نفسها. لا يجوز للواجهة أن تعرض ترجمة بلغة أخفاها ملف الدورة لمجرد أن الترجمة المطلوبة غير متوفرة.
 
 ## 3. مثال تعريف دورة Excel أو دورة مهارية
 
