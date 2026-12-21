@@ -21,6 +21,98 @@ Future<void> _openVisualEditor(
 }
 
 void main() {
+
+  testWidgets('educator can author multilingual prompts and answer choices',
+      (tester) async {
+    tester.view.physicalSize = const Size(1400, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await _openVisualEditor(tester, loadLevel: () async => {
+      'id': 'level-1',
+      'title': {'ar': 'مستوى متعدد اللغات', 'en': 'Multilingual level'},
+      'version': 1,
+      'units': <Object>[],
+    });
+
+    await tester.tap(find.text('اختبار'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('assessment-id-field')),
+      'assessment-localized',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('assessment-title-field')),
+      'اختبار متعدد اللغات',
+    );
+    await tester.tap(find.byKey(const ValueKey('assessment-add-question')));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const ValueKey('assessment-question-prompt')),
+      'ما معنى كلمة مرحباً؟',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('assessment-question-prompt-tr')),
+      'Merhaba ne anlama gelir?',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('assessment-question-prompt-en')),
+      'What does hello mean?',
+    );
+
+    await tester.enterText(
+      find.byKey(const ValueKey('assessment-question-options')),
+      'option_a|وداعاً\noption_b|أهلاً',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('assessment-question-options-tr')),
+      'option_a|Hoşça kal\noption_b|Selam',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('assessment-question-options-en')),
+      'option_a|Goodbye\noption_b|Welcome',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('assessment-question-correct-options')),
+      'option_b',
+    );
+    await tester.tap(find.text('حفظ السؤال'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('ما معنى كلمة مرحباً؟'), findsOneWidget);
+    await tester.tap(find.byTooltip('تحرير السؤال').first);
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<TextField>(
+        find.byKey(const ValueKey('assessment-question-prompt-tr')),
+      ).controller!.text,
+      'Merhaba ne anlama gelir?',
+    );
+    expect(
+      tester.widget<TextField>(
+        find.byKey(const ValueKey('assessment-question-prompt-en')),
+      ).controller!.text,
+      'What does hello mean?',
+    );
+    expect(
+      tester.widget<TextField>(
+        find.byKey(const ValueKey('assessment-question-options-tr')),
+      ).controller!.text,
+      'option_a|Hoşça kal\noption_b|Selam',
+    );
+    expect(
+      tester.widget<TextField>(
+        find.byKey(const ValueKey('assessment-question-options-en')),
+      ).controller!.text,
+      'option_a|Goodbye\noption_b|Welcome',
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+
   testWidgets('passes configured languages through to the lesson block editor',
       (tester) async {
     await _openVisualEditor(
