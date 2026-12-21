@@ -3,6 +3,62 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:academiyat_app/screens/catalogue/assessment_page.dart';
 
 void main() {
+
+  testWidgets('assessment does not reveal content in hidden locales',
+      (tester) async {
+    tester.view.physicalSize = const Size(1000, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(MaterialApp(
+      home: AssessmentPage(
+        academyId: 'academy-demo',
+        courseId: 'course-demo',
+        assessmentId: 'assessment-hidden-locale',
+        locales: const ['tr'],
+        loadAssessment: () async => {
+          'id': 'assessment-hidden-locale',
+          'title': {
+            'ar': 'عنوان باللغة المخفية',
+            'en': 'Title in hidden language',
+          },
+          'questions': [
+            {
+              'id': 'question-1',
+              'prompt': {
+                'ar': 'نص السؤال باللغة المخفية',
+                'en': 'Question in hidden language',
+              },
+              'type': 'single_choice',
+              'choices': [
+                {
+                  'id': 'option-1',
+                  'label': {
+                    'ar': 'خيار مخفي',
+                    'en': 'Hidden option',
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('assessment-hidden-locale'), findsOneWidget);
+    expect(find.text('عنوان باللغة المخفية'), findsNothing);
+    expect(find.text('Title in hidden language'), findsNothing);
+    expect(find.text('نص السؤال باللغة المخفية'), findsNothing);
+    expect(find.text('Question in hidden language'), findsNothing);
+    expect(find.text('خيار مخفي'), findsNothing);
+    expect(find.text('Hidden option'), findsNothing);
+    expect(find.text('لا تتوفر ترجمة ضمن اللغات المختارة.'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
+
   testWidgets('uses the first visible course locale for the assessment title',
       (tester) async {
     tester.view.physicalSize = const Size(1000, 1500);
