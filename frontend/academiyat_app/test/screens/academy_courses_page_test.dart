@@ -141,9 +141,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Türkçe Kurs'), findsOneWidget);
-    await tester.tap(find.text('Türkçe Kurs'));
-    // CourseLevelsPage begins an asynchronous API load; don't wait for its
-    // indeterminate loading indicator to stop before reading constructor data.
+    final courseTile = find.ancestor(
+      of: find.text('Türkçe Kurs'),
+      matching: find.byType(ListTile),
+    );
+    await tester.tap(courseTile);
     await tester.pump(const Duration(milliseconds: 400));
 
     final levelsPage = tester.widget<CourseLevelsPage>(
