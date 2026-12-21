@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../../core/api_config.dart';
+import '../../core/course_locale_profile.dart';
 import '../../services/auth_service.dart';
 import '../../services/media_service.dart';
 import '../instructor/content_editor_page.dart';
@@ -94,21 +95,8 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
     return Map<String, dynamic>.from(decoded);
   }
 
-  String _titleOf(dynamic title, String fallback) {
-    if (title is Map) {
-      for (final locale in widget.locales) {
-        final localized = title[locale]?.toString().trim() ?? '';
-        if (localized.isNotEmpty) return localized;
-      }
-      for (final value in title.values) {
-        final localized = value?.toString().trim() ?? '';
-        if (localized.isNotEmpty) return localized;
-      }
-      return fallback;
-    }
-    final plain = title?.toString().trim() ?? '';
-    return plain.isEmpty ? fallback : plain;
-  }
+  String _titleOf(dynamic title, String fallback) =>
+      localizedCourseValue(title, widget.locales, fallback: fallback);
 
   bool _looksLikePdf(String? url, String? type, String? mediaId) {
     final t = (type ?? '').toLowerCase();
