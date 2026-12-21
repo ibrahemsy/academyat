@@ -4,7 +4,7 @@ namespace Academiyat.Api;
 
 /// <summary>
 /// Applies administrative lifecycle changes to an educator's academy affiliation.
-/// An ended affiliation is terminal; re-engagement must create a new affiliation request.
+/// Ended and rejected affiliations are terminal; re-engagement requires a new request.
 /// </summary>
 public sealed class EducatorAffiliationManagementStore : IAsyncDisposable
 {
@@ -28,60 +28,88 @@ public sealed class EducatorAffiliationManagementStore : IAsyncDisposable
             await _dataSource.DisposeAsync();
     }
 
+    public static bool CanTransition(string currentStatus, string requestedStatus)
+    {
+        var current = currentStatus.Trim().ToLowerInvariant();
+        var requested = requestedStatus.Trim().ToLowerInvariant();
+        return (current, requested) switch
+        {
+            ("active", "suspended") => true,
+            ("active", "ended") => true,
+            ("suspended", "active") => true,
+            ("suspended", "ended") => true,
+            _ => false
+        };
+    }
+
     public async Task<string?> ChangeStatusAsync(
         Guid actorUserId,
         Guid affiliationId,
         string requestedStatus,
         CancellationToken cancellationToken)
     {
-        // Validate request shape before checking database availability. This keeps
-        // invalid requests deterministic and makes the policy independently testable.
         if (actorUserId == Guid.Empty) return "invalid_actor";
         if (affiliationId == Guid.Empty) return "invalid_affiliation";
 
         var status = requestedStatus?.Trim().ToLowerInvariant();
         if (status is not ("active" or "suspended" or "ended"))
             return "invalid_affiliation_status";
-
         if (_dataSource is null) return "database_unavailable";
 
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
         try
         {
+            // Lock the row before checking the transition so concurrent admin
+            // requests cannot reactivate or terminate the same affiliation twice.
+            string? currentStatus;
+            await using (var current = new NpgsqlCommand("""
+                SELECT status
+                FROM educator_affiliations
+                WHERE id = @id
+                FOR UPDATE;
+                """, connection, transaction))
+            {
+                current.Parameters.AddWithValue("id", affiliationId);
+                currentStatus = await current.ExecuteScalarAsync(cancellationToken) as string;
+            }
+
+            if (currentStatus is null)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return "affiliation_not_found";
+            }
+
+            if (!CanTransition(currentStatus, status))
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return currentStatus.Equals("ended", StringComparison.OrdinalIgnoreCase)
+                    ? "affiliation_already_ended"
+                    : "invalid_affiliation_transition";
+            }
+
             await using var update = new NpgsqlCommand("""
                 UPDATE educator_affiliations
                 SET status = @status,
                     approved_by = CASE WHEN @status = 'active' THEN @actor ELSE approved_by END,
                     approved_at = CASE WHEN @status = 'active' THEN COALESCE(approved_at, now()) ELSE approved_at END,
                     starts_at = CASE WHEN @status = 'active' THEN COALESCE(starts_at, now()) ELSE starts_at END,
-                    ends_at = CASE WHEN @status = 'ended' THEN COALESCE(ends_at, now()) ELSE ends_at END
-                WHERE id = @id
-                  AND status <> 'ended'
-                RETURNING id;
+                    ends_at = CASE WHEN @status = 'ended' THEN now() ELSE NULL END
+                WHERE id = @id AND status = @current_status;
                 """, connection, transaction);
             update.Parameters.AddWithValue("status", status);
             update.Parameters.AddWithValue("actor", actorUserId);
             update.Parameters.AddWithValue("id", affiliationId);
+            update.Parameters.AddWithValue("current_status", currentStatus);
 
-            if (await update.ExecuteScalarAsync(cancellationToken) is not null)
+            if (await update.ExecuteNonQueryAsync(cancellationToken) != 1)
             {
-                await transaction.CommitAsync(cancellationToken);
-                return null;
+                await transaction.RollbackAsync(cancellationToken);
+                return "affiliation_state_changed";
             }
 
-            await using var current = new NpgsqlCommand("""
-                SELECT status
-                FROM educator_affiliations
-                WHERE id = @id;
-                """, connection, transaction);
-            current.Parameters.AddWithValue("id", affiliationId);
-            var existingStatus = await current.ExecuteScalarAsync(cancellationToken) as string;
-            await transaction.RollbackAsync(cancellationToken);
-
-            return existingStatus is null
-                ? "affiliation_not_found"
-                : "affiliation_already_ended";
+            await transaction.CommitAsync(cancellationToken);
+            return null;
         }
         catch (Exception exception)
         {
