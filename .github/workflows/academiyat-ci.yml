@@ -118,7 +118,11 @@ jobs:
       - name: Analyze Flutter client
         working-directory: frontend/academiyat_app
         run: flutter analyze
+      - name: Explain skipped production builds when API origin is not configured
+        if: vars.ACADEMIYAT_API_URL == ''
+        run: echo "Production Web and Android release artifacts are skipped until the real HTTPS Academiyat API origin is configured."
       - name: Build Flutter Web release
+        if: vars.ACADEMIYAT_API_URL != ''
         working-directory: frontend/academiyat_app
         env:
           ACADEMIYAT_API_URL: ${{ vars.ACADEMIYAT_API_URL }}
@@ -132,11 +136,14 @@ jobs:
           PY
           flutter build web --release --dart-define=ACADEMIYAT_API_URL="$ACADEMIYAT_API_URL"
       - name: Verify generated Web executable assets are bundled locally
+        if: vars.ACADEMIYAT_API_URL != ''
         run: python tools/mobile/verify_web_bundle.py
       - name: Include the verified certificate page in the web artifact
+        if: vars.ACADEMIYAT_API_URL != ''
         working-directory: frontend/academiyat_app
         run: cp ../../certificate.html build/web/certificate.html
       - name: Upload Flutter Web artifact
+        if: vars.ACADEMIYAT_API_URL != ''
         uses: actions/upload-artifact@v4
         with:
           name: academiyat-web
@@ -158,6 +165,7 @@ jobs:
           path: frontend/academiyat_app/build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
       - name: Build Android release-mode APK (unsigned distribution candidate)
+        if: vars.ACADEMIYAT_API_URL != ''
         working-directory: frontend/academiyat_app
         env:
           ACADEMIYAT_API_URL: ${{ vars.ACADEMIYAT_API_URL }}
@@ -171,6 +179,7 @@ jobs:
           PY
           flutter build apk --release --dart-define=ACADEMIYAT_API_URL="$ACADEMIYAT_API_URL"
       - name: Upload Android release-mode APK
+        if: vars.ACADEMIYAT_API_URL != ''
         uses: actions/upload-artifact@v4
         with:
           name: academiyat-android-release-unsigned
@@ -211,7 +220,11 @@ jobs:
         run: flutter pub get
       - name: Verify built-in runtime dependency policy
         run: python tools/mobile/verify_builtin_runtime.py
+      - name: Explain skipped Windows release when API origin is not configured
+        if: vars.ACADEMIYAT_API_URL == ''
+        run: echo "Windows release artifact is skipped until the real HTTPS Academiyat API origin is configured."
       - name: Build Windows release
+        if: vars.ACADEMIYAT_API_URL != ''
         working-directory: frontend/academiyat_app
         env:
           ACADEMIYAT_API_URL: ${{ vars.ACADEMIYAT_API_URL }}
@@ -221,6 +234,7 @@ jobs:
           }
           flutter build windows --release --dart-define=ACADEMIYAT_API_URL="$env:ACADEMIYAT_API_URL"
       - name: Upload Windows release
+        if: vars.ACADEMIYAT_API_URL != ''
         uses: actions/upload-artifact@v4
         with:
           name: academiyat-windows-release
@@ -243,7 +257,11 @@ jobs:
         run: flutter pub get
       - name: Verify built-in runtime dependency policy
         run: python tools/mobile/verify_builtin_runtime.py
+      - name: Explain skipped iOS release when API origin is not configured
+        if: vars.ACADEMIYAT_API_URL == ''
+        run: echo "iOS release artifact is skipped until the real HTTPS Academiyat API origin is configured."
       - name: Build iOS release (unsigned)
+        if: vars.ACADEMIYAT_API_URL != ''
         working-directory: frontend/academiyat_app
         env:
           ACADEMIYAT_API_URL: ${{ vars.ACADEMIYAT_API_URL }}
@@ -254,6 +272,7 @@ jobs:
           fi
           flutter build ios --release --no-codesign --dart-define=ACADEMIYAT_API_URL="$ACADEMIYAT_API_URL"
       - name: Upload iOS app bundle
+        if: vars.ACADEMIYAT_API_URL != ''
         uses: actions/upload-artifact@v4
         with:
           name: academiyat-ios-release-unsigned
