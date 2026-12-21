@@ -16,6 +16,7 @@ class AssessmentPage extends StatefulWidget {
     this.levelId,
     this.loadAssessment,
     this.submitAssessment,
+    this.locales = const ['ar', 'tr', 'en'],
     super.key,
   });
 
@@ -26,6 +27,7 @@ class AssessmentPage extends StatefulWidget {
   final String? levelId;
   final AssessmentLoader? loadAssessment;
   final AssessmentSubmitter? submitAssessment;
+  final List<String> locales;
 
   @override
   State<AssessmentPage> createState() => _AssessmentPageState();
@@ -79,8 +81,41 @@ class _AssessmentPageState extends State<AssessmentPage> {
     throw Exception('الاختبار غير موجود ضمن هذا المستوى.');
   }
 
-  Future<void> _submit() async {
+  bool _isAnswered(Map<String, dynamic> question) {
+    final id = question['id']?.toString() ?? 'q';
+    final answer = _answers[id];
+    if (answer is List) {
+      return answer.any((item) => item.toString().trim().isNotEmpty);
+    }
+    return answer != null && answer.toString().trim().isNotEmpty;
+  }
+
+  String _submissionErrorMessage(Object? code) {
+    return switch (code?.toString()) {
+      'required_question_unanswered' =>
+        'أجب عن جميع الأسئلة الإلزامية قبل تسليم الاختبار.',
+      'invalid_question_required_flag' =>
+        'تعريف أحد أسئلة الاختبار غير صالح. يرجى إبلاغ المدرّس.',
+      'invalid_answers' =>
+        'تعذر قراءة الإجابات المرسلة. راجع إجاباتك ثم حاول مجدداً.',
+      'unknown_question_answer' =>
+        'تغيرت أسئلة الاختبار. أعد تحميل الاختبار قبل التسليم.',
+      _ => code?.toString() ?? 'تعذر تسليم الاختبار. حاول مجدداً.',
+    };
+  }
+
+  Future<void> _submit(List<Map<String, dynamic>> questions) async {
     if (_submitting) return;
+    final unanswered = questions
+        .where((question) => question['required'] != false && !_isAnswered(question))
+        .length;
+    if (unanswered > 0) {
+      setState(() {
+        _resultMessage = 'أجب عن جميع الأسئلة المطلوبة قبل التسليم. الأسئلة المتبقية: $unanswered';
+        _resultIsError = true;
+      });
+      return;
+    }
     final enrollmentId = widget.enrollmentId;
     if (enrollmentId == null) {
       setState(() {
@@ -94,10 +129,19 @@ class _AssessmentPageState extends State<AssessmentPage> {
       _resultMessage = null;
     });
     try {
-      final normalizedAnswers = _answers.map((key, value) => MapEntry(
-        key,
-        value is List ? value.map((item) => item.toString()).toList() : [value.toString()],
-      ));
+      final normalizedAnswers = <String, List<String>>{};
+      for (final entry in _answers.entries) {
+        final values = entry.value is List
+            ? (entry.value as List).map((item) => item.toString()).toList()
+            : [entry.value.toString()];
+        final cleaned = values
+            .map((item) => item.trim())
+            .where((item) => item.isNotEmpty)
+            .toList();
+        if (cleaned.isNotEmpty) {
+          normalizedAnswers[entry.key] = cleaned;
+        }
+      }
       Map<String, dynamic> body;
       final injectedSubmitter = widget.submitAssessment;
       if (injectedSubmitter != null) {
@@ -134,8 +178,13 @@ class _AssessmentPageState extends State<AssessmentPage> {
             ? <String, dynamic>{}
             : jsonDecode(utf8.decode(response.bodyBytes));
         if (response.statusCode != 200 && response.statusCode != 201) {
-          throw Exception((decoded is Map ? decoded['message'] ?? decoded['code'] : null) ??
-              'تعذر تسليم الاختبار (HTTP ${response.statusCode})');
+          final code = decoded is Map
+              ? decoded['message'] ?? decoded['code']
+              : null;
+          final message = _submissionErrorMessage(
+            code ?? 'تعذر تسليم الاختبار (HTTP ${response.statusCode})',
+          );
+          throw Exception(message);
         }
         if (decoded is! Map) throw const FormatException('استجابة تسليم الاختبار غير صحيحة.');
         body = Map<String, dynamic>.from(decoded);
@@ -159,8 +208,9 @@ class _AssessmentPageState extends State<AssessmentPage> {
       }
     } catch (e) {
       if (mounted) {
+        final rawMessage = e.toString().replaceFirst('Exception: ', '');
         setState(() {
-          _resultMessage = e.toString().replaceFirst('Exception: ', '');
+          _resultMessage = _submissionErrorMessage(rawMessage);
           _resultIsError = true;
         });
       }
@@ -219,6 +269,16 @@ class _AssessmentPageState extends State<AssessmentPage> {
                 .map((e) => Map<String, dynamic>.from(e))
                 .toList();
 
+            final requiredQuestions = questions
+                .where((question) => question['required'] != false)
+                .toList();
+            final answeredRequired = requiredQuestions
+                .where(_isAnswered)
+                .length;
+            final completion = requiredQuestions.isEmpty
+                ? 1.0
+                : answeredRequired / requiredQuestions.length;
+
             return ListView(
               padding: EdgeInsets.all(MediaQuery.sizeOf(context).width < 600 ? 16 : 24),
               children: [
@@ -256,6 +316,34 @@ class _AssessmentPageState extends State<AssessmentPage> {
                     ],
                   ),
                 ),
+                Card(
+                  elevation: 0,
+                  color: const Color(0xFFF1F5FA),
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.checklist_rounded, size: 20),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'الإجابة عن الأسئلة المطلوبة: $answeredRequired من ${requiredQuestions.length}',
+                                style: const TextStyle(fontWeight: FontWeight.w700),
+                              ),
+                            ),
+                            Text('${(completion * 100).round()}%'),
+                          ],
+                        ),
+                        const SizedBox(height: 9),
+                        LinearProgressIndicator(value: completion),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Text('أسئلة الاختبار (${questions.length})', style: Theme.of(context).textTheme.titleLarge),
@@ -267,6 +355,7 @@ class _AssessmentPageState extends State<AssessmentPage> {
                     _QuestionCard(
                       index: i + 1,
                       question: questions[i],
+                      locales: widget.locales,
                       onChanged: (qid, value) {
                         if (!_submitting && (_resultMessage == null || _resultIsError)) {
                           setState(() => _answers[qid] = value);
@@ -289,7 +378,7 @@ class _AssessmentPageState extends State<AssessmentPage> {
                 ],
                 FilledButton.icon(
                   key: const ValueKey('assessment-submit-button'),
-                  onPressed: _submitting || questions.isEmpty || (_resultMessage != null && !_resultIsError) ? null : _submit,
+                  onPressed: _submitting || questions.isEmpty || (_resultMessage != null && !_resultIsError) ? null : () => _submit(questions),
                   icon: _submitting
                       ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                       : const Icon(Icons.send),
@@ -309,20 +398,75 @@ class _QuestionCard extends StatelessWidget {
     required this.index,
     required this.question,
     required this.onChanged,
+    required this.locales,
     this.value,
   });
 
   final int index;
   final Map<String, dynamic> question;
   final void Function(String questionId, dynamic value) onChanged;
+  final List<String> locales;
   final dynamic value;
+
+  List<MapEntry<String, String>> _localizedEntries(dynamic source) {
+    if (source is! Map) {
+      final text = source?.toString().trim() ?? '';
+      return text.isEmpty ? const [] : [MapEntry(locales.isEmpty ? 'ar' : locales.first, text)];
+    }
+
+    final entries = <MapEntry<String, String>>[];
+    final seen = <String>{};
+    for (final locale in locales) {
+      final key = locale.trim();
+      if (key.isEmpty || !seen.add(key)) continue;
+      final text = source[key]?.toString().trim() ?? '';
+      if (text.isNotEmpty) entries.add(MapEntry(key, text));
+    }
+    if (entries.isEmpty) {
+      for (final entry in source.entries) {
+        final text = entry.value?.toString().trim() ?? '';
+        if (text.isNotEmpty) entries.add(MapEntry(entry.key.toString(), text));
+      }
+    }
+    return entries;
+  }
+
+  Widget _localizedContent(
+    BuildContext context,
+    dynamic source, {
+    bool prominent = false,
+  }) {
+    final entries = _localizedEntries(source);
+    if (entries.length <= 1) {
+      return Text(
+        entries.isEmpty ? '' : entries.first.value,
+        style: prominent ? Theme.of(context).textTheme.titleMedium : null,
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < entries.length; i++)
+          Padding(
+            padding: EdgeInsets.only(top: i == 0 ? 0 : 3),
+            child: Text(
+              entries[i].value,
+              style: i == 0
+                  ? (prominent ? Theme.of(context).textTheme.titleMedium : null)
+                  : Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+            ),
+          ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final id = question['id']?.toString() ?? 'q$index';
-    final prompt = question['prompt'] is Map
-        ? (question['prompt']['ar'] ?? question['prompt']['en'] ?? id)
-        : (question['prompt'] ?? question['text'] ?? id);
+    final prompt = question['prompt'] ?? question['text'] ?? id;
     final type = question['type']?.toString() ?? 'short_answer';
     final choices = (question['choices'] as List? ?? question['options'] as List? ?? const []);
 
@@ -339,17 +483,46 @@ class _QuestionCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('$index. ${prompt.toString()}', style: Theme.of(context).textTheme.titleMedium),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('$index. '),
+                      Expanded(child: _localizedContent(context, prompt, prominent: true)),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: type == 'short_answer'
+                        ? Theme.of(context).colorScheme.surfaceContainerHighest
+                        : (question['required'] == false
+                            ? Theme.of(context).colorScheme.tertiaryContainer
+                            : Theme.of(context).colorScheme.primaryContainer),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    question['required'] == false ? 'اختياري' : 'إلزامي',
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: 8),
             if (type == 'single_choice' || type == 'multiple_choice' || type == 'true_false')
               ...choices.whereType<Map>().map((c) {
                 final cid = c['id']?.toString() ?? c['value']?.toString() ?? '';
-                final label = c['label'] is Map
-                    ? (c['label']['ar'] ?? c['label']['en'] ?? cid)
-                    : (c['label'] ?? c['text'] ?? cid);
+                final label = c['label'] ?? c['text'] ?? cid;
                 if (type == 'single_choice' || type == 'true_false') {
                   return RadioListTile<String>(
-                    title: Text(label.toString()),
+                    title: _localizedContent(context, label),
                     value: cid,
                     groupValue: value?.toString(),
                     onChanged: (v) => onChanged(id, v),
@@ -357,7 +530,7 @@ class _QuestionCard extends StatelessWidget {
                 }
                 final selected = value is List && value.contains(cid);
                 return CheckboxListTile(
-                  title: Text(label.toString()),
+                  title: _localizedContent(context, label),
                   value: selected,
                   onChanged: (checked) {
                     final list = List<String>.from(value is List ? value : const []);

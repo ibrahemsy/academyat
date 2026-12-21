@@ -229,7 +229,15 @@
           "questions": {
             "type": "array",
             "items": {
-              "type": "object"
+              "type": "object",
+              "properties": {
+                "required": {
+                  "type": "boolean",
+                  "default": true,
+                  "description": "Whether the learner must answer this question before submitting the assessment."
+                }
+              },
+              "additionalProperties": true
             }
           }
         },

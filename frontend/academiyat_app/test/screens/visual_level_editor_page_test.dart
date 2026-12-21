@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 Future<void> _openVisualEditor(
   WidgetTester tester, {
   required VisualLevelLoader loadLevel,
+  List<String> locales = const ['ar', 'tr', 'en'],
 }) async {
   await tester.pumpWidget(MaterialApp(
     home: VisualLevelEditorPage(
@@ -13,12 +14,262 @@ Future<void> _openVisualEditor(
       courseId: 'course-1',
       levelId: 'level-1',
       loadLevel: loadLevel,
+      locales: locales,
     ),
   ));
   await tester.pumpAndSettle();
 }
 
 void main() {
+
+  testWidgets('educator can author multilingual prompts and answer choices',
+      (tester) async {
+    tester.view.physicalSize = const Size(1400, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await _openVisualEditor(tester, loadLevel: () async => {
+      'id': 'level-1',
+      'title': {'ar': 'مستوى متعدد اللغات', 'en': 'Multilingual level'},
+      'version': 1,
+      'units': <Object>[],
+    });
+
+    await tester.tap(find.text('اختبار'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('assessment-id-field')),
+      'assessment-localized',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('assessment-title-field')),
+      'اختبار متعدد اللغات',
+    );
+    await tester.tap(find.byKey(const ValueKey('assessment-add-question')));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(
+      find.byKey(const ValueKey('assessment-question-prompt')),
+      'ما معنى كلمة مرحباً؟',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('assessment-question-prompt-tr')),
+      'Merhaba ne anlama gelir?',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('assessment-question-prompt-en')),
+      'What does hello mean?',
+    );
+
+    await tester.enterText(
+      find.byKey(const ValueKey('assessment-question-options')),
+      'option_a|وداعاً\noption_b|أهلاً',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('assessment-question-options-tr')),
+      'option_a|Hoşça kal\noption_b|Selam',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('assessment-question-options-en')),
+      'option_a|Goodbye\noption_b|Welcome',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('assessment-question-correct-options')),
+      'option_b',
+    );
+    await tester.tap(find.text('حفظ السؤال'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('ما معنى كلمة مرحباً؟'), findsOneWidget);
+    await tester.tap(find.byTooltip('تحرير السؤال').first);
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<TextField>(
+        find.byKey(const ValueKey('assessment-question-prompt-tr')),
+      ).controller!.text,
+      'Merhaba ne anlama gelir?',
+    );
+    expect(
+      tester.widget<TextField>(
+        find.byKey(const ValueKey('assessment-question-prompt-en')),
+      ).controller!.text,
+      'What does hello mean?',
+    );
+    expect(
+      tester.widget<TextField>(
+        find.byKey(const ValueKey('assessment-question-options-tr')),
+      ).controller!.text,
+      'option_a|Hoşça kal\noption_b|Selam',
+    );
+    expect(
+      tester.widget<TextField>(
+        find.byKey(const ValueKey('assessment-question-options-en')),
+      ).controller!.text,
+      'option_a|Goodbye\noption_b|Welcome',
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+
+  testWidgets('passes configured languages through to the lesson block editor',
+      (tester) async {
+    await _openVisualEditor(
+      tester,
+      locales: const ['ar', 'tr', 'en', 'fr'],
+      loadLevel: () async => {
+        'id': 'level-1',
+        'title': {'ar': 'مستوى متعدد اللغات', 'en': 'Multilingual level'},
+        'version': 1,
+        'units': [
+          {
+            'id': 'unit-1',
+            'title': {'ar': 'الوحدة الأولى', 'en': 'Unit one'},
+            'lessons': [
+              {
+                'id': 'lesson-1',
+                'title': {'ar': 'درس متعدد اللغات', 'en': 'Multilingual lesson'},
+                'content': {
+                  'blocks': [
+                    {
+                      'id': 'text-1',
+                      'type': 'text',
+                      'text': {'ar': 'النص العربي'},
+                    },
+                  ],
+                },
+              },
+            ],
+          },
+        ],
+      },
+    );
+
+    await tester.tap(find.text('محتوى الدرس (1 كتلة)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('lesson-block-action-menu-0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تحرير الكتلة'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey('lesson-block-field-text.fr')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+
+  testWidgets('educator can mark an assessment question as optional',
+      (tester) async {
+    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await _openVisualEditor(tester, loadLevel: () async => {
+      'id': 'level-1',
+      'title': {'ar': 'مستوى الاختبارات', 'en': 'Assessment level'},
+      'version': 1,
+      'units': <Object>[],
+    });
+
+    await tester.tap(find.text('اختبار'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('assessment-id-field')),
+      'assessment-required',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('assessment-title-field')),
+      'اختبار قواعد الإلزام',
+    );
+
+    await tester.tap(find.byKey(const ValueKey('assessment-add-question')));
+    await tester.pumpAndSettle();
+
+    final requiredToggle = find.byKey(
+      const ValueKey('assessment-question-required'),
+    );
+    expect(tester.widget<SwitchListTile>(requiredToggle).value, isTrue);
+    await tester.tap(requiredToggle);
+    await tester.pumpAndSettle();
+    expect(tester.widget<SwitchListTile>(requiredToggle).value, isFalse);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('assessment-question-prompt')),
+      'سؤال اختياري للمتعلم',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('assessment-question-correct-options')),
+      'option_a',
+    );
+    await tester.tap(find.text('حفظ السؤال'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('• اختياري •'), findsOneWidget);
+    await tester.tap(find.text('إلغاء'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+
+
+  testWidgets('educator can mark an assessment question as optional',
+      (tester) async {
+    tester.view.physicalSize = const Size(1200, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await _openVisualEditor(tester, loadLevel: () async => {
+      'id': 'level-1',
+      'title': {'ar': 'مستوى الاختبارات', 'en': 'Assessment level'},
+      'version': 1,
+      'units': <Object>[],
+    });
+
+    await tester.tap(find.text('اختبار'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('assessment-id-field')),
+      'assessment-required',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('assessment-title-field')),
+      'اختبار قواعد الإلزام',
+    );
+
+    await tester.tap(find.byKey(const ValueKey('assessment-add-question')));
+    await tester.pumpAndSettle();
+
+    final requiredToggle = find.byKey(
+      const ValueKey('assessment-question-required'),
+    );
+    expect(tester.widget<SwitchListTile>(requiredToggle).value, isTrue);
+    await tester.tap(requiredToggle);
+    await tester.pumpAndSettle();
+    expect(tester.widget<SwitchListTile>(requiredToggle).value, isFalse);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('assessment-question-prompt')),
+      'سؤال اختياري للمتعلم',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('assessment-question-correct-options')),
+      'option_a',
+    );
+    await tester.tap(find.text('حفظ السؤال'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('• اختياري •'), findsOneWidget);
+    await tester.tap(find.text('إلغاء'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
+
   testWidgets('renders localized level, units and lesson drafts',
       (tester) async {
     await _openVisualEditor(tester, loadLevel: () async => {

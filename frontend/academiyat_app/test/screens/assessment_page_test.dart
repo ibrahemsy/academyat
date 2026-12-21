@@ -3,6 +3,170 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:academiyat_app/screens/catalogue/assessment_page.dart';
 
 void main() {
+
+  testWidgets('renders assessment prompts and choices in configured languages',
+      (tester) async {
+    tester.view.physicalSize = const Size(1100, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(MaterialApp(
+      home: AssessmentPage(
+        academyId: 'academy-demo',
+        courseId: 'course-demo',
+        assessmentId: 'assessment-localized',
+        loadAssessment: () async => {
+          'id': 'assessment-localized',
+          'title': 'اختبار متعدد اللغات',
+          'questions': [
+            {
+              'id': 'q1',
+              'prompt': {
+                'ar': 'ما معنى كلمة مرحباً؟',
+                'tr': 'Merhaba ne anlama gelir?',
+                'en': 'What does hello mean?',
+              },
+              'type': 'single_choice',
+              'options': [
+                {
+                  'id': 'a',
+                  'text': {
+                    'ar': 'وداعاً',
+                    'tr': 'Hoşça kal',
+                    'en': 'Goodbye',
+                  },
+                },
+                {
+                  'id': 'b',
+                  'text': {
+                    'ar': 'أهلاً',
+                    'tr': 'Selam',
+                    'en': 'Welcome',
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('ما معنى كلمة مرحباً؟'), findsOneWidget);
+    expect(find.text('Merhaba ne anlama gelir?'), findsOneWidget);
+    expect(find.text('What does hello mean?'), findsOneWidget);
+    expect(find.text('وداعاً'), findsOneWidget);
+    expect(find.text('Hoşça kal'), findsOneWidget);
+    expect(find.text('Goodbye'), findsOneWidget);
+    expect(find.text('أهلاً'), findsOneWidget);
+    expect(find.text('Selam'), findsOneWidget);
+    expect(find.text('Welcome'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+
+
+  testWidgets('shows an Arabic message when the server rejects a required answer',
+      (tester) async {
+    tester.view.physicalSize = const Size(1000, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(MaterialApp(
+      home: AssessmentPage(
+        academyId: 'academy-demo',
+        courseId: 'course-demo',
+        assessmentId: 'assessment-required',
+        enrollmentId: 'enrollment-demo',
+        loadAssessment: () async => {
+          'id': 'assessment-required',
+          'title': 'اختبار إلزامي',
+          'questions': [
+            {
+              'id': 'q1',
+              'prompt': 'أجب عن السؤال',
+              'type': 'short_answer',
+            },
+          ],
+        },
+        submitAssessment: (_) async {
+          throw Exception('required_question_unanswered');
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).first, 'إجابة');
+    await tester.tap(find.text('تسليم الإجابات'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('أجب عن جميع الأسئلة الإلزامية قبل تسليم الاختبار.'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+
+
+  testWidgets('blocks submission until every required question is answered',
+      (tester) async {
+    tester.view.physicalSize = const Size(1000, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    var submissions = 0;
+    Map<String, List<String>>? submittedAnswers;
+    await tester.pumpWidget(MaterialApp(
+      home: AssessmentPage(
+        academyId: 'academy-demo',
+        courseId: 'course-demo',
+        assessmentId: 'assessment-required',
+        enrollmentId: 'enrollment-demo',
+        loadAssessment: () async => {
+          'id': 'assessment-required',
+          'title': 'اختبار الأسئلة المطلوبة',
+          'questions': [
+            {'id': 'q1', 'prompt': 'السؤال الأول', 'type': 'short_answer'},
+            {'id': 'q2', 'prompt': 'السؤال الاختياري', 'type': 'short_answer', 'required': false},
+          ],
+        },
+        submitAssessment: (answers) async {
+          submissions++;
+          submittedAnswers = answers;
+          return {'score': 1, 'maxScore': 1, 'passed': true};
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('إلزامي'), findsOneWidget);
+    expect(find.text('اختياري'), findsOneWidget);
+    await tester.ensureVisible(find.text('تسليم الإجابات'));
+    await tester.tap(find.text('تسليم الإجابات'));
+    await tester.pumpAndSettle();
+
+    expect(submissions, 0);
+    expect(find.textContaining('الأسئلة المتبقية: 1'), findsOneWidget);
+
+    await tester.enterText(
+      find.byType(TextField).first,
+      'إجابة السؤال الأول',
+    );
+    await tester.ensureVisible(find.text('تسليم الإجابات'));
+    await tester.tap(find.text('تسليم الإجابات'));
+    await tester.pumpAndSettle();
+
+    expect(submissions, 1);
+    expect(submittedAnswers, {'q1': ['إجابة السؤال الأول']});
+    expect(find.textContaining('تم التسليم'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+
   testWidgets('shows assessment content from an injected demo loader',
       (tester) async {
     await tester.pumpWidget(MaterialApp(
