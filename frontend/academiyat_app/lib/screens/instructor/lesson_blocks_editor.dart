@@ -36,7 +36,7 @@ class LessonBlocksEditor extends StatelessWidget {
       'ur': 'بالأردية',
     };
     final name = names[locale] ?? '($locale)';
-    return '$fieldLabel $name';
+    return '$fieldLabel $name ($locale)';
   }
 
   List<_BlockFieldSpec> _localizedFields(String path, String label) {
