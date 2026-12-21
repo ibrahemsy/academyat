@@ -1268,15 +1268,25 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                       final index = entry.key;
                       final question = entry.value;
                       final promptValue = question['prompt'];
-                      final promptText = promptValue is Map
-                          ? (_activeEditorLocales
-                                  .map((locale) => promptValue[locale])
-                                  .firstWhere(
-                                    (value) => value != null && value.toString().trim().isNotEmpty,
-                                    orElse: () => promptValue.values.firstOrNull,
-                                  ) ??
-                              '')
-                          : promptValue;
+                      dynamic promptText = promptValue;
+                      if (promptValue is Map) {
+                        promptText = '';
+                        for (final locale in _activeEditorLocales) {
+                          final candidate = promptValue[locale];
+                          if (candidate != null && candidate.toString().trim().isNotEmpty) {
+                            promptText = candidate;
+                            break;
+                          }
+                        }
+                        if (promptText.toString().isEmpty) {
+                          for (final candidate in promptValue.values) {
+                            if (candidate != null && candidate.toString().trim().isNotEmpty) {
+                              promptText = candidate;
+                              break;
+                            }
+                          }
+                        }
+                      }
                       final typeLabel = switch (question['type']?.toString()) {
                         'multiple_choice' => 'اختيارات متعددة',
                         'true_false' => 'صح أو خطأ',
