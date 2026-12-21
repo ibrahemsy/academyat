@@ -1222,11 +1222,14 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
         .map((item) => Map<String, dynamic>.from(item))
         .toList();
     String? validationError;
+    Future<dynamic>? dialogRouteCompleted;
     final result = await showDialog<Map<String, dynamic>>(
       context: context,
-      builder: (dialogContext) => Directionality(
-        textDirection: TextDirection.rtl,
-        child: StatefulBuilder(
+      builder: (dialogContext) {
+        dialogRouteCompleted = ModalRoute.of(dialogContext)?.completed;
+        return Directionality(
+          textDirection: TextDirection.rtl,
+          child: StatefulBuilder(
           builder: (context, setDialogState) => AlertDialog(
             title: Text(existing == null ? 'إنشاء اختبار' : 'تحرير الاختبار'),
             content: SizedBox(
@@ -1411,9 +1414,13 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
               ),
             ],
           ),
-        ),
-      ),
+        );
+      },
     );
+    // Wait until the modal route has removed its overlay and TextFields before
+    // disposing the controllers owned by this dialog.
+    if (dialogRouteCompleted != null) await dialogRouteCompleted;
+    await WidgetsBinding.instance.endOfFrame;
     idController.dispose();
     titleController.dispose();
     thresholdController.dispose();
