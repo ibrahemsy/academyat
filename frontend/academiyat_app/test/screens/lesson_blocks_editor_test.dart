@@ -6,6 +6,72 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
 
+  testWidgets('block summaries never fall back to a hidden translation',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: LessonBlocksEditor(
+          value: jsonEncode([
+            {
+              'id': 'hidden-greeting',
+              'type': 'heading',
+              'text': {'fr': 'Bonjour caché'},
+            },
+          ]),
+          locales: const ['pt-BR'],
+          onChanged: (_) {},
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bonjour caché'), findsNothing);
+    expect(find.text('اضغط تحرير لإضافة التفاصيل.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('localized block editor resolves BCP-47 keys case-insensitively',
+      (tester) async {
+    String? changed;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: LessonBlocksEditor(
+          value: jsonEncode([
+            {
+              'id': 'portuguese-heading',
+              'type': 'heading',
+              'text': {'PT-br': 'Título original'},
+            },
+          ]),
+          locales: const ['pt-BR'],
+          onChanged: (value) => changed = value,
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('lesson-block-action-menu-0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تحرير الكتلة'));
+    await tester.pumpAndSettle();
+
+    final field = find.byKey(
+      const ValueKey('lesson-block-field-text.pt-BR'),
+    );
+    expect(field, findsOneWidget);
+    expect(tester.widget<TextField>(field).controller?.text, 'Título original');
+    await tester.enterText(field, 'Novo título');
+    await tester.tap(find.text('حفظ التعديل'));
+    await tester.pumpAndSettle();
+
+    final textMap = (jsonDecode(changed!) as List).single['text'] as Map;
+    expect(textMap['PT-br'], 'Novo título');
+    expect(textMap.containsKey('pt-BR'), isFalse);
+    expect(tester.takeException(), isNull);
+  });
+
+
+
   testWidgets('edits Turkish lesson text and preserves other locales',
       (tester) async {
     String? changed;
