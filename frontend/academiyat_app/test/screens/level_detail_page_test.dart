@@ -10,6 +10,40 @@ void main() {
         academyId: 'technology',
         courseId: 'flutter',
         levelId: 'level-01',
+        locales: const ['ar', 'tr', 'en'],
+        loadAssessment: (_) async => {
+          'id': 'quiz-01',
+          'title': 'اختبار الوحدة الأولى',
+          'questions': [
+            {
+              'id': 'q1',
+              'prompt': {
+                'ar': 'ما معنى كلمة مرحباً؟',
+                'tr': 'Merhaba ne anlama gelir?',
+                'en': 'What does hello mean?',
+              },
+              'type': 'single_choice',
+              'options': [
+                {
+                  'id': 'a',
+                  'text': {
+                    'ar': 'وداعاً',
+                    'tr': 'Hoşça kal',
+                    'en': 'Goodbye',
+                  },
+                },
+                {
+                  'id': 'b',
+                  'text': {
+                    'ar': 'أهلاً',
+                    'tr': 'Selam',
+                    'en': 'Welcome',
+                  },
+                },
+              ],
+            },
+          ],
+        },
         loadLevel: () async => {
           'title': {'ar': 'أساسيات البرمجة'},
           'units': [
@@ -42,6 +76,15 @@ void main() {
     expect(find.text('مقدمة إلى البرمجة'), findsOneWidget);
     expect(find.text('الاختبارات'), findsOneWidget);
     expect(find.text('اختبار الوحدة الأولى'), findsOneWidget);
+    await tester.tap(find.text('اختبار الوحدة الأولى'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('ما معنى كلمة مرحباً؟'), findsOneWidget);
+    expect(find.text('Merhaba ne anlama gelir?'), findsOneWidget);
+    expect(find.text('What does hello mean?'), findsOneWidget);
+    expect(find.text('وداعاً'), findsOneWidget);
+    expect(find.text('Hoşça kal'), findsOneWidget);
+    expect(find.text('Goodbye'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
