@@ -279,7 +279,7 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
 
                 bool hasValidLocaleCode(String value) {
                   final match = RegExp(
-                    r'^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{1,8})*',
+                    r'^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*',
                   ).matchAsPrefix(value);
                   return value.isNotEmpty &&
                       match != null &&
