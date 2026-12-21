@@ -75,6 +75,32 @@ void main() {
       );
     });
 
+
+    test('matches bridge locale codes without case sensitivity', () {
+      expect(
+        courseVisibleLocales({
+          'learningProfile': {
+            'visibleLanguages': ['pt-br', 'EN'],
+            'bridgeLocales': ['en'],
+            'showBridgeLanguage': false,
+          },
+        }),
+        ['pt-br'],
+      );
+    });
+
+    test('removes duplicates whose locale tags differ only by case', () {
+      expect(
+        courseVisibleLocales({
+          'learningProfile': {
+            'visibleLanguages': ['pt-BR', 'PT-br', 'pt-br'],
+            'showBridgeLanguage': true,
+          },
+        }),
+        ['pt-BR'],
+      );
+    });
+
     test('uses compatibility defaults for legacy courses without a profile', () {
       expect(courseVisibleLocales({'id': 'legacy-course'}), ['ar', 'tr', 'en']);
     });
@@ -113,6 +139,30 @@ void main() {
       expect(
         localizedCourseEntries({'ar': 'مرحبا', 'en': 'Hello'}, ['tr']),
         isEmpty,
+      );
+    });
+
+
+    test('matches BCP-47 translation keys without case sensitivity', () {
+      expect(
+        localizedCourseValue(
+          {'PT-br': 'Curso em português'},
+          ['pt-BR'],
+        ),
+        'Curso em português',
+      );
+    });
+
+    test('localized entries keep only visible locales with case-insensitive lookup', () {
+      expect(
+        localizedCourseEntries(
+          {'PT-br': 'Português', 'ZH-hans-cn': '中文', 'ar': 'العربية'},
+          ['pt-BR', 'zh-Hans-CN'],
+        ),
+        [
+          const MapEntry('pt-BR', 'Português'),
+          const MapEntry('zh-Hans-CN', '中文'),
+        ],
       );
     });
 
