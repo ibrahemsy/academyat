@@ -425,7 +425,35 @@ class _QuestionCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('$index. ${prompt.toString()}', style: Theme.of(context).textTheme.titleMedium),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Text(
+                    '$index. ${prompt.toString()}',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: type == 'short_answer'
+                        ? Theme.of(context).colorScheme.surfaceContainerHighest
+                        : (question['required'] == false
+                            ? Theme.of(context).colorScheme.tertiaryContainer
+                            : Theme.of(context).colorScheme.primaryContainer),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    question['required'] == false ? 'اختياري' : 'إلزامي',
+                    style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
             const SizedBox(height: 8),
             if (type == 'single_choice' || type == 'multiple_choice' || type == 'true_false')
               ...choices.whereType<Map>().map((c) {
