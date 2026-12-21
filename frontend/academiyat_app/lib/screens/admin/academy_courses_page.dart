@@ -66,7 +66,16 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
     String instructionLocale = 'ar';
     String targetLocale = 'tr';
     String bridgeLocale = 'en';
+    final instructionLocaleCustom = TextEditingController();
+    final targetLocaleCustom = TextEditingController();
+    final bridgeLocaleCustom = TextEditingController();
     bool showBridgeLanguage = true;
+
+    String resolvedLocale(
+      String selected,
+      TextEditingController customController,
+    ) =>
+        selected == 'custom' ? customController.text.trim() : selected;
     String? error;
     Future<dynamic>? dialogRouteCompleted;
     const languageOptions = <DropdownMenuItem<String>>[
@@ -86,6 +95,7 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
       DropdownMenuItem(value: 'pt', child: Text('البرتغالية (pt)')),
       DropdownMenuItem(value: 'hi', child: Text('الهندية (hi)')),
       DropdownMenuItem(value: 'id', child: Text('الإندونيسية (id)')),
+      DropdownMenuItem(value: 'custom', child: Text('أخرى — أدخل رمز BCP-47')),
     ];
     final draft = await showDialog<Map<String, dynamic>>(
       context: context,
@@ -138,6 +148,19 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                   () => instructionLocale = value ?? instructionLocale,
                 ),
               ),
+              if (instructionLocale == 'custom') ...[
+                const SizedBox(height: 8),
+                TextField(
+                  key: const ValueKey('course-instruction-locale-custom'),
+                  controller: instructionLocaleCustom,
+                  textDirection: TextDirection.ltr,
+                  decoration: const InputDecoration(
+                    labelText: 'رمز لغة الشرح (مثال: he أو pt-BR)',
+                    border: OutlineInputBorder(),
+                  ),
+                  onChanged: (_) => setDialogState(() {}),
+                ),
+              ],
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
                 key: const ValueKey('course-target-locale'),
@@ -152,6 +175,19 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                   () => targetLocale = value ?? targetLocale,
                 ),
               ),
+              if (targetLocale == 'custom') ...[
+                const SizedBox(height: 8),
+                TextField(
+                  key: const ValueKey('course-target-locale-custom'),
+                  controller: targetLocaleCustom,
+                  textDirection: TextDirection.ltr,
+                  decoration: const InputDecoration(
+                    labelText: 'رمز اللغة المستهدفة (مثال: he أو pt-BR)',
+                    border: OutlineInputBorder(),
+                  ),
+                  onChanged: (_) => setDialogState(() {}),
+                ),
+              ],
               const SizedBox(height: 8),
               DropdownButtonFormField<String>(
                 key: const ValueKey('course-bridge-locale'),
@@ -166,6 +202,19 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                   () => bridgeLocale = value ?? bridgeLocale,
                 ),
               ),
+              if (bridgeLocale == 'custom') ...[
+                const SizedBox(height: 8),
+                TextField(
+                  key: const ValueKey('course-bridge-locale-custom'),
+                  controller: bridgeLocaleCustom,
+                  textDirection: TextDirection.ltr,
+                  decoration: const InputDecoration(
+                    labelText: 'رمز اللغة الوسيطة (مثال: he أو pt-BR)',
+                    border: OutlineInputBorder(),
+                  ),
+                  onChanged: (_) => setDialogState(() {}),
+                ),
+              ],
               SwitchListTile(
                 key: const ValueKey('course-show-bridge-language'),
                 contentPadding: EdgeInsets.zero,
@@ -177,7 +226,12 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
               ),
               Text(
                 'ستظهر اللغات بهذا الترتيب: '
-                '${[instructionLocale, targetLocale, if (showBridgeLanguage) bridgeLocale].join('، ')}',
+                '${[
+                  resolvedLocale(instructionLocale, instructionLocaleCustom),
+                  resolvedLocale(targetLocale, targetLocaleCustom),
+                  if (showBridgeLanguage)
+                    resolvedLocale(bridgeLocale, bridgeLocaleCustom),
+                ].join('، ')}',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: 8),
@@ -216,11 +270,38 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                   return;
                 }
 
+                final instructionCode =
+                    resolvedLocale(instructionLocale, instructionLocaleCustom);
+                final targetCode =
+                    resolvedLocale(targetLocale, targetLocaleCustom);
+                final bridgeCode =
+                    resolvedLocale(bridgeLocale, bridgeLocaleCustom);
+
+                bool hasValidLocaleCode(String value) {
+                  final match = RegExp(
+                    r'^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{1,8})*',
+                  ).matchAsPrefix(value);
+                  return value.isNotEmpty &&
+                      match != null &&
+                      match.end == value.length;
+                }
+
                 if (isLanguageCourse &&
-                    (instructionLocale == targetLocale ||
+                    (!hasValidLocaleCode(instructionCode) ||
+                        !hasValidLocaleCode(targetCode) ||
+                        !hasValidLocaleCode(bridgeCode))) {
+                  setDialogState(
+                    () => error =
+                        'أدخل رموز لغات صحيحة بصيغة BCP-47، مثل he أو pt-BR.',
+                  );
+                  return;
+                }
+
+                if (isLanguageCourse &&
+                    (instructionCode.toLowerCase() == targetCode.toLowerCase() ||
                         (showBridgeLanguage &&
-                            (bridgeLocale == instructionLocale ||
-                                bridgeLocale == targetLocale)))) {
+                            (bridgeCode.toLowerCase() == instructionCode.toLowerCase() ||
+                                bridgeCode.toLowerCase() == targetCode.toLowerCase())))) {
                   setDialogState(
                     () => error = 'اختر لغة شرح ولغة مستهدفة ولغة وسيطة مختلفة.',
                   );
@@ -250,13 +331,13 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                   courseDraft['contentDomain'] = 'language_learning';
                   courseDraft['learningProfile'] = {
                     'kind': 'language',
-                    'instructionLocales': [instructionLocale],
-                    'targetLocales': [targetLocale],
-                    'bridgeLocales': [bridgeLocale],
+                    'instructionLocales': [instructionCode],
+                    'targetLocales': [targetCode],
+                    'bridgeLocales': [bridgeCode],
                     'visibleLanguages': [
-                      instructionLocale,
-                      targetLocale,
-                      if (showBridgeLanguage) bridgeLocale,
+                      instructionCode,
+                      targetCode,
+                      if (showBridgeLanguage) bridgeCode,
                     ],
                     'showBridgeLanguage': showBridgeLanguage,
                   };
@@ -273,7 +354,15 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
     );
     if (dialogRouteCompleted != null) await dialogRouteCompleted;
     await WidgetsBinding.instance.endOfFrame;
-    id.dispose(); title.dispose(); titleEn.dispose(); description.dispose(); amount.dispose(); currency.dispose();
+    id.dispose();
+    title.dispose();
+    titleEn.dispose();
+    description.dispose();
+    amount.dispose();
+    currency.dispose();
+    instructionLocaleCustom.dispose();
+    targetLocaleCustom.dispose();
+    bridgeLocaleCustom.dispose();
     if (mounted) {
       setState(() => _courseDialogOpen = false);
     } else {
