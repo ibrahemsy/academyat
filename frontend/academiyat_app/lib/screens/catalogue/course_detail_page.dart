@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localized_content.dart';
 import '../../models/pricing.dart';
 import '../../services/auth_service.dart';
 import '../../services/checkout_service.dart';
@@ -74,13 +75,10 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
 
   Map<String, dynamic> get _course => widget.courseSummary ?? {};
 
-  String _localizedValue(dynamic value) {
-    if (value is Map) {
-      final localized = value['ar'] ?? value['en'];
-      return localized?.toString().trim() ?? '';
-    }
-    return value?.toString().trim() ?? '';
-  }
+  String _localizedValue(dynamic value) => localizedValueForLocales(
+        value,
+        _courseLocales,
+      );
 
   String get _title {
     final title = _localizedValue(_course['title']);
