@@ -10,7 +10,7 @@
 - **Operational data:** PostgreSQL خلف API فقط.
 - **Curriculum:** ملفات JSON مستقلة لكل دورة ولكل مستوى، مع مخططات JSON قابلة للتحقق.
 - **Identity:** بريد إلكتروني وكلمة مرور، JWT قصير العمر، أدوار عامة وعضويات مؤسسية.
-- **Legacy:** لا توجد تبعية Supabase في تشغيل Flutter/.NET الجديد. لا يُحذف أي مشروع قديم قبل تصدير بياناته والتحقق منها.
+- **Legacy:** صفحات HTML القديمة المعتمدة على Supabase أُخرجت من جذر التشغيل ونُقلت إلى `legacy/retired-supabase-ui/` كأرشيف مصدر فقط. تطبيق Flutter وواجهة .NET الحالية لا تستخدمان Supabase أو Firebase. لم يتم حذف أي مشروع خارجي أو الادعاء بترحيل بياناته؛ ذلك مسار منفصل يتطلب التحقق والتصدير والنسخ الاحتياطي.
 
 ## هيكل المستودع
 
@@ -23,6 +23,7 @@
 - `content/schemas/`: مخططات الدورة والمستوى والدرس والاختبارات ومراجع الوسائط.
 - `tools/content/`: استيراد المناهج والتحقق من بنية الملفات والروابط.
 - `docs/architecture/` و`docs/deployment/`: وثائق التصميم والتشغيل.
+- `legacy/retired-supabase-ui/`: صفحات ويب تاريخية غير نشطة؛ لا تُشغّل ولا تُنشر مع تطبيق Academiyat.
 
 ## تشغيل محلي سريع
 
@@ -102,4 +103,4 @@ flutter run -d chrome --web-port 8081 --dart-define=ACADEMIYAT_API_URL=http://lo
 [`feature/platform-multitenant-foundation`](https://github.com/ibrahemsy/academyat/tree/feature/platform-multitenant-foundation)
 و[طلب التطوير رقم 1](https://github.com/ibrahemsy/academyat/pull/1) ما زال Draft.
 
-لم تنجح GitHub Actions في بدء خطوات الوظائف حتى الآن؛ لا تظهر سجلات أو runner ID، لذلك لا أعتبر بناء Flutter أو .NET ناجحاً قبل تحقق فعلي.
+نتائج البناء والاختبارات الحالية موثقة في [GitHub Actions](https://github.com/ibrahemsy/academyat/actions). لا تُعد حزم الإنتاج جاهزة قبل ضبط عنوان API حقيقي عبر HTTPS واكتمال اختبارات المنصات.
