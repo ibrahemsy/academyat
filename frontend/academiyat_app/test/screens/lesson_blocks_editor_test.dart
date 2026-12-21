@@ -70,7 +70,7 @@ void main() {
       find.byKey(const ValueKey('lesson-block-field-text.fr')),
       findsOneWidget,
     );
-    expect(find.text('النص بـالفرنسية (fr)'), findsOneWidget);
+    expect(find.text('النص بالفرنسية (fr)'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
