@@ -1076,6 +1076,10 @@ public sealed class ContentAuthoringStore(
         foreach (var question in questions)
         {
             if (question is not JsonObject questionObject) return Fail("invalid_assessment_question");
+            if (questionObject.ContainsKey("required")
+                && (questionObject["required"] is not JsonValue requiredNode
+                    || !requiredNode.TryGetValue<bool>(out _)))
+                return Fail("invalid_assessment_question_required_flag");
             var questionId = ReadString(questionObject["id"]);
             if (!Safe(questionId ?? "")) return Fail("invalid_assessment_question_id");
             questionIds.Add(questionId!);
@@ -1118,6 +1122,10 @@ public sealed class ContentAuthoringStore(
             foreach (var question in questions)
             {
                 if (question is not JsonObject questionObject) return "invalid_assessment_question";
+                if (questionObject.ContainsKey("required")
+                    && (questionObject["required"] is not JsonValue requiredNode
+                        || !requiredNode.TryGetValue<bool>(out _)))
+                    return "invalid_assessment_question_required_flag";
                 var questionId = ReadString(questionObject["id"]);
                 if (!Safe(questionId ?? "")) return "invalid_assessment_question_id";
                 questionIds.Add(questionId!);
