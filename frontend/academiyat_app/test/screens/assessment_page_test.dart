@@ -80,6 +80,8 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
+    expect(find.text('إلزامي'), findsOneWidget);
+    expect(find.text('اختياري'), findsOneWidget);
     await tester.ensureVisible(find.text('تسليم الإجابات'));
     await tester.tap(find.text('تسليم الإجابات'));
     await tester.pumpAndSettle();
