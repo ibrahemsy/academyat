@@ -60,6 +60,21 @@ void main() {
       );
     });
 
+
+    test('does not restore default locales when all configured locales are hidden',
+        () {
+      expect(
+        courseVisibleLocales({
+          'learningProfile': {
+            'visibleLanguages': ['en'],
+            'bridgeLocales': ['en'],
+            'showBridgeLanguage': false,
+          },
+        }),
+        isEmpty,
+      );
+    });
+
     test('uses compatibility defaults for legacy courses without a profile', () {
       expect(courseVisibleLocales({'id': 'legacy-course'}), ['ar', 'tr', 'en']);
     });
@@ -76,10 +91,28 @@ void main() {
       );
     });
 
-    test('falls back to any available translation when configured locales are missing', () {
+    test('does not fall back to a translation in a hidden locale', () {
       expect(
         localizedCourseValue({'de': 'Deutsch'}, ['ar', 'tr'], fallback: '—'),
-        'Deutsch',
+        '—',
+      );
+    });
+
+    test('keeps plain non-localized strings available', () {
+      expect(localizedCourseValue('Course overview', ['tr']), 'Course overview');
+    });
+
+    test('returns only configured learner-visible translations', () {
+      expect(
+        localizedCourseEntries(
+          {'ar': 'مرحبا', 'tr': 'Merhaba', 'en': 'Hello'},
+          ['tr', 'ar'],
+        ),
+        [const MapEntry('tr', 'Merhaba'), const MapEntry('ar', 'مرحبا')],
+      );
+      expect(
+        localizedCourseEntries({'ar': 'مرحبا', 'en': 'Hello'}, ['tr']),
+        isEmpty,
       );
     });
 

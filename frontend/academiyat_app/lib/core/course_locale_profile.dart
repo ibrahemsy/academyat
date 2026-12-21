@@ -19,11 +19,13 @@ List<String> courseVisibleLocales(Map<String, dynamic> course) {
 
   final bridgeLocales = readLocales('bridgeLocales').toSet();
   final configuredVisible = readLocales('visibleLanguages');
+  final instructionLocales = readLocales('instructionLocales');
+  final targetLocales = readLocales('targetLocales');
   final visible = configuredVisible.isNotEmpty
       ? configuredVisible
       : <String>[
-          ...readLocales('instructionLocales'),
-          ...readLocales('targetLocales'),
+          ...instructionLocales,
+          ...targetLocales,
           if (profile['showBridgeLanguage'] != false)
             ...readLocales('bridgeLocales'),
         ];
@@ -33,11 +35,18 @@ List<String> courseVisibleLocales(Map<String, dynamic> course) {
           profile['showBridgeLanguage'] != false || !bridgeLocales.contains(locale))
       .toSet()
       .toList(growable: false);
-  return filtered.isEmpty ? const ['ar', 'tr', 'en'] : filtered;
+  final hasLanguageConfiguration = configuredVisible.isNotEmpty ||
+      instructionLocales.isNotEmpty ||
+      targetLocales.isNotEmpty ||
+      bridgeLocales.isNotEmpty;
+  if (filtered.isEmpty && !hasLanguageConfiguration) {
+    return const ['ar', 'tr', 'en'];
+  }
+  return filtered;
 }
 
-/// Picks the first non-empty translation matching [locales], then any
-/// available translation, and finally [fallback].
+/// Picks the first non-empty translation matching [locales], then [fallback].
+/// Translations outside the learner-visible locale list are never exposed.
 String localizedCourseValue(
   dynamic value,
   List<String> locales, {
@@ -48,13 +57,35 @@ String localizedCourseValue(
       final text = value[locale]?.toString().trim() ?? '';
       if (text.isNotEmpty) return text;
     }
-    for (final candidate in value.values) {
-      final text = candidate?.toString().trim() ?? '';
-      if (text.isNotEmpty) return text;
-    }
     return fallback;
   }
 
   final text = value?.toString().trim() ?? '';
   return text.isEmpty ? fallback : text;
+}
+
+/// Returns localized entries in the learner-visible locale order only.
+List<MapEntry<String, String>> localizedCourseEntries(
+  dynamic value,
+  List<String> locales,
+) {
+  if (value is! Map) {
+    final text = value?.toString().trim() ?? '';
+    if (text.isEmpty) return const [];
+    final locale = locales.map((item) => item.trim()).firstWhere(
+          (item) => item.isNotEmpty,
+          orElse: () => 'und',
+        );
+    return [MapEntry(locale, text)];
+  }
+
+  final entries = <MapEntry<String, String>>[];
+  final seen = <String>{};
+  for (final locale in locales) {
+    final key = locale.trim();
+    if (key.isEmpty || !seen.add(key)) continue;
+    final text = value[key]?.toString().trim() ?? '';
+    if (text.isNotEmpty) entries.add(MapEntry(key, text));
+  }
+  return entries;
 }
