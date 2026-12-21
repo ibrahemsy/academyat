@@ -87,7 +87,7 @@ void main() {
       find.byType(VisualLevelEditorPage),
     );
     expect(editor.locales, ['pt-BR', 'ar-SA', 'zh-Hans-CN']);
-    expect(find.text('Nível de demonstração'), findsOneWidget);
+    expect(find.text('محرر مرئي — level-locale'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
