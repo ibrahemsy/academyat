@@ -13,7 +13,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 SAFE_ID = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$")
 CONTENT_DOMAIN = re.compile(r"^[a-z][a-z0-9_-]{0,63}$")
-LOCALE_TAG = re.compile(r"^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$")
+LOCALE_TAG = re.compile(r"^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$")
 LEARNING_PROFILE_KINDS = {
     "language", "office_skill", "software_training", "academic_subject",
     "vocational_training", "certification", "other",
