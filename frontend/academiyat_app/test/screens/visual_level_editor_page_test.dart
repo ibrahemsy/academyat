@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 Future<void> _openVisualEditor(
   WidgetTester tester, {
   required VisualLevelLoader loadLevel,
+  List<String> locales = const ['ar', 'tr', 'en'],
 }) async {
   await tester.pumpWidget(MaterialApp(
     home: VisualLevelEditorPage(
@@ -13,12 +14,62 @@ Future<void> _openVisualEditor(
       courseId: 'course-1',
       levelId: 'level-1',
       loadLevel: loadLevel,
+      locales: locales,
     ),
   ));
   await tester.pumpAndSettle();
 }
 
 void main() {
+
+  testWidgets('passes configured languages through to the lesson block editor',
+      (tester) async {
+    await _openVisualEditor(
+      tester,
+      locales: const ['ar', 'tr', 'en', 'fr'],
+      loadLevel: () async => {
+        'id': 'level-1',
+        'title': {'ar': 'مستوى متعدد اللغات', 'en': 'Multilingual level'},
+        'version': 1,
+        'units': [
+          {
+            'id': 'unit-1',
+            'title': {'ar': 'الوحدة الأولى', 'en': 'Unit one'},
+            'lessons': [
+              {
+                'id': 'lesson-1',
+                'title': {'ar': 'درس متعدد اللغات', 'en': 'Multilingual lesson'},
+                'content': {
+                  'blocks': [
+                    {
+                      'id': 'text-1',
+                      'type': 'text',
+                      'text': {'ar': 'النص العربي'},
+                    },
+                  ],
+                },
+              },
+            ],
+          },
+        ],
+      },
+    );
+
+    await tester.tap(find.text('محتوى الدرس (1 كتلة)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('lesson-block-action-menu-0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تحرير الكتلة'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey('lesson-block-field-text.fr')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+
   testWidgets('renders localized level, units and lesson drafts',
       (tester) async {
     await _openVisualEditor(tester, loadLevel: () async => {
