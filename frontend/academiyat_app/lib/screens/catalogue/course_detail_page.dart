@@ -67,6 +67,34 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
     return value.isEmpty ? null : '$label: $value';
   }
 
+  List<String> get _courseLocales {
+    final profile = _course['learningProfile'];
+    if (profile is! Map) return const ['ar', 'tr', 'en'];
+
+    List<String> readLocales(String key) {
+      final value = profile[key];
+      if (value is! List) return const [];
+      return value
+          .whereType<String>()
+          .map((locale) => locale.trim())
+          .where((locale) => locale.isNotEmpty)
+          .toList();
+    }
+
+    final configuredVisible = readLocales('visibleLanguages');
+    if (configuredVisible.isNotEmpty) {
+      return configuredVisible.toSet().toList(growable: false);
+    }
+
+    final visible = <String>[
+      ...readLocales('instructionLocales'),
+      ...readLocales('targetLocales'),
+      if (profile['showBridgeLanguage'] != false)
+        ...readLocales('bridgeLocales'),
+    ].toSet().toList(growable: false);
+    return visible.isEmpty ? const ['ar', 'tr', 'en'] : visible;
+  }
+
   Future<void> _ensureLoggedIn() async {
     if (await _auth.isLoggedIn) return;
     if (!mounted) return;
@@ -390,6 +418,7 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
                             courseId: widget.courseId,
                             enrollmentId: _enrollmentId,
                             courseTitle: _title,
+                            locales: _courseLocales,
                           ),
                         ),
                       );
