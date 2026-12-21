@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/course_locale_profile.dart';
 import '../../models/pricing.dart';
 
-export '../../core/course_locale_profile.dart' show courseVisibleLocales;
+export '../../core/course_locale_profile.dart';
 import '../../services/auth_service.dart';
 import '../../services/checkout_service.dart';
 import '../../services/guest_mode.dart';
