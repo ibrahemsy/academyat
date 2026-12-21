@@ -148,6 +148,54 @@ public sealed class AssessmentGradingServiceTests : IDisposable
         Assert.Equal(0m, incorrect.Grade.Score);
     }
 
+
+    [Fact]
+    public async Task Rejects_assessment_attempt_when_a_required_question_is_unanswered()
+    {
+        var result = await _service.GradeCourseAssessmentAsync(
+            "academy-one", "course-one", "assessment-one",
+            new Dictionary<string, string[]>(), CancellationToken.None);
+
+        Assert.Null(result.Grade);
+        Assert.Equal("required_question_unanswered", result.Error);
+    }
+
+    [Fact]
+    public async Task Allows_an_explicitly_optional_question_to_be_unanswered()
+    {
+        var coursePath = Path.Combine(_root, "academies", "academy-one", "courses", "course-one", "course.json");
+        var document = JsonNode.Parse(await File.ReadAllTextAsync(coursePath))!.AsObject();
+        document["assessments"]![0]!["questions"]![0]!["required"] = false;
+        await File.WriteAllTextAsync(coursePath, document.ToJsonString());
+
+        var result = await _service.GradeCourseAssessmentAsync(
+            "academy-one", "course-one", "assessment-one",
+            new Dictionary<string, string[]>(), CancellationToken.None);
+
+        Assert.NotNull(result.Grade);
+        Assert.Null(result.Error);
+        Assert.Equal(0m, result.Grade!.Score);
+        Assert.Equal(1m, result.Grade.MaxScore);
+        Assert.False(result.Grade.Passed);
+    }
+
+    [Fact]
+    public async Task Rejects_a_non_boolean_required_question_flag()
+    {
+        var coursePath = Path.Combine(_root, "academies", "academy-one", "courses", "course-one", "course.json");
+        var document = JsonNode.Parse(await File.ReadAllTextAsync(coursePath))!.AsObject();
+        document["assessments"]![0]!["questions"]![0]!["required"] = "false";
+        await File.WriteAllTextAsync(coursePath, document.ToJsonString());
+
+        var result = await _service.GradeCourseAssessmentAsync(
+            "academy-one", "course-one", "assessment-one",
+            new Dictionary<string, string[]> { ["question-one"] = ["READY"] },
+            CancellationToken.None);
+
+        Assert.Null(result.Grade);
+        Assert.Equal("invalid_question_required_flag", result.Error);
+    }
+
     public void Dispose()
     {
         if (Directory.Exists(_root)) Directory.Delete(_root, recursive: true);
