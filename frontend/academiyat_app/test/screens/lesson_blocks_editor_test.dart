@@ -5,6 +5,76 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+
+  testWidgets('edits Turkish lesson text and preserves other locales',
+      (tester) async {
+    String? changed;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: LessonBlocksEditor(
+          value: jsonEncode([
+            {
+              'id': 'turkish-intro',
+              'type': 'text',
+              'text': {
+                'ar': 'النص العربي',
+                'en': 'English text',
+              },
+            },
+          ]),
+          onChanged: (value) => changed = value,
+        ),
+      ),
+    ));
+
+    await tester.tap(find.byKey(const ValueKey('lesson-block-action-menu-0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تحرير الكتلة'));
+    await tester.pumpAndSettle();
+
+    final turkishField = find.byKey(
+      const ValueKey('lesson-block-field-text.tr'),
+    );
+    expect(turkishField, findsOneWidget);
+    await tester.enterText(turkishField, 'Türkçe ders metni');
+    await tester.tap(find.text('حفظ التعديل'));
+    await tester.pumpAndSettle();
+
+    final block = (jsonDecode(changed!) as List).single;
+    expect(block['text']['ar'], 'النص العربي');
+    expect(block['text']['tr'], 'Türkçe ders metni');
+    expect(block['text']['en'], 'English text');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('accepts additional locale codes from the language profile',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: LessonBlocksEditor(
+          value: jsonEncode([
+            {'id': 'greeting', 'type': 'heading', 'text': {'ar': 'مرحباً'}},
+          ]),
+          locales: const ['ar', 'tr', 'en', 'fr'],
+          onChanged: (_) {},
+        ),
+      ),
+    ));
+
+    await tester.tap(find.byKey(const ValueKey('lesson-block-action-menu-0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تحرير الكتلة'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey('lesson-block-field-text.fr')),
+      findsOneWidget,
+    );
+    expect(find.text('النص بالفرنسية (fr)'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+
   testWidgets('edits localized text through structured fields', (tester) async {
     String? changed;
     await tester.pumpWidget(MaterialApp(
