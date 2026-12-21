@@ -1182,6 +1182,11 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
       ),
     );
 
+    // Keep text controllers alive until the dialog route has completed its
+    // closing frame; disposing them immediately after Navigator.pop can race
+    // with TextField's focus/semantics teardown.
+    FocusManager.instance.primaryFocus?.unfocus();
+    await WidgetsBinding.instance.endOfFrame;
     id.dispose();
     for (final controller in promptControllers.values) {
       controller.dispose();
