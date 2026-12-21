@@ -1447,6 +1447,45 @@ List<Map<String, dynamic>> filterCourseCatalogue(
   }).toList();
 }
 
+List<Map<String, dynamic>> filterEducatorAffiliations(
+  Iterable<Map<String, dynamic>> affiliations, {
+  String query = '',
+  String status = 'all',
+  String role = 'all',
+}) {
+  final normalizedQuery = _normalizeCatalogueSearch(query);
+  final queryTerms = normalizedQuery.isEmpty
+      ? const <String>[]
+      : normalizedQuery.split(' ');
+  final normalizedStatus = status.trim().toLowerCase();
+  final normalizedRole = role.trim().toLowerCase();
+
+  return affiliations.where((affiliation) {
+    final itemStatus = affiliation['status']?.toString().toLowerCase() ?? '';
+    final itemRole = affiliation['role']?.toString().toLowerCase() ?? '';
+    if (normalizedStatus.isNotEmpty &&
+        normalizedStatus != 'all' &&
+        itemStatus != normalizedStatus) {
+      return false;
+    }
+    if (normalizedRole.isNotEmpty &&
+        normalizedRole != 'all' &&
+        itemRole != normalizedRole) {
+      return false;
+    }
+    if (queryTerms.isEmpty) return true;
+
+    final searchable = _normalizeCatalogueSearch(<String>[
+      affiliation['displayName']?.toString() ?? '',
+      affiliation['email']?.toString() ?? '',
+      affiliation['userId']?.toString() ?? '',
+      affiliation['academyId']?.toString() ?? '',
+      affiliation['id']?.toString() ?? '',
+    ].join(' '));
+    return queryTerms.every(searchable.contains);
+  }).toList();
+}
+
 Future<Map<String, dynamic>> _loadDocument(String path) async {
   final response = await http.get(Uri.parse('$apiBaseUrl$path'))
       .timeout(const Duration(seconds: 15));
@@ -4525,9 +4564,12 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   final _levelId = TextEditingController();
   final _levelTitleAr = TextEditingController();
   final _levelTitleEn = TextEditingController();
+  final _affiliationSearchController = TextEditingController();
   String _stage = 'professional';
   String _registrationMode = 'approval';
   String _membershipRole = 'student';
+  String _affiliationStatusFilter = 'all';
+  String _affiliationRoleFilter = 'all';
   int _courseVersion = 1;
   bool _busy = false;
   String? _message;
@@ -4886,7 +4928,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     for (final controller in [
       _academyId, _academyAr, _academyEn, _userEmail, _userPassword,
       _userAcademy, _courseId, _courseTitleAr, _courseTitleEn,
-      _levelId, _levelTitleAr, _levelTitleEn,
+      _levelId, _levelTitleAr, _levelTitleEn, _affiliationSearchController,
     ]) {
       controller.dispose();
     }
@@ -5386,14 +5428,89 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                     if (items.isEmpty) {
                       return const Text('لا توجد انتسابات مسجلة حتى الآن.');
                     }
+                    final filteredItems = filterEducatorAffiliations(
+                      items,
+                      query: _affiliationSearchController.text,
+                      status: _affiliationStatusFilter,
+                      role: _affiliationRoleFilter,
+                    );
                     return Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
+                        TextField(
+                          controller: _affiliationSearchController,
+                          onChanged: (_) => setState(() {}),
+                          decoration: const InputDecoration(
+                            labelText: 'ابحث باسم المدرّس أو البريد أو معرّف الحساب أو الأكاديمية',
+                            prefixIcon: Icon(Icons.search),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        Wrap(
+                          spacing: 12,
+                          runSpacing: 8,
+                          children: [
+                            SizedBox(
+                              width: 220,
+                              child: DropdownButtonFormField<String>(
+                                value: _affiliationStatusFilter,
+                                decoration: const InputDecoration(labelText: 'تصفية حسب الحالة'),
+                                items: const [
+                                  DropdownMenuItem(value: 'all', child: Text('كل الحالات')),
+                                  DropdownMenuItem(value: 'pending', child: Text('قيد المراجعة')),
+                                  DropdownMenuItem(value: 'active', child: Text('نشط')),
+                                  DropdownMenuItem(value: 'suspended', child: Text('معلّق')),
+                                  DropdownMenuItem(value: 'ended', child: Text('منتهٍ')),
+                                  DropdownMenuItem(value: 'rejected', child: Text('مرفوض')),
+                                ],
+                                onChanged: (value) => setState(() {
+                                  _affiliationStatusFilter = value ?? 'all';
+                                }),
+                              ),
+                            ),
+                            SizedBox(
+                              width: 240,
+                              child: DropdownButtonFormField<String>(
+                                value: _affiliationRoleFilter,
+                                decoration: const InputDecoration(labelText: 'تصفية حسب الدور'),
+                                items: const [
+                                  DropdownMenuItem(value: 'all', child: Text('كل الأدوار')),
+                                  DropdownMenuItem(value: 'teacher', child: Text('مدرّس')),
+                                  DropdownMenuItem(value: 'trainer', child: Text('مدرّب')),
+                                  DropdownMenuItem(value: 'lecturer', child: Text('محاضر')),
+                                  DropdownMenuItem(value: 'teaching_assistant', child: Text('مساعد تدريس')),
+                                  DropdownMenuItem(value: 'academic_reviewer', child: Text('مراجع أكاديمي')),
+                                  DropdownMenuItem(value: 'department_head', child: Text('رئيس قسم')),
+                                ],
+                                onChanged: (value) => setState(() {
+                                  _affiliationRoleFilter = value ?? 'all';
+                                }),
+                              ),
+                            ),
+                            TextButton.icon(
+                              onPressed: () => setState(() {
+                                _affiliationSearchController.clear();
+                                _affiliationStatusFilter = 'all';
+                                _affiliationRoleFilter = 'all';
+                              }),
+                              icon: const Icon(Icons.filter_alt_off),
+                              label: const Text('مسح عوامل التصفية'),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 8),
                         Align(
                           alignment: AlignmentDirectional.centerStart,
-                          child: Chip(label: Text('إجمالي الانتسابات المعروضة: ${items.length}')),
+                          child: Chip(
+                            label: Text('النتائج: ${filteredItems.length} من ${items.length}'),
+                          ),
                         ),
-                        for (final item in items)
+                        if (filteredItems.isEmpty)
+                          const Padding(
+                            padding: EdgeInsets.symmetric(vertical: 12),
+                            child: Text('لا توجد نتائج تطابق معايير البحث والتصفية.'),
+                          ),
+                        for (final item in filteredItems)
                           Builder(builder: (context) {
                             final status = item['status']?.toString().toLowerCase() ?? 'unknown';
                             return Card(
