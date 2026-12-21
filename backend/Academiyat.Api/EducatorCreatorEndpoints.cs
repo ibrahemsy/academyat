@@ -263,7 +263,8 @@ public static class EducatorCreatorEndpoints
                 return error switch
                 {
                     "affiliation_not_found" => Results.NotFound(new { code = error }),
-                    "affiliation_already_ended" => Results.Conflict(new { code = error }),
+                    "affiliation_already_ended" or "invalid_affiliation_transition" or "affiliation_state_changed" =>
+                        Results.Conflict(new { code = error }),
                     "invalid_actor" or "invalid_affiliation" or "invalid_affiliation_status" =>
                         Results.BadRequest(new { code = error }),
                     "database_unavailable" => Results.Problem(
