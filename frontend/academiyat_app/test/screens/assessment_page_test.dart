@@ -4,6 +4,50 @@ import 'package:academiyat_app/screens/catalogue/assessment_page.dart';
 
 void main() {
 
+  testWidgets('shows an Arabic message when the server rejects a required answer',
+      (tester) async {
+    tester.view.physicalSize = const Size(1000, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(MaterialApp(
+      home: AssessmentPage(
+        academyId: 'academy-demo',
+        courseId: 'course-demo',
+        assessmentId: 'assessment-required',
+        enrollmentId: 'enrollment-demo',
+        loadAssessment: () async => {
+          'id': 'assessment-required',
+          'title': 'اختبار إلزامي',
+          'questions': [
+            {
+              'id': 'q1',
+              'prompt': 'أجب عن السؤال',
+              'type': 'short_answer',
+            },
+          ],
+        },
+        submitAssessment: (_) async {
+          throw Exception('required_question_unanswered');
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.enterText(find.byType(TextField).first, 'إجابة');
+    await tester.tap(find.text('تسليم الإجابات'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('أجب عن جميع الأسئلة الإلزامية قبل تسليم الاختبار.'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+
+
   testWidgets('blocks submission until every required question is answered',
       (tester) async {
     tester.view.physicalSize = const Size(1000, 1800);
