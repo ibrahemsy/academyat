@@ -3,6 +3,51 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:academiyat_app/screens/catalogue/assessment_page.dart';
 
 void main() {
+
+  testWidgets('blocks submission until every required question is answered',
+      (tester) async {
+    var submissions = 0;
+    await tester.pumpWidget(MaterialApp(
+      home: AssessmentPage(
+        academyId: 'academy-demo',
+        courseId: 'course-demo',
+        assessmentId: 'assessment-required',
+        enrollmentId: 'enrollment-demo',
+        loadAssessment: () async => {
+          'id': 'assessment-required',
+          'title': 'اختبار الأسئلة المطلوبة',
+          'questions': [
+            {'id': 'q1', 'prompt': 'السؤال الأول', 'type': 'short_answer'},
+            {'id': 'q2', 'prompt': 'السؤال الاختياري', 'type': 'short_answer', 'required': false},
+          ],
+        },
+        submitAssessment: (_) async {
+          submissions++;
+          return {'score': 1, 'maxScore': 1, 'passed': true};
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('تسليم الإجابات'));
+    await tester.pumpAndSettle();
+
+    expect(submissions, 0);
+    expect(find.textContaining('الأسئلة المتبقية: 1'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'إجابتك').first,
+      'إجابة السؤال الأول',
+    );
+    await tester.tap(find.text('تسليم الإجابات'));
+    await tester.pumpAndSettle();
+
+    expect(submissions, 1);
+    expect(find.textContaining('تم التسليم'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+
   testWidgets('shows assessment content from an injected demo loader',
       (tester) async {
     await tester.pumpWidget(MaterialApp(
