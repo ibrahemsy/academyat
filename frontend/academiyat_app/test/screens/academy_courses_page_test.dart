@@ -4,8 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  Widget page(AcademyCoursesLoader load) => MaterialApp(
-        home: AcademyCoursesPage(academyId: 'academy-1', loadCourses: load),
+  Widget page(
+    AcademyCoursesLoader load, {
+    AcademyCourseCreator? createCourse,
+  }) =>
+      MaterialApp(
+        home: AcademyCoursesPage(
+          academyId: 'academy-1',
+          loadCourses: load,
+          createCourse: createCourse,
+        ),
       );
 
   testWidgets('validates course identifiers and localized titles before creation',
@@ -29,6 +37,64 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('إنشاء برنامج / دورة'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+
+  testWidgets('creates a language course with its full learning profile',
+      (tester) async {
+    Map<String, dynamic>? created;
+    await tester.pumpWidget(page(
+      () async => [],
+      createCourse: (course) async => created = course,
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+
+    final fields = find.byType(TextField);
+    await tester.enterText(fields.at(0), 'turkish-a1');
+    await tester.enterText(fields.at(1), 'تعلم التركية');
+    await tester.enterText(fields.at(2), 'Learn Turkish');
+
+    await tester.tap(
+      find.byKey(const ValueKey('course-language-profile-toggle')),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      find.byKey(const ValueKey('course-instruction-locale')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('course-target-locale')), findsOneWidget);
+    expect(find.byKey(const ValueKey('course-bridge-locale')), findsOneWidget);
+
+    await tester.tap(
+      find.byKey(const ValueKey('course-target-locale')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('الألمانية (de)').last);
+    await tester.pumpAndSettle();
+
+    await tester.tap(
+      find.byKey(const ValueKey('course-show-bridge-language')),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('إنشاء الدورة'));
+    await tester.pumpAndSettle();
+
+    expect(created, isNotNull);
+    expect(created!['contentDomain'], 'language_learning');
+    expect(created!['learningProfile'], {
+      'kind': 'language',
+      'instructionLocales': ['ar'],
+      'targetLocales': ['de'],
+      'bridgeLocales': ['en'],
+      'visibleLanguages': ['ar', 'de'],
+      'showBridgeLanguage': false,
+    });
     expect(tester.takeException(), isNull);
   });
 
