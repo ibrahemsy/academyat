@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../../core/api_config.dart';
+import '../../core/course_locale_profile.dart';
 import '../../services/auth_service.dart';
 import '../auth/auth_page.dart';
 import '../admin/create_level_page.dart';
@@ -161,6 +162,7 @@ class _InstructorWorkspacePageState extends State<InstructorWorkspacePage> {
                       academyId: academyId,
                       courseId: courseId,
                       courseTitle: title,
+                      locales: courseVisibleLocales(course),
                       canEdit: true,
                       canCreateLevel: course['canCreateLevel'] == true,
                     ),
@@ -382,9 +384,11 @@ class _InstructorWorkspacePageState extends State<InstructorWorkspacePage> {
                 final c = list[i - 2];
                 final academyId = c['academyId']?.toString() ?? '';
                 final courseId = c['id']?.toString() ?? c['courseId']?.toString() ?? '';
-                final title = c['title'] is Map
-                    ? (c['title']['ar'] ?? c['title']['en'] ?? courseId)
-                    : (c['title'] ?? courseId);
+                final title = localizedCourseValue(
+                  c['title'],
+                  courseVisibleLocales(c),
+                  fallback: courseId,
+                );
                 return Card(
                   elevation: 0,
                   color: Colors.white,
