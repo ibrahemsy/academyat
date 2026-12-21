@@ -208,12 +208,40 @@ public sealed class IdentityStore : IAsyncDisposable
 
         await using (var connection = await _dataSource.OpenConnectionAsync(cancellationToken))
         {
-            await using (var command = new NpgsqlCommand(schema, connection))
-                await command.ExecuteNonQueryAsync(cancellationToken);
+            // Serialize schema bootstrap and migrations across API instances
+            // connected to the same PostgreSQL database. IF NOT EXISTS alone
+            // does not prevent concurrent CREATE TABLE races in PostgreSQL.
+            await using (var acquire = new NpgsqlCommand(
+                "SELECT pg_advisory_lock(1094924612, 1);", connection))
+            {
+                await acquire.ExecuteNonQueryAsync(cancellationToken);
+            }
 
-            var migrationsDirectory = Path.Combine(AppContext.BaseDirectory, "Migrations");
-            await SqlMigrationRunner.ApplyAsync(
-                connection, migrationsDirectory, _logger, cancellationToken);
+            try
+            {
+                await using (var command = new NpgsqlCommand(schema, connection))
+                    await command.ExecuteNonQueryAsync(cancellationToken);
+
+                var migrationsDirectory = Path.Combine(AppContext.BaseDirectory, "Migrations");
+                await SqlMigrationRunner.ApplyAsync(
+                    connection, migrationsDirectory, _logger, cancellationToken);
+            }
+            finally
+            {
+                // A connection close also releases the session lock. Attempt an
+                // explicit unlock while preserving the original initialization error.
+                try
+                {
+                    await using var release = new NpgsqlCommand(
+                        "SELECT pg_advisory_unlock(1094924612, 1);", connection);
+                    await release.ExecuteNonQueryAsync(CancellationToken.None);
+                }
+                catch (Exception exception)
+                {
+                    _logger.LogWarning(exception,
+                        "Could not explicitly release the Academiyat schema initialization lock; connection disposal will release it.");
+                }
+            }
         }
 
         await EnsureBootstrapAdminAsync(

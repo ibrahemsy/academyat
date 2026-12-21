@@ -18,11 +18,16 @@ public sealed class SqlMigrationIntegrationTests
         var configuration = new ConfigurationManager();
         configuration["ConnectionStrings:Academiyat"] = connectionString;
 
-        await using (var store = new IdentityStore(configuration, NullLogger<IdentityStore>.Instance))
-        {
-            await store.InitializeAsync(configuration);
-            await store.InitializeAsync(configuration);
-        }
+        await using var firstStore = new IdentityStore(
+            configuration, NullLogger<IdentityStore>.Instance);
+        await using var secondStore = new IdentityStore(
+            configuration, NullLogger<IdentityStore>.Instance);
+
+        // Multiple API instances may cold-start against the same database.
+        // Their schema creation and migration runs must serialize safely.
+        await Task.WhenAll(
+            firstStore.InitializeAsync(configuration),
+            secondStore.InitializeAsync(configuration));
 
         await using var dataSource = NpgsqlDataSource.Create(connectionString);
         await using var connection = await dataSource.OpenConnectionAsync();
