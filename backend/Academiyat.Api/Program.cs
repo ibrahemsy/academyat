@@ -6,6 +6,8 @@ using System.Text.Json.Nodes;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.AspNetCore.HttpOverrides;
+using System.Net;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -24,6 +26,26 @@ if (string.IsNullOrWhiteSpace(signingKey))
 }
 if (Encoding.UTF8.GetByteCount(signingKey) < 32)
     throw new InvalidOperationException("Auth:SigningKey must contain at least 32 bytes.");
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.ForwardLimit = 1;
+
+    // Trust only explicitly configured reverse proxies. The VPS Compose profile
+    // pins Caddy to a private bridge address and supplies that address here.
+    var knownProxies = builder.Configuration.GetSection("ForwardedHeaders:KnownProxies").Get<string[]>() ?? [];
+    if (knownProxies.Length == 0) return;
+
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
+    foreach (var value in knownProxies)
+    {
+        if (!IPAddress.TryParse(value, out var address))
+            throw new InvalidOperationException($"Invalid forwarded-header proxy IP address: {value}");
+        options.KnownProxies.Add(address);
+    }
+});
+
 builder.Services.AddProblemDetails();
 builder.Services.AddHealthChecks();
 builder.Services.AddHttpClient<LearningIntelligenceClient>(client =>
@@ -189,6 +211,7 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+app.UseForwardedHeaders();
 var isDevelopment = app.Environment.IsDevelopment();
 if (!isDevelopment)
     app.UseHsts();

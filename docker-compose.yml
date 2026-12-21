@@ -14,6 +14,9 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+    networks:
+      academiyat:
+        ipv4_address: 172.30.250.4
 
   api:
     build:
@@ -38,14 +41,40 @@ services:
       BootstrapAdmin__Email: ${BOOTSTRAP_ADMIN_EMAIL:?Set BOOTSTRAP_ADMIN_EMAIL in .env}
       BootstrapAdmin__Password: ${BOOTSTRAP_ADMIN_PASSWORD:?Set BOOTSTRAP_ADMIN_PASSWORD in .env}
       Cors__AllowedOrigins__0: ${ACADEMIYAT_WEB_ORIGIN:-http://localhost:8081}
+      ForwardedHeaders__KnownProxies__0: 172.30.250.3
       LearningIntelligence__BaseUrl: ${ACADEMIYAT_AI_SERVICE_BASE_URL:-}
       LearningIntelligence__ServiceToken: ${ACADEMIYAT_AI_SERVICE_TOKEN:-}
       LearningIntelligence__RecommendationsEnabled: ${ACADEMIYAT_AI_RECOMMENDATIONS_ENABLED:-false}
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
+    networks:
+      academiyat:
+        ipv4_address: 172.30.250.2
     volumes:
       - ./content:/app/content
       - ./private-media:/app/private-media
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: academiyat-caddy
+    profiles: ["production"]
+    restart: unless-stopped
+    environment:
+      ACADEMIYAT_API_DOMAIN: ${ACADEMIYAT_API_DOMAIN:-api.example.org}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - academiyat-caddy-data:/data
+      - academiyat-caddy-config:/config
+    depends_on:
+      api:
+        condition: service_started
+    networks:
+      academiyat:
+        ipv4_address: 172.30.250.3
 
   learning-ai:
     profiles: ["ai"]
@@ -58,6 +87,9 @@ services:
       ACADEMIYAT_AI_SERVICE_TOKEN: ${ACADEMIYAT_AI_SERVICE_TOKEN:-}
     ports:
       - "127.0.0.1:${LEARNING_AI_PORT:-8090}:8090"
+    networks:
+      academiyat:
+        ipv4_address: 172.30.250.5
     healthcheck:
       test:
         - CMD
@@ -71,3 +103,12 @@ services:
 
 volumes:
   academiyat-postgres:
+  academiyat-caddy-data:
+  academiyat-caddy-config:
+
+networks:
+  academiyat:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.250.0/24

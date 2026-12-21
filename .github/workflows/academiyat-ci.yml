@@ -19,6 +19,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Validate local and public-HTTPS Docker Compose profiles
+        env:
+          POSTGRES_PASSWORD: ci-only-postgres-password
+          ACADEMIYAT_SIGNING_KEY: ci-only-signing-key-with-at-least-32-bytes
+          BOOTSTRAP_ADMIN_EMAIL: ci-admin@example.test
+          BOOTSTRAP_ADMIN_PASSWORD: ci-only-admin-password-123
+          ACADEMIYAT_API_DOMAIN: api.example.test
+        run: |
+          docker compose config --quiet
+          docker compose --profile production config --quiet
       - name: Convert legacy curriculum into split course and level files
         run: python tools/content/import_legacy_curriculum.py
       - name: Test curriculum conversion
