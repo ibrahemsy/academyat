@@ -22,15 +22,21 @@ public sealed class EducatorAffiliationManagementTests
             await store.ChangeStatusAsync(Guid.NewGuid(), Guid.NewGuid(), "deleted", CancellationToken.None));
     }
 
-    [Fact]
-    public void LifecycleTransitionContractKeepsEndedAsTerminalState()
+    [Theory]
+    [InlineData("active", "suspended", true)]
+    [InlineData("active", "ended", true)]
+    [InlineData("suspended", "active", true)]
+    [InlineData("suspended", "ended", true)]
+    [InlineData("pending", "active", false)]
+    [InlineData("rejected", "active", false)]
+    [InlineData("ended", "active", false)]
+    [InlineData("ended", "suspended", false)]
+    [InlineData("active", "active", false)]
+    [InlineData("suspended", "suspended", false)]
+    public void LifecycleAllowsOnlyExplicitStateTransitions(
+        string currentStatus, string requestedStatus, bool expected)
     {
-        var allowedRequestedStates = new[] { "active", "suspended", "ended" };
-        Assert.Contains("active", allowedRequestedStates);
-        Assert.Contains("suspended", allowedRequestedStates);
-        Assert.Contains("ended", allowedRequestedStates);
-        Assert.DoesNotContain("pending", allowedRequestedStates);
-        Assert.DoesNotContain("rejected", allowedRequestedStates);
-        Assert.DoesNotContain("withdrawn", allowedRequestedStates);
+        Assert.Equal(expected,
+            EducatorAffiliationManagementStore.CanTransition(currentStatus, requestedStatus));
     }
 }
