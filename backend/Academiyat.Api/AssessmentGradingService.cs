@@ -198,9 +198,6 @@ public sealed class AssessmentGradingService(
 
             var hasAnswer = answers.TryGetValue(questionId, out var submittedValues)
                 && submittedValues.Any(value => !string.IsNullOrWhiteSpace(value));
-            if (required && !hasAnswer)
-                return (null, "required_question_unanswered");
-
             var points = 1m;
             if (question.TryGetProperty("points", out var pointsValue)
                 && (pointsValue.ValueKind != JsonValueKind.Number
@@ -244,6 +241,8 @@ public sealed class AssessmentGradingService(
                     if (expected.Contains(NormalizeAnswer(suppliedText[0])))
                         score += points;
                 }
+                if (required && !hasAnswer)
+                    return (null, "required_question_unanswered");
                 continue;
             }
 
@@ -311,6 +310,8 @@ public sealed class AssessmentGradingService(
                 if (suppliedSet.SetEquals(correct))
                     score += points;
             }
+            if (required && !hasAnswer)
+                return (null, "required_question_unanswered");
         }
 
         if (answers.Keys.Any(answerId => !questionIds.Contains(answerId)))
