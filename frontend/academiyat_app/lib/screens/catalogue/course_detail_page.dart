@@ -1,43 +1,13 @@
 import 'package:flutter/material.dart';
+import '../../core/course_locale_profile.dart';
 import '../../models/pricing.dart';
+
+export '../../core/course_locale_profile.dart' show courseVisibleLocales;
 import '../../services/auth_service.dart';
 import '../../services/checkout_service.dart';
 import '../../services/guest_mode.dart';
 import '../auth/auth_page.dart';
 import 'course_levels_page.dart';
-
-List<String> courseVisibleLocales(Map<String, dynamic> course) {
-  final profile = course['learningProfile'];
-  if (profile is! Map) return const ['ar', 'tr', 'en'];
-
-  List<String> readLocales(String key) {
-    final value = profile[key];
-    if (value is! List) return const [];
-    return value
-        .whereType<String>()
-        .map((locale) => locale.trim())
-        .where((locale) => locale.isNotEmpty)
-        .toList();
-  }
-
-  final bridgeLocales = readLocales('bridgeLocales').toSet();
-  final configuredVisible = readLocales('visibleLanguages');
-  final visible = configuredVisible.isNotEmpty
-      ? configuredVisible
-      : <String>[
-          ...readLocales('instructionLocales'),
-          ...readLocales('targetLocales'),
-          if (profile['showBridgeLanguage'] != false)
-            ...readLocales('bridgeLocales'),
-        ];
-
-  final filtered = visible
-      .where((locale) =>
-          profile['showBridgeLanguage'] != false || !bridgeLocales.contains(locale))
-      .toSet()
-      .toList(growable: false);
-  return filtered.isEmpty ? const ['ar', 'tr', 'en'] : filtered;
-}
 
 class CourseDetailPage extends StatefulWidget {
   const CourseDetailPage({
@@ -74,13 +44,10 @@ class _CourseDetailPageState extends State<CourseDetailPage> {
 
   Map<String, dynamic> get _course => widget.courseSummary ?? {};
 
-  String _localizedValue(dynamic value) {
-    if (value is Map) {
-      final localized = value['ar'] ?? value['en'];
-      return localized?.toString().trim() ?? '';
-    }
-    return value?.toString().trim() ?? '';
-  }
+  String _localizedValue(dynamic value) => localizedCourseValue(
+        value,
+        _courseLocales,
+      );
 
   String get _title {
     final title = _localizedValue(_course['title']);
