@@ -36,7 +36,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
     var knownProxies = builder.Configuration.GetSection("ForwardedHeaders:KnownProxies").Get<string[]>() ?? [];
     if (knownProxies.Length == 0) return;
 
-    options.KnownNetworks.Clear();
+    options.KnownIPNetworks.Clear();
     options.KnownProxies.Clear();
     foreach (var value in knownProxies)
     {
