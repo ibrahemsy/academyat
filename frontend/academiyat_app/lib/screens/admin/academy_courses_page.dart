@@ -283,25 +283,47 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
     if (draft == null || _busy) return;
     setState(() { _busy = true; _message = null; });
     try {
-      final token = await _auth.ensureAccessToken();
-      if (!mounted) return;
-      if (token == null || token.isEmpty) throw Exception('سجّل الدخول أولاً.');
-      final uri = Uri.parse('$apiBaseUrl/api/v1/admin/academies/' + Uri.encodeComponent(widget.academyId) + '/courses');
-      final response = await http.post(uri,
-        headers: {'Authorization': 'Bearer $token', 'Content-Type': 'application/json'},
-        body: jsonEncode({'documentType': 'course', ...draft}),
-      ).timeout(const Duration(seconds: 20));
-      if (response.statusCode == 401) {
-        await _auth.clearToken();
-        throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+      final creator = widget.createCourse;
+      if (creator != null) {
+        await creator(Map<String, dynamic>.from(draft));
+      } else {
+        final token = await _auth.ensureAccessToken();
+        if (!mounted) return;
+        if (token == null || token.isEmpty) {
+          throw Exception('سجّل الدخول أولاً.');
+        }
+        final uri = Uri.parse(
+          '$apiBaseUrl/api/v1/admin/academies/' +
+          Uri.encodeComponent(widget.academyId) + '/courses',
+        );
+        final response = await http.post(
+          uri,
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
+          },
+          body: jsonEncode({'documentType': 'course', ...draft}),
+        ).timeout(const Duration(seconds: 20));
+        if (response.statusCode == 401) {
+          await _auth.clearToken();
+          throw Exception('انتهت الجلسة. سجّل الدخول مجدداً.');
+        }
+        if (response.statusCode != 200 && response.statusCode != 201) {
+          final body = response.body.isEmpty
+              ? {}
+              : jsonDecode(utf8.decode(response.bodyBytes));
+          final code = body is Map ? body['code'] ?? body['title'] : null;
+          throw Exception(
+            code?.toString() ??
+                'تعذر إنشاء الدورة (HTTP ${response.statusCode}).',
+          );
+        }
       }
-      if (response.statusCode != 200 && response.statusCode != 201) {
-        final body = response.body.isEmpty ? {} : jsonDecode(utf8.decode(response.bodyBytes));
-        final code = body is Map ? body['code'] ?? body['title'] : null;
-        throw Exception(code?.toString() ?? 'تعذر إنشاء الدورة (HTTP ' + response.statusCode.toString() + ').');
-      }
       if (!mounted) return;
-      setState(() { _message = 'تم إنشاء الدورة. أضف مستوياتها ودروسها من قائمة البرامج.'; _courses = _load(); });
+      setState(() {
+        _message = 'تم إنشاء الدورة. أضف مستوياتها ودروسها من قائمة البرامج.';
+        _courses = _load();
+      });
     } catch (e) {
       if (mounted) setState(() => _message = e.toString().replaceFirst('Exception: ', ''));
     } finally {
