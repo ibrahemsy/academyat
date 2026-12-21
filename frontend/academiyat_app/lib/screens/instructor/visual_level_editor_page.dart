@@ -36,6 +36,7 @@ class VisualLevelEditorPage extends StatefulWidget {
 class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
   final _auth = AuthService();
   final _levelTitle = TextEditingController();
+  final Map<String, TextEditingController> _levelLocalizedTitleControllers = {};
   final List<_UnitDraft> _units = [];
   bool _loading = true;
   bool _saving = false;
@@ -53,6 +54,9 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
   @override
   void dispose() {
     _levelTitle.dispose();
+    for (final controller in _levelLocalizedTitleControllers.values) {
+      controller.dispose();
+    }
     for (final u in _units) {
       u.dispose();
     }
@@ -93,6 +97,12 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
         previous.dispose();
       }
       _units.clear();
+      for (final controller in _levelLocalizedTitleControllers.values) {
+        controller.dispose();
+      }
+      _levelLocalizedTitleControllers
+        ..clear()
+        ..addAll(_localizedTitleControllers(map['title']));
       final t = map['title'];
       _levelTitle.text = localizedCourseValue(
         t,
@@ -108,6 +118,7 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
             fallback: u['id']?.toString() ?? '',
           ),
           original: Map<String, dynamic>.from(u),
+          localizedTitleCtrls: _localizedTitleControllers(u['title']),
         );
         for (final l in (u['lessons'] as List? ?? const []).whereType<Map>()) {
           final lessonMedia = l['media'] is Map ? l['media'] as Map : const {};
@@ -136,6 +147,7 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
             media: Map<String, dynamic>.from(lessonMedia),
             blocks: lessonBlocks,
             original: Map<String, dynamic>.from(l),
+            localizedTitleCtrls: _localizedTitleControllers(l['title']),
           ));
         }
         _units.add(unit);
@@ -163,6 +175,44 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
         );
     previous[matchingKey] = title;
     return previous;
+  }
+
+  Map<String, TextEditingController> _localizedTitleControllers(
+    dynamic existing,
+  ) => {
+        for (final locale in _activeEditorLocales.skip(1))
+          locale: TextEditingController(
+            text: localizedCourseValue(existing, [locale], fallback: ''),
+          ),
+      };
+
+  Map<String, dynamic> _localizedTitleWithControllers(
+    dynamic existing,
+    String primaryTitle,
+    Map<String, TextEditingController> translations,
+  ) {
+    final result = existing is Map
+        ? Map<String, dynamic>.from(existing)
+        : <String, dynamic>{};
+
+    void writeLocale(String locale, String value, {bool removeWhenEmpty = false}) {
+      final matchingKey = result.keys.cast<String>().firstWhere(
+            (key) => key.toLowerCase() == locale.toLowerCase(),
+            orElse: () => locale,
+          );
+      final normalized = value.trim();
+      if (normalized.isEmpty && removeWhenEmpty) {
+        result.removeWhere((key, _) => key.toLowerCase() == locale.toLowerCase());
+      } else {
+        result[matchingKey] = normalized;
+      }
+    }
+
+    writeLocale(_activeEditorLocales.first, primaryTitle);
+    for (final entry in translations.entries) {
+      writeLocale(entry.key, entry.value.text, removeWhenEmpty: true);
+    }
+    return result;
   }
 
   Future<void> _reviewContent(String documentType, String documentId, String decision) async {
@@ -290,7 +340,9 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
       }
       final payload = Map<String, dynamic>.from(_raw ?? {});
       payload['id'] = widget.levelId;
-      payload['title'] = _localizedTitle(payload['title'], levelTitle);
+      payload['title'] = _localizedTitleWithControllers(
+        payload['title'], levelTitle, _levelLocalizedTitleControllers,
+      );
       final seenUnitIds = <String>{};
       final seenLessonIds = <String>{};
       final unitDocuments = <Map<String, dynamic>>[];
@@ -304,7 +356,9 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
         }
         final unitDocument = Map<String, dynamic>.from(unit.original)
           ..['id'] = unitId
-          ..['title'] = _localizedTitle(unit.original['title'], unit.titleCtrl.text.trim());
+          ..['title'] = _localizedTitleWithControllers(
+            unit.original['title'], unit.titleCtrl.text.trim(), unit.localizedTitleCtrls,
+          );
         final lessonDocuments = <Map<String, dynamic>>[];
         for (final lesson in unit.lessons) {
           final lessonId = lesson.idCtrl.text.trim().isEmpty ? lesson.id : lesson.idCtrl.text.trim();
@@ -316,7 +370,9 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
           }
           final lessonDocument = Map<String, dynamic>.from(lesson.original)
             ..['id'] = lessonId
-            ..['title'] = _localizedTitle(lesson.original['title'], lesson.titleCtrl.text.trim());
+            ..['title'] = _localizedTitleWithControllers(
+              lesson.original['title'], lesson.titleCtrl.text.trim(), lesson.localizedTitleCtrls,
+            );
           final mediaId = lesson.mediaCtrl.text.trim();
           if (mediaId.isNotEmpty) {
             lessonDocument['mediaId'] = mediaId;
@@ -1517,6 +1573,7 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
       _units.add(_UnitDraft(
         id: _newDocumentId('unit', existingIds),
         title: 'وحدة جديدة',
+        localizedTitleCtrls: _localizedTitleControllers(null),
       ));
     });
   }
@@ -1549,12 +1606,25 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                 padding: const EdgeInsets.all(16),
                 children: [
                   TextField(
+                    key: const ValueKey('level-title-primary'),
                     controller: _levelTitle,
                     decoration: const InputDecoration(
                       labelText: 'عنوان المستوى',
                       border: OutlineInputBorder(),
                     ),
                   ),
+                  for (final entry in _levelLocalizedTitleControllers.entries)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8),
+                      child: TextField(
+                        key: ValueKey('level-title-locale-${entry.key}'),
+                        controller: entry.value,
+                        decoration: InputDecoration(
+                          labelText: 'عنوان المستوى (${entry.key})',
+                          border: const OutlineInputBorder(),
+                        ),
+                      ),
+                    ),
                   if (_raw != null && _canReviewDocument(_raw!, level: true)) ...[
                     const SizedBox(height: 8),
                     Wrap(
@@ -1596,6 +1666,7 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                               children: [
                                 Expanded(
                                   child: TextField(
+                                    key: ValueKey('unit-title-primary-${_units[i].id}'),
                                     controller: _units[i].titleCtrl,
                                     decoration: const InputDecoration(labelText: 'عنوان الوحدة'),
                                   ),
@@ -1609,6 +1680,17 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                                 ),
                               ],
                             ),
+                            for (final entry in _units[i].localizedTitleCtrls.entries)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 8),
+                                child: TextField(
+                                  key: ValueKey('unit-title-locale-${_units[i].id}-${entry.key}'),
+                                  controller: entry.value,
+                                  decoration: InputDecoration(
+                                    labelText: 'عنوان الوحدة (${entry.key})',
+                                  ),
+                                ),
+                              ),
                             TextField(
                               controller: _units[i].idCtrl,
                               decoration: const InputDecoration(labelText: 'رمز الوحدة'),
@@ -1624,6 +1706,17 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                                 subtitle: Column(
                                   crossAxisAlignment: CrossAxisAlignment.stretch,
                                   children: [
+                                    for (final entry in _units[i].lessons[j].localizedTitleCtrls.entries)
+                                      Padding(
+                                        padding: const EdgeInsets.only(bottom: 8),
+                                        child: TextField(
+                                          key: ValueKey('lesson-title-locale-${_units[i].lessons[j].id}-${entry.key}'),
+                                          controller: entry.value,
+                                          decoration: InputDecoration(
+                                            labelText: 'عنوان الدرس (${entry.key})',
+                                          ),
+                                        ),
+                                      ),
                                     TextField(
                                       controller: _units[i].lessons[j].mediaCtrl,
                                       decoration: const InputDecoration(labelText: 'mediaId (اختياري)'),
@@ -1735,6 +1828,7 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                                 _units[i].lessons.add(_LessonDraft(
                                   id: _newDocumentId('lesson', existingIds),
                                   title: 'درس جديد',
+                                  localizedTitleCtrls: _localizedTitleControllers(null),
                                 ));
                               }),
                               icon: const Icon(Icons.add),
@@ -1858,20 +1952,29 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
 }
 
 class _UnitDraft {
-  _UnitDraft({required this.id, required String title, Map<String, dynamic> original = const {}})
-      : idCtrl = TextEditingController(text: id),
+  _UnitDraft({
+    required this.id,
+    required String title,
+    Map<String, dynamic> original = const {},
+    Map<String, TextEditingController> localizedTitleCtrls = const {},
+  })  : idCtrl = TextEditingController(text: id),
         titleCtrl = TextEditingController(text: title),
+        localizedTitleCtrls = Map<String, TextEditingController>.from(localizedTitleCtrls),
         original = Map<String, dynamic>.from(original);
 
   final String id;
   final TextEditingController idCtrl;
   final TextEditingController titleCtrl;
+  final Map<String, TextEditingController> localizedTitleCtrls;
   final Map<String, dynamic> original;
   final List<_LessonDraft> lessons = [];
 
   void dispose() {
     idCtrl.dispose();
     titleCtrl.dispose();
+    for (final controller in localizedTitleCtrls.values) {
+      controller.dispose();
+    }
     for (final l in lessons) {
       l.dispose();
     }
@@ -1886,10 +1989,12 @@ class _LessonDraft {
     Map<String, dynamic> media = const {},
     List<Map<String, dynamic>> blocks = const [],
     Map<String, dynamic> original = const {},
+    Map<String, TextEditingController> localizedTitleCtrls = const {},
   })  : idCtrl = TextEditingController(text: id),
         titleCtrl = TextEditingController(text: title),
         mediaCtrl = TextEditingController(text: mediaId),
         blocksCtrl = TextEditingController(text: const JsonEncoder.withIndent('  ').convert(blocks)),
+        localizedTitleCtrls = Map<String, TextEditingController>.from(localizedTitleCtrls),
         media = Map<String, dynamic>.from(media),
         original = Map<String, dynamic>.from(original);
 
@@ -1898,6 +2003,7 @@ class _LessonDraft {
   final TextEditingController titleCtrl;
   final TextEditingController mediaCtrl;
   final TextEditingController blocksCtrl;
+  final Map<String, TextEditingController> localizedTitleCtrls;
   final Map<String, dynamic> media;
   final Map<String, dynamic> original;
 
@@ -1906,5 +2012,8 @@ class _LessonDraft {
     titleCtrl.dispose();
     mediaCtrl.dispose();
     blocksCtrl.dispose();
+    for (final controller in localizedTitleCtrls.values) {
+      controller.dispose();
+    }
   }
 }
