@@ -38,6 +38,44 @@ void main() {
     expect(courseVisibleLocales({'title': 'General course'}), ['ar', 'tr', 'en']);
   });
 
+
+  testWidgets('course detail uses the first visible locale for its content',
+      (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: CourseDetailPage(
+        academyId: 'language',
+        courseId: 'turkish',
+        courseSummary: {
+          'title': {
+            'ar': 'تعلم التركية',
+            'tr': 'Türkçe Öğren',
+            'en': 'Learn Turkish',
+          },
+          'description': {
+            'ar': 'وصف عربي',
+            'tr': 'Türkçe ders açıklaması',
+            'en': 'English description',
+          },
+          'learningProfile': {
+            'instructionLocales': ['ar'],
+            'targetLocales': ['tr'],
+            'bridgeLocales': ['en'],
+            'visibleLanguages': ['tr', 'en'],
+            'showBridgeLanguage': true,
+          },
+          'pricing': {'isFree': true, 'amountMinor': 0},
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Türkçe Öğren'), findsNWidgets(2));
+    expect(find.text('Türkçe ders açıklaması'), findsOneWidget);
+    expect(find.text('تعلم التركية'), findsNothing);
+    expect(find.text('وصف عربي'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('free course detail renders localized information and status',
       (tester) async {
     await tester.pumpWidget(const MaterialApp(
