@@ -29,6 +29,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text('تسليم الإجابات'));
     await tester.tap(find.text('تسليم الإجابات'));
     await tester.pumpAndSettle();
 
@@ -39,6 +40,7 @@ void main() {
       find.byType(TextField).first,
       'إجابة السؤال الأول',
     );
+    await tester.ensureVisible(find.text('تسليم الإجابات'));
     await tester.tap(find.text('تسليم الإجابات'));
     await tester.pumpAndSettle();
 
