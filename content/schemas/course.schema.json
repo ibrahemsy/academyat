@@ -381,6 +381,20 @@
             "pattern": "^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$"
           }
         },
+        "visibleLanguages": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$"
+          },
+          "description": "Ordered locale codes visible to learners in course content and assessments."
+        },
+        "showBridgeLanguage": {
+          "type": "boolean",
+          "default": true,
+          "description": "Whether bridge-language content is displayed to learners."
+        },
         "proficiencyFramework": {
           "type": [
             "string",
