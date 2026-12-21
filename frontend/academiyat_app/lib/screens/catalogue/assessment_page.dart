@@ -79,8 +79,27 @@ class _AssessmentPageState extends State<AssessmentPage> {
     throw Exception('الاختبار غير موجود ضمن هذا المستوى.');
   }
 
-  Future<void> _submit() async {
+  bool _isAnswered(Map<String, dynamic> question) {
+    final id = question['id']?.toString() ?? 'q';
+    final answer = _answers[id];
+    if (answer is List) {
+      return answer.any((item) => item.toString().trim().isNotEmpty);
+    }
+    return answer != null && answer.toString().trim().isNotEmpty;
+  }
+
+  Future<void> _submit(List<Map<String, dynamic>> questions) async {
     if (_submitting) return;
+    final unanswered = questions
+        .where((question) => question['required'] != false && !_isAnswered(question))
+        .length;
+    if (unanswered > 0) {
+      setState(() {
+        _resultMessage = 'أجب عن جميع الأسئلة المطلوبة قبل التسليم. الأسئلة المتبقية: $unanswered';
+        _resultIsError = true;
+      });
+      return;
+    }
     final enrollmentId = widget.enrollmentId;
     if (enrollmentId == null) {
       setState(() {
@@ -219,6 +238,16 @@ class _AssessmentPageState extends State<AssessmentPage> {
                 .map((e) => Map<String, dynamic>.from(e))
                 .toList();
 
+            final requiredQuestions = questions
+                .where((question) => question['required'] != false)
+                .toList();
+            final answeredRequired = requiredQuestions
+                .where(_isAnswered)
+                .length;
+            final completion = requiredQuestions.isEmpty
+                ? 1.0
+                : answeredRequired / requiredQuestions.length;
+
             return ListView(
               padding: EdgeInsets.all(MediaQuery.sizeOf(context).width < 600 ? 16 : 24),
               children: [
@@ -256,6 +285,34 @@ class _AssessmentPageState extends State<AssessmentPage> {
                     ],
                   ),
                 ),
+                Card(
+                  elevation: 0,
+                  color: const Color(0xFFF1F5FA),
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.checklist_rounded, size: 20),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'الإجابة عن الأسئلة المطلوبة: $answeredRequired من ${requiredQuestions.length}',
+                                style: const TextStyle(fontWeight: FontWeight.w700),
+                              ),
+                            ),
+                            Text('${(completion * 100).round()}%'),
+                          ],
+                        ),
+                        const SizedBox(height: 9),
+                        LinearProgressIndicator(value: completion),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Text('أسئلة الاختبار (${questions.length})', style: Theme.of(context).textTheme.titleLarge),
@@ -289,7 +346,7 @@ class _AssessmentPageState extends State<AssessmentPage> {
                 ],
                 FilledButton.icon(
                   key: const ValueKey('assessment-submit-button'),
-                  onPressed: _submitting || questions.isEmpty || (_resultMessage != null && !_resultIsError) ? null : _submit,
+                  onPressed: _submitting || questions.isEmpty || (_resultMessage != null && !_resultIsError) ? null : () => _submit(questions),
                   icon: _submitting
                       ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
                       : const Icon(Icons.send),
