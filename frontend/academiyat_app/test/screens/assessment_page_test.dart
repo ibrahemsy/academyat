@@ -6,6 +6,11 @@ void main() {
 
   testWidgets('blocks submission until every required question is answered',
       (tester) async {
+    tester.view.physicalSize = const Size(1000, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     var submissions = 0;
     Map<String, List<String>>? submittedAnswers;
     await tester.pumpWidget(MaterialApp(
