@@ -85,6 +85,12 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
           () => TextEditingController(),
         );
 
+    String resolvedLocale(
+      String selected,
+      TextEditingController customController,
+    ) =>
+        selected == 'custom' ? customController.text.trim() : selected;
+
     List<String> additionalLocales() {
       if (!isLanguageCourse) return const [];
       return <String>[
@@ -98,12 +104,6 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
           .toSet()
           .toList(growable: false);
     }
-
-    String resolvedLocale(
-      String selected,
-      TextEditingController customController,
-    ) =>
-        selected == 'custom' ? customController.text.trim() : selected;
     String? error;
     Future<dynamic>? dialogRouteCompleted;
     const languageOptions = <DropdownMenuItem<String>>[
