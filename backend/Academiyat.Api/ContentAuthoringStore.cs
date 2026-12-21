@@ -172,7 +172,7 @@ public sealed class ContentAuthoringStore(
                 {
                     await WriteAtomicallyAsync(coursePath, document, cancellationToken);
                     courseWritten = true;
-                    courses.Add(new JsonObject
+                    var catalogEntry = new JsonObject
                     {
                         ["id"] = courseId,
                         ["academyId"] = academyId,
@@ -184,7 +184,12 @@ public sealed class ContentAuthoringStore(
                         ["status"] = "draft",
                         ["visibility"] = "private",
                         ["reviewStatus"] = "needs_review"
-                    });
+                    };
+                    if (document["contentDomain"] is not null)
+                        catalogEntry["contentDomain"] = document["contentDomain"]!.DeepClone();
+                    if (document["learningProfile"] is not null)
+                        catalogEntry["learningProfile"] = document["learningProfile"]!.DeepClone();
+                    courses.Add(catalogEntry);
                     catalog["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
                     await WriteAtomicallyAsync(catalogPath, catalog, cancellationToken);
                     return new ContentWriteResult(true, null, document);
@@ -459,6 +464,16 @@ public sealed class ContentAuthoringStore(
                     entry["visibility"] = updatedCourse["visibility"]?.DeepClone();
                     entry["reviewStatus"] = updatedCourse["provenance"]?["reviewStatus"]?.DeepClone();
                     entry["levelCount"] = (updatedCourse["levelRefs"] as JsonArray)?.Count ?? 0;
+                    // The academy catalogue is the teacher/admin discovery surface.
+                    // Keep the course locale profile in sync with the authoritative
+                    // document so every workspace can configure its editor correctly.
+                    foreach (var property in new[] { "contentDomain", "learningProfile" })
+                    {
+                        if (updatedCourse[property] is not null)
+                            entry[property] = updatedCourse[property]!.DeepClone();
+                        else
+                            entry.Remove(property);
+                    }
                     catalog["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
                     await WriteAtomicallyAsync(catalogPath, catalog, cancellationToken);
                 }
