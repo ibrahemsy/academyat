@@ -106,7 +106,9 @@ void main() {
       home: AcademyCoursesPage(
         academyId: 'academy-1',
         loadCourses: () async => [],
-        createCourse: (course) async => createdCourse = course,
+        createCourse: (course) async {
+          createdCourse = course;
+        },
       ),
     ));
     await tester.pumpAndSettle();
@@ -167,7 +169,9 @@ void main() {
       home: AcademyCoursesPage(
         academyId: 'academy-1',
         loadCourses: () async => [],
-        createCourse: (_) async => createCalls++,
+        createCourse: (_) async {
+          createCalls++;
+        },
       ),
     ));
     await tester.pumpAndSettle();
