@@ -46,7 +46,9 @@ void main() {
     Map<String, dynamic>? created;
     await tester.pumpWidget(page(
       () async => [],
-      createCourse: (course) async => created = course,
+      createCourse: (course) async {
+        created = course;
+      },
     ));
     await tester.pumpAndSettle();
 
