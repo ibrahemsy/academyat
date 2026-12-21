@@ -69,7 +69,35 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
     final instructionLocaleCustom = TextEditingController();
     final targetLocaleCustom = TextEditingController();
     final bridgeLocaleCustom = TextEditingController();
+    final titleLocaleControllers = <String, TextEditingController>{};
+    final descriptionLocaleControllers = <String, TextEditingController>{};
     bool showBridgeLanguage = true;
+
+    TextEditingController localizedTitleController(String locale) =>
+        titleLocaleControllers.putIfAbsent(
+          locale,
+          () => TextEditingController(),
+        );
+
+    TextEditingController localizedDescriptionController(String locale) =>
+        descriptionLocaleControllers.putIfAbsent(
+          locale,
+          () => TextEditingController(),
+        );
+
+    List<String> additionalLocales() {
+      if (!isLanguageCourse) return const [];
+      return <String>[
+        resolvedLocale(instructionLocale, instructionLocaleCustom),
+        resolvedLocale(targetLocale, targetLocaleCustom),
+        if (showBridgeLanguage)
+          resolvedLocale(bridgeLocale, bridgeLocaleCustom),
+      ]
+          .where((locale) =>
+              locale.isNotEmpty && locale != 'ar' && locale != 'en')
+          .toSet()
+          .toList(growable: false);
+    }
 
     String resolvedLocale(
       String selected,
@@ -234,6 +262,41 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                 ].join('، ')}',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
+              if (additionalLocales().isNotEmpty) ...[
+                const Divider(height: 24),
+                const Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: Text(
+                    'عنوان ووصف الدورة باللغات المختارة',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                for (final locale in additionalLocales()) ...[
+                  TextField(
+                    key: ValueKey('course-title-locale-$locale'),
+                    controller: localizedTitleController(locale),
+                    textDirection: TextDirection.ltr,
+                    decoration: InputDecoration(
+                      labelText: 'عنوان الدورة ($locale)',
+                      border: const OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    key: ValueKey('course-description-locale-$locale'),
+                    controller: localizedDescriptionController(locale),
+                    minLines: 2,
+                    maxLines: 4,
+                    textDirection: TextDirection.ltr,
+                    decoration: InputDecoration(
+                      labelText: 'وصف الدورة ($locale) — اختياري',
+                      border: const OutlineInputBorder(),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
+              ],
               const SizedBox(height: 8),
             ],
             SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('برنامج مجاني'), value: isFree, onChanged: (v) => setDialogState(() => isFree = v)),
@@ -308,16 +371,37 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
                   return;
                 }
 
+                final courseTitles = <String, dynamic>{
+                  'ar': courseTitle,
+                  'en': titleEn.text.trim(),
+                };
+                final courseDescriptions = <String, dynamic>{
+                  'ar': description.text.trim(),
+                  'en': description.text.trim(),
+                };
+                if (isLanguageCourse) {
+                  for (final locale in additionalLocales()) {
+                    final localizedTitle =
+                        titleLocaleControllers[locale]?.text.trim() ?? '';
+                    if (localizedTitle.isEmpty) {
+                      setDialogState(
+                        () => error = 'أدخل عنوان الدورة باللغة $locale.',
+                      );
+                      return;
+                    }
+                    courseTitles[locale] = localizedTitle;
+                    final localizedDescription =
+                        descriptionLocaleControllers[locale]?.text.trim() ?? '';
+                    if (localizedDescription.isNotEmpty) {
+                      courseDescriptions[locale] = localizedDescription;
+                    }
+                  }
+                }
+
                 final courseDraft = <String, dynamic>{
                   'id': courseId,
-                  'title': {
-                    'ar': courseTitle,
-                    'en': titleEn.text.trim(),
-                  },
-                  'description': {
-                    'ar': description.text.trim(),
-                    'en': description.text.trim(),
-                  },
+                  'title': courseTitles,
+                  'description': courseDescriptions,
                   'academic': {'stage': stage},
                   'pricing': {
                     'isFree': isFree,
@@ -363,6 +447,12 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
     instructionLocaleCustom.dispose();
     targetLocaleCustom.dispose();
     bridgeLocaleCustom.dispose();
+    for (final controller in titleLocaleControllers.values) {
+      controller.dispose();
+    }
+    for (final controller in descriptionLocaleControllers.values) {
+      controller.dispose();
+    }
     if (mounted) {
       setState(() => _courseDialogOpen = false);
     } else {
