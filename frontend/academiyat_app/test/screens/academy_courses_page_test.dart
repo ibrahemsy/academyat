@@ -142,17 +142,29 @@ void main() {
       localeCode: 'zh-Hans-CN',
     );
 
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('course-title-locale-ar-SA')),
+    );
     await tester.enterText(
       find.byKey(const ValueKey('course-title-locale-ar-SA')),
       'Curso global',
+    );
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('course-title-locale-pt-BR')),
     );
     await tester.enterText(
       find.byKey(const ValueKey('course-title-locale-pt-BR')),
       'Curso de idiomas',
     );
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('course-title-locale-zh-Hans-CN')),
+    );
     await tester.enterText(
       find.byKey(const ValueKey('course-title-locale-zh-Hans-CN')),
       '全球语言课程',
+    );
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('course-description-locale-pt-BR')),
     );
     await tester.enterText(
       find.byKey(const ValueKey('course-description-locale-pt-BR')),
