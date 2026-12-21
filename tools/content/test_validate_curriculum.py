@@ -118,6 +118,43 @@ class CurriculumValidatorTests(unittest.TestCase):
             },
         }, "turkish-a1")
 
+
+    def test_course_profile_accepts_visible_language_order_and_bridge_setting(self):
+        validate_course_learning_profile({
+            "learningProfile": {
+                "kind": "language",
+                "instructionLocales": ["ar"],
+                "targetLocales": ["tr"],
+                "bridgeLocales": ["en"],
+                "visibleLanguages": ["ar", "tr", "en"],
+                "showBridgeLanguage": True,
+            },
+        }, "turkish-course-visible-locales")
+
+    def test_course_profile_rejects_duplicate_visible_languages(self):
+        with self.assertRaisesRegex(ValueError, "learningProfile.visibleLanguages contains duplicates"):
+            validate_course_learning_profile({
+                "learningProfile": {
+                    "kind": "language",
+                    "instructionLocales": ["ar"],
+                    "targetLocales": ["tr"],
+                    "visibleLanguages": ["ar", "tr", "tr"],
+                },
+            }, "duplicate-visible-locales")
+
+    def test_course_profile_requires_boolean_bridge_language_setting(self):
+        for invalid in ("false", 0, None, []):
+            with self.subTest(invalid=invalid):
+                with self.assertRaisesRegex(ValueError, "showBridgeLanguage must be a boolean"):
+                    validate_course_learning_profile({
+                        "learningProfile": {
+                            "kind": "language",
+                            "instructionLocales": ["ar"],
+                            "targetLocales": ["tr"],
+                            "showBridgeLanguage": invalid,
+                        },
+                    }, "invalid-bridge-setting")
+
     def test_language_course_requires_target_locale(self):
         with self.assertRaisesRegex(ValueError, "requires at least one targetLocale"):
             validate_course_learning_profile({
