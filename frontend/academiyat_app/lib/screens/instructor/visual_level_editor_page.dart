@@ -725,6 +725,7 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
     final points = TextEditingController(text: existing?['points']?.toString() ?? '1');
     final typeValue = existing?['type']?.toString() ?? 'single_choice';
     String type = const {'single_choice', 'multiple_choice', 'short_answer', 'true_false'}.contains(typeValue) ? typeValue : 'single_choice';
+    var required = existing?['required'] != false;
     final options = (existing?['options'] as List? ?? const [])
         .whereType<Map>().map((item) => Map<String, dynamic>.from(item)).toList();
     if (options.isEmpty && type != 'short_answer') {
@@ -755,7 +756,13 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   TextField(controller: id, decoration: const InputDecoration(labelText: 'رمز السؤال', border: OutlineInputBorder())),
                   const SizedBox(height: 10),
-                  TextField(controller: prompt, minLines: 2, maxLines: 4, decoration: const InputDecoration(labelText: 'نص السؤال', border: OutlineInputBorder())),
+                  TextField(
+                    key: const ValueKey('assessment-question-prompt'),
+                    controller: prompt,
+                    minLines: 2,
+                    maxLines: 4,
+                    decoration: const InputDecoration(labelText: 'نص السؤال', border: OutlineInputBorder()),
+                  ),
                   const SizedBox(height: 10),
                   DropdownButtonFormField<String>(
                     value: type,
@@ -777,7 +784,20 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                     }),
                   ),
                   const SizedBox(height: 10),
-                  TextField(controller: points, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'الدرجة', border: OutlineInputBorder())),
+                  TextField(
+                    key: const ValueKey('assessment-question-points'),
+                    controller: points,
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    decoration: const InputDecoration(labelText: 'الدرجة', border: OutlineInputBorder()),
+                  ),
+                  SwitchListTile(
+                    key: const ValueKey('assessment-question-required'),
+                    contentPadding: EdgeInsets.zero,
+                    title: const Text('سؤال إلزامي'),
+                    subtitle: const Text('يجب على الطالب الإجابة عن هذا السؤال قبل تسليم الاختبار.'),
+                    value: required,
+                    onChanged: (value) => setDialogState(() => required = value),
+                  ),
                   if (type != 'short_answer') ...[
                     const SizedBox(height: 10),
                     TextField(controller: optionLines, minLines: 4, maxLines: 8, decoration: const InputDecoration(
@@ -786,14 +806,22 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                       border: OutlineInputBorder(),
                     )),
                     const SizedBox(height: 10),
-                    TextField(controller: optionIds, decoration: InputDecoration(
+                    TextField(
+                      key: const ValueKey('assessment-question-correct-options'),
+                      controller: optionIds,
+                      decoration: InputDecoration(
                       labelText: type == 'single_choice' || type == 'true_false' ? 'رمز الإجابة الصحيحة' : 'رموز الإجابات الصحيحة مفصولة بفواصل',
                       helperText: 'استخدم رموز الخيارات المكتوبة أعلاه.',
                       border: const OutlineInputBorder(),
                     )),
                   ] else ...[
                     const SizedBox(height: 10),
-                    TextField(controller: correctTexts, minLines: 2, maxLines: 5, decoration: const InputDecoration(
+                    TextField(
+                      key: const ValueKey('assessment-question-correct-text'),
+                      controller: correctTexts,
+                      minLines: 2,
+                      maxLines: 5,
+                      decoration: const InputDecoration(
                       labelText: 'الإجابات النصية المقبولة',
                       helperText: 'اكتب كل صيغة مقبولة في سطر مستقل.',
                       border: OutlineInputBorder(),
@@ -830,6 +858,7 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                     'prompt': _localizedTitle(existing?['prompt'], questionPrompt),
                     'type': type,
                     'points': score,
+                    'required': required,
                   };
                   if (type == 'short_answer') {
                     final accepted = correctTexts.text.split('\n').map((v) => v.trim()).where((v) => v.isNotEmpty).toList();
@@ -939,6 +968,7 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     TextField(
+                      key: const ValueKey('assessment-id-field'),
                       controller: idController,
                       enabled: existing == null,
                       decoration: const InputDecoration(
@@ -948,6 +978,7 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                     ),
                     const SizedBox(height: 10),
                     TextField(
+                      key: const ValueKey('assessment-title-field'),
                       controller: titleController,
                       decoration: const InputDecoration(
                         labelText: 'عنوان الاختبار',
@@ -956,6 +987,7 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                     ),
                     const SizedBox(height: 10),
                     TextField(
+                      key: const ValueKey('assessment-threshold-field'),
                       controller: thresholdController,
                       keyboardType: const TextInputType.numberWithOptions(decimal: true),
                       decoration: const InputDecoration(
@@ -988,7 +1020,12 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                       return Card(child: ListTile(
                         leading: CircleAvatar(child: Text((index + 1).toString())),
                         title: Text(promptText?.toString() ?? question['id'].toString()),
-                        subtitle: Text(typeLabel + ' • ' + (question['points'] ?? 1).toString() + ' درجة • ' + question['id'].toString()),
+                        subtitle: Text(
+                          typeLabel + ' • ' +
+                          (question['points'] ?? 1).toString() + ' درجة • ' +
+                          (question['required'] == false ? 'اختياري' : 'إلزامي') +
+                          ' • ' + question['id'].toString(),
+                        ),
                         trailing: Wrap(children: [
                           IconButton(
                             tooltip: 'رفع السؤال',
