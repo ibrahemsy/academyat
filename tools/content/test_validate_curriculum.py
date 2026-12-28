@@ -142,6 +142,27 @@ class CurriculumValidatorTests(unittest.TestCase):
                 },
             }, "duplicate-visible-locales")
 
+    def test_course_profile_rejects_case_insensitive_duplicate_visible_languages(self):
+        with self.assertRaisesRegex(ValueError, "learningProfile.visibleLanguages contains duplicates"):
+            validate_course_learning_profile({
+                "learningProfile": {
+                    "kind": "language",
+                    "instructionLocales": ["pt-BR"],
+                    "targetLocales": ["PT-br"],
+                    "visibleLanguages": ["pt-BR", "PT-br"],
+                },
+            }, "case-insensitive-duplicate-visible-locales")
+
+    def test_course_profile_rejects_case_insensitive_duplicate_instruction_locales(self):
+        with self.assertRaisesRegex(ValueError, "learningProfile.instructionLocales contains duplicates"):
+            validate_course_learning_profile({
+                "learningProfile": {
+                    "kind": "language",
+                    "instructionLocales": ["pt-BR", "PT-br"],
+                    "targetLocales": ["tr"],
+                },
+            }, "case-insensitive-duplicate-instruction-locales")
+
     def test_course_profile_requires_boolean_bridge_language_setting(self):
         for invalid in ("false", 0, None, []):
             with self.subTest(invalid=invalid):
