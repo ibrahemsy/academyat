@@ -98,6 +98,23 @@ void main() {
       );
     });
 
+    test('matches BCP-47 locale identifiers case-insensitively', () {
+      expect(
+        localizedCourseValue(
+          {'pt-br': 'Curso em português brasileiro'},
+          ['PT-BR'],
+        ),
+        'Curso em português brasileiro',
+      );
+      expect(
+        localizedCourseEntries(
+          {'zh-hans-cn': '简体中文'},
+          ['ZH-Hans-CN'],
+        ),
+        [const MapEntry('ZH-Hans-CN', '简体中文')],
+      );
+    });
+
     test('keeps plain non-localized strings available', () {
       expect(localizedCourseValue('Course overview', ['tr']), 'Course overview');
     });
