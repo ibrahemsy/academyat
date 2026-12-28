@@ -304,6 +304,7 @@ void main() {
       },
     );
 
+    // Scroll both controls into view so this test is independent of the default viewport.
     final lessonContent = find.text('محتوى الدرس (1 كتلة)');
     await tester.ensureVisible(lessonContent);
     await tester.tap(lessonContent);
