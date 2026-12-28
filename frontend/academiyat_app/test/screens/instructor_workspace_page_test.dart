@@ -102,8 +102,10 @@ void main() {
     await tester.tap(levelsAction);
     // The sheet closes before the route is pushed; the destination then loads
     // remote data and keeps an indeterminate progress indicator visible.
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
 
+    expect(find.byType(CourseLevelsPage), findsOneWidget);
     final levelsPage = tester.widget<CourseLevelsPage>(
       find.byType(CourseLevelsPage),
     );
