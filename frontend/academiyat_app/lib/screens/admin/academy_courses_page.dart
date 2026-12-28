@@ -93,16 +93,19 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
 
     List<String> additionalLocales() {
       if (!isLanguageCourse) return const [];
+      final seen = <String>{};
       return <String>[
         resolvedLocale(instructionLocale, instructionLocaleCustom),
         resolvedLocale(targetLocale, targetLocaleCustom),
         if (showBridgeLanguage)
           resolvedLocale(bridgeLocale, bridgeLocaleCustom),
-      ]
-          .where((locale) =>
-              locale.isNotEmpty && locale != 'ar' && locale != 'en')
-          .toSet()
-          .toList(growable: false);
+      ].where((locale) {
+        final normalized = locale.trim().toLowerCase();
+        if (normalized.isEmpty || normalized == 'ar' || normalized == 'en') {
+          return false;
+        }
+        return seen.add(normalized);
+      }).toList(growable: false);
     }
     String? error;
     Future<dynamic>? dialogRouteCompleted;
