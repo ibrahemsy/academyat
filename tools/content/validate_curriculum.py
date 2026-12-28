@@ -167,7 +167,8 @@ def validate_course_learning_profile(course: dict[str, Any], course_id: str) -> 
             raise ValueError(f"Course {course_id} learningProfile.{field} must be an array")
         if any(not isinstance(locale, str) or not LOCALE_TAG.fullmatch(locale) for locale in locales):
             raise ValueError(f"Course {course_id} learningProfile.{field} contains an invalid locale")
-        if len(locales) != len(set(locales)):
+        normalized_locales = [locale.casefold() for locale in locales]
+        if len(normalized_locales) != len(set(normalized_locales)):
             raise ValueError(f"Course {course_id} learningProfile.{field} contains duplicates")
 
     show_bridge_language = profile.get("showBridgeLanguage", True)
