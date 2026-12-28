@@ -155,7 +155,13 @@ def validate_course_learning_profile(course: dict[str, Any], course_id: str) -> 
     if not isinstance(kind, str) or kind not in LEARNING_PROFILE_KINDS:
         raise ValueError(f"Course {course_id} has an unsupported learningProfile.kind")
 
-    for field in ("instructionLocales", "targetLocales", "bridgeLocales", "terminologyLocales"):
+    for field in (
+        "instructionLocales",
+        "targetLocales",
+        "bridgeLocales",
+        "terminologyLocales",
+        "visibleLanguages",
+    ):
         locales = profile.get(field, [])
         if not isinstance(locales, list):
             raise ValueError(f"Course {course_id} learningProfile.{field} must be an array")
@@ -163,6 +169,12 @@ def validate_course_learning_profile(course: dict[str, Any], course_id: str) -> 
             raise ValueError(f"Course {course_id} learningProfile.{field} contains an invalid locale")
         if len(locales) != len(set(locales)):
             raise ValueError(f"Course {course_id} learningProfile.{field} contains duplicates")
+
+    show_bridge_language = profile.get("showBridgeLanguage", True)
+    if not isinstance(show_bridge_language, bool):
+        raise ValueError(
+            f"Course {course_id} learningProfile.showBridgeLanguage must be a boolean"
+        )
 
     if not profile.get("instructionLocales"):
         raise ValueError(f"Course {course_id} learningProfile requires instructionLocales")

@@ -81,6 +81,22 @@ class _AssessmentPageState extends State<AssessmentPage> {
     throw Exception('الاختبار غير موجود ضمن هذا المستوى.');
   }
 
+  String _localizedText(dynamic value, String fallback) {
+    if (value is Map) {
+      for (final locale in widget.locales) {
+        final localized = value[locale]?.toString().trim() ?? '';
+        if (localized.isNotEmpty) return localized;
+      }
+      for (final candidate in value.values) {
+        final localized = candidate?.toString().trim() ?? '';
+        if (localized.isNotEmpty) return localized;
+      }
+    }
+
+    final plainText = value?.toString().trim() ?? '';
+    return plainText.isEmpty ? fallback : plainText;
+  }
+
   bool _isAnswered(Map<String, dynamic> question) {
     final id = question['id']?.toString() ?? 'q';
     final answer = _answers[id];
@@ -261,9 +277,7 @@ class _AssessmentPageState extends State<AssessmentPage> {
               );
             }
             final data = snapshot.data!;
-            final title = data['title'] is Map
-                ? (data['title']['ar'] ?? data['title']['en'] ?? widget.assessmentId)
-                : (data['title'] ?? widget.assessmentId);
+            final title = _localizedText(data['title'], widget.assessmentId);
             final questions = (data['questions'] as List? ?? const [])
                 .whereType<Map>()
                 .map((e) => Map<String, dynamic>.from(e))
