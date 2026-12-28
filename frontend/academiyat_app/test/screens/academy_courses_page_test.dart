@@ -146,8 +146,10 @@ void main() {
       matching: find.byType(ListTile),
     );
     await tester.tap(courseTile);
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump();
 
+    expect(find.byType(CourseLevelsPage), findsOneWidget);
     final levelsPage = tester.widget<CourseLevelsPage>(
       find.byType(CourseLevelsPage),
     );
