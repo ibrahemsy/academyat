@@ -193,6 +193,44 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('does not request duplicate title for case-variant base locale',
+      (tester) async {
+    tester.view.physicalSize = const Size(1200, 2200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(MaterialApp(
+      home: AcademyCoursesPage(
+        academyId: 'academy-1',
+        loadCourses: () async => [],
+        createCourse: (_) async {},
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(FloatingActionButton));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).at(0), 'case-locale-course');
+    await tester.enterText(find.byType(TextField).at(1), 'دورة اختبار');
+    await tester.enterText(find.byType(TextField).at(2), 'Case locale test');
+    await tester.tap(find.byKey(const ValueKey('course-language-profile-toggle')));
+    await tester.pumpAndSettle();
+
+    await _selectCustomLocale(
+      tester,
+      dropdownKey: 'course-instruction-locale',
+      fieldKey: 'course-instruction-locale-custom',
+      localeCode: 'AR',
+    );
+
+    expect(find.byKey(const ValueKey('course-title-locale-AR')), findsNothing);
+    expect(find.byKey(const ValueKey('course-title-locale-tr')), findsOneWidget);
+    await tester.tap(find.text('إلغاء'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('rejects malformed custom BCP-47 locale codes before creation',
       (tester) async {
     tester.view.physicalSize = const Size(1200, 2200);
