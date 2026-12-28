@@ -268,6 +268,11 @@ void main() {
 
   testWidgets('passes configured languages through to the lesson block editor',
       (tester) async {
+    tester.view.physicalSize = const Size(1200, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
     await _openVisualEditor(
       tester,
       locales: const ['ar', 'tr', 'en', 'fr'],
@@ -299,9 +304,16 @@ void main() {
       },
     );
 
-    await tester.tap(find.text('محتوى الدرس (1 كتلة)'));
+    final lessonContent = find.text('محتوى الدرس (1 كتلة)');
+    await tester.ensureVisible(lessonContent);
+    await tester.tap(lessonContent);
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('lesson-block-action-menu-0')));
+
+    final blockMenu = find.byKey(
+      const ValueKey('lesson-block-action-menu-0'),
+    );
+    await tester.ensureVisible(blockMenu);
+    await tester.tap(blockMenu);
     await tester.pumpAndSettle();
     await tester.tap(find.text('تحرير الكتلة'));
     await tester.pumpAndSettle();
