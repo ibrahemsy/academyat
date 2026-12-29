@@ -110,6 +110,28 @@ if ($restartRequired) {
     exit 3010
 }
 
+# Inbox WSL uses LxssManager; Microsoft Store WSL uses WslService.
+# Docker requires the WSL service to be available, but demand-start is sufficient:
+# do not force the service to run continuously or override a working trigger-start mode.
+$wslService = Get-CimInstance Win32_Service |
+    Where-Object { $_.Name -in @("WslService", "LxssManager") } |
+    Sort-Object @{ Expression = { if ($_.Name -eq "WslService") { 0 } else { 1 } } } |
+    Select-Object -First 1
+if (-not $wslService) {
+    throw "The WSL service (WslService or LxssManager) is not installed. Verify the Windows Subsystem for Linux feature, restart Windows, and run setup again."
+}
+if ($wslService.StartMode -eq "Disabled") {
+    Write-Step ("Enabling demand-start for the disabled WSL service: " + $wslService.Name)
+    & sc.exe config $wslService.Name start= demand
+    if ($LASTEXITCODE -ne 0) {
+        throw "The $($wslService.Name) service is disabled and Windows refused to enable demand-start. Check local or organization policy, then run 'sc.exe config $($wslService.Name) start= demand' from an elevated terminal."
+    }
+    $wslService = Get-CimInstance Win32_Service -Filter "Name='$($wslService.Name)'"
+    if ($wslService.StartMode -eq "Disabled") {
+        throw "The $($wslService.Name) service remains disabled after the startup configuration change."
+    }
+}
+
 $wslOutput = & wsl.exe --version 2>&1
 $wslExitCode = $LASTEXITCODE
 $wslText = ($wslOutput | Out-String)
