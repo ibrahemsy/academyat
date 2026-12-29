@@ -32,7 +32,7 @@ Section "Install Academiyat" SEC_MAIN
   ${If} $0 == 3010
     MessageBox MB_ICONINFORMATION|MB_OK "Windows features or Docker Desktop require a restart. Restart Windows, then run Academiyat - Complete Setup from the Start menu."
   ${ElseIf} $0 != 0
-    MessageBox MB_ICONEXCLAMATION|MB_OK "Automatic setup did not finish (exit code $0). The package is installed. Open the Start menu and run Academiyat - Complete Setup after correcting the reported issue."
+    MessageBox MB_ICONEXCLAMATION|MB_OK "Automatic setup did not finish (exit code $0). Diagnostic details were saved to %ProgramData%\\Academiyat\\setup.log. Open this log to identify the exact failed step, then run Academiyat - Complete Setup again."
   ${EndIf}
   CreateDirectory "$SMPROGRAMS\Academiyat"
   CreateShortCut "$SMPROGRAMS\Academiyat\Academiyat for Windows.lnk" "$COMMONPROGRAMDATA\Academiyat\windows\academiyat_app.exe"
