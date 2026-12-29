@@ -441,6 +441,8 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
     );
     if (dialogRouteCompleted != null) await dialogRouteCompleted;
     await WidgetsBinding.instance.endOfFrame;
+    if (dialogRouteCompleted != null) await dialogRouteCompleted;
+    await WidgetsBinding.instance.endOfFrame;
     id.dispose();
     title.dispose();
     titleEn.dispose();
