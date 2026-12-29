@@ -110,8 +110,10 @@ void main() {
         localizedCourseEntries(
           {'zh-hans-cn': '简体中文'},
           ['ZH-Hans-CN'],
-        ),
-        [const MapEntry('ZH-Hans-CN', '简体中文')],
+        ).map((entry) => [entry.key, entry.value]).toList(),
+        [
+          ['ZH-Hans-CN', '简体中文'],
+        ],
       );
     });
 
@@ -124,8 +126,11 @@ void main() {
         localizedCourseEntries(
           {'ar': 'مرحبا', 'tr': 'Merhaba', 'en': 'Hello'},
           ['tr', 'ar'],
-        ),
-        [const MapEntry('tr', 'Merhaba'), const MapEntry('ar', 'مرحبا')],
+        ).map((entry) => [entry.key, entry.value]).toList(),
+        [
+          ['tr', 'Merhaba'],
+          ['ar', 'مرحبا'],
+        ],
       );
       expect(
         localizedCourseEntries({'ar': 'مرحبا', 'en': 'Hello'}, ['tr']),
