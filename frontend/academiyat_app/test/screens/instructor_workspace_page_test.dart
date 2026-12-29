@@ -94,10 +94,18 @@ void main() {
     expect(find.text('Türkçe Kurs'), findsOneWidget);
     await tester.tap(find.text('Türkçe Kurs'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('المستويات والدروس'));
+    final levelsAction = find.ancestor(
+      of: find.text('المستويات والدروس'),
+      matching: find.byType(ListTile),
+    );
+    await tester.ensureVisible(levelsAction);
+    await tester.tap(levelsAction);
+    // The sheet closes before the route is pushed; the destination then loads
+    // remote data and keeps an indeterminate progress indicator visible.
+    await tester.pump(const Duration(seconds: 1));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
 
+    expect(find.byType(CourseLevelsPage), findsOneWidget);
     final levelsPage = tester.widget<CourseLevelsPage>(
       find.byType(CourseLevelsPage),
     );
