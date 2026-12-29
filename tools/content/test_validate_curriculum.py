@@ -142,6 +142,27 @@ class CurriculumValidatorTests(unittest.TestCase):
                 },
             }, "duplicate-visible-locales")
 
+    def test_course_profile_rejects_case_insensitive_duplicate_visible_languages(self):
+        with self.assertRaisesRegex(ValueError, "learningProfile.visibleLanguages contains duplicates"):
+            validate_course_learning_profile({
+                "learningProfile": {
+                    "kind": "language",
+                    "instructionLocales": ["pt-BR"],
+                    "targetLocales": ["PT-br"],
+                    "visibleLanguages": ["pt-BR", "PT-br"],
+                },
+            }, "case-insensitive-duplicate-visible-locales")
+
+    def test_course_profile_rejects_case_insensitive_duplicate_instruction_locales(self):
+        with self.assertRaisesRegex(ValueError, "learningProfile.instructionLocales contains duplicates"):
+            validate_course_learning_profile({
+                "learningProfile": {
+                    "kind": "language",
+                    "instructionLocales": ["pt-BR", "PT-br"],
+                    "targetLocales": ["tr"],
+                },
+            }, "case-insensitive-duplicate-instruction-locales")
+
     def test_course_profile_requires_boolean_bridge_language_setting(self):
         for invalid in ("false", 0, None, []):
             with self.subTest(invalid=invalid):
@@ -154,6 +175,31 @@ class CurriculumValidatorTests(unittest.TestCase):
                             "showBridgeLanguage": invalid,
                         },
                     }, "invalid-bridge-setting")
+
+
+    def test_course_profile_accepts_extended_bcp47_locale_tags(self):
+        validate_course_learning_profile({
+            "learningProfile": {
+                "kind": "language",
+                "instructionLocales": ["ar-SA"],
+                "targetLocales": ["pt-BR"],
+                "bridgeLocales": ["zh-Hans-CN"],
+                "visibleLanguages": ["ar-SA", "pt-BR", "zh-Hans-CN"],
+                "showBridgeLanguage": True,
+            },
+        }, "extended-bcp47-course")
+
+    def test_course_profile_rejects_malformed_bcp47_locale_tags(self):
+        for locale in ("pt-", "en--US", "abcdefghi", "en-US-"):
+            with self.subTest(locale=locale):
+                with self.assertRaisesRegex(ValueError, "contains an invalid locale"):
+                    validate_course_learning_profile({
+                        "learningProfile": {
+                            "kind": "language",
+                            "instructionLocales": ["ar"],
+                            "targetLocales": [locale],
+                        },
+                    }, "invalid-bcp47-course")
 
     def test_language_course_requires_target_locale(self):
         with self.assertRaisesRegex(ValueError, "requires at least one targetLocale"):

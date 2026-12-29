@@ -125,12 +125,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Set up Java 17 for Android Gradle builds
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-      - name: Setup Flutter (Android 6 compatible toolchain)
+      - name: Setup Flutter (pinned compatible toolchain)
         uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.32.8'
@@ -194,6 +189,26 @@ jobs:
           name: academiyat-web
           path: frontend/academiyat_app/build/web/
           if-no-files-found: error
+
+
+  build-android:
+    runs-on: ubuntu-latest
+    needs: [analyze-flutter]
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Java 17 for Android Gradle builds
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Setup Flutter (Android 6 compatible toolchain)
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.32.8'
+      - name: Resolve Flutter packages
+        working-directory: frontend/academiyat_app
+        run: flutter pub get
       - name: Generate Android platform scaffolding
         working-directory: frontend/academiyat_app
         run: flutter create --platforms=android --project-name academiyat_app --org com.academiyat .
@@ -202,7 +217,7 @@ jobs:
         run: python ../../tools/mobile/configure_android_debug_manifest.py
       - name: Build Android QA APK
         working-directory: frontend/academiyat_app
-        run: flutter build apk --debug --dart-define=ACADEMIYAT_API_URL=http://10.0.2.2:8080
+        run: timeout 30m flutter build apk --debug --dart-define=ACADEMIYAT_API_URL=http://10.0.2.2:8080
       - name: Verify Android QA APK minimum SDK
         working-directory: frontend/academiyat_app
         shell: bash
@@ -240,7 +255,7 @@ jobs:
           if urlparse(value).scheme != "https" or not urlparse(value).netloc:
               raise SystemExit("Set the repository Actions variable ACADEMIYAT_API_URL to the real HTTPS API origin before building release clients.")
           PY
-          flutter build apk --release --dart-define=ACADEMIYAT_API_URL="$ACADEMIYAT_API_URL"
+          timeout 30m flutter build apk --release --dart-define=ACADEMIYAT_API_URL="$ACADEMIYAT_API_URL"
       - name: Upload Android release-mode APK
         if: ${{ vars.ACADEMIYAT_API_URL != '' }}
         uses: actions/upload-artifact@v4

@@ -15,6 +15,30 @@ if (-not (Test-IsAdministrator)) {
     $process = Start-Process -FilePath "powershell.exe" -Verb RunAs -ArgumentList $arguments -Wait -PassThru
     exit $process.ExitCode
 }
+
+# Keep a persistent diagnostic log so the NSIS wrapper's exit code can be traced.
+$setupLogDirectory = Join-Path $env:ProgramData "Academiyat"
+New-Item -ItemType Directory -Force -Path $setupLogDirectory | Out-Null
+$setupLogPath = Join-Path $setupLogDirectory "setup.log"
+try {
+    Start-Transcript -Path $setupLogPath -Append -Force | Out-Null
+}
+catch {
+    Write-Warning ("Could not start the setup transcript: " + $_.Exception.Message)
+}
+
+trap {
+    $setupFailure = $_
+    Write-Host ""
+    Write-Host "ACADEMIYAT SETUP FAILED" -ForegroundColor Red
+    Write-Host $setupFailure.Exception.Message -ForegroundColor Red
+    if ($setupFailure.InvocationInfo -and $setupFailure.InvocationInfo.PositionMessage) {
+        Write-Host $setupFailure.InvocationInfo.PositionMessage -ForegroundColor Yellow
+    }
+    Write-Host ("Diagnostic log: " + $setupLogPath) -ForegroundColor Yellow
+    try { Stop-Transcript | Out-Null } catch {}
+    exit 1
+}
 if (-not [Environment]::Is64BitOperatingSystem) { throw "Academiyat requires 64-bit Windows." }
 
 $os = Get-CimInstance Win32_OperatingSystem
@@ -84,6 +108,28 @@ foreach ($featureName in @("Microsoft-Windows-Subsystem-Linux", "VirtualMachineP
 if ($restartRequired) {
     Write-Host "WSL 2 Windows features were enabled. Restart Windows, then open 'Academiyat - Complete Setup' from the Start menu." -ForegroundColor Yellow
     exit 3010
+}
+
+# Inbox WSL uses LxssManager; Microsoft Store WSL uses WslService.
+# Docker requires the WSL service to be available, but demand-start is sufficient:
+# do not force the service to run continuously or override a working trigger-start mode.
+$wslService = Get-CimInstance Win32_Service |
+    Where-Object { $_.Name -in @("WslService", "LxssManager") } |
+    Sort-Object @{ Expression = { if ($_.Name -eq "WslService") { 0 } else { 1 } } } |
+    Select-Object -First 1
+if (-not $wslService) {
+    throw "The WSL service (WslService or LxssManager) is not installed. Verify the Windows Subsystem for Linux feature, restart Windows, and run setup again."
+}
+if ($wslService.StartMode -eq "Disabled") {
+    Write-Step ("Enabling demand-start for the disabled WSL service: " + $wslService.Name)
+    & sc.exe config $wslService.Name start= demand
+    if ($LASTEXITCODE -ne 0) {
+        throw "The $($wslService.Name) service is disabled and Windows refused to enable demand-start. Check local or organization policy, then run 'sc.exe config $($wslService.Name) start= demand' from an elevated terminal."
+    }
+    $wslService = Get-CimInstance Win32_Service -Filter "Name='$($wslService.Name)'"
+    if ($wslService.StartMode -eq "Disabled") {
+        throw "The $($wslService.Name) service remains disabled after the startup configuration change."
+    }
 }
 
 $wslOutput = & wsl.exe --version 2>&1
@@ -206,3 +252,4 @@ Write-Host "API:      http://localhost:8080"
 Write-Host "Windows:  $installRoot\windows\academiyat_app.exe"
 Write-Host "Initial administrator credentials: $installRoot\FIRST_LOGIN.txt"
 Write-Host "Keep FIRST_LOGIN.txt private and delete it after saving the credentials securely."
+try { Stop-Transcript | Out-Null } catch {}

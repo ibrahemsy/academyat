@@ -23,6 +23,7 @@ class LevelDetailPage extends StatefulWidget {
     this.enrollmentId,
     this.loadLevel,
     this.loadAssessment,
+    this.loadVisualLevel,
     this.locales = const ['ar', 'tr', 'en'],
     super.key,
   });
@@ -33,6 +34,7 @@ class LevelDetailPage extends StatefulWidget {
   final String? enrollmentId;
   final LevelDetailLoader? loadLevel;
   final LevelAssessmentLoader? loadAssessment;
+  final VisualLevelLoader? loadVisualLevel;
   final List<String> locales;
 
   @override
@@ -316,6 +318,8 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                       academyId: widget.academyId,
                       courseId: widget.courseId,
                       levelId: widget.levelId,
+                      loadLevel: widget.loadVisualLevel,
+                      locales: widget.locales,
                     ),
                   ),
                 );

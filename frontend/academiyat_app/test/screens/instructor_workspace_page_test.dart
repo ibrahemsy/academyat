@@ -95,7 +95,8 @@ void main() {
     await tester.tap(find.text('Türkçe Kurs'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('المستويات والدروس'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
 
     final levelsPage = tester.widget<CourseLevelsPage>(
       find.byType(CourseLevelsPage),
