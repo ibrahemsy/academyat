@@ -64,10 +64,10 @@ public sealed class CurriculumPackageInspector
         long expandedBytes = 0;
 
         if (archiveStream is null || !archiveStream.CanRead)
-            return Invalid("archive_not_readable");
+            return Failure("archive_not_readable");
 
         if (archiveStream.CanSeek && archiveStream.Length > MaximumArchiveBytes)
-            return Invalid("archive_too_large");
+            return Failure("archive_too_large");
 
         try
         {
