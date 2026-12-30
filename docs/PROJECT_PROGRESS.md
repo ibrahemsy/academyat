@@ -9,7 +9,7 @@ Reviewed head: `7a53a740d82c3b88ae58a65a912e9cfeb230e754`
 
 ## 1. Current release decision
 
-**Not ready for final release.** PRs #321–#328 are open Draft pull requests and none is merged. The latest code and checks are available on the PR branches, not on the repository's default `main` branch. The dependency chain begins at #321.
+**Not ready for final release.** The direct dependency chain from the existing base branch through PR #328 is still unmerged. All PRs in that direct chain are open and none is merged. The latest code and checks are available on the PR branches, not on the repository's default `main` branch. The dependency chain begins at #321.
 
 Latest verification on 2026-12-30:
 - PR #327 run `52750470206`: nine of ten jobs succeeded on the first attempt; `build-ios` was cancelled. A retry of that job was accepted and is queued as job `163275711247`. Do not mark the run green until the retry completes successfully.
@@ -28,6 +28,14 @@ Latest verification on 2026-12-30:
 - Supabase/Firebase are not part of the intended runtime architecture. The default `main` branch still contains legacy configuration files; their active runtime use has not been established and they require an explicit repository-wide audit before removal or release.
 
 ## 3. Verified PR stack and CI
+### Direct dependency lineage checked on 2026-12-30
+
+`fix/student-registration-display-name` → #292 → #293 → #294 → #295 → #296 → #297 → #300 → #301 → #303 → #305 → #306 → #307 → #308 → #309 → #310 → #316 → #317 → #319 → #321 → #322 → {#323, #324} → #325 → #326 → #327 → #328.
+
+The root base branch `fix/student-registration-display-name` was verified as the base of #292; no corresponding PR number was returned for it in the inspected range. PR #302 and #304 are not pull requests in the inspected repository state (#304 is an open issue). The direct chain contains gaps in numbering; do not infer a missing PR from a number.
+
+Side branches also exist and need separate review: #298 and #299 branch from the #297 base; #311–#315 form adjacent assessment/lesson-locale branches around #310; #318 is an alternative strict-language branch based on #317. PR #320 is already merged separately. Do not include these branches in the direct sequence without checking their changes and merge status.
+
 
 | PR | Scope | Latest recorded CI evidence | Current status |
 |---|---|---|---|
@@ -39,7 +47,7 @@ Latest verification on 2026-12-30:
 | [#326](https://github.com/ibrahemsy/academyat/pull/326) | Content migration preview and guarded backfill API | Run `52748251694`: 10/10 successful | Draft / open / unmerged |
 | [#327](https://github.com/ibrahemsy/academyat/pull/327) | Admin UI for content migration preview/backfill | Run `52750470206`: 9 succeeded; iOS cancelled; retry queued | Draft / open / unmerged |
 
-PR #323 and #327 have independent iOS retries in the queue. Their parent PR #321 is the first verified item in this branch stack. Their initial run conclusions are not successful until those retries finish. Do not merge this stacked series without explicit owner approval and a fresh review of base/head relationships.
+PR #323 and #327 have independent iOS retries in the queue. Their initial run conclusions are not successful until those retries finish. Do not merge this stacked series without explicit owner approval and a fresh review of base/head relationships.
 
 ## 4. Content migration controls and limitations
 
