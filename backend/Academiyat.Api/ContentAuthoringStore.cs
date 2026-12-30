@@ -70,6 +70,29 @@ public sealed class ContentAuthoringStore(
         return await ReadTextBoundedAsync(path, cancellationToken);
     }
 
+    public async Task<bool> IsLevelPublishedForLearnersAsync(
+        string academyId, string courseId, string? levelId, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(levelId)) return true;
+        var json = await ReadLevelForEditingAsync(academyId, courseId, levelId, cancellationToken);
+        if (json is null) return false;
+        try
+        {
+            var level = JsonNode.Parse(json) as JsonObject;
+            var reviewStatus = ReadString(level?["provenance"]?["reviewStatus"])
+                ?? ReadString(level?["reviewStatus"]);
+            return ReadString(level?["documentType"]) == "level"
+                && ReadString(level?["id"]) == levelId
+                && ReadString(level?["courseId"]) == courseId
+                && ReadString(level?["status"]) == "published"
+                && reviewStatus == "approved";
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
+
     public async Task<ContentWriteResult> CreateAcademyAsync(
         string academyId, JsonObject title, string stage, string registrationMode,
         CancellationToken cancellationToken)
