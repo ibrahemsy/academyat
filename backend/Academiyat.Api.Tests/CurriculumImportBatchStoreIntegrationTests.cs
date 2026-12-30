@@ -371,6 +371,7 @@ public sealed class CurriculumImportBatchStoreIntegrationTests
 
         await using var dataSource = NpgsqlDataSource.Create(connectionString);
         var actorId = Guid.NewGuid();
+        var studentId = Guid.NewGuid();
         var academyId = "import-full-test-" + Guid.NewGuid().ToString("N");
         var email = $"curriculum-import-full-{actorId:N}@example.invalid";
         await using (var connection = await dataSource.OpenConnectionAsync())
@@ -583,6 +584,74 @@ public sealed class CurriculumImportBatchStoreIntegrationTests
                     actorId, assetId, CancellationToken.None));
                 Assert.False(await identity.CanAccessContentAssetAsync(
                     Guid.NewGuid(), assetId, CancellationToken.None));
+
+                var studentEmail = $"curriculum-import-student-{studentId:N}@example.invalid";
+                await using (var createStudent = new NpgsqlCommand("""
+                    INSERT INTO public.academy_users
+                        (id, email, normalized_email, password_hash, global_role, email_confirmed, is_active)
+                    VALUES (@id, @email, @normalized, 'integration-test-only', 'student', true, true);
+                    """, connection))
+                {
+                    createStudent.Parameters.AddWithValue("id", studentId);
+                    createStudent.Parameters.AddWithValue("email", studentEmail);
+                    createStudent.Parameters.AddWithValue("normalized", studentEmail.ToUpperInvariant());
+                    await createStudent.ExecuteNonQueryAsync();
+                }
+
+                await using (var createStudentMembership = new NpgsqlCommand("""
+                    INSERT INTO public.academy_memberships (academy_id, user_id, role, status)
+                    VALUES (@academy, @student, 'student', 'active');
+                    """, connection))
+                {
+                    createStudentMembership.Parameters.AddWithValue("academy", academyId);
+                    createStudentMembership.Parameters.AddWithValue("student", studentId);
+                    await createStudentMembership.ExecuteNonQueryAsync();
+                }
+
+                await using (var createEnrollment = new NpgsqlCommand("""
+                    INSERT INTO public.course_enrollments
+                        (id, academy_id, course_id, user_id, status)
+                    VALUES (@id, @academy, 'course-test-001', @student, 'active');
+                    """, connection))
+                {
+                    createEnrollment.Parameters.AddWithValue("id", Guid.NewGuid());
+                    createEnrollment.Parameters.AddWithValue("academy", academyId);
+                    createEnrollment.Parameters.AddWithValue("student", studentId);
+                    await createEnrollment.ExecuteNonQueryAsync();
+                }
+
+                Assert.False(await identity.CanAccessContentAssetAsync(
+                    studentId, assetId, CancellationToken.None));
+
+                await using (var publishCourse = new NpgsqlCommand("""
+                    UPDATE public.academy_content_documents
+                    SET status = 'published', visibility = 'public', published_at = now()
+                    WHERE academy_id = @academy
+                      AND document_type = 'course'
+                      AND document_key = 'course-test-001';
+                    """, connection))
+                {
+                    publishCourse.Parameters.AddWithValue("academy", academyId);
+                    Assert.Equal(1, await publishCourse.ExecuteNonQueryAsync());
+                }
+
+                Assert.True(await identity.CanAccessContentAssetAsync(
+                    studentId, assetId, CancellationToken.None));
+
+                await using (var unpublishCourse = new NpgsqlCommand("""
+                    UPDATE public.academy_content_documents
+                    SET status = 'draft', visibility = 'private', published_at = NULL
+                    WHERE academy_id = @academy
+                      AND document_type = 'course'
+                      AND document_key = 'course-test-001';
+                    """, connection))
+                {
+                    unpublishCourse.Parameters.AddWithValue("academy", academyId);
+                    Assert.Equal(1, await unpublishCourse.ExecuteNonQueryAsync());
+                }
+
+                Assert.False(await identity.CanAccessContentAssetAsync(
+                    studentId, assetId, CancellationToken.None));
             }
 
             var cancellationError = await Assert.ThrowsAsync<InvalidOperationException>(
@@ -658,6 +727,13 @@ public sealed class CurriculumImportBatchStoreIntegrationTests
                 {
                     deleteAcademy.Parameters.AddWithValue("academy", academyId);
                     await deleteAcademy.ExecuteNonQueryAsync();
+                }
+
+                await using (var deleteStudent = new NpgsqlCommand(
+                    "DELETE FROM public.academy_users WHERE id = @user;", cleanup))
+                {
+                    deleteStudent.Parameters.AddWithValue("user", studentId);
+                    await deleteStudent.ExecuteNonQueryAsync();
                 }
 
                 await using var deleteUser = new NpgsqlCommand(
