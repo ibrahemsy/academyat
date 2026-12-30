@@ -227,7 +227,8 @@
             "ph_scale",
             "simple_pendulum",
             "density_lab",
-            "boyles_law"
+            "boyles_law",
+            "wave_motion"
           ]
         }
       },

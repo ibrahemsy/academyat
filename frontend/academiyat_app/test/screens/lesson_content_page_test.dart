@@ -348,4 +348,56 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('updates wavelength from frequency and wave speed',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: LessonContentPage(
+        academyId: 'academy-one',
+        courseId: 'course-one',
+        levelId: 'level-one',
+        lesson: {
+          'id': 'lesson-wave-motion',
+          'title': {'ar': 'انتشار الموجات'},
+          'content': {
+            'blocks': [
+              {
+                'id': 'wave-motion-experiment',
+                'type': 'experiment',
+                'title': {'ar': 'الموجات الميكانيكية'},
+                'subject': 'physics',
+                'objective': {'ar': 'استكشاف العلاقة بين السرعة والتردد والطول الموجي'},
+                'materials': [],
+                'steps': [],
+                'simulation': {'kind': 'wave_motion'},
+              },
+            ],
+          },
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('مختبر الموجات'), findsOneWidget);
+    expect(find.text('الطول الموجي: 3.00 متر'), findsOneWidget);
+
+    final frequencySlider = tester.widget<Slider>(
+      find.byKey(const ValueKey('wave-motion-frequency-slider')),
+    );
+    frequencySlider.onChanged!(6.0);
+    await tester.pump();
+
+    expect(find.text('الطول الموجي: 2.00 متر'), findsOneWidget);
+    expect(find.text('سرعة انتشار الموجة: 12.0 م/ث'), findsOneWidget);
+
+    final speedSlider = tester.widget<Slider>(
+      find.byKey(const ValueKey('wave-motion-speed-slider')),
+    );
+    speedSlider.onChanged!(18.0);
+    await tester.pump();
+
+    expect(find.text('الطول الموجي: 3.00 متر'), findsOneWidget);
+    expect(find.text('سرعة انتشار الموجة: 18.0 م/ث'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }

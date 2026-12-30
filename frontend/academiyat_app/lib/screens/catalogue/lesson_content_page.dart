@@ -492,7 +492,8 @@ class _LessonContentPageState extends State<LessonContentPage> {
                 simulationKind == 'ph_scale' ||
                 simulationKind == 'simple_pendulum' ||
                 simulationKind == 'density_lab' ||
-                simulationKind == 'boyles_law') ...[
+                simulationKind == 'boyles_law' ||
+                simulationKind == 'wave_motion') ...[
               sectionTitle(Icons.science_outlined, 'محاكاة تفاعلية'),
               if (simulationKind == 'ohms_law')
                 _OhmsLawSimulation(
@@ -524,10 +525,16 @@ class _LessonContentPageState extends State<LessonContentPage> {
                     'density-lab-' + (block['id']?.toString() ?? title),
                   ),
                 )
-              else
+              else if (simulationKind == 'boyles_law')
                 _BoylesLawSimulation(
                   key: ValueKey(
                     'boyles-law-' + (block['id']?.toString() ?? title),
+                  ),
+                )
+              else
+                _WaveMotionSimulation(
+                  key: ValueKey(
+                    'wave-motion-' + (block['id']?.toString() ?? title),
                   ),
                 ),
             ],
@@ -1224,6 +1231,150 @@ class _BoylesLawSimulationState extends State<_BoylesLawSimulation> {
       ),
     );
   }
+}
+
+class _WaveMotionSimulation extends StatefulWidget {
+  const _WaveMotionSimulation({super.key});
+
+  @override
+  State<_WaveMotionSimulation> createState() => _WaveMotionSimulationState();
+}
+
+class _WaveMotionSimulationState extends State<_WaveMotionSimulation> {
+  double _waveSpeed = 12.0;
+  double _frequency = 4.0;
+
+  double get _wavelength => _waveSpeed / _frequency;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final visibleCycles = (4.0 / _wavelength).clamp(0.25, 12.0).toDouble();
+    return Card(
+      color: theme.colorScheme.surfaceContainerLow,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'مختبر الموجات',
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: 6),
+            const Text('السرعة = التردد × الطول الموجي (v = f × λ)'),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              height: 100,
+              child: CustomPaint(
+                painter: _WaveformPainter(
+                  color: theme.colorScheme.primary,
+                  cycles: visibleCycles,
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'سرعة انتشار الموجة: ' +
+                  _waveSpeed.toStringAsFixed(1) +
+                  ' م/ث',
+            ),
+            Slider(
+              key: const ValueKey('wave-motion-speed-slider'),
+              min: 2.0,
+              max: 30.0,
+              divisions: 56,
+              value: _waveSpeed,
+              label: _waveSpeed.toStringAsFixed(1) + ' m/s',
+              onChanged: (value) => setState(() => _waveSpeed = value),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'التردد: ' + _frequency.toStringAsFixed(1) + ' هرتز',
+            ),
+            Slider(
+              key: const ValueKey('wave-motion-frequency-slider'),
+              min: 1.0,
+              max: 10.0,
+              divisions: 18,
+              value: _frequency,
+              label: _frequency.toStringAsFixed(1) + ' Hz',
+              onChanged: (value) => setState(() => _frequency = value),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              'الطول الموجي: ' + _wavelength.toStringAsFixed(2) + ' متر',
+              key: const ValueKey('wave-motion-wavelength'),
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const Text(
+              'عند ثبات الوسط تبقى سرعة الموجة ثابتة تقريباً؛ لذلك يؤدي '
+              'رفع التردد إلى تقليل الطول الموجي.',
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'نموذج موجة دورية مبسط. لا يحاكي التداخل أو التشتت أو فقد الطاقة '
+              'أو تغير خصائص الوسط.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.error,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _WaveformPainter extends CustomPainter {
+  const _WaveformPainter({
+    required this.color,
+    required this.cycles,
+  });
+
+  final Color color;
+  final double cycles;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final centerY = size.height / 2;
+    final baselinePaint = Paint()
+      ..color = color.withAlpha(80)
+      ..strokeWidth = 1;
+    canvas.drawLine(
+      Offset(0, centerY),
+      Offset(size.width, centerY),
+      baselinePaint,
+    );
+
+    final wavePaint = Paint()
+      ..color = color
+      ..strokeWidth = 2.5
+      ..style = PaintingStyle.stroke;
+    final path = Path();
+    final amplitude = size.height * 0.32;
+    const samples = 160;
+    for (var index = 0; index <= samples; index++) {
+      final fraction = index / samples;
+      final x = size.width * fraction;
+      final phase = 2 * math.pi * cycles * fraction;
+      final y = centerY - amplitude * math.sin(phase);
+      if (index == 0) {
+        path.moveTo(x, y);
+      } else {
+        path.lineTo(x, y);
+      }
+    }
+    canvas.drawPath(path, wavePaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _WaveformPainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.cycles != cycles;
 }
 
 class _ProtectedImage extends StatefulWidget {
