@@ -933,6 +933,255 @@ public sealed class CurriculumImportBatchStore : IAsyncDisposable
         }
     }
 
+    public async Task<JsonArray> ListCourseConceptsAsync(
+        string academyId,
+        string courseId,
+        IReadOnlyCollection<string> visibleLocales,
+        bool includeDrafts,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null)
+            throw new InvalidOperationException("database_unavailable");
+        if (!SafeId.IsMatch(academyId) || !SafeId.IsMatch(courseId))
+            throw new InvalidOperationException("invalid_course_identity");
+
+        var locales = visibleLocales
+            .Where(locale => !string.IsNullOrWhiteSpace(locale) && locale.Length <= 35)
+            .Select(locale => locale.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Take(12)
+            .ToArray();
+        if (locales.Length == 0)
+            return new JsonArray();
+
+        var concepts = new JsonArray();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using (var command = new NpgsqlCommand("""
+            SELECT concept.id, concept.concept_key, concept.domain, concept.category_id,
+                   concept.metadata::text, primary_asset.asset_id
+            FROM public.academy_content_document_concepts link
+            JOIN public.academy_content_documents document
+              ON document.id = link.content_document_id
+             AND document.document_type = 'course'
+             AND document.academy_id = @academy
+             AND document.document_key = @course
+            JOIN public.academy_learning_concepts concept
+              ON concept.id = link.concept_id
+             AND concept.tenant_scope = 'academy'
+             AND concept.academy_id = @academy
+            LEFT JOIN public.academy_concept_assets primary_asset
+              ON primary_asset.concept_id = concept.id
+             AND primary_asset.role = 'primary_image'
+            WHERE link.role = 'vocabulary'
+              AND (@include_drafts = true OR concept.status = 'published')
+            ORDER BY link.order_index, concept.concept_key;
+            """, connection))
+        {
+            command.Parameters.AddWithValue("academy", academyId);
+            command.Parameters.AddWithValue("course", courseId);
+            command.Parameters.AddWithValue("include_drafts", includeDrafts);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            var conceptRows = new List<(Guid Id, string Key, string Domain, string? Category, string Metadata, Guid? Image)>();
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                conceptRows.Add((
+                    reader.GetGuid(0),
+                    reader.GetString(1),
+                    reader.GetString(2),
+                    reader.IsDBNull(3) ? null : reader.GetString(3),
+                    reader.GetString(4),
+                    reader.IsDBNull(5) ? null : reader.GetGuid(5)));
+            }
+            await reader.CloseAsync();
+
+            foreach (var concept in conceptRows)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var entries = new JsonArray();
+                await using (var entryQuery = new NpgsqlCommand("""
+                    SELECT id, entry_key, locale, lemma, transliteration, ipa, part_of_speech,
+                           grammatical_features::text, definitions::text, pronunciation_asset_id,
+                           variants::text, metadata::text, status
+                    FROM public.academy_vocabulary_entries
+                    WHERE concept_id = @concept
+                      AND locale = ANY(@locales)
+                      AND (@include_drafts = true OR status = 'published')
+                    ORDER BY locale, lemma;
+                    """, connection))
+                {
+                    entryQuery.Parameters.AddWithValue("concept", concept.Id);
+                    entryQuery.Parameters.AddWithValue("locales", locales);
+                    entryQuery.Parameters.AddWithValue("include_drafts", includeDrafts);
+                    await using var entryReader = await entryQuery.ExecuteReaderAsync(cancellationToken);
+                    while (await entryReader.ReadAsync(cancellationToken))
+                    {
+                        var metadata = JsonNode.Parse(entryReader.GetString(11)) as JsonObject
+                            ?? new JsonObject();
+                        entries.Add(new JsonObject
+                        {
+                            ["id"] = entryReader.GetGuid(0).ToString("D"),
+                            ["entryId"] = entryReader.GetString(1),
+                            ["locale"] = entryReader.GetString(2),
+                            ["lemma"] = entryReader.GetString(3),
+                            ["transliteration"] = entryReader.IsDBNull(4) ? null : entryReader.GetString(4),
+                            ["ipa"] = entryReader.IsDBNull(5) ? null : entryReader.GetString(5),
+                            ["partOfSpeech"] = entryReader.IsDBNull(6) ? null : entryReader.GetString(6),
+                            ["grammaticalFeatures"] = JsonNode.Parse(entryReader.GetString(7)),
+                            ["definitions"] = JsonNode.Parse(entryReader.GetString(8)),
+                            ["pronunciationAssetId"] = entryReader.IsDBNull(9)
+                                ? null
+                                : entryReader.GetGuid(9).ToString("D"),
+                            ["variants"] = JsonNode.Parse(entryReader.GetString(10)),
+                            ["synonyms"] = metadata["synonyms"]?.DeepClone(),
+                            ["exampleSentenceIds"] = metadata["exampleSentenceIds"]?.DeepClone(),
+                            ["status"] = entryReader.GetString(12)
+                        });
+                    }
+                }
+
+                concepts.Add(new JsonObject
+                {
+                    ["id"] = concept.Id.ToString("D"),
+                    ["conceptId"] = concept.Key,
+                    ["domain"] = concept.Domain,
+                    ["categoryId"] = concept.Category,
+                    ["metadata"] = JsonNode.Parse(concept.Metadata),
+                    ["imageAssetId"] = concept.Image?.ToString("D"),
+                    ["entries"] = entries
+                });
+            }
+        }
+        return concepts;
+    }
+
+    public async Task<JsonObject> GetVocabularyProgressAsync(
+        Guid userId,
+        Guid conceptId,
+        string locale,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null)
+            throw new InvalidOperationException("database_unavailable");
+        if (userId == Guid.Empty || conceptId == Guid.Empty
+            || string.IsNullOrWhiteSpace(locale) || locale.Length > 35)
+            throw new InvalidOperationException("invalid_vocabulary_progress_identity");
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT status, review_count, last_seen_at, mastered_at, updated_at
+            FROM public.academy_vocabulary_progress
+            WHERE user_id = @user AND concept_id = @concept AND locale = @locale;
+            """, connection);
+        command.Parameters.AddWithValue("user", userId);
+        command.Parameters.AddWithValue("concept", conceptId);
+        command.Parameters.AddWithValue("locale", locale);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken))
+        {
+            return new JsonObject
+            {
+                ["conceptId"] = conceptId.ToString("D"),
+                ["locale"] = locale,
+                ["status"] = "unseen",
+                ["reviewCount"] = 0
+            };
+        }
+        return new JsonObject
+        {
+            ["conceptId"] = conceptId.ToString("D"),
+            ["locale"] = locale,
+            ["status"] = reader.GetString(0),
+            ["reviewCount"] = reader.GetInt32(1),
+            ["lastSeenAt"] = reader.IsDBNull(2) ? null : reader.GetFieldValue<DateTimeOffset>(2).ToString("O"),
+            ["masteredAt"] = reader.IsDBNull(3) ? null : reader.GetFieldValue<DateTimeOffset>(3).ToString("O"),
+            ["updatedAt"] = reader.GetFieldValue<DateTimeOffset>(4).ToString("O")
+        };
+    }
+
+    public async Task<JsonObject> SaveVocabularyProgressAsync(
+        Guid userId,
+        string academyId,
+        string courseId,
+        Guid conceptId,
+        string locale,
+        string status,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null)
+            throw new InvalidOperationException("database_unavailable");
+        if (userId == Guid.Empty || conceptId == Guid.Empty
+            || !SafeId.IsMatch(academyId) || !SafeId.IsMatch(courseId)
+            || string.IsNullOrWhiteSpace(locale) || locale.Length > 35)
+            throw new InvalidOperationException("invalid_vocabulary_progress_identity");
+        if (status is not ("unseen" or "learning" or "reviewing" or "mastered"))
+            throw new InvalidOperationException("invalid_vocabulary_progress_status");
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using (var verify = new NpgsqlCommand("""
+            SELECT EXISTS (
+                SELECT 1
+                FROM public.academy_content_document_concepts link
+                JOIN public.academy_content_documents document
+                  ON document.id = link.content_document_id
+                JOIN public.academy_learning_concepts concept
+                  ON concept.id = link.concept_id
+                WHERE link.concept_id = @concept
+                  AND link.role = 'vocabulary'
+                  AND document.academy_id = @academy
+                  AND document.document_type = 'course'
+                  AND document.document_key = @course
+                  AND concept.academy_id = @academy
+            );
+            """, connection))
+        {
+            verify.Parameters.AddWithValue("concept", conceptId);
+            verify.Parameters.AddWithValue("academy", academyId);
+            verify.Parameters.AddWithValue("course", courseId);
+            if (!(bool)(await verify.ExecuteScalarAsync(cancellationToken) ?? false))
+                throw new KeyNotFoundException("vocabulary_concept_not_in_course");
+        }
+
+        await using var upsert = new NpgsqlCommand("""
+            INSERT INTO public.academy_vocabulary_progress
+                (id, user_id, concept_id, locale, status, review_count,
+                 last_seen_at, mastered_at, updated_at)
+            VALUES
+                (@id, @user, @concept, @locale, @status,
+                 CASE WHEN @status = 'reviewing' THEN 1 ELSE 0 END,
+                 now(), CASE WHEN @status = 'mastered' THEN now() ELSE NULL END, now())
+            ON CONFLICT (user_id, concept_id, locale)
+            DO UPDATE SET
+                status = EXCLUDED.status,
+                review_count = public.academy_vocabulary_progress.review_count
+                    + CASE WHEN EXCLUDED.status = 'reviewing' THEN 1 ELSE 0 END,
+                last_seen_at = now(),
+                mastered_at = CASE
+                    WHEN EXCLUDED.status = 'mastered'
+                        THEN COALESCE(public.academy_vocabulary_progress.mastered_at, now())
+                    ELSE NULL
+                END,
+                updated_at = now()
+            RETURNING status, review_count, last_seen_at, mastered_at, updated_at;
+            """, connection);
+        upsert.Parameters.AddWithValue("id", Guid.NewGuid());
+        upsert.Parameters.AddWithValue("user", userId);
+        upsert.Parameters.AddWithValue("concept", conceptId);
+        upsert.Parameters.AddWithValue("locale", locale);
+        upsert.Parameters.AddWithValue("status", status);
+        await using var reader = await upsert.ExecuteReaderAsync(cancellationToken);
+        await reader.ReadAsync(cancellationToken);
+        return new JsonObject
+        {
+            ["conceptId"] = conceptId.ToString("D"),
+            ["locale"] = locale,
+            ["status"] = reader.GetString(0),
+            ["reviewCount"] = reader.GetInt32(1),
+            ["lastSeenAt"] = reader.GetFieldValue<DateTimeOffset>(2).ToString("O"),
+            ["masteredAt"] = reader.IsDBNull(3) ? null : reader.GetFieldValue<DateTimeOffset>(3).ToString("O"),
+            ["updatedAt"] = reader.GetFieldValue<DateTimeOffset>(4).ToString("O")
+        };
+    }
+
     public async Task<JsonArray> ListRecentBatchesAsync(
         string academyId,
         int take,
