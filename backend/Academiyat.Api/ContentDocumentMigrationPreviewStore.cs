@@ -101,7 +101,7 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
             var key = Key(file.DocumentType, file.DocumentKey);
             if (!databaseDocuments.TryGetValue(key, out var versions) || versions.Count == 0)
             {
-                items.Add(file.ToItem("missing_in_database", null, null, null,
+                items.Add(file.ToItem("missing_in_database", null, null, null, null,
                     "يوجد ملف JSON ولا يوجد سجل مطابق له في PostgreSQL."));
                 continue;
             }
@@ -120,11 +120,9 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
             if (exact is null)
             {
                 var status = "missing_database_version";
-                items.Add(file.ToItem(status, latest.Version, latest.Sha256,
-                    latest.Status, latest.Visibility,
-                    status == "database_ahead"
-                        ? "إصدار PostgreSQL أحدث من ملف JSON؛ يلزم فحص مصدر التعديل قبل المتابعة."
-                        : "إصدار الملف غير موجود في PostgreSQL؛ لا تتم إضافته تلقائياً قبل مراجعة تاريخ المستند."));
+                items.Add(file.ToItem(status, latestDatabaseVersion.Version, latestDatabaseVersion.Sha256,
+                    latestDatabaseVersion.Status, latestDatabaseVersion.Visibility,
+                    "إصدار الملف غير موجود في PostgreSQL؛ لا تتم إضافته تلقائياً قبل مراجعة تاريخ المستند."));
                 continue;
             }
 
