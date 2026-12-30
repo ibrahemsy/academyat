@@ -352,9 +352,7 @@ class LessonBlocksEditor extends StatelessWidget {
       final existing = _readPath(original, spec.path);
       final initial = spec.json
           ? const JsonEncoder.withIndent('  ').convert(
-              existing ??
-                  spec.jsonInitialValue ??
-                  (spec.path.isEmpty ? original : <dynamic>[]),
+              existing ?? (spec.path.isEmpty ? original : <dynamic>[]),
             )
           : existing?.toString() ?? '';
       controllers[spec.path] = TextEditingController(text: initial);
@@ -705,7 +703,6 @@ class _BlockFieldSpec {
     this.json = false,
     this.multiline = false,
     this.helperText,
-    this.jsonInitialValue,
     this.options,
   });
 
@@ -714,6 +711,5 @@ class _BlockFieldSpec {
   final bool json;
   final bool multiline;
   final String? helperText;
-  final Object? jsonInitialValue;
   final Map<String, String>? options;
 }
