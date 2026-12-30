@@ -1,4 +1,5 @@
 import 'package:academiyat_app/screens/catalogue/level_detail_page.dart';
+import 'package:academiyat_app/screens/catalogue/lesson_content_page.dart';
 import 'package:academiyat_app/screens/instructor/visual_level_editor_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -174,6 +175,64 @@ void main() {
     expect(find.text('وداعاً'), findsOneWidget);
     expect(find.text('Hoşça kal'), findsOneWidget);
     expect(find.text('Goodbye'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('opens and renders lesson content blocks when a lesson is selected',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: LevelDetailPage(
+        academyId: 'technology',
+        courseId: 'flutter',
+        levelId: 'level-content',
+        locales: const ['ar', 'tr', 'en'],
+        loadLevel: () async => {
+          'title': {'ar': 'المستوى الأول'},
+          'units': [
+            {
+              'id': 'unit-content',
+              'title': {'ar': 'الوحدة الأولى'},
+              'lessons': [
+                {
+                  'id': 'lesson-content',
+                  'title': {'ar': 'مفهوم المتغيرات'},
+                  'content': {
+                    'blocks': [
+                      {
+                        'id': 'block-heading',
+                        'type': 'heading',
+                        'text': {'ar': 'ما المتغير؟'}
+                      },
+                      {
+                        'id': 'block-text',
+                        'type': 'text',
+                        'text': {
+                          'ar': 'المتغير اسم يشير إلى قيمة يمكن استخدامها في البرنامج.'
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          'assessments': <Object>[],
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('الوحدة الأولى'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('مفهوم المتغيرات'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(LessonContentPage), findsOneWidget);
+    expect(find.text('ما المتغير؟'), findsOneWidget);
+    expect(
+      find.text('المتغير اسم يشير إلى قيمة يمكن استخدامها في البرنامج.'),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 
