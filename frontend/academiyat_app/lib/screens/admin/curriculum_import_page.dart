@@ -25,6 +25,8 @@ class _CurriculumImportPageState extends State<CurriculumImportPage> {
   Map<String, dynamic>? _preview;
   Uint8List? _packageBytes;
   String? _stagedBatchId;
+  Map<String, dynamic>? _batchDetails;
+  String? _statusMessage;
 
   Future<void> _choosePackage() async {
     if (_busy) return;
@@ -35,6 +37,8 @@ class _CurriculumImportPageState extends State<CurriculumImportPage> {
       _fileName = null;
       _packageBytes = null;
       _stagedBatchId = null;
+      _batchDetails = null;
+      _statusMessage = null;
     });
 
     try {
@@ -185,6 +189,7 @@ class _CurriculumImportPageState extends State<CurriculumImportPage> {
             'stageMessage': decoded['message'],
           };
         });
+        await _refreshBatchDetails();
         return;
       }
       if (response.statusCode == 403) {
@@ -196,6 +201,207 @@ class _CurriculumImportPageState extends State<CurriculumImportPage> {
       final code = decoded is Map ? decoded['code']?.toString() : null;
       final title = decoded is Map ? decoded['title']?.toString() : null;
       throw Exception(code ?? title ?? 'تعذر حفظ دفعة الاستيراد (HTTP ${response.statusCode}).');
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _error = error.toString().replaceFirst('Exception: ', '');
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<Map<String, String>> _authHeaders() async {
+    final token = await _auth.ensureAccessToken();
+    if (token == null || token.isEmpty) {
+      throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+    }
+    return {'Authorization': 'Bearer $token', 'Accept': 'application/json'};
+  }
+
+  Future<void> _refreshBatchDetails() async {
+    final batchId = _stagedBatchId;
+    if (batchId == null) return;
+    final headers = await _authHeaders();
+    final uri = Uri.parse(
+      '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/curriculum-imports/stages/$batchId',
+    );
+    final response = await http.get(uri, headers: headers)
+        .timeout(const Duration(seconds: 30));
+    if (response.statusCode == 401) {
+      await _auth.clearToken();
+      throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+    }
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تحميل بيانات دفعة الاستيراد (HTTP ${response.statusCode}).');
+    }
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! Map) throw const FormatException('استجابة دفعة الاستيراد غير صحيحة.');
+    if (mounted) {
+      setState(() => _batchDetails = Map<String, dynamic>.from(decoded));
+    }
+  }
+
+  Future<void> _scanBatch() async {
+    final batchId = _stagedBatchId;
+    if (_busy || batchId == null) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+      _statusMessage = null;
+    });
+    try {
+      final headers = await _authHeaders();
+      final uri = Uri.parse(
+        '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/curriculum-imports/stages/$batchId/security-scan',
+      );
+      final response = await http.post(uri, headers: headers)
+          .timeout(const Duration(minutes: 5));
+      if (response.statusCode == 401) {
+        await _auth.clearToken();
+        throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+      }
+      final decoded = response.bodyBytes.isEmpty
+          ? <String, dynamic>{}
+          : jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode == 503) {
+        throw Exception(
+          'ماسح ClamAV غير متاح. شغّله في Docker أولاً: docker compose --env-file .env -f docker-compose.local.yml --profile content-import up -d clamav',
+        );
+      }
+      if (response.statusCode != 200 || decoded is! Map) {
+        final code = decoded is Map ? decoded['code']?.toString() : null;
+        throw Exception(code ?? 'تعذر إتمام فحص الملفات (HTTP ${response.statusCode}).');
+      }
+      await _refreshBatchDetails();
+      if (mounted) {
+        setState(() {
+          _statusMessage = decoded['message']?.toString() ?? 'اكتمل فحص الملفات.';
+        });
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _error = error.toString().replaceFirst('Exception: ', '');
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _reviewAssetRights(Map asset) async {
+    final batchId = _stagedBatchId;
+    final assetId = asset['assetId']?.toString();
+    if (_busy || batchId == null || assetId == null || assetId.isEmpty) return;
+
+    var status = (asset['rightsStatus']?.toString().trim().isNotEmpty ?? false)
+        ? asset['rightsStatus'].toString()
+        : 'unknown';
+    final license = TextEditingController(text: asset['licenseId']?.toString() ?? '');
+    final attribution = TextEditingController(text: asset['attribution']?.toString() ?? '');
+    final decision = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: Text('مراجعة حقوق: ${asset['fileName'] ?? assetId}'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                DropdownButtonFormField<String>(
+                  value: status,
+                  isExpanded: true,
+                  decoration: const InputDecoration(
+                    labelText: 'حالة حقوق الاستخدام',
+                    border: OutlineInputBorder(),
+                  ),
+                  items: const [
+                    DropdownMenuItem(value: 'owned', child: Text('مملوك للأكاديمية')),
+                    DropdownMenuItem(value: 'licensed', child: Text('مرخّص للاستخدام')),
+                    DropdownMenuItem(value: 'public_domain', child: Text('ملك عام')),
+                    DropdownMenuItem(value: 'creative_commons', child: Text('رخصة المشاع الإبداعي')),
+                    DropdownMenuItem(value: 'permission_required', child: Text('يتطلب إذناً')),
+                    DropdownMenuItem(value: 'unknown', child: Text('غير معروف')),
+                    DropdownMenuItem(value: 'rejected', child: Text('مرفوض')),
+                  ],
+                  onChanged: (value) => setDialogState(() => status = value ?? status),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: license,
+                  decoration: const InputDecoration(
+                    labelText: 'معرّف الرخصة أو رابطها',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: attribution,
+                  minLines: 2,
+                  maxLines: 4,
+                  decoration: const InputDecoration(
+                    labelText: 'الإسناد أو اسم صاحب الحقوق',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('إلغاء'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop({
+                'status': status,
+                'licenseId': license.text.trim(),
+                'attribution': attribution.text.trim(),
+              }),
+              child: const Text('حفظ المراجعة'),
+            ),
+          ],
+        ),
+      ),
+    );
+    license.dispose();
+    attribution.dispose();
+    if (decision == null) return;
+
+    setState(() {
+      _busy = true;
+      _error = null;
+      _statusMessage = null;
+    });
+    try {
+      final headers = await _authHeaders();
+      final uri = Uri.parse(
+        '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/curriculum-imports/stages/$batchId/assets/${Uri.encodeComponent(assetId)}/rights',
+      );
+      final response = await http.put(
+        uri,
+        headers: {...headers, 'Content-Type': 'application/json'},
+        body: jsonEncode(decision),
+      ).timeout(const Duration(seconds: 30));
+      if (response.statusCode == 401) {
+        await _auth.clearToken();
+        throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+      }
+      final decoded = response.bodyBytes.isEmpty
+          ? <String, dynamic>{}
+          : jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200 || decoded is! Map) {
+        final code = decoded is Map ? decoded['code']?.toString() : null;
+        throw Exception(code ?? 'تعذر حفظ مراجعة الحقوق (HTTP ${response.statusCode}).');
+      }
+      await _refreshBatchDetails();
+      if (mounted) {
+        setState(() {
+          _statusMessage = decoded['message']?.toString() ?? 'تم حفظ قرار حقوق الاستخدام.';
+        });
+      }
     } catch (error) {
       if (mounted) {
         setState(() {
