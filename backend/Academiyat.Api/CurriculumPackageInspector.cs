@@ -88,7 +88,7 @@ public sealed class CurriculumPackageInspector
             ["video/quicktime"] = ("video", new(StringComparer.OrdinalIgnoreCase) { ".mov" }),
             ["video/x-matroska"] = ("video", new(StringComparer.OrdinalIgnoreCase) { ".mkv" }),
             ["application/pdf"] = ("pdf", new(StringComparer.OrdinalIgnoreCase) { ".pdf" }),
-            ["text/plain"] = ("transcript", new(StringComparer.OrdinalIgnoreCase) { ".txt", ".srt", ".md" }),
+            ["text/plain"] = ("transcript", new(StringComparer.OrdinalIgnoreCase) { ".txt", ".srt" }),
             ["text/markdown"] = ("document", new(StringComparer.OrdinalIgnoreCase) { ".md" }),
             ["text/vtt"] = ("subtitle", new(StringComparer.OrdinalIgnoreCase) { ".vtt" }),
             ["text/csv"] = ("spreadsheet", new(StringComparer.OrdinalIgnoreCase) { ".csv" }),
