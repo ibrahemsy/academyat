@@ -223,6 +223,16 @@ public sealed class CurriculumImportBatchStoreIntegrationTests
                     await deleteAssets.ExecuteNonQueryAsync();
                 }
 
+                await using (var deleteCourseConceptLinks = new NpgsqlCommand("""
+                    DELETE FROM public.academy_content_document_concepts link
+                    USING public.academy_learning_concepts concept
+                    WHERE link.concept_id = concept.id AND concept.academy_id = @academy;
+                    """, cleanup))
+                {
+                    deleteCourseConceptLinks.Parameters.AddWithValue("academy", academyId);
+                    await deleteCourseConceptLinks.ExecuteNonQueryAsync();
+                }
+
                 await using (var deleteConcepts = new NpgsqlCommand(
                     "DELETE FROM public.academy_learning_concepts WHERE academy_id = @academy;", cleanup))
                 {
