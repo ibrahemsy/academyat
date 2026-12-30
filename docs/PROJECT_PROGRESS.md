@@ -70,7 +70,8 @@ Additional Windows, Web and API artifacts exist in the same run. Artifact availa
 ## 6. Default-branch reconciliation blocker
 
 A read-only inspection of `main` on 2026-12-30 found:
-- The root `README.md` identifies the project as **Turkishly**, not MY ACADEMY.
+- The root `README.md` identifies the project as **Turkishly**, not MY ACADEMY, and the root `pubspec.yaml` declares package name `turkishly`.
+- `main` does not contain `frontend/academiyat_app/pubspec.yaml` or `backend/Academiyat.Api/Academiyat.Api.csproj`; both files are present on `feature/content-migration-admin-ui`. Thus the default branch does not currently expose the app/API build manifests at the paths used by the verified PR branch.
 - The root contains legacy HTML pages and a `supabase-config.js` file with Supabase client configuration.
 - It also contains `firebase.json`, `firestore.rules`, and `storage.rules`.
 - The `backend` and `frontend/academiyat_app` directories exist, but PRs #322–#327 are still unmerged and therefore do not establish that the default branch has been reconciled with the latest application state.
