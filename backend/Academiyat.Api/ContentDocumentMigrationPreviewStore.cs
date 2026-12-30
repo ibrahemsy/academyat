@@ -90,9 +90,10 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
 
         foreach (var file in fileDocuments)
         {
-            if (file.DocumentType is null || file.DocumentKey is null || file.CourseId is null)
+            if (file.DocumentType is null || file.DocumentKey is null || file.CourseId is null
+                || file.Version is null || file.Sha256 is null || file.Detail is not null)
             {
-                items.Add(file.ToItem("invalid_file", null, null, null,
+                items.Add(file.ToItem("invalid_file", null, null, null, null,
                     file.Detail ?? "تعذر قراءة هوية المستند أو التحقق منها."));
                 continue;
             }
@@ -105,11 +106,20 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
                 continue;
             }
 
-            var exact = versions.FirstOrDefault(item => item.Version == file.Version);
+            var latestDatabaseVersion = versions[0];
+            if (latestDatabaseVersion.Version > file.Version.Value)
+            {
+                items.Add(file.ToItem("database_ahead", latestDatabaseVersion.Version,
+                    latestDatabaseVersion.Sha256, latestDatabaseVersion.Status,
+                    latestDatabaseVersion.Visibility,
+                    "إصدار PostgreSQL أحدث من ملف JSON؛ يلزم فحص مصدر التعديل قبل المتابعة."));
+                continue;
+            }
+
+            var exact = versions.FirstOrDefault(item => item.Version == file.Version.Value);
             if (exact is null)
             {
-                var latest = versions[0];
-                var status = latest.Version > file.Version ? "database_ahead" : "missing_database_version";
+                var status = "missing_database_version";
                 items.Add(file.ToItem(status, latest.Version, latest.Sha256,
                     latest.Status, latest.Visibility,
                     status == "database_ahead"
