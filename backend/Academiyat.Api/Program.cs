@@ -1077,9 +1077,11 @@ app.MapGet("/api/v1/media/{assetId:guid}/access", async (
         asset.AcademyId, asset.CourseId, ct);
     var levelPublished = await authoring.IsLevelPublishedForLearnersAsync(
         asset.AcademyId, asset.CourseId, asset.LevelId, ct);
+    var lessonPublished = await authoring.IsLessonPublishedForLearnersAsync(
+        asset.AcademyId, asset.CourseId, asset.LevelId, asset.LessonId, ct);
     if (!await identity.CanAccessMediaAsync(
         userId.Value, asset.AcademyId, asset.CourseId, coursePublished,
-        asset.LevelId, levelPublished, ct))
+        asset.LevelId, levelPublished, asset.LessonId, lessonPublished, ct))
         return Results.Forbid();
     var token = tokens.CreateMediaAccessToken(assetId, userId.Value);
     var configuredOrigin = configuration["Media:PublicBaseUrl"]?.TrimEnd('/');
@@ -1158,9 +1160,11 @@ app.MapGet("/api/v1/media/{assetId:guid}/stream", async (
         asset.AcademyId, asset.CourseId, ct);
     var levelPublished = await authoring.IsLevelPublishedForLearnersAsync(
         asset.AcademyId, asset.CourseId, asset.LevelId, ct);
+    var lessonPublished = await authoring.IsLessonPublishedForLearnersAsync(
+        asset.AcademyId, asset.CourseId, asset.LevelId, asset.LessonId, ct);
     if (!await identity.CanAccessMediaAsync(
         userId, asset.AcademyId, asset.CourseId, coursePublished,
-        asset.LevelId, levelPublished, ct))
+        asset.LevelId, levelPublished, asset.LessonId, lessonPublished, ct))
         return Results.Forbid();
     var stream = media.OpenRead(asset.StorageKey);
     if (stream is null) return Results.NotFound();
@@ -1184,9 +1188,11 @@ app.MapGet("/api/v1/media/{assetId:guid}", async (
         asset.AcademyId, asset.CourseId, ct);
     var levelPublished = await authoring.IsLevelPublishedForLearnersAsync(
         asset.AcademyId, asset.CourseId, asset.LevelId, ct);
+    var lessonPublished = await authoring.IsLessonPublishedForLearnersAsync(
+        asset.AcademyId, asset.CourseId, asset.LevelId, asset.LessonId, ct);
     if (!await identity.CanAccessMediaAsync(
         userId.Value, asset.AcademyId, asset.CourseId, coursePublished,
-        asset.LevelId, levelPublished, ct))
+        asset.LevelId, levelPublished, asset.LessonId, lessonPublished, ct))
         return Results.Forbid();
     var stream = media.OpenRead(asset.StorageKey);
     if (stream is null) return Results.NotFound();
