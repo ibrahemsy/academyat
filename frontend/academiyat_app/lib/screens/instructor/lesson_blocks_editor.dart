@@ -221,12 +221,32 @@ class LessonBlocksEditor extends StatelessWidget {
           ..._localizedFields('title', 'عنوان التجربة'),
           const _BlockFieldSpec('subject', 'المادة (physics / chemistry / biology / general)'),
           ..._localizedFields('objective', 'هدف التجربة'),
-          const _BlockFieldSpec('materials', 'المواد والأدوات (JSON)', json: true, multiline: true),
-          const _BlockFieldSpec('steps', 'خطوات التجربة (JSON)', json: true, multiline: true),
+          const _BlockFieldSpec(
+            'materials',
+            'المواد والأدوات (JSON)',
+            json: true,
+            multiline: true,
+            helperText: 'مثال: [{"id":"water","name":{"ar":"ماء"},"quantity":{"ar":"كوب واحد"}}]',
+          ),
+          const _BlockFieldSpec(
+            'steps',
+            'خطوات التجربة (JSON)',
+            json: true,
+            multiline: true,
+            helperText: 'مثال: [{"id":"step-1","instruction":{"ar":"ضع الماء في الكأس"}}]',
+          ),
           ..._localizedFields('safetyNotes', 'تنبيهات السلامة'),
           ..._localizedFields('expectedResult', 'النتيجة المتوقعة'),
           const _BlockFieldSpec('mediaAssetId', 'معرّف مادة التجربة mediaAssetId'),
           const _BlockFieldSpec('mediaKind', 'نوع المادة (video / audio / pdf / file)'),
+          const _BlockFieldSpec(
+            'simulation',
+            'محاكاة تفاعلية اختيارية (JSON)',
+            json: true,
+            multiline: true,
+            jsonInitialValue: <String, dynamic>{},
+            helperText: 'اكتب {"kind":"ohms_law"} لتفعيل محاكاة قانون أوم، أو اتركها {}.',
+          ),
         ];
       case 'interactive_activity':
         return const [
@@ -291,7 +311,11 @@ class LessonBlocksEditor extends StatelessWidget {
     for (final spec in specs) {
       final existing = _readPath(original, spec.path);
       final initial = spec.json
-          ? const JsonEncoder.withIndent('  ').convert(existing ?? (spec.path.isEmpty ? original : <dynamic>[]))
+          ? const JsonEncoder.withIndent('  ').convert(
+              existing ??
+                  spec.jsonInitialValue ??
+                  (spec.path.isEmpty ? original : <dynamic>[]),
+            )
           : existing?.toString() ?? '';
       controllers[spec.path] = TextEditingController(text: initial);
     }
@@ -320,7 +344,8 @@ class LessonBlocksEditor extends StatelessWidget {
                           labelText: spec.label,
                           alignLabelWithHint: spec.multiline,
                           border: const OutlineInputBorder(),
-                          helperText: spec.json ? 'أدخل قيمة JSON صالحة.' : null,
+                          helperText: spec.helperText ??
+                              (spec.json ? 'أدخل قيمة JSON صالحة.' : null),
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -604,10 +629,14 @@ class _BlockFieldSpec {
     this.label, {
     this.json = false,
     this.multiline = false,
+    this.helperText,
+    this.jsonInitialValue,
   });
 
   final String path;
   final String label;
   final bool json;
   final bool multiline;
+  final String? helperText;
+  final Object? jsonInitialValue;
 }
