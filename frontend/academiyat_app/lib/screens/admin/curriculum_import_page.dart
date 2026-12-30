@@ -367,6 +367,94 @@ class _CurriculumImportPageState extends State<CurriculumImportPage> {
     }
   }
 
+  Future<void> _cancelBatch() async {
+    final batchId = _stagedBatchId;
+    if (_busy || batchId == null) return;
+    final reason = TextEditingController();
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('إلغاء دفعة الاستيراد'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'سيُمنع استيراد هذه الدفعة وسيُحذف ملف ZIP من منطقة الحجر. يبقى سجل العملية للمراجعة والتدقيق.',
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: reason,
+              minLines: 2,
+              maxLines: 4,
+              decoration: const InputDecoration(
+                labelText: 'سبب الإلغاء (اختياري)',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('إبقاء الدفعة'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('تأكيد الإلغاء'),
+          ),
+        ],
+      ),
+    );
+    final cancellationReason = reason.text.trim();
+    reason.dispose();
+    if (confirmed != true) return;
+
+    setState(() {
+      _busy = true;
+      _error = null;
+      _statusMessage = null;
+    });
+    try {
+      final headers = await _authHeaders();
+      final uri = Uri.parse(
+        '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/curriculum-imports/stages/$batchId/cancel',
+      ).replace(
+        queryParameters: cancellationReason.isEmpty
+            ? null
+            : {'reason': cancellationReason},
+      );
+      final response = await http.post(uri, headers: headers)
+          .timeout(const Duration(seconds: 30));
+      if (response.statusCode == 401) {
+        await _auth.clearToken();
+        throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+      }
+      final decoded = response.bodyBytes.isEmpty
+          ? <String, dynamic>{}
+          : jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode != 200 || decoded is! Map) {
+        final code = decoded is Map ? decoded['code']?.toString() : null;
+        throw Exception(code ?? 'تعذر إلغاء الدفعة (HTTP ${response.statusCode}).');
+      }
+      await _refreshBatchDetails();
+      await _loadRecentBatches();
+      if (mounted) {
+        setState(() {
+          _statusMessage = decoded['message']?.toString() ??
+              'تم إلغاء الدفعة.';
+        });
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _error = error.toString().replaceFirst('Exception: ', '');
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _approveBatch() async {
     final batchId = _stagedBatchId;
     final report = _batchDetails?['validationReport'];
@@ -861,6 +949,21 @@ class _CurriculumImportPageState extends State<CurriculumImportPage> {
                       Text('الحالة: ${batch['status'] ?? '—'}'),
                       Text('فحص ClamAV: $malwareScan'),
                       Text('مراجعة الحقوق: $rightsReview'),
+                      if (['validated', 'failed', 'approved'].contains(batch['status'])) ...[
+                        const SizedBox(height: 8),
+                        OutlinedButton.icon(
+                          onPressed: _busy ? null : _cancelBatch,
+                          icon: const Icon(Icons.cancel_outlined),
+                          label: const Text('إلغاء دفعة الاستيراد'),
+                        ),
+                      ],
+                      if (batch['status'] == 'cancelled') ...[
+                        const SizedBox(height: 8),
+                        const Text(
+                          'أُلغيت هذه الدفعة. لا يمكن استيرادها، وسجلها محفوظ للتدقيق.',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ],
                       if (malwareScan != 'clean' && batch['status'] == 'validated') ...[
                         const SizedBox(height: 10),
                         FilledButton.icon(
