@@ -40,6 +40,27 @@ public sealed class ContentAuthoringStore(
         return await ReadTextBoundedAsync(path, cancellationToken);
     }
 
+    public async Task<bool> IsCoursePublishedForLearnersAsync(
+        string academyId, string courseId, CancellationToken cancellationToken)
+    {
+        var json = await ReadCourseForEditingAsync(academyId, courseId, cancellationToken);
+        if (json is null) return false;
+        try
+        {
+            var course = JsonNode.Parse(json) as JsonObject;
+            var visibility = ReadString(course?["visibility"]);
+            return ReadString(course?["documentType"]) == "course"
+                && ReadString(course?["id"]) == courseId
+                && ReadString(course?["status"]) == "published"
+                && (visibility == "public" || visibility == "unlisted")
+                && ReadString(course?["provenance"]?["reviewStatus"]) == "approved";
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
+
     public async Task<string?> ReadLevelForEditingAsync(
         string academyId, string courseId, string levelId, CancellationToken cancellationToken)
     {
