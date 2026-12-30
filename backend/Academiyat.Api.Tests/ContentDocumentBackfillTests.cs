@@ -328,7 +328,7 @@ public sealed class ContentDocumentBackfillTests
         command.Parameters.AddWithValue("type", documentType);
         command.Parameters.AddWithValue("key", documentKey);
         command.Parameters.AddWithValue("course", courseId);
-        command.Parameters.AddWithValue("parent", (object?)parentDocumentId ?? DBNull.Value);
+        command.Parameters.Add("parent", NpgsqlTypes.NpgsqlDbType.Uuid).Value = (object?)parentDocumentId ?? DBNull.Value;
         command.Parameters.AddWithValue("body", json);
         command.Parameters.AddWithValue("sha", sha256);
         command.Parameters.AddWithValue("actor", actorId);
