@@ -9,6 +9,9 @@ using NpgsqlTypes;
 
 namespace Academiyat.Api;
 
+public sealed record CurriculumImportCancellationResult(
+    Guid BatchId, string Status, bool ArchiveDeleted, string Message);
+
 public sealed record CurriculumImportApprovalResult(
     Guid BatchId, string Status, Guid ApprovedByUserId, string Message);
 
@@ -231,6 +234,97 @@ public sealed class CurriculumImportBatchStore : IAsyncDisposable
             }
             throw;
         }
+    }
+
+    public async Task<CurriculumImportCancellationResult> CancelAsync(
+        string academyId,
+        Guid batchId,
+        Guid actorUserId,
+        string? reason,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null)
+            throw new InvalidOperationException("database_unavailable");
+        if (!SafeId.IsMatch(academyId) || batchId == Guid.Empty || actorUserId == Guid.Empty)
+            throw new InvalidOperationException("invalid_import_cancellation_identity");
+        if (reason?.Length > 1000)
+            throw new InvalidOperationException("import_cancellation_reason_too_long");
+
+        var archivePath = Path.Combine(_quarantineRoot, academyId, $"{batchId:N}.zip");
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+
+        string status;
+        await using (var read = new NpgsqlCommand("""
+            SELECT status
+            FROM public.academy_content_import_batches
+            WHERE id = @batch AND academy_id = @academy
+            FOR UPDATE;
+            """, connection, transaction))
+        {
+            read.Parameters.AddWithValue("batch", batchId);
+            read.Parameters.AddWithValue("academy", academyId);
+            var value = await read.ExecuteScalarAsync(cancellationToken);
+            if (value is null || value is DBNull)
+                throw new KeyNotFoundException("import_batch_not_found");
+            status = (string)value;
+        }
+
+        if (status is not ("validated" or "failed" or "approved"))
+            throw new InvalidOperationException(
+                status == "imported"
+                    ? "imported_batch_cannot_be_cancelled"
+                    : status == "cancelled"
+                        ? "import_batch_already_cancelled"
+                        : "import_batch_not_cancellable");
+
+        await using (var update = new NpgsqlCommand("""
+            UPDATE public.academy_content_import_batches
+            SET status = 'cancelled',
+                validation_report = validation_report || jsonb_build_object(
+                    'cancellationStatus', 'cancelled',
+                    'cancelledByUserId', @actor::text,
+                    'cancelledAt', now(),
+                    'cancellationReason', @reason)
+            WHERE id = @batch AND academy_id = @academy
+              AND status IN ('validated', 'failed', 'approved');
+            """, connection, transaction))
+        {
+            update.Parameters.AddWithValue("actor", actorUserId);
+            update.Parameters.Add("reason", NpgsqlDbType.Text).Value =
+                (object?)(string.IsNullOrWhiteSpace(reason) ? null : reason.Trim()) ?? DBNull.Value;
+            update.Parameters.AddWithValue("batch", batchId);
+            update.Parameters.AddWithValue("academy", academyId);
+            if (await update.ExecuteNonQueryAsync(cancellationToken) != 1)
+                throw new InvalidOperationException("import_batch_cancellation_conflict");
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+
+        var archiveDeleted = false;
+        try
+        {
+            if (File.Exists(archivePath))
+            {
+                EnsureSafePath(archivePath);
+                File.Delete(archivePath);
+            }
+            archiveDeleted = !File.Exists(archivePath);
+        }
+        catch (IOException)
+        {
+            archiveDeleted = false;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            archiveDeleted = false;
+        }
+
+        return new CurriculumImportCancellationResult(
+            batchId, "cancelled", archiveDeleted,
+            archiveDeleted
+                ? "تم إلغاء الدفعة وحذف ملف ZIP من الحجر. بقي سجل التدقيق محفوظاً."
+                : "تم إلغاء الدفعة ومنع استيرادها، لكن تعذر حذف ملف ZIP تلقائياً؛ يلزم تنظيف الحجر.");
     }
 
     public async Task<CurriculumImportApprovalResult> ApproveAsync(
