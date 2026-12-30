@@ -223,17 +223,13 @@ class LessonBlocksEditor extends StatelessWidget {
           ..._localizedFields('objective', 'هدف التجربة'),
           const _BlockFieldSpec(
             'materials',
-            'المواد والأدوات (JSON)',
-            json: true,
-            multiline: true,
-            helperText: 'مثال: [{"id":"water","name":{"ar":"ماء"},"quantity":{"ar":"كوب واحد"}}]',
+            'المواد والأدوات',
+            repeatableKind: 'material',
           ),
           const _BlockFieldSpec(
             'steps',
-            'خطوات التجربة (JSON)',
-            json: true,
-            multiline: true,
-            helperText: 'مثال: [{"id":"step-1","instruction":{"ar":"ضع الماء في الكأس"}}]',
+            'خطوات التجربة',
+            repeatableKind: 'step',
           ),
           ..._localizedFields('safetyNotes', 'تنبيهات السلامة'),
           ..._localizedFields('expectedResult', 'النتيجة المتوقعة'),
@@ -343,14 +339,255 @@ class LessonBlocksEditor extends StatelessWidget {
     }
   }
 
+  String _localizedItemValue(Map<String, dynamic> item, String key) {
+    final value = item[key];
+    if (value is String) return value;
+    if (value is Map) {
+      final arabic = value['ar'];
+      if (arabic is String) return arabic;
+      for (final locale in locales) {
+        final localized = value[locale];
+        if (localized is String && localized.trim().isNotEmpty) {
+          return localized;
+        }
+      }
+    }
+    return '';
+  }
+
+  String _nextRepeatableId(
+    List<Map<String, dynamic>> items,
+    String prefix,
+  ) {
+    var candidate = items.length + 1;
+    var id = '$prefix-$candidate';
+    while (items.any((item) => item['id']?.toString() == id)) {
+      candidate++;
+      id = '$prefix-$candidate';
+    }
+    return id;
+  }
+
+  Widget _repeatableEditor(
+    _BlockFieldSpec spec,
+    List<Map<String, dynamic>> items,
+    StateSetter setDialogState,
+  ) {
+    final isMaterial = spec.repeatableKind == 'material';
+    final kind = isMaterial ? 'material' : 'step';
+    final primaryKey = isMaterial ? 'name' : 'instruction';
+    final primaryLabel = isMaterial ? 'اسم المادة أو الأداة' : 'تعليمات الخطوة';
+    final prefix = isMaterial ? 'material' : 'step';
+
+    return Column(
+      key: ValueKey('lesson-block-repeatable-$kind'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                spec.label,
+                style: const TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+            OutlinedButton.icon(
+              key: ValueKey('lesson-block-repeatable-add-$kind'),
+              onPressed: () {
+                setDialogState(() {
+                  final id = _nextRepeatableId(items, prefix);
+                  if (isMaterial) {
+                    items.add({
+                      'id': id,
+                      'name': <String, dynamic>{'ar': ''},
+                      'quantity': <String, dynamic>{'ar': ''},
+                      'notes': <String, dynamic>{'ar': ''},
+                    });
+                  } else {
+                    items.add({
+                      'id': id,
+                      'instruction': <String, dynamic>{'ar': ''},
+                      'hint': <String, dynamic>{'ar': ''},
+                      'order': items.length,
+                    });
+                  }
+                });
+              },
+              icon: const Icon(Icons.add),
+              label: Text(isMaterial ? 'إضافة مادة' : 'إضافة خطوة'),
+            ),
+          ],
+        ),
+        if (items.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            child: Text(
+              isMaterial
+                  ? 'لم تتم إضافة مواد أو أدوات بعد.'
+                  : 'لم تتم إضافة خطوات بعد.',
+              style: const TextStyle(color: Colors.grey),
+            ),
+          ),
+        for (var index = 0; index < items.length; index++)
+          Card(
+            key: ValueKey(
+              'lesson-block-repeatable-$kind-${items[index]['id'] ?? index}',
+            ),
+            margin: const EdgeInsets.only(bottom: 8),
+            child: Padding(
+              padding: const EdgeInsets.all(10),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          isMaterial ? 'المادة ${index + 1}' : 'الخطوة ${index + 1}',
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                      IconButton(
+                        key: ValueKey(
+                          'lesson-block-repeatable-up-$kind-${items[index]['id']}',
+                        ),
+                        tooltip: 'نقل إلى الأعلى',
+                        onPressed: index == 0
+                            ? null
+                            : () {
+                                setDialogState(() {
+                                  final item = items.removeAt(index);
+                                  items.insert(index - 1, item);
+                                  if (!isMaterial) {
+                                    for (var i = 0; i < items.length; i++) {
+                                      items[i]['order'] = i;
+                                    }
+                                  }
+                                });
+                              },
+                        icon: const Icon(Icons.arrow_upward),
+                      ),
+                      IconButton(
+                        key: ValueKey(
+                          'lesson-block-repeatable-down-$kind-${items[index]['id']}',
+                        ),
+                        tooltip: 'نقل إلى الأسفل',
+                        onPressed: index == items.length - 1
+                            ? null
+                            : () {
+                                setDialogState(() {
+                                  final item = items.removeAt(index);
+                                  items.insert(index + 1, item);
+                                  if (!isMaterial) {
+                                    for (var i = 0; i < items.length; i++) {
+                                      items[i]['order'] = i;
+                                    }
+                                  }
+                                });
+                              },
+                        icon: const Icon(Icons.arrow_downward),
+                      ),
+                      IconButton(
+                        key: ValueKey(
+                          'lesson-block-repeatable-remove-$kind-${items[index]['id']}',
+                        ),
+                        tooltip: 'حذف',
+                        onPressed: () {
+                          setDialogState(() {
+                            items.removeAt(index);
+                            if (!isMaterial) {
+                              for (var i = 0; i < items.length; i++) {
+                                items[i]['order'] = i;
+                              }
+                            }
+                          });
+                        },
+                        icon: const Icon(Icons.delete_outline),
+                      ),
+                    ],
+                  ),
+                  TextFormField(
+                    key: ValueKey(
+                      'lesson-block-repeatable-$kind-$primaryKey-${items[index]['id']}',
+                    ),
+                    initialValue: _localizedItemValue(items[index], primaryKey),
+                    decoration: InputDecoration(
+                      labelText: primaryLabel,
+                      border: const OutlineInputBorder(),
+                    ),
+                    maxLines: isMaterial ? 1 : 3,
+                    onChanged: (value) =>
+                        _writePath(items[index], '$primaryKey.ar', value),
+                  ),
+                  if (isMaterial) ...[
+                    const SizedBox(height: 8),
+                    TextFormField(
+                      key: ValueKey(
+                        'lesson-block-repeatable-material-quantity-${items[index]['id']}',
+                      ),
+                      initialValue: _localizedItemValue(items[index], 'quantity'),
+                      decoration: const InputDecoration(
+                        labelText: 'الكمية (اختياري)',
+                        border: OutlineInputBorder(),
+                      ),
+                      onChanged: (value) =>
+                          _writePath(items[index], 'quantity.ar', value),
+                    ),
+                    const SizedBox(height: 8),
+                    TextFormField(
+                      key: ValueKey(
+                        'lesson-block-repeatable-material-notes-${items[index]['id']}',
+                      ),
+                      initialValue: _localizedItemValue(items[index], 'notes'),
+                      decoration: const InputDecoration(
+                        labelText: 'ملاحظات (اختياري)',
+                        border: OutlineInputBorder(),
+                      ),
+                      onChanged: (value) =>
+                          _writePath(items[index], 'notes.ar', value),
+                    ),
+                  ] else ...[
+                    const SizedBox(height: 8),
+                    TextFormField(
+                      key: ValueKey(
+                        'lesson-block-repeatable-step-hint-${items[index]['id']}',
+                      ),
+                      initialValue: _localizedItemValue(items[index], 'hint'),
+                      decoration: const InputDecoration(
+                        labelText: 'تلميح إضافي (اختياري)',
+                        border: OutlineInputBorder(),
+                      ),
+                      maxLines: 2,
+                      onChanged: (value) =>
+                          _writePath(items[index], 'hint.ar', value),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
   Future<Map<String, dynamic>?> _editBlock(
     BuildContext context,
     Map<String, dynamic> original,
   ) async {
     final specs = _fieldsFor(original);
     final controllers = <String, TextEditingController>{};
+    final repeatableValues = <String, List<Map<String, dynamic>>>{};
     for (final spec in specs) {
       final existing = _readPath(original, spec.path);
+      if (spec.repeatableKind != null) {
+        repeatableValues[spec.path] = existing is List
+            ? existing
+                .whereType<Map>()
+                .map((item) => Map<String, dynamic>.from(item))
+                .toList()
+            : <Map<String, dynamic>>[];
+        continue;
+      }
       final initial = spec.json
           ? const JsonEncoder.withIndent('  ').convert(
               existing ?? (spec.path.isEmpty ? original : <dynamic>[]),
@@ -374,7 +611,13 @@ class LessonBlocksEditor extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     for (final spec in specs) ...[
-                      if (spec.options != null)
+                      if (spec.repeatableKind != null)
+                        _repeatableEditor(
+                          spec,
+                          repeatableValues[spec.path]!,
+                          setDialogState,
+                        )
+                      else if (spec.options != null)
                         DropdownButtonFormField<String>(
                           key: ValueKey(
                             'lesson-block-field-' +
@@ -439,6 +682,28 @@ class LessonBlocksEditor extends StatelessWidget {
                       jsonDecode(jsonEncode(original)) as Map,
                     );
                     for (final spec in specs) {
+                      if (spec.repeatableKind != null) {
+                        final items = repeatableValues[spec.path]!;
+                        final isMaterial = spec.repeatableKind == 'material';
+                        for (var index = 0; index < items.length; index++) {
+                          final item = items[index];
+                          final id = item['id']?.toString().trim() ?? '';
+                          final requiredValue = _localizedItemValue(
+                            item,
+                            isMaterial ? 'name' : 'instruction',
+                          ).trim();
+                          if (id.isEmpty || requiredValue.isEmpty) {
+                            throw FormatException(
+                              isMaterial
+                                  ? 'أدخل اسم المادة في كل عنصر قبل الحفظ.'
+                                  : 'أدخل تعليمات كل خطوة قبل الحفظ.',
+                            );
+                          }
+                          if (!isMaterial) item['order'] = index;
+                        }
+                        _writePath(updated, spec.path, items);
+                        continue;
+                      }
                       final raw = controllers[spec.path]!.text;
                       if (spec.options != null) {
                         if (raw.isEmpty) {
@@ -705,6 +970,7 @@ class _BlockFieldSpec {
     this.multiline = false,
     this.helperText,
     this.options,
+    this.repeatableKind,
   });
 
   final String path;
@@ -713,4 +979,5 @@ class _BlockFieldSpec {
   final bool multiline;
   final String? helperText;
   final Map<String, String>? options;
+  final String? repeatableKind;
 }
