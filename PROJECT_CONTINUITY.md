@@ -943,7 +943,7 @@ Transfer handover final synchronization: the reviewed PR head before this synchr
 هذه مخرجات QA مؤقتة من PR غير مدمج، وليست إصداراً نهائياً أو نشراً.
 
 ### تعارض الفرع الافتراضي
-فحص `main` في 2026-12-30 أظهر أن README الجذري ما زال يسمي المشروع Turkishly، مع وجود ملفات HTML قديمة وملفات إعداد Supabase وFirebase (`supabase-config.js`, `firebase.json`, `firestore.rules`, `storage.rules`). وجود الملفات لا يثبت وحده أنها تُستخدم وقت التشغيل؛ يلزم تدقيق مراجعها وسكربتات النشر قبل إزالتها. يجب توحيد الفرع الافتراضي مع هوية MY ACADEMY والبنية Flutter/.NET/PostgreSQL في PR مراجَع مستقل.
+فحص `main` في 2026-12-30 أظهر أن README الجذري وملف `pubspec.yaml` الجذري ما زالا يعرّفان المشروع باسم Turkishly. كما أن `frontend/academiyat_app/pubspec.yaml` و`backend/Academiyat.Api/Academiyat.Api.csproj` غير موجودين في `main`، مع أنهما موجودان في فرع `feature/content-migration-admin-ui`. وظهر أيضاً وجود ملفات HTML قديمة وملفات إعداد Supabase وFirebase (`supabase-config.js`, `firebase.json`, `firestore.rules`, `storage.rules`). وجود الملفات لا يثبت وحده أنها تُستخدم وقت التشغيل؛ يلزم تدقيق مراجعها وسكربتات النشر قبل إزالتها. يجب توحيد الفرع الافتراضي مع هوية MY ACADEMY والبنية Flutter/.NET/PostgreSQL في PR مراجَع مستقل.
 
 ### فجوات لا تزال مفتوحة
 - Issue #289: استعادة كلمة المرور والتحقق الآمن من البريد — مفتوحة.
