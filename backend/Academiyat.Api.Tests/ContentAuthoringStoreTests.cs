@@ -756,6 +756,49 @@ public sealed class ContentAuthoringStoreTests : IDisposable
 
 
     [Fact]
+    public async Task Review_level_approval_can_be_retried_after_publication_sync_failure()
+    {
+        await SeedAcademyAndCourseAsync();
+        var created = await _store.CreateLevelAsync(
+            "academy-one", "course-one", NewLevel("level-one"), 1, CancellationToken.None);
+        Assert.True(created.Success);
+
+        var level = JsonNode.Parse(await File.ReadAllTextAsync(LevelPath("level-one")))!.AsObject();
+        level["status"] = "review";
+        level["provenance"] = new JsonObject
+        {
+            ["license"] = "unknown",
+            ["reviewStatus"] = "needs_review",
+            ["createdByUserId"] = Guid.NewGuid().ToString("D")
+        };
+        await File.WriteAllTextAsync(LevelPath("level-one"), level.ToJsonString());
+        var reviewerId = Guid.NewGuid().ToString("D");
+
+        var firstReview = await _store.ReviewLevelContentAsync(
+            "academy-one", "course-one", "level-one", "level", "level-one",
+            "approve", reviewerId, null, 1, CancellationToken.None);
+
+        Assert.True(firstReview.Success);
+        Assert.Equal("published", firstReview.Document!["status"]!.GetValue<string>());
+        Assert.Equal("approved", firstReview.Document["provenance"]!["reviewStatus"]!.GetValue<string>());
+        Assert.Equal(2, firstReview.Document["version"]!.GetValue<int>());
+
+        // The API may need to retry the PostgreSQL publication projection after
+        // the file review already committed. A retry with the client's prior
+        // version must succeed without mutating the published level again.
+        var retry = await _store.ReviewLevelContentAsync(
+            "academy-one", "course-one", "level-one", "level", "level-one",
+            "approve", reviewerId, null, 1, CancellationToken.None);
+
+        Assert.True(retry.Success);
+        Assert.Equal(2, retry.Document!["version"]!.GetValue<int>());
+        var persisted = JsonNode.Parse(await File.ReadAllTextAsync(LevelPath("level-one")))!.AsObject();
+        Assert.Equal("published", persisted["status"]!.GetValue<string>());
+        Assert.Equal("approved", persisted["provenance"]!["reviewStatus"]!.GetValue<string>());
+        Assert.Equal(2, persisted["version"]!.GetValue<int>());
+    }
+
+    [Fact]
     public async Task Update_level_rejects_replacement_with_wrong_document_type()
     {
         await SeedAcademyAndCourseAsync();
