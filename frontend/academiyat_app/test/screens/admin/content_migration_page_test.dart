@@ -145,6 +145,10 @@ void main() {
           ],
         };
 
+    tester.view.physicalSize = const Size(1000, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(MaterialApp(
       home: ContentMigrationPage(
         academyId: 'technology',
@@ -154,6 +158,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(find.text('تشغيل التجربة الجافة'));
     await tester.tap(find.text('تشغيل التجربة الجافة'));
     await tester.pumpAndSettle();
 
