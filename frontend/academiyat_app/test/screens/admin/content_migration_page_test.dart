@@ -162,10 +162,12 @@ void main() {
     await tester.tap(find.text('تشغيل التجربة الجافة'));
     await tester.pumpAndSettle();
 
-    final applyButton = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'تأكيد ترحيل المستندات الناقصة'),
-    );
-    expect(applyButton.onPressed, isNull);
+    expect(find.text('تأكيد ترحيل المستندات الناقصة'), findsOneWidget);
+    await tester.ensureVisible(find.text('تأكيد ترحيل المستندات الناقصة'));
+    await tester.tap(find.text('تأكيد ترحيل المستندات الناقصة'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('تنفيذ الترحيل'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }
