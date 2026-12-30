@@ -8,6 +8,10 @@ using NpgsqlTypes;
 
 namespace Academiyat.Api;
 
+public sealed record CurriculumImportResult(
+    Guid BatchId, string CourseId, int ImportedLevels, int ImportedAssets,
+    int ReusedAssets, string Message);
+
 public sealed record CurriculumImportScanSummary(
     Guid BatchId, string Status, int ScannedAssets, int InfectedAssets, string Message);
 
@@ -220,6 +224,401 @@ public sealed class CurriculumImportBatchStore : IAsyncDisposable
             catch
             {
                 // Preserve the database or IO failure; quarantine cleanup is best effort.
+            }
+            throw;
+        }
+    }
+
+    public async Task<CurriculumImportResult> ImportAsync(
+        string academyId,
+        Guid batchId,
+        Guid importingUserId,
+        CurriculumPackageInspector inspector,
+        ContentAuthoringStore authoring,
+        PrivateContentAssetStore privateAssets,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null)
+            throw new InvalidOperationException("database_unavailable");
+        if (!SafeId.IsMatch(academyId) || batchId == Guid.Empty || importingUserId == Guid.Empty)
+            throw new InvalidOperationException("invalid_import_identity");
+
+        var newlyStoredKeys = new List<string>();
+        try
+        {
+            await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+            await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+
+            string batchStatus;
+            string batchManifestJson;
+            string validationReportJson;
+            await using (var batchQuery = new NpgsqlCommand("""
+                SELECT status, manifest::text, validation_report::text
+                FROM public.academy_content_import_batches
+                WHERE id = @batch AND academy_id = @academy
+                FOR UPDATE;
+                """, connection, transaction))
+            {
+                batchQuery.Parameters.AddWithValue("batch", batchId);
+                batchQuery.Parameters.AddWithValue("academy", academyId);
+                await using var reader = await batchQuery.ExecuteReaderAsync(cancellationToken);
+                if (!await reader.ReadAsync(cancellationToken))
+                    throw new KeyNotFoundException("import_batch_not_found");
+                batchStatus = reader.GetString(0);
+                batchManifestJson = reader.GetString(1);
+                validationReportJson = reader.GetString(2);
+            }
+
+            if (batchStatus != "validated")
+                throw new InvalidOperationException("import_batch_not_validated");
+            using var batchManifest = JsonDocument.Parse(batchManifestJson);
+            using var validationReport = JsonDocument.Parse(validationReportJson);
+            if (ReadString(validationReport.RootElement, "malwareScan") != "clean")
+                throw new InvalidOperationException("malware_scan_not_complete");
+            if (ReadString(validationReport.RootElement, "rightsReview") != "complete")
+                throw new InvalidOperationException("rights_review_not_complete");
+
+            var archiveStorageKey = ReadString(batchManifest.RootElement, "archiveStorageKey");
+            var expectedArchiveHash = ReadString(batchManifest.RootElement, "archiveSha256");
+            if (archiveStorageKey is null || expectedArchiveHash is null
+                || !Regex.IsMatch(expectedArchiveHash, "^[a-fA-F0-9]{64}$", RegexOptions.CultureInvariant))
+                throw new InvalidDataException("import_archive_manifest_invalid");
+
+            var archivePath = Path.Combine(_quarantineRoot, academyId, $"{batchId:N}.zip");
+            EnsureSafePath(archivePath);
+            if (!File.Exists(archivePath))
+                throw new FileNotFoundException("quarantined_archive_missing");
+            var archiveInfo = new FileInfo(archivePath);
+            if (archiveInfo.Length <= 0 || archiveInfo.Length > CurriculumPackageInspector.MaximumArchiveBytes)
+                throw new InvalidDataException("quarantined_archive_size_invalid");
+            var archiveBytes = await File.ReadAllBytesAsync(archivePath, cancellationToken);
+            var actualArchiveHash = Convert.ToHexString(SHA256.HashData(archiveBytes)).ToLowerInvariant();
+            if (!CryptographicOperations.FixedTimeEquals(
+                    Convert.FromHexString(actualArchiveHash),
+                    Convert.FromHexString(expectedArchiveHash)))
+                throw new InvalidDataException("quarantined_archive_hash_mismatch");
+
+            await using var previewStream = new MemoryStream(archiveBytes, writable: false);
+            var preview = await inspector.InspectAsync(previewStream, cancellationToken);
+            if (!preview.IsValid || preview.CourseId is null)
+                throw new InvalidDataException("curriculum_package_failed_revalidation");
+            if (ReadString(batchManifest.RootElement, "courseId") != preview.CourseId)
+                throw new InvalidDataException("curriculum_course_identity_changed");
+
+            using var archiveStream = new MemoryStream(archiveBytes, writable: false);
+            using var archive = new ZipArchive(archiveStream, ZipArchiveMode.Read, leaveOpen: false);
+            var packageEntry = archive.GetEntry("package.json")
+                ?? throw new InvalidDataException("package_json_missing");
+            var package = await ReadJsonObjectEntryAsync(packageEntry, cancellationToken);
+            var conceptPaths = package["conceptLibraryPaths"] as JsonArray;
+            if (conceptPaths is { Count: > 0 })
+                throw new InvalidOperationException("concept_library_import_not_supported_yet");
+
+            var coursePath = NodeString(package["coursePath"]);
+            if (coursePath is null || archive.GetEntry(coursePath) is not { } courseEntry)
+                throw new InvalidDataException("course_file_missing");
+            var course = await ReadJsonObjectEntryAsync(courseEntry, cancellationToken);
+
+            var levelPathArray = package["levelPaths"] as JsonArray
+                ?? throw new InvalidDataException("level_paths_must_be_array");
+            var levels = new List<JsonObject>(levelPathArray.Count);
+            foreach (var pathNode in levelPathArray)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var levelPath = NodeString(pathNode);
+                if (levelPath is null || archive.GetEntry(levelPath) is not { } levelEntry)
+                    throw new InvalidDataException("level_file_missing");
+                levels.Add(await ReadJsonObjectEntryAsync(levelEntry, cancellationToken));
+            }
+            if (levels.Count != preview.LevelCount || levels.Count == 0)
+                throw new InvalidDataException("curriculum_level_count_mismatch");
+
+            var manifestEntry = archive.GetEntry("media/manifest.json")
+                ?? throw new InvalidDataException("media_manifest_missing");
+            using var manifestStream = manifestEntry.Open();
+            using var mediaManifest = await JsonDocument.ParseAsync(
+                manifestStream, cancellationToken: cancellationToken);
+            if (!mediaManifest.RootElement.TryGetProperty("assets", out var assetEntries)
+                || assetEntries.ValueKind != JsonValueKind.Array)
+                throw new InvalidDataException("media_manifest_invalid");
+
+            var stagedItems = new Dictionary<string, (string RelativePath, string Status, string RightsStatus, string? LicenseId, string? Attribution)>(StringComparer.Ordinal);
+            await using (var itemQuery = new NpgsqlCommand("""
+                SELECT relative_path, status, error_details::text
+                FROM public.academy_content_import_items
+                WHERE batch_id = @batch;
+                """, connection, transaction))
+            {
+                itemQuery.Parameters.AddWithValue("batch", batchId);
+                await using var reader = await itemQuery.ExecuteReaderAsync(cancellationToken);
+                while (await reader.ReadAsync(cancellationToken))
+                {
+                    using var details = JsonDocument.Parse(reader.GetString(2));
+                    var assetId = ReadString(details.RootElement, "assetId");
+                    if (string.IsNullOrWhiteSpace(assetId)
+                        || !stagedItems.TryAdd(assetId, (
+                            reader.GetString(0),
+                            reader.GetString(1),
+                            ReadString(details.RootElement, "rightsStatus") ?? "unknown",
+                            ReadString(details.RootElement, "licenseId"),
+                            ReadString(details.RootElement, "attribution"))))
+                        throw new InvalidDataException("import_item_identity_invalid");
+                }
+            }
+
+            if (stagedItems.Count != assetEntries.GetArrayLength())
+                throw new InvalidDataException("import_item_count_mismatch");
+
+            var importedAssets = new Dictionary<string, ImportedContentAsset>(StringComparer.Ordinal);
+            foreach (var asset in assetEntries.EnumerateArray())
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var sourceAssetId = ReadString(asset, "assetId");
+                var relativePath = ReadString(asset, "relativePath");
+                var originalFileName = ReadString(asset, "fileName");
+                var kind = ReadString(asset, "kind");
+                var mimeType = ReadString(asset, "mimeType");
+                var expectedSha = ReadString(asset, "sha256");
+                var sizeBytes = ReadInt64(asset, "sizeBytes");
+                if (sourceAssetId is null || relativePath is null || originalFileName is null
+                    || kind is null || mimeType is null || expectedSha is null || sizeBytes <= 0
+                    || !stagedItems.TryGetValue(sourceAssetId, out var item)
+                    || item.RelativePath != relativePath
+                    || item.Status != "ready"
+                    || item.RightsStatus is not ("owned" or "licensed" or "public_domain" or "creative_commons"))
+                    throw new InvalidDataException("asset_not_ready_for_import:" + (sourceAssetId ?? "unknown"));
+
+                var rights = asset.TryGetProperty("rights", out var rightsElement)
+                    ? rightsElement
+                    : default;
+                if (rights.ValueKind == JsonValueKind.Object
+                    && ReadString(rights, "status") == "rejected")
+                    throw new InvalidDataException("asset_rights_rejected:" + sourceAssetId);
+
+                ImportedContentAsset imported;
+                await using (var duplicateQuery = new NpgsqlCommand("""
+                    SELECT id, asset_key, storage_key, rights_status, malware_scan_status,
+                           status, mime_type, size_bytes, sha256
+                    FROM public.academy_content_assets
+                    WHERE academy_id = @academy AND sha256 = @sha AND status <> 'archived'
+                    FOR UPDATE;
+                    """, connection, transaction))
+                {
+                    duplicateQuery.Parameters.AddWithValue("academy", academyId);
+                    duplicateQuery.Parameters.AddWithValue("sha", expectedSha);
+                    await using var reader = await duplicateQuery.ExecuteReaderAsync(cancellationToken);
+                    if (await reader.ReadAsync(cancellationToken))
+                    {
+                        if (reader.GetString(3) is not ("owned" or "licensed" or "public_domain" or "creative_commons")
+                            || reader.GetString(4) != "clean"
+                            || reader.GetString(5) != "ready"
+                            || reader.GetString(6) != mimeType
+                            || reader.GetInt64(7) != sizeBytes
+                            || !CryptographicOperations.FixedTimeEquals(
+                                Convert.FromHexString(reader.GetString(8)),
+                                Convert.FromHexString(expectedSha)))
+                            throw new InvalidOperationException("duplicate_asset_is_not_ready_or_rights_conflict");
+                        imported = new ImportedContentAsset(
+                            sourceAssetId, reader.GetGuid(0), reader.GetString(1),
+                            reader.GetString(2), kind, originalFileName, mimeType,
+                            sizeBytes, expectedSha, true, item.RightsStatus,
+                            item.LicenseId, item.Attribution);
+                    }
+                    else
+                    {
+                        imported = null!;
+                    }
+                }
+
+                if (imported is null)
+                {
+                    var assetEntry = archive.GetEntry(relativePath)
+                        ?? throw new InvalidDataException("media_asset_missing:" + relativePath);
+                    var newAssetId = Guid.NewGuid();
+                    await using var assetInput = assetEntry.Open();
+                    var stored = await privateAssets.SaveAsync(
+                        assetInput, academyId, newAssetId, originalFileName,
+                        mimeType, sizeBytes, cancellationToken);
+                    if (!CryptographicOperations.FixedTimeEquals(
+                            Convert.FromHexString(stored.Sha256),
+                            Convert.FromHexString(expectedSha)))
+                    {
+                        privateAssets.Delete(stored.StorageKey);
+                        throw new InvalidDataException("asset_sha256_changed_during_import:" + sourceAssetId);
+                    }
+                    newlyStoredKeys.Add(stored.StorageKey);
+                    imported = new ImportedContentAsset(
+                        sourceAssetId, newAssetId, newAssetId.ToString("N"),
+                        stored.StorageKey, stored.Kind, originalFileName,
+                        stored.ContentType, stored.SizeBytes, stored.Sha256,
+                        false, item.RightsStatus, item.LicenseId, item.Attribution);
+                }
+                if (!importedAssets.TryAdd(sourceAssetId, imported))
+                    throw new InvalidDataException("duplicate_asset_id_in_manifest");
+            }
+
+            RewriteAssetReferences(course, importedAssets);
+            foreach (var level in levels)
+                RewriteAssetReferences(level, importedAssets);
+
+            var courseId = preview.CourseId;
+            if (NodeString(course["id"]) != courseId)
+                throw new InvalidDataException("course_identity_mismatch");
+            var courseDocumentId = Guid.NewGuid();
+            var levelDocumentIds = levels.ToDictionary(
+                level => NodeString(level["id"]) ?? throw new InvalidDataException("level_identity_missing"),
+                _ => Guid.NewGuid(),
+                StringComparer.Ordinal);
+
+            var documentAssetLinks = new List<ImportDocumentAssetLink>();
+            documentAssetLinks.AddRange(CollectDocumentAssetLinks(courseDocumentId, course));
+            foreach (var level in levels)
+            {
+                var levelId = NodeString(level["id"])!;
+                documentAssetLinks.AddRange(CollectDocumentAssetLinks(levelDocumentIds[levelId], level));
+            }
+
+            var contentResult = await authoring.ImportCoursePackageAsync(
+                academyId, course, levels, importingUserId,
+                async commitToken =>
+                {
+                    foreach (var imported in importedAssets.Values.Where(item => !item.ReusedExisting))
+                    {
+                        await using var insertAsset = new NpgsqlCommand("""
+                            INSERT INTO public.academy_content_assets
+                                (id, asset_key, tenant_scope, academy_id, owner_user_id, kind,
+                                 original_file_name, mime_type, size_bytes, sha256, storage_provider,
+                                 storage_key, source_provider, source_object_id, source_file_name,
+                                 locale, media_metadata, rights_status, license_id, attribution,
+                                 malware_scan_status, processing_status, status)
+                            VALUES
+                                (@id, @asset_key, 'academy', @academy, @owner, @kind,
+                                 @file_name, @mime, @size, @sha, 'private_local',
+                                 @storage_key, @source_provider, @source_object_id, @source_file_name,
+                                 @locale, @metadata, @rights, @license, @attribution,
+                                 'clean', 'ready', 'ready');
+                            """, connection, transaction);
+                        insertAsset.Parameters.AddWithValue("id", imported.Id);
+                        insertAsset.Parameters.AddWithValue("asset_key", imported.AssetKey);
+                        insertAsset.Parameters.AddWithValue("academy", academyId);
+                        insertAsset.Parameters.AddWithValue("owner", importingUserId);
+                        insertAsset.Parameters.AddWithValue("kind", imported.Kind);
+                        insertAsset.Parameters.AddWithValue("file_name", imported.FileName);
+                        insertAsset.Parameters.AddWithValue("mime", imported.MimeType);
+                        insertAsset.Parameters.AddWithValue("size", imported.SizeBytes);
+                        insertAsset.Parameters.AddWithValue("sha", imported.Sha256);
+                        insertAsset.Parameters.AddWithValue("storage_key", imported.StorageKey);
+                        var manifestAsset = assetEntries.EnumerateArray()
+                            .First(item => ReadString(item, "assetId") == imported.SourceAssetId);
+                        var source = manifestAsset.TryGetProperty("source", out var sourceElement)
+                            ? sourceElement
+                            : default;
+                        insertAsset.Parameters.AddWithValue("source_provider",
+                            NormalizeAssetSource(ReadString(source, "provider")));
+                        insertAsset.Parameters.Add("source_object_id", NpgsqlDbType.Text).Value =
+                            (object?)ReadString(source, "externalObjectId") ?? DBNull.Value;
+                        insertAsset.Parameters.Add("source_file_name", NpgsqlDbType.Text).Value =
+                            (object?)ReadString(source, "externalFileName") ?? DBNull.Value;
+                        insertAsset.Parameters.Add("locale", NpgsqlDbType.Varchar).Value =
+                            (object?)ReadString(manifestAsset, "locale") ?? DBNull.Value;
+                        insertAsset.Parameters.Add("metadata", NpgsqlDbType.Jsonb).Value =
+                            new JsonObject
+                            {
+                                ["sourceAssetId"] = imported.SourceAssetId,
+                                ["extension"] = Path.GetExtension(imported.FileName).ToLowerInvariant(),
+                                ["importBatchId"] = batchId.ToString("D")
+                            }.ToJsonString();
+                        insertAsset.Parameters.AddWithValue("rights", imported.RightsStatus);
+                        insertAsset.Parameters.Add("license", NpgsqlDbType.Text).Value =
+                            (object?)imported.LicenseId ?? DBNull.Value;
+                        insertAsset.Parameters.Add("attribution", NpgsqlDbType.Text).Value =
+                            (object?)imported.Attribution ?? DBNull.Value;
+                        await insertAsset.ExecuteNonQueryAsync(commitToken);
+                    }
+
+                    await InsertContentDocumentAsync(
+                        connection, transaction, courseDocumentId, academyId, "course",
+                        courseId, courseId, null, course, importingUserId, commitToken);
+                    foreach (var level in levels)
+                    {
+                        var levelId = NodeString(level["id"])!;
+                        await InsertContentDocumentAsync(
+                            connection, transaction, levelDocumentIds[levelId], academyId, "level",
+                            levelId, courseId, courseDocumentId, level, importingUserId, commitToken);
+                    }
+
+                    foreach (var link in documentAssetLinks.Distinct())
+                    {
+                        await using var insertLink = new NpgsqlCommand("""
+                            INSERT INTO public.academy_content_document_assets
+                                (id, content_document_id, asset_id, block_id, role, order_index)
+                            VALUES (@id, @document, @asset, @block, @role, @order)
+                            ON CONFLICT (content_document_id, asset_id, role, block_id) DO NOTHING;
+                            """, connection, transaction);
+                        insertLink.Parameters.AddWithValue("id", Guid.NewGuid());
+                        insertLink.Parameters.AddWithValue("document", link.DocumentId);
+                        insertLink.Parameters.AddWithValue("asset", link.AssetId);
+                        insertLink.Parameters.Add("block", NpgsqlDbType.Text).Value =
+                            (object?)link.BlockId ?? DBNull.Value;
+                        insertLink.Parameters.AddWithValue("role", link.Role);
+                        insertLink.Parameters.AddWithValue("order", link.Order);
+                        await insertLink.ExecuteNonQueryAsync(commitToken);
+                    }
+
+                    foreach (var imported in importedAssets.Values)
+                    {
+                        await using var updateItem = new NpgsqlCommand("""
+                            UPDATE public.academy_content_import_items
+                            SET asset_id = @asset_id, status = 'imported', error_code = NULL
+                            WHERE batch_id = @batch
+                              AND error_details->>'assetId' = @source_asset_id
+                              AND status = 'ready';
+                            """, connection, transaction);
+                        updateItem.Parameters.AddWithValue("asset_id", imported.Id);
+                        updateItem.Parameters.AddWithValue("batch", batchId);
+                        updateItem.Parameters.AddWithValue("source_asset_id", imported.SourceAssetId);
+                        if (await updateItem.ExecuteNonQueryAsync(commitToken) != 1)
+                            throw new InvalidDataException("import_item_finalization_conflict");
+                    }
+
+                    await using (var updateBatch = new NpgsqlCommand("""
+                        UPDATE public.academy_content_import_batches
+                        SET status = 'imported',
+                            imported_at = now(),
+                            manifest = manifest || jsonb_build_object(
+                                'importedCourseDocumentId', @course_document_id,
+                                'importedLevelCount', @level_count,
+                                'importedAssetCount', @asset_count)
+                        WHERE id = @batch AND academy_id = @academy AND status = 'validated';
+                        """, connection, transaction))
+                    {
+                        updateBatch.Parameters.AddWithValue("course_document_id", courseDocumentId);
+                        updateBatch.Parameters.AddWithValue("level_count", levels.Count);
+                        updateBatch.Parameters.AddWithValue("asset_count", importedAssets.Count);
+                        updateBatch.Parameters.AddWithValue("batch", batchId);
+                        updateBatch.Parameters.AddWithValue("academy", academyId);
+                        if (await updateBatch.ExecuteNonQueryAsync(commitToken) != 1)
+                            throw new InvalidDataException("import_batch_state_conflict");
+                    }
+
+                    await transaction.CommitAsync(commitToken);
+                },
+                cancellationToken);
+
+            if (!contentResult.Success)
+                throw new InvalidOperationException(contentResult.Error ?? "curriculum_file_projection_failed");
+
+            return new CurriculumImportResult(
+                batchId, courseId, levels.Count, importedAssets.Count,
+                importedAssets.Values.Count(asset => asset.ReusedExisting),
+                "تم استيراد المنهج كمسودة خاصة. يلزم إكمال المراجعة والموافقة قبل النشر.");
+        }
+        catch
+        {
+            foreach (var storageKey in newlyStoredKeys)
+            {
+                try { privateAssets.Delete(storageKey); }
+                catch { /* Preserve the original import failure; orphan cleanup can reconcile later. */ }
             }
             throw;
         }
@@ -519,6 +918,190 @@ public sealed class CurriculumImportBatchStore : IAsyncDisposable
             complete
                 ? "اكتملت مراجعة حقوق جميع الأصول."
                 : "ما زالت هناك أصول تحتاج إلى توثيق الملكية أو الترخيص أو اجتياز الفحص الأمني.");
+    }
+
+    private sealed record ImportedContentAsset(
+        string SourceAssetId, Guid Id, string AssetKey, string StorageKey,
+        string Kind, string FileName, string MimeType, long SizeBytes, string Sha256,
+        bool ReusedExisting, string RightsStatus, string? LicenseId, string? Attribution);
+
+    private sealed record ImportDocumentAssetLink(
+        Guid DocumentId, Guid AssetId, string? BlockId, string Role, int Order);
+
+    private static async Task<JsonObject> ReadJsonObjectEntryAsync(
+        ZipArchiveEntry entry, CancellationToken cancellationToken)
+    {
+        if (entry.Length <= 0 || entry.Length > CurriculumPackageInspector.MaximumJsonBytes)
+            throw new InvalidDataException("curriculum_json_size_out_of_range");
+        await using var input = entry.Open();
+        using var buffer = new MemoryStream((int)entry.Length);
+        var chunk = new byte[64 * 1024];
+        while (true)
+        {
+            var read = await input.ReadAsync(chunk.AsMemory(), cancellationToken);
+            if (read == 0) break;
+            if (buffer.Length + read > CurriculumPackageInspector.MaximumJsonBytes)
+                throw new InvalidDataException("curriculum_json_expanded_size_exceeded");
+            await buffer.WriteAsync(chunk.AsMemory(0, read), cancellationToken);
+        }
+        if (buffer.Length != entry.Length)
+            throw new InvalidDataException("curriculum_json_length_mismatch");
+        return JsonNode.Parse(buffer.ToArray()) as JsonObject
+            ?? throw new InvalidDataException("curriculum_json_must_be_object");
+    }
+
+    private static string? NodeString(JsonNode? value)
+    {
+        try { return value?.GetValue<string>(); }
+        catch (InvalidOperationException) { return null; }
+        catch (JsonException) { return null; }
+    }
+
+    private static string NormalizeAssetSource(string? value) => value is
+        "direct_upload" or "telegram" or "icloud_drive" or "google_drive" or "onedrive"
+        or "dropbox" or "webdav" or "zip_import" or "github" or "other"
+            ? value
+            : "zip_import";
+
+    private static void RewriteAssetReferences(
+        JsonNode? node, IReadOnlyDictionary<string, ImportedContentAsset> assets)
+    {
+        switch (node)
+        {
+            case JsonObject obj:
+                foreach (var key in obj.Select(pair => pair.Key).ToArray())
+                {
+                    var value = obj[key];
+                    if (key is "assetId" or "imageAssetId" or "audioAssetId" or "videoAssetId"
+                        or "workbookAssetId" or "referenceAssetId" or "expectedResultAssetId")
+                    {
+                        var sourceId = NodeString(value);
+                        if (sourceId is not null && assets.TryGetValue(sourceId, out var mapped))
+                            obj[key] = mapped.Id.ToString("D");
+                        else if (sourceId is not null)
+                            throw new InvalidDataException("unmapped_content_asset_reference:" + sourceId);
+                    }
+                    else if (key == "assetIds" && value is JsonArray ids)
+                    {
+                        for (var index = 0; index < ids.Count; index++)
+                        {
+                            var sourceId = NodeString(ids[index]);
+                            if (sourceId is null || !assets.TryGetValue(sourceId, out var mapped))
+                                throw new InvalidDataException("unmapped_content_asset_reference:" + (sourceId ?? "unknown"));
+                            ids[index] = mapped.Id.ToString("D");
+                        }
+                    }
+                    else
+                    {
+                        RewriteAssetReferences(value, assets);
+                    }
+                }
+                break;
+            case JsonArray array:
+                foreach (var item in array)
+                    RewriteAssetReferences(item, assets);
+                break;
+        }
+    }
+
+    private static IEnumerable<ImportDocumentAssetLink> CollectDocumentAssetLinks(
+        Guid documentId, JsonObject document)
+    {
+        var result = new HashSet<ImportDocumentAssetLink>();
+        void Visit(JsonNode? node, string? blockId, string? blockType)
+        {
+            if (node is JsonObject obj)
+            {
+                var currentType = NodeString(obj["type"]) ?? blockType;
+                var currentBlock = NodeString(obj["id"]) is { } id && obj.ContainsKey("type")
+                    ? id
+                    : blockId;
+                foreach (var (key, value) in obj)
+                {
+                    if (key is "assetId" or "imageAssetId" or "audioAssetId" or "videoAssetId"
+                        or "workbookAssetId" or "referenceAssetId" or "expectedResultAssetId")
+                    {
+                        if (Guid.TryParse(NodeString(value), out var assetId))
+                        {
+                            var role = key switch
+                            {
+                                "imageAssetId" => "inline_image",
+                                "audioAssetId" => "audio",
+                                "videoAssetId" => "video",
+                                "workbookAssetId" => "workbook",
+                                "expectedResultAssetId" => "solution",
+                                "referenceAssetId" => "attachment",
+                                _ => currentType switch
+                                {
+                                    "image" => "inline_image",
+                                    "audio" or "audio_text" => "audio",
+                                    "video" => "video",
+                                    "workbook" or "spreadsheet_exercise" => "workbook",
+                                    "transcript" => "transcript",
+                                    "subtitle" => "caption",
+                                    _ => "attachment"
+                                }
+                            };
+                            result.Add(new ImportDocumentAssetLink(documentId, assetId, currentBlock, role, 0));
+                        }
+                    }
+                    else if (key == "assetIds" && value is JsonArray ids)
+                    {
+                        foreach (var item in ids)
+                            if (Guid.TryParse(NodeString(item), out var assetId))
+                                result.Add(new ImportDocumentAssetLink(documentId, assetId, currentBlock, "attachment", 0));
+                    }
+                    else
+                    {
+                        Visit(value, currentBlock, currentType);
+                    }
+                }
+            }
+            else if (node is JsonArray array)
+            {
+                foreach (var item in array) Visit(item, blockId, blockType);
+            }
+        }
+        Visit(document, null, null);
+        return result;
+    }
+
+    private static async Task InsertContentDocumentAsync(
+        NpgsqlConnection connection,
+        NpgsqlTransaction transaction,
+        Guid documentId,
+        string academyId,
+        string documentType,
+        string documentKey,
+        string courseId,
+        Guid? parentDocumentId,
+        JsonObject body,
+        Guid actorId,
+        CancellationToken cancellationToken)
+    {
+        var bodyJson = body.ToJsonString();
+        var bodyBytes = Encoding.UTF8.GetBytes(bodyJson);
+        var bodyHash = Convert.ToHexString(SHA256.HashData(bodyBytes)).ToLowerInvariant();
+        await using var insert = new NpgsqlCommand("""
+            INSERT INTO public.academy_content_documents
+                (id, academy_id, document_type, document_key, course_id,
+                 parent_document_id, version, status, visibility, body, body_sha256,
+                 created_by, updated_by, published_at)
+            VALUES
+                (@id, @academy, @type, @key, @course, @parent, 1,
+                 'draft', 'private', @body, @sha, @actor, @actor, NULL);
+            """, connection, transaction);
+        insert.Parameters.AddWithValue("id", documentId);
+        insert.Parameters.AddWithValue("academy", academyId);
+        insert.Parameters.AddWithValue("type", documentType);
+        insert.Parameters.AddWithValue("key", documentKey);
+        insert.Parameters.AddWithValue("course", courseId);
+        insert.Parameters.Add("parent", NpgsqlDbType.Uuid).Value =
+            (object?)parentDocumentId ?? DBNull.Value;
+        insert.Parameters.Add("body", NpgsqlDbType.Jsonb).Value = bodyJson;
+        insert.Parameters.AddWithValue("sha", bodyHash);
+        insert.Parameters.AddWithValue("actor", actorId);
+        await insert.ExecuteNonQueryAsync(cancellationToken);
     }
 
     private void EnsureSafeQuarantineRoot()
