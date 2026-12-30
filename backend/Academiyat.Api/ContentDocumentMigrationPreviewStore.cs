@@ -308,7 +308,7 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
             await using var connection = await _dataSource!.OpenConnectionAsync(cancellationToken);
             await using var command = new NpgsqlCommand("""
                 SELECT document_type, document_key, course_id, version, status, visibility,
-                       body_sha256, body::text
+                       body::text
                 FROM public.academy_content_documents
                 WHERE academy_id = @academy
                   AND document_type IN ('course', 'level')
@@ -328,9 +328,7 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
                     reader.GetInt32(3),
                     reader.GetString(4),
                     reader.GetString(5),
-                    reader.IsDBNull(6)
-                        ? HashJsonText(reader.GetString(7))
-                        : reader.GetString(6));
+                    HashJsonText(reader.GetString(6)));
 
                 var key = Key(documentType, documentKey);
                 if (!results.TryGetValue(key, out var versions))
@@ -354,7 +352,12 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
 
     private static string HashJsonObject(JsonObject document)
     {
-        var bytes = Encoding.UTF8.GetBytes(document.ToJsonString());
+        // PostgreSQL JSONB normalizes object-key ordering. Canonicalize both
+        // copies before hashing so semantically identical documents do not
+        // appear as conflicts simply because JSON property order differs.
+        var canonical = Canonicalize(document) as JsonObject
+            ?? throw new InvalidDataException("content_document_body_is_invalid");
+        var bytes = Encoding.UTF8.GetBytes(canonical.ToJsonString());
         return Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
     }
 
@@ -363,6 +366,27 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
         var document = JsonNode.Parse(json) as JsonObject
             ?? throw new InvalidDataException("database_content_document_body_is_invalid");
         return HashJsonObject(document);
+    }
+
+    private static JsonNode? Canonicalize(JsonNode? node)
+    {
+        if (node is JsonObject sourceObject)
+        {
+            var result = new JsonObject();
+            foreach (var property in sourceObject.OrderBy(item => item.Key, StringComparer.Ordinal))
+                result[property.Key] = Canonicalize(property.Value);
+            return result;
+        }
+
+        if (node is JsonArray sourceArray)
+        {
+            var result = new JsonArray();
+            foreach (var item in sourceArray)
+                result.Add(Canonicalize(item));
+            return result;
+        }
+
+        return node?.DeepClone();
     }
 
     private static string? ReadString(JsonNode? value)
