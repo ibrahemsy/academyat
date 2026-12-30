@@ -1261,6 +1261,53 @@ public sealed class ContentAuthoringStore(
             return Fail("review_rejection_reason_required");
         if (normalizedNotes is { Length: > 2000 }) return Fail("review_notes_too_long");
 
+        // A review can already be persisted in the file-backed catalogue while
+        // its PostgreSQL publication projection is waiting for a retry. Treat
+        // the same decision as idempotent even when the client still has the
+        // prior expectedVersion from the failed request.
+        var currentJson = await ReadLevelForEditingAsync(
+            academyId, courseId, levelId, cancellationToken);
+        if (currentJson is not null)
+        {
+            try
+            {
+                var currentRoot = JsonNode.Parse(currentJson) as JsonObject;
+                JsonObject? currentTarget = null;
+                if (documentType == "level")
+                {
+                    currentTarget = currentRoot;
+                }
+                else if (documentType == "lesson")
+                {
+                    currentTarget = (currentRoot?["units"] as JsonArray ?? new JsonArray())
+                        .OfType<JsonObject>()
+                        .SelectMany(unit => (unit["lessons"] as JsonArray ?? new JsonArray()).OfType<JsonObject>())
+                        .FirstOrDefault(item => ReadString(item["id"]) == documentId);
+                }
+                else
+                {
+                    currentTarget = (currentRoot?["assessments"] as JsonArray ?? new JsonArray())
+                        .OfType<JsonObject>()
+                        .FirstOrDefault(item => ReadString(item["id"]) == documentId);
+                }
+
+                var currentStatus = ReadString(currentTarget?["status"]);
+                var currentReviewStatus = documentType == "level"
+                    ? ReadString(currentTarget?["provenance"]?["reviewStatus"])
+                        ?? ReadString(currentTarget?["reviewStatus"])
+                    : ReadString(currentTarget?["reviewStatus"]);
+                var alreadyReviewed = decision == "approve"
+                    ? currentStatus == "published" && currentReviewStatus == "approved"
+                    : currentStatus == "draft" && currentReviewStatus == "rejected";
+                if (alreadyReviewed && currentRoot is not null)
+                    return new ContentWriteResult(true, null, currentRoot);
+            }
+            catch (JsonException)
+            {
+                return Fail("document_invalid_json");
+            }
+        }
+
         return await MutateLevelAsync(
             LevelPath(academyId, courseId, levelId), academyId, courseId, levelId,
             expectedVersion, root =>
