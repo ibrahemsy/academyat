@@ -180,6 +180,20 @@ public sealed class CurriculumImportBatchStoreIntegrationTests
             Assert.NotNull(importedAssets);
             Assert.Equal("ready", importedAssets![0]?["status"]?.GetValue<string>());
             Assert.Equal("owned", importedAssets[0]?["rightsStatus"]?.GetValue<string>());
+
+            var cancellation = await batches.CancelAsync(
+                academyId, staged.BatchId, actorId, "اختبار إلغاء الدفعة", CancellationToken.None);
+            Assert.Equal("cancelled", cancellation.Status);
+            Assert.True(cancellation.ArchiveDeleted);
+            Assert.False(File.Exists(archivePath));
+
+            var cancelledDetails = await batches.GetBatchDetailsAsync(
+                academyId, staged.BatchId, CancellationToken.None);
+            Assert.NotNull(cancelledDetails);
+            Assert.Equal("cancelled", cancelledDetails["status"]?.GetValue<string>());
+            Assert.Equal(
+                "اختبار إلغاء الدفعة",
+                cancelledDetails["validationReport"]?["cancellationReason"]?.GetValue<string>());
         }
         finally
         {
@@ -491,6 +505,11 @@ public sealed class CurriculumImportBatchStoreIntegrationTests
                 Assert.False(await identity.CanAccessContentAssetAsync(
                     Guid.NewGuid(), assetId, CancellationToken.None));
             }
+
+            var cancellationError = await Assert.ThrowsAsync<InvalidOperationException>(
+                () => batches.CancelAsync(
+                    academyId, staged.BatchId, actorId, "لا يجوز إلغاء مستورد", CancellationToken.None));
+            Assert.Equal("imported_batch_cannot_be_cancelled", cancellationError.Message);
         }
         finally
         {
