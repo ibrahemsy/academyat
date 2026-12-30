@@ -237,76 +237,36 @@ try {
 finally { Pop-Location }
 
 Write-Step "Checking for existing Academiyat data"
-$existingVolumeNames = @(& $dockerCommand.Source volume ls --format "{{.Name}}" | Where-Object { $_ -match '(^|_)academiyat-local-postgres
-Push-Location $installRoot
-try {
-    & (Join-Path $installRoot "install-local.ps1") -NoLaunch
-    if ($LASTEXITCODE -ne 0) { throw "The Academiyat service installer failed. Review the messages above and run this setup again." }
-}
-finally { Pop-Location }
-
-Write-Host ""
-Write-Host "Academiyat local setup completed." -ForegroundColor Green
-Write-Host "Use the normal Start menu shortcuts to launch the Windows or Web client without administrator privileges."
-Write-Host "Web:      http://localhost:8081"
-Write-Host "API:      http://localhost:8080"
-Write-Host "Windows:  $installRoot\windows\academiyat_app.exe"
-Write-Host "Initial administrator credentials: $installRoot\FIRST_LOGIN.txt"
-Write-Host "Keep FIRST_LOGIN.txt private and delete it after saving the credentials securely."
-try { Stop-Transcript | Out-Null } catch {}
- })
+$existingVolumeNames = @(& $dockerCommand.Source volume ls -q | Where-Object { $_.EndsWith("academiyat-local-postgres") })
 $privateMediaPath = Join-Path $installRoot "private-media"
 $hasPrivateMedia = (Test-Path -LiteralPath $privateMediaPath) -and (@(Get-ChildItem -LiteralPath $privateMediaPath -Force -ErrorAction SilentlyContinue).Count -gt 0)
 if ($existingVolumeNames.Count -gt 0 -or $hasPrivateMedia) {
-    Write-Host ""
     Write-Warning "An existing Academiyat database and/or uploaded media was found."
-    Write-Host "K = Keep the existing database and files (recommended)." -ForegroundColor Green
-    Write-Host "D = Delete the existing Academiyat database and uploaded media." -ForegroundColor Yellow
+    Write-Host "K = Keep existing data (recommended)." -ForegroundColor Green
+    Write-Host "D = Delete the existing database and uploaded media." -ForegroundColor Yellow
     $dataChoice = Read-Host "Choose K or D [K]"
-    if ($dataChoice -match '^[Dd]
-Push-Location $installRoot
-try {
-    & (Join-Path $installRoot "install-local.ps1") -NoLaunch
-    if ($LASTEXITCODE -ne 0) { throw "The Academiyat service installer failed. Review the messages above and run this setup again." }
-}
-finally { Pop-Location }
-
-Write-Host ""
-Write-Host "Academiyat local setup completed." -ForegroundColor Green
-Write-Host "Use the normal Start menu shortcuts to launch the Windows or Web client without administrator privileges."
-Write-Host "Web:      http://localhost:8081"
-Write-Host "API:      http://localhost:8080"
-Write-Host "Windows:  $installRoot\windows\academiyat_app.exe"
-Write-Host "Initial administrator credentials: $installRoot\FIRST_LOGIN.txt"
-Write-Host "Keep FIRST_LOGIN.txt private and delete it after saving the credentials securely."
-try { Stop-Transcript | Out-Null } catch {}
-) {
-        $confirmation = Read-Host "This permanently deletes Academiyat records and uploaded media. Type DELETE ACADEMIYAT DATA to confirm"
+    if ($dataChoice.Trim().ToUpperInvariant() -eq "D") {
+        $confirmation = Read-Host "Type DELETE ACADEMIYAT DATA to permanently confirm deletion"
         if ($confirmation -ceq "DELETE ACADEMIYAT DATA") {
             $existingContainerIds = @(& $dockerCommand.Source ps -aq --filter "label=com.docker.compose.project=academiyat-local")
             if ($existingContainerIds.Count -gt 0) {
                 & $dockerCommand.Source rm -f $existingContainerIds
-                if ($LASTEXITCODE -ne 0) { throw "Could not stop the existing Academiyat containers safely; existing data was not deleted." }
+                if ($LASTEXITCODE -ne 0) { throw "Could not stop existing Academiyat containers. Data was not deleted." }
             }
             foreach ($volumeName in $existingVolumeNames) {
                 & $dockerCommand.Source volume rm $volumeName
-                if ($LASTEXITCODE -ne 0) { throw "Could not remove the existing database volume '$volumeName'." }
+                if ($LASTEXITCODE -ne 0) { throw "Could not remove database volume $volumeName." }
             }
-            if ($hasPrivateMedia) {
-                Get-ChildItem -LiteralPath $privateMediaPath -Force | Remove-Item -Recurse -Force
-            }
-            Write-Host "The confirmed existing Academiyat database and uploaded media were deleted." -ForegroundColor Yellow
-        }
-        else {
+            if ($hasPrivateMedia) { Get-ChildItem -LiteralPath $privateMediaPath -Force | Remove-Item -Recurse -Force }
+            Write-Host "Confirmed existing Academiyat data was deleted." -ForegroundColor Yellow
+        } else {
             Write-Host "Confirmation did not match. Existing data will be kept." -ForegroundColor Green
         }
+    } else {
+        Write-Host "Existing Academiyat data will be kept." -ForegroundColor Green
     }
-    else {
-        Write-Host "Existing Academiyat database and uploaded media will be kept." -ForegroundColor Green
-    }
-}
-else {
-    Write-Host "No existing Academiyat database volume or uploaded media was found." -ForegroundColor Green
+} else {
+    Write-Host "No existing Academiyat data was found." -ForegroundColor Green
 }
 
 Write-Step "Creating the first administrator and starting Academiyat"
