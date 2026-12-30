@@ -447,11 +447,11 @@ def build_package(source: Path, output: Path, package_id: str | None = None) -> 
     archive_files.extend([
         ("package.json", json.dumps(package, ensure_ascii=False, indent=2).encode("utf-8"), False),
         (f"courses/{course_id}/course.json", course_payload, False),
-        *level_payloads,
-        *concept_documents,
         ("media/manifest.json", json.dumps(manifest, ensure_ascii=False, indent=2).encode("utf-8"), False),
         ("media/asset-map.json", json.dumps(asset_map, ensure_ascii=False, indent=2).encode("utf-8"), False),
     ])
+    archive_files.extend((name, data, False) for name, data in level_payloads)
+    archive_files.extend((name, data, False) for name, data in concept_documents)
     archive_files.sort(key=lambda item: item[0])
 
     output.parent.mkdir(parents=True, exist_ok=True)
