@@ -1,4 +1,7 @@
+using System.Buffers.Binary;
 using System.IO.Compression;
+using System.Net;
+using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Text;
 using Academiyat.Api;
@@ -125,6 +128,58 @@ public sealed class CurriculumImportBatchStoreIntegrationTests
                 root, "private-imports", academyId, $"{staged.BatchId:N}.zip");
             Assert.True(File.Exists(archivePath));
             Assert.False(archivePath.StartsWith(webRoot, StringComparison.OrdinalIgnoreCase));
+
+            using var listener = new TcpListener(IPAddress.Loopback, 0);
+            listener.Start();
+            var scannerPort = ((IPEndPoint)listener.LocalEndpoint).Port;
+            var fakeClamd = Task.Run(async () =>
+            {
+                using var client = await listener.AcceptTcpClientAsync();
+                await using var stream = client.GetStream();
+                var command = new byte[10];
+                await stream.ReadExactlyAsync(command);
+                Assert.Equal("zINSTREAM\\0", Encoding.ASCII.GetString(command));
+                var lengthBytes = new byte[4];
+                using var scanned = new MemoryStream();
+                while (true)
+                {
+                    await stream.ReadExactlyAsync(lengthBytes);
+                    var length = BinaryPrimitives.ReadInt32BigEndian(lengthBytes);
+                    if (length == 0) break;
+                    var chunk = new byte[length];
+                    await stream.ReadExactlyAsync(chunk);
+                    await scanned.WriteAsync(chunk);
+                }
+                Assert.Equal(assetBytes, scanned.ToArray());
+                await stream.WriteAsync(Encoding.ASCII.GetBytes("stream: OK\\n"));
+            });
+
+            configuration["ContentImport:Scanner:Host"] = "127.0.0.1";
+            configuration["ContentImport:Scanner:Port"] = scannerPort.ToString();
+            configuration["ContentImport:Scanner:TimeoutSeconds"] = "10";
+            var scanner = new ClamAvScanner(configuration);
+            var scanResult = await batches.ScanAsync(
+                academyId, staged.BatchId, scanner, CancellationToken.None);
+            await fakeClamd;
+            Assert.Equal("clean", scanResult.Status);
+            Assert.Equal(1, scanResult.ScannedAssets);
+            Assert.Equal(0, scanResult.InfectedAssets);
+
+            var rightsResult = await batches.UpdateRightsAsync(
+                academyId, staged.BatchId, "asset-import-test-001",
+                "owned", "academy-owned", "اختبار داخلي", CancellationToken.None);
+            Assert.True(rightsResult.Complete);
+            Assert.Equal(0, rightsResult.PendingAssets);
+
+            var batchDetails = await batches.GetBatchDetailsAsync(
+                academyId, staged.BatchId, CancellationToken.None);
+            Assert.NotNull(batchDetails);
+            Assert.Equal("clean", batchDetails["validationReport"]?["malwareScan"]?.GetValue<string>());
+            Assert.Equal("complete", batchDetails["validationReport"]?["rightsReview"]?.GetValue<string>());
+            var importedAssets = batchDetails["assets"] as JsonArray;
+            Assert.NotNull(importedAssets);
+            Assert.Equal("ready", importedAssets![0]?["status"]?.GetValue<string>());
+            Assert.Equal("owned", importedAssets[0]?["rightsStatus"]?.GetValue<string>());
         }
         finally
         {
