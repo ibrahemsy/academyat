@@ -316,6 +316,321 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
         }
     }
 
+    public async Task<ContentDocumentBackfillReport> BackfillMissingAsync(
+        string academyId,
+        Guid actorId,
+        bool apply,
+        CancellationToken cancellationToken)
+    {
+        if (!SafeId.IsMatch(academyId))
+            throw new InvalidOperationException("invalid_academy_id");
+        if (actorId == Guid.Empty)
+            throw new InvalidOperationException("invalid_backfill_actor");
+        if (_dataSource is null)
+            throw new InvalidOperationException("database_unavailable");
+
+        var fileDocuments = await ReadFileDocumentsAsync(academyId, cancellationToken);
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(
+            System.Data.IsolationLevel.Serializable, cancellationToken);
+
+        try
+        {
+            // Serialize all migration attempts for one academy. The transaction
+            // lock disappears automatically on commit, rollback, or connection loss.
+            await using (var lockCommand = new NpgsqlCommand("""
+                SELECT pg_advisory_xact_lock(hashtextextended(@lock_scope, 0));
+                """, connection, transaction))
+            {
+                lockCommand.Parameters.AddWithValue("lock_scope", "academiyat-content-backfill:" + academyId);
+                await lockCommand.ExecuteNonQueryAsync(cancellationToken);
+            }
+
+            var databaseDocuments = await ReadDatabaseDocumentsAsync(
+                connection, transaction, academyId, cancellationToken);
+            var courseResults = new List<ContentDocumentBackfillCourseResult>();
+            var insertedCourses = 0;
+            var insertedLevels = 0;
+            var alreadyPresent = 0;
+            var skippedCourses = 0;
+
+            foreach (var group in fileDocuments
+                .GroupBy(item => item.CourseId ?? "__invalid_course__", StringComparer.Ordinal)
+                .OrderBy(item => item.Key, StringComparer.Ordinal))
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var courseId = group.Key;
+                var files = group.ToArray();
+                if (!SafeId.IsMatch(courseId))
+                {
+                    courseResults.Add(new ContentDocumentBackfillCourseResult(
+                        courseId, "skipped_invalid", 0, 0, 0,
+                        "معرّف الدورة في مسارات الملفات غير صالح."));
+                    skippedCourses++;
+                    continue;
+                }
+
+                if (files.Any(file => file.Detail is not null || file.Body is null
+                    || file.DocumentType is null || file.DocumentKey is null
+                    || file.Version is null || file.Sha256 is null
+                    || file.Status is null || file.Visibility is null))
+                {
+                    courseResults.Add(new ContentDocumentBackfillCourseResult(
+                        courseId, "skipped_invalid", 0, 0, 0,
+                        "يوجد ملف غير صالح أو ناقص الهوية في الدورة؛ لم يُرحّل أي مستند منها."));
+                    skippedCourses++;
+                    continue;
+                }
+
+                var courseFiles = files.Where(file =>
+                    file.DocumentType == "course" && file.DocumentKey == courseId).ToArray();
+                if (courseFiles.Length != 1)
+                {
+                    courseResults.Add(new ContentDocumentBackfillCourseResult(
+                        courseId, "skipped_missing_course", 0, 0, 0,
+                        "يجب وجود ملف دورة واحد مطابق قبل ترحيل مستوياتها."));
+                    skippedCourses++;
+                    continue;
+                }
+
+                var byKey = databaseDocuments;
+                var candidates = new List<FileDocument>();
+                var identicalCount = 0;
+                string? conflictDetail = null;
+                foreach (var file in files)
+                {
+                    var key = Key(file.DocumentType!, file.DocumentKey!);
+                    if (!byKey.TryGetValue(key, out var versions) || versions.Count == 0)
+                    {
+                        candidates.Add(file);
+                        continue;
+                    }
+
+                    var latest = versions[0];
+                    var exact = versions.FirstOrDefault(item => item.Version == file.Version!.Value);
+                    if (exact is not null)
+                    {
+                        var matches = string.Equals(file.Sha256, exact.Sha256, StringComparison.OrdinalIgnoreCase)
+                            && string.Equals(file.Status, exact.Status, StringComparison.Ordinal)
+                            && string.Equals(file.Visibility, exact.Visibility, StringComparison.Ordinal)
+                            && string.Equals(file.CourseId, exact.CourseId, StringComparison.Ordinal);
+                        if (!matches)
+                        {
+                            conflictDetail = $"تعارض في المستند {file.DocumentType}/{file.DocumentKey} عند الإصدار {file.Version}.";
+                            break;
+                        }
+
+                        identicalCount++;
+                        continue;
+                    }
+
+                    conflictDetail = latest.Version > file.Version
+                        ? $"قاعدة البيانات أحدث من الملف {file.DocumentType}/{file.DocumentKey}. لا تتم استعادة ملف أقدم."
+                        : $"ملف {file.DocumentType}/{file.DocumentKey} أحدث من سجل PostgreSQL. يتطلب فجوة الإصدارات مراجعة منفصلة.";
+                    break;
+                }
+
+                if (conflictDetail is not null)
+                {
+                    courseResults.Add(new ContentDocumentBackfillCourseResult(
+                        courseId, "skipped_conflict", candidates.Count, 0, identicalCount,
+                        conflictDetail + " لم تُكتب أي بيانات لهذه الدورة."));
+                    skippedCourses++;
+                    continue;
+                }
+
+                if (candidates.Count == 0)
+                {
+                    courseResults.Add(new ContentDocumentBackfillCourseResult(
+                        courseId, "already_current", 0, 0, identicalCount,
+                        "جميع ملفات الدورة موجودة في PostgreSQL بالإصدارات والبصمات وحالات النشر نفسها."));
+                    alreadyPresent += identicalCount;
+                    continue;
+                }
+
+                var courseFile = courseFiles[0];
+                DatabaseDocument? persistedCourse = null;
+                if (byKey.TryGetValue(Key("course", courseId), out var courseVersions))
+                    persistedCourse = courseVersions.FirstOrDefault(item => item.Version == courseFile.Version);
+
+                var newCourseId = persistedCourse?.Id ?? Guid.NewGuid();
+                var insertedForCourse = 0;
+                if (candidates.Any(item => item.DocumentType == "course"))
+                {
+                    if (apply)
+                    {
+                        await InsertBackfillDocumentAsync(
+                            connection, transaction, newCourseId, academyId,
+                            courseFile, null, actorId, cancellationToken);
+                        AddDatabaseDocument(byKey, courseFile, newCourseId);
+                    }
+                    else
+                    {
+                        AddDatabaseDocument(byKey, courseFile, newCourseId);
+                    }
+                    insertedForCourse++;
+                }
+
+                foreach (var file in candidates.Where(item => item.DocumentType == "level")
+                    .OrderBy(item => item.DocumentKey, StringComparer.Ordinal))
+                {
+                    if (apply)
+                    {
+                        var documentId = Guid.NewGuid();
+                        await InsertBackfillDocumentAsync(
+                            connection, transaction, documentId, academyId,
+                            file, newCourseId, actorId, cancellationToken);
+                        AddDatabaseDocument(byKey, file, documentId);
+                    }
+                    insertedForCourse++;
+                }
+
+                if (candidates.Any(item => item.DocumentType == "course"))
+                    insertedCourses++;
+                insertedLevels += candidates.Count(item => item.DocumentType == "level");
+                alreadyPresent += identicalCount;
+                courseResults.Add(new ContentDocumentBackfillCourseResult(
+                    courseId,
+                    apply ? "inserted" : "would_insert",
+                    candidates.Count,
+                    apply ? insertedForCourse : 0,
+                    identicalCount,
+                    apply
+                        ? "تم ترحيل المستندات الناقصة لهذه الدورة داخل معاملة واحدة."
+                        : "المعاينة جاهزة؛ سيُضاف فقط المستندات الغائبة عند إعادة الطلب مع apply=true."));
+            }
+
+            if (apply)
+                await transaction.CommitAsync(cancellationToken);
+            else
+                await transaction.RollbackAsync(cancellationToken);
+
+            var insertedCourseCount = apply ? insertedCourses : 0;
+            var insertedLevelCount = apply ? insertedLevels : 0;
+            return new ContentDocumentBackfillReport(
+                academyId,
+                apply,
+                DateTimeOffset.UtcNow,
+                courseResults.Count,
+                insertedCourseCount,
+                insertedLevelCount,
+                alreadyPresent,
+                skippedCourses,
+                courseResults);
+        }
+        catch
+        {
+            try { await transaction.RollbackAsync(CancellationToken.None); }
+            catch (NpgsqlException) { /* preserve the original exception */ }
+            throw;
+        }
+    }
+
+    private static async Task<Dictionary<string, List<DatabaseDocument>>> ReadDatabaseDocumentsAsync(
+        NpgsqlConnection connection,
+        NpgsqlTransaction transaction,
+        string academyId,
+        CancellationToken cancellationToken)
+    {
+        var results = new Dictionary<string, List<DatabaseDocument>>(StringComparer.Ordinal);
+        await using var command = new NpgsqlCommand("""
+            SELECT id, document_type, document_key, course_id, version, status, visibility,
+                   body::text
+            FROM public.academy_content_documents
+            WHERE academy_id = @academy
+              AND document_type IN ('course', 'level')
+            ORDER BY document_type, document_key, version DESC;
+            """, connection, transaction);
+        command.Parameters.AddWithValue("academy", academyId);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            var documentType = reader.GetString(1);
+            var documentKey = reader.GetString(2);
+            var document = new DatabaseDocument(
+                reader.GetGuid(0),
+                documentType,
+                documentKey,
+                reader.GetString(3),
+                reader.GetInt32(4),
+                reader.GetString(5),
+                reader.GetString(6),
+                HashJsonText(reader.GetString(7)));
+            var key = Key(documentType, documentKey);
+            if (!results.TryGetValue(key, out var versions))
+            {
+                versions = [];
+                results.Add(key, versions);
+            }
+            versions.Add(document);
+        }
+        return results;
+    }
+
+    private static async Task InsertBackfillDocumentAsync(
+        NpgsqlConnection connection,
+        NpgsqlTransaction transaction,
+        Guid documentId,
+        string academyId,
+        FileDocument file,
+        Guid? parentDocumentId,
+        Guid actorId,
+        CancellationToken cancellationToken)
+    {
+        if (file.Body is null || file.DocumentType is null || file.DocumentKey is null
+            || file.CourseId is null || file.Version is null || file.Sha256 is null
+            || file.Status is null || file.Visibility is null)
+            throw new InvalidOperationException("invalid_backfill_document");
+
+        var bodyJson = file.Body.ToJsonString();
+        await using var command = new NpgsqlCommand("""
+            INSERT INTO public.academy_content_documents
+                (id, academy_id, document_type, document_key, course_id,
+                 parent_document_id, version, status, visibility, body, body_sha256,
+                 created_by, updated_by, published_at)
+            VALUES
+                (@id, @academy, @type, @key, @course, @parent, @version,
+                 @status, @visibility, @body, @sha, @actor, @actor,
+                 CASE WHEN @status = 'published' THEN now() ELSE NULL END);
+            """, connection, transaction);
+        command.Parameters.AddWithValue("id", documentId);
+        command.Parameters.AddWithValue("academy", academyId);
+        command.Parameters.AddWithValue("type", file.DocumentType);
+        command.Parameters.AddWithValue("key", file.DocumentKey);
+        command.Parameters.AddWithValue("course", file.CourseId);
+        command.Parameters.Add("parent", NpgsqlTypes.NpgsqlDbType.Uuid).Value =
+            (object?)parentDocumentId ?? DBNull.Value;
+        command.Parameters.AddWithValue("version", file.Version.Value);
+        command.Parameters.AddWithValue("status", file.Status);
+        command.Parameters.AddWithValue("visibility", file.Visibility);
+        command.Parameters.Add("body", NpgsqlTypes.NpgsqlDbType.Jsonb).Value = bodyJson;
+        command.Parameters.AddWithValue("sha", file.Sha256);
+        command.Parameters.AddWithValue("actor", actorId);
+        await command.ExecuteNonQueryAsync(cancellationToken);
+    }
+
+    private static void AddDatabaseDocument(
+        Dictionary<string, List<DatabaseDocument>> databaseDocuments,
+        FileDocument file,
+        Guid documentId)
+    {
+        var key = Key(file.DocumentType!, file.DocumentKey!);
+        if (!databaseDocuments.TryGetValue(key, out var versions))
+        {
+            versions = [];
+            databaseDocuments.Add(key, versions);
+        }
+        versions.Insert(0, new DatabaseDocument(
+            documentId,
+            file.DocumentType!,
+            file.DocumentKey!,
+            file.CourseId!,
+            file.Version!.Value,
+            file.Status!,
+            file.Visibility!,
+            file.Sha256!));
+    }
+
     private async Task<Dictionary<string, List<DatabaseDocument>>> ReadDatabaseDocumentsAsync(
         string academyId,
         CancellationToken cancellationToken)
@@ -337,8 +652,8 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
             while (await reader.ReadAsync(cancellationToken))
             {
-                var documentType = reader.GetString(0);
-                var documentKey = reader.GetString(1);
+                var documentType = reader.GetString(1);
+                var documentKey = reader.GetString(2);
                 var document = new DatabaseDocument(
                     reader.GetGuid(0),
                     documentType,
