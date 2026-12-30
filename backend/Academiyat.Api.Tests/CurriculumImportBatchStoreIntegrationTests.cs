@@ -577,6 +577,374 @@ public sealed class CurriculumImportBatchStoreIntegrationTests
         writer.Write(value.ToJsonString());
     }
 
+    [PostgresFact]
+    public async Task ImportAsync_creates_private_course_levels_concepts_and_assets_atomically()
+    {
+        var connectionString = Environment.GetEnvironmentVariable("ACADEMIYAT_TEST_CONNECTION_STRING")
+            ?? throw new InvalidOperationException(
+                "PostgreSQL integration tests require ACADEMIYAT_TEST_CONNECTION_STRING.");
+
+        var configuration = new ConfigurationManager();
+        configuration["ConnectionStrings:Academiyat"] = connectionString;
+        await using var identity = new IdentityStore(
+            configuration, Microsoft.Extensions.Logging.Abstractions.NullLogger<IdentityStore>.Instance);
+        await identity.InitializeAsync(configuration);
+
+        await using var dataSource = NpgsqlDataSource.Create(connectionString);
+        var actorId = Guid.NewGuid();
+        var academyId = "import-full-test-" + Guid.NewGuid().ToString("N");
+        var email = "curriculum-import-full-" + actorId.ToString("N") + "@example.invalid";
+        await using (var connection = await dataSource.OpenConnectionAsync())
+        {
+            await using (var createUser = new NpgsqlCommand("""
+                INSERT INTO public.academy_users
+                    (id, email, normalized_email, password_hash, global_role, email_confirmed, is_active)
+                VALUES (@id, @email, @normalized, 'integration-test-only', 'academy_admin', true, true);
+                """, connection))
+            {
+                createUser.Parameters.AddWithValue("id", actorId);
+                createUser.Parameters.AddWithValue("email", email);
+                createUser.Parameters.AddWithValue("normalized", email.ToUpperInvariant());
+                await createUser.ExecuteNonQueryAsync();
+            }
+
+            await using (var createAcademy = new NpgsqlCommand("""
+                INSERT INTO public.academies
+                    (id, display_name, stage, registration_mode, status)
+                VALUES (@academy, '{"ar":"أكاديمية اختبار الاستيراد النهائي"}'::jsonb,
+                        'professional', 'approval', 'active');
+                """, connection))
+            {
+                createAcademy.Parameters.AddWithValue("academy", academyId);
+                await createAcademy.ExecuteNonQueryAsync();
+            }
+        }
+
+        var root = Path.Combine(Path.GetTempPath(), "academiyat-import-full-test-" + Guid.NewGuid().ToString("N"));
+        var webRoot = Path.Combine(root, "wwwroot");
+        var contentRoot = Path.Combine(root, "content");
+        var privateMediaRoot = Path.Combine(root, "private-media");
+        Directory.CreateDirectory(webRoot);
+        Directory.CreateDirectory(Path.Combine(contentRoot, "catalog"));
+        configuration["Content:Root"] = contentRoot;
+        configuration["Media:Root"] = privateMediaRoot;
+        configuration["ContentImport:QuarantineRoot"] = Path.Combine(root, "private-imports");
+
+        var catalog = new JsonObject
+        {
+            ["schemaVersion"] = "1.0.0",
+            ["academies"] = new JsonArray(new JsonObject
+            {
+                ["id"] = academyId,
+                ["title"] = new JsonObject { ["ar"] = "أكاديمية اختبار الاستيراد النهائي" },
+                ["stage"] = "professional",
+                ["registrationMode"] = "approval"
+            }),
+            ["courses"] = new JsonArray()
+        };
+        await File.WriteAllTextAsync(
+            Path.Combine(contentRoot, "catalog", "courses-index.json"),
+            catalog.ToJsonString());
+
+        var environment = new TestWebHostEnvironment(root, webRoot);
+        Guid stagedId = Guid.Empty;
+        try
+        {
+            var assetBytes = new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A };
+            var archiveBytes = BuildFullArchive(assetBytes);
+            var inspector = new CurriculumPackageInspector();
+            await using var previewStream = new MemoryStream(archiveBytes, writable: false);
+            var preview = await inspector.InspectAsync(previewStream, CancellationToken.None);
+            Assert.True(preview.IsValid, string.Join("; ", preview.Errors));
+
+            await using var batches = new CurriculumImportBatchStore(configuration, environment);
+            var staged = await batches.StageAsync(
+                academyId, actorId, archiveBytes, preview, CancellationToken.None);
+            stagedId = staged.BatchId;
+
+            using var listener = new TcpListener(IPAddress.Loopback, 0);
+            listener.Start();
+            var scannerPort = ((IPEndPoint)listener.LocalEndpoint).Port;
+            var fakeClamd = Task.Run(async () =>
+            {
+                using var client = await listener.AcceptTcpClientAsync();
+                await using var stream = client.GetStream();
+                var command = new byte[10];
+                await stream.ReadExactlyAsync(command);
+                Assert.Equal("zINSTREAM\0", Encoding.ASCII.GetString(command));
+                var lengthBytes = new byte[4];
+                using var scanned = new MemoryStream();
+                while (true)
+                {
+                    await stream.ReadExactlyAsync(lengthBytes);
+                    var length = BinaryPrimitives.ReadInt32BigEndian(lengthBytes);
+                    if (length == 0) break;
+                    var chunk = new byte[length];
+                    await stream.ReadExactlyAsync(chunk);
+                    await scanned.WriteAsync(chunk);
+                }
+                Assert.Equal(assetBytes, scanned.ToArray());
+                await stream.WriteAsync(Encoding.ASCII.GetBytes("stream: OK\n"));
+            });
+
+            configuration["ContentImport:Scanner:Host"] = "127.0.0.1";
+            configuration["ContentImport:Scanner:Port"] = scannerPort.ToString();
+            configuration["ContentImport:Scanner:TimeoutSeconds"] = "10";
+            var scanner = new ClamAvScanner(configuration);
+            var scanResult = await batches.ScanAsync(
+                academyId, staged.BatchId, scanner, CancellationToken.None);
+            await fakeClamd;
+            Assert.Equal("clean", scanResult.Status);
+
+            var rights = await batches.UpdateRightsAsync(
+                academyId, staged.BatchId, "asset-import-test-001",
+                "owned", "academy-owned", "اختبار داخلي", CancellationToken.None);
+            Assert.True(rights.Complete);
+
+            var authoring = new ContentAuthoringStore(environment, configuration);
+            var privateAssets = new PrivateContentAssetStore(environment, configuration);
+            var imported = await batches.ImportAsync(
+                academyId, staged.BatchId, actorId, inspector, authoring,
+                privateAssets, CancellationToken.None);
+
+            Assert.Equal("course-test-001", imported.CourseId);
+            Assert.Equal(1, imported.ImportedLevels);
+            Assert.Equal(1, imported.ImportedAssets);
+            Assert.Equal(1, imported.ImportedConcepts);
+            Assert.Equal(0, imported.ReusedAssets);
+
+            var coursePath = Path.Combine(
+                contentRoot, "academies", academyId, "courses", "course-test-001", "course.json");
+            var levelPath = Path.Combine(
+                contentRoot, "academies", academyId, "courses", "course-test-001",
+                "levels", "level-test-001.json");
+            Assert.True(File.Exists(coursePath));
+            Assert.True(File.Exists(levelPath));
+
+            var importedCourse = JsonNode.Parse(await File.ReadAllTextAsync(coursePath))!.AsObject();
+            Assert.Equal("draft", importedCourse["status"]?.GetValue<string>());
+            Assert.Equal("private", importedCourse["visibility"]?.GetValue<string>());
+            Assert.Equal("needs_review", importedCourse["provenance"]?["reviewStatus"]?.GetValue<string>());
+            Assert.Single((JsonArray)importedCourse["levelRefs"]!);
+
+            await using var connection = await dataSource.OpenConnectionAsync();
+            await using (var resultQuery = new NpgsqlCommand("""
+                SELECT
+                    (SELECT count(*) FROM public.academy_content_assets
+                     WHERE academy_id = @academy AND status = 'ready' AND malware_scan_status = 'clean'),
+                    (SELECT count(*) FROM public.academy_content_documents
+                     WHERE academy_id = @academy AND course_id = 'course-test-001'
+                       AND status = 'draft' AND visibility = 'private'),
+                    (SELECT count(*) FROM public.academy_learning_concepts
+                     WHERE academy_id = @academy AND concept_key = 'concept-accounting-001'
+                       AND status = 'draft'),
+                    (SELECT count(*) FROM public.academy_vocabulary_entries v
+                     JOIN public.academy_learning_concepts c ON c.id = v.concept_id
+                     WHERE c.academy_id = @academy AND v.entry_key = 'entry-ar-001'
+                       AND v.status = 'draft'),
+                    (SELECT count(*) FROM public.academy_concept_assets ca
+                     JOIN public.academy_learning_concepts c ON c.id = ca.concept_id
+                     WHERE c.academy_id = @academy AND ca.role = 'primary_image'),
+                    (SELECT count(*) FROM public.academy_content_import_batches
+                     WHERE id = @batch AND status = 'imported');
+                """, connection))
+            {
+                resultQuery.Parameters.AddWithValue("academy", academyId);
+                resultQuery.Parameters.AddWithValue("batch", staged.BatchId);
+                await using var reader = await resultQuery.ExecuteReaderAsync();
+                Assert.True(await reader.ReadAsync());
+                Assert.Equal(1L, reader.GetInt64(0));
+                Assert.Equal(2L, reader.GetInt64(1));
+                Assert.Equal(1L, reader.GetInt64(2));
+                Assert.Equal(1L, reader.GetInt64(3));
+                Assert.Equal(1L, reader.GetInt64(4));
+                Assert.Equal(1L, reader.GetInt64(5));
+            }
+
+            await using (var assetQuery = new NpgsqlCommand("""
+                SELECT storage_key FROM public.academy_content_assets
+                WHERE academy_id = @academy AND sha256 = @sha;
+                """, connection))
+            {
+                assetQuery.Parameters.AddWithValue("academy", academyId);
+                assetQuery.Parameters.AddWithValue(
+                    "sha", Convert.ToHexString(SHA256.HashData(assetBytes)).ToLowerInvariant());
+                var storageKey = (string?)await assetQuery.ExecuteScalarAsync();
+                Assert.NotNull(storageKey);
+                var storedAssetPath = Path.Combine(
+                    privateMediaRoot, "content-assets",
+                    storageKey!.Replace('/', Path.DirectorySeparatorChar));
+                Assert.True(File.Exists(storedAssetPath));
+                Assert.False(storedAssetPath.StartsWith(webRoot, StringComparison.OrdinalIgnoreCase));
+            }
+        }
+        finally
+        {
+            await using (var cleanup = await dataSource.OpenConnectionAsync())
+            {
+                if (stagedId != Guid.Empty)
+                {
+                    await using var deleteBatch = new NpgsqlCommand(
+                        "DELETE FROM public.academy_content_import_batches WHERE id = @batch;", cleanup);
+                    deleteBatch.Parameters.AddWithValue("batch", stagedId);
+                    await deleteBatch.ExecuteNonQueryAsync();
+                }
+
+                await using (var deleteAcademy = new NpgsqlCommand(
+                    "DELETE FROM public.academies WHERE id = @academy;", cleanup))
+                {
+                    deleteAcademy.Parameters.AddWithValue("academy", academyId);
+                    await deleteAcademy.ExecuteNonQueryAsync();
+                }
+
+                await using var deleteUser = new NpgsqlCommand(
+                    "DELETE FROM public.academy_users WHERE id = @user;", cleanup);
+                deleteUser.Parameters.AddWithValue("user", actorId);
+                await deleteUser.ExecuteNonQueryAsync();
+            }
+            if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+        }
+    }
+
+    private static byte[] BuildFullArchive(byte[] assetBytes)
+    {
+        var sha = Convert.ToHexString(SHA256.HashData(assetBytes)).ToLowerInvariant();
+        var package = new JsonObject
+        {
+            ["schemaVersion"] = "1.0.0",
+            ["format"] = "academiyat-content-package",
+            ["packageId"] = "package-full-import-001",
+            ["coursePath"] = "courses/course-test-001/course.json",
+            ["levelPaths"] = new JsonArray(JsonValue.Create("courses/course-test-001/levels/level-test-001.json")),
+            ["conceptLibraryPaths"] = new JsonArray(JsonValue.Create("concepts/accounting.json")),
+            ["mediaManifestPath"] = "media/manifest.json",
+            ["assetsRoot"] = "assets"
+        };
+        var course = new JsonObject
+        {
+            ["schemaVersion"] = "1.0.0",
+            ["documentType"] = "course",
+            ["id"] = "course-test-001",
+            ["slug"] = "course-test-001",
+            ["title"] = new JsonObject { ["ar"] = "منهج اختبار الاستيراد" },
+            ["academic"] = new JsonObject
+            {
+                ["stage"] = "professional",
+                ["subjectId"] = "accounting"
+            },
+            ["delivery"] = new JsonObject { ["mode"] = "self_paced" },
+            ["status"] = "draft",
+            ["visibility"] = "private",
+            ["language"] = "ar",
+            ["levelRefs"] = new JsonArray(),
+            ["contentVersion"] = 1,
+            ["provenance"] = new JsonObject
+            {
+                ["license"] = "unknown",
+                ["reviewStatus"] = "needs_review"
+            }
+        };
+        var level = new JsonObject
+        {
+            ["schemaVersion"] = "1.0.0",
+            ["documentType"] = "level",
+            ["id"] = "level-test-001",
+            ["courseId"] = "course-test-001",
+            ["title"] = new JsonObject { ["ar"] = "المستوى الأول" },
+            ["status"] = "draft",
+            ["version"] = 1,
+            ["units"] = new JsonArray(new JsonObject
+            {
+                ["id"] = "unit-test-001",
+                ["title"] = new JsonObject { ["ar"] = "الوحدة الأولى" },
+                ["order"] = 1,
+                ["lessons"] = new JsonArray(new JsonObject
+                {
+                    ["id"] = "lesson-test-001",
+                    ["title"] = new JsonObject { ["ar"] = "درس الاختبار" },
+                    ["content"] = new JsonObject
+                    {
+                        ["blocks"] = new JsonArray(new JsonObject
+                        {
+                            ["id"] = "block-test-001",
+                            ["type"] = "image",
+                            ["imageAssetId"] = "asset-import-test-001"
+                        })
+                    }
+                })
+            }),
+            ["assessments"] = new JsonArray()
+        };
+        var concepts = new JsonObject
+        {
+            ["schemaVersion"] = "1.0.0",
+            ["libraryId"] = "accounting-vocabulary",
+            ["domain"] = "accounting",
+            ["categoryId"] = "fundamentals",
+            ["imagePolicy"] = "one_primary_image_per_concept_shared_across_locales",
+            ["items"] = new JsonArray(new JsonObject
+            {
+                ["conceptId"] = "concept-accounting-001",
+                ["imageAssetId"] = "asset-import-test-001",
+                ["tags"] = new JsonArray(JsonValue.Create("accounting"), JsonValue.Create("fundamentals")),
+                ["lexicalEntries"] = new JsonArray(new JsonObject
+                {
+                    ["entryId"] = "entry-ar-001",
+                    ["locale"] = "ar",
+                    ["lemma"] = "الأصول",
+                    ["definitions"] = new JsonObject
+                    {
+                        ["ar"] = "موارد اقتصادية تسيطر عليها المنشأة."
+                    },
+                    ["grammaticalFeatures"] = new JsonObject(),
+                    ["variants"] = new JsonArray(),
+                    ["synonyms"] = new JsonArray(JsonValue.Create("الموجودات")),
+                    ["exampleSentenceIds"] = new JsonArray(JsonValue.Create("example-001"))
+                })
+            })
+        };
+        var manifest = new JsonObject
+        {
+            ["schemaVersion"] = "1.0.0",
+            ["importId"] = "import-test-001",
+            ["format"] = "academiyat-media-bundle",
+            ["assets"] = new JsonArray(new JsonObject
+            {
+                ["assetId"] = "asset-import-test-001",
+                ["kind"] = "image",
+                ["relativePath"] = "assets/images/intro.png",
+                ["fileName"] = "intro.png",
+                ["mimeType"] = "image/png",
+                ["sizeBytes"] = assetBytes.Length,
+                ["sha256"] = sha,
+                ["source"] = new JsonObject { ["provider"] = "direct_upload" },
+                ["rights"] = new JsonObject { ["status"] = "owned" }
+            })
+        };
+
+        using var output = new MemoryStream();
+        using (var zip = new ZipArchive(output, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            AddJsonEntry(zip, "package.json", package);
+            AddJsonEntry(zip, "courses/course-test-001/course.json", course);
+            AddJsonEntry(zip, "courses/course-test-001/levels/level-test-001.json", level);
+            AddJsonEntry(zip, "concepts/accounting.json", concepts);
+            AddJsonEntry(zip, "media/manifest.json", manifest);
+
+            var assetEntry = zip.CreateEntry("assets/images/intro.png", CompressionLevel.NoCompression);
+            using var assetStream = assetEntry.Open();
+            assetStream.Write(assetBytes);
+        }
+        return output.ToArray();
+    }
+
+    private static void AddJsonEntry(ZipArchive zip, string path, JsonObject value)
+    {
+        var entry = zip.CreateEntry(path, CompressionLevel.Optimal);
+        using var writer = new StreamWriter(entry.Open(), new UTF8Encoding(false));
+        writer.Write(value.ToJsonString());
+    }
+
     private static byte[] BuildArchive(byte[] assetBytes)
     {
         var sha = Convert.ToHexString(SHA256.HashData(assetBytes)).ToLowerInvariant();
