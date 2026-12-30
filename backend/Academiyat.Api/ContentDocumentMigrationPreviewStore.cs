@@ -425,6 +425,24 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
                             break;
                         }
 
+                        if (file.DocumentType == "course" && exact.ParentDocumentId is not null)
+                        {
+                            conflictDetail = "مستند الدورة الحالي مرتبط بمستند أب غير متوقع.";
+                            break;
+                        }
+
+                        if (file.DocumentType == "level")
+                        {
+                            var parentCourse = byKey.TryGetValue(Key("course", courseId), out var parentVersions)
+                                ? parentVersions.FirstOrDefault(item => item.Version == courseFiles[0].Version)
+                                : null;
+                            if (parentCourse is null || exact.ParentDocumentId != parentCourse.Id)
+                            {
+                                conflictDetail = $"رابط الأب للمستوى {file.DocumentKey} غير مطابق لمستند الدورة الحالي.";
+                                break;
+                            }
+                        }
+
                         identicalCount++;
                         continue;
                     }
@@ -467,11 +485,11 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
                         await InsertBackfillDocumentAsync(
                             connection, transaction, newCourseId, academyId,
                             courseFile, null, actorId, cancellationToken);
-                        AddDatabaseDocument(byKey, courseFile, newCourseId);
+                        AddDatabaseDocument(byKey, courseFile, newCourseId, null);
                     }
                     else
                     {
-                        AddDatabaseDocument(byKey, courseFile, newCourseId);
+                        AddDatabaseDocument(byKey, courseFile, newCourseId, null);
                     }
                     insertedForCourse++;
                 }
@@ -485,7 +503,7 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
                         await InsertBackfillDocumentAsync(
                             connection, transaction, documentId, academyId,
                             file, newCourseId, actorId, cancellationToken);
-                        AddDatabaseDocument(byKey, file, documentId);
+                        AddDatabaseDocument(byKey, file, documentId, newCourseId);
                     }
                     insertedForCourse++;
                 }
@@ -576,7 +594,7 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
     {
         var results = new Dictionary<string, List<DatabaseDocument>>(StringComparer.Ordinal);
         await using var command = new NpgsqlCommand("""
-            SELECT id, document_type, document_key, course_id, version, status, visibility,
+            SELECT id, parent_document_id, document_type, document_key, course_id, version, status, visibility,
                    body::text
             FROM public.academy_content_documents
             WHERE academy_id = @academy
@@ -587,17 +605,18 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         while (await reader.ReadAsync(cancellationToken))
         {
-            var documentType = reader.GetString(1);
-            var documentKey = reader.GetString(2);
+            var documentType = reader.GetString(2);
+            var documentKey = reader.GetString(3);
             var document = new DatabaseDocument(
                 reader.GetGuid(0),
+                reader.IsDBNull(1) ? null : reader.GetGuid(1),
                 documentType,
                 documentKey,
-                reader.GetString(3),
-                reader.GetInt32(4),
-                reader.GetString(5),
+                reader.GetString(4),
+                reader.GetInt32(5),
                 reader.GetString(6),
-                HashJsonText(reader.GetString(7)));
+                reader.GetString(7),
+                HashJsonText(reader.GetString(8)));
             var key = Key(documentType, documentKey);
             if (!results.TryGetValue(key, out var versions))
             {
@@ -654,7 +673,8 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
     private static void AddDatabaseDocument(
         Dictionary<string, List<DatabaseDocument>> databaseDocuments,
         FileDocument file,
-        Guid documentId)
+        Guid documentId,
+        Guid? parentDocumentId)
     {
         var key = Key(file.DocumentType!, file.DocumentKey!);
         if (!databaseDocuments.TryGetValue(key, out var versions))
@@ -664,6 +684,7 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
         }
         versions.Insert(0, new DatabaseDocument(
             documentId,
+            parentDocumentId,
             file.DocumentType!,
             file.DocumentKey!,
             file.CourseId!,
@@ -682,7 +703,7 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
         {
             await using var connection = await _dataSource!.OpenConnectionAsync(cancellationToken);
             await using var command = new NpgsqlCommand("""
-                SELECT id, document_type, document_key, course_id, version, status, visibility,
+                SELECT id, parent_document_id, document_type, document_key, course_id, version, status, visibility,
                        body::text
                 FROM public.academy_content_documents
                 WHERE academy_id = @academy
@@ -694,17 +715,18 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
             await using var reader = await command.ExecuteReaderAsync(cancellationToken);
             while (await reader.ReadAsync(cancellationToken))
             {
-                var documentType = reader.GetString(1);
-                var documentKey = reader.GetString(2);
+                var documentType = reader.GetString(2);
+                var documentKey = reader.GetString(3);
                 var document = new DatabaseDocument(
                     reader.GetGuid(0),
+                    reader.IsDBNull(1) ? null : reader.GetGuid(1),
                     documentType,
                     documentKey,
-                    reader.GetString(3),
-                    reader.GetInt32(4),
-                    reader.GetString(5),
+                    reader.GetString(4),
+                    reader.GetInt32(5),
                     reader.GetString(6),
-                    HashJsonText(reader.GetString(7)));
+                    reader.GetString(7),
+                    HashJsonText(reader.GetString(8)));
 
                 var key = Key(documentType, documentKey);
                 if (!results.TryGetValue(key, out var versions))
@@ -839,6 +861,7 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
 
     private sealed record DatabaseDocument(
         Guid Id,
+        Guid? ParentDocumentId,
         string DocumentType,
         string DocumentKey,
         string CourseId,
