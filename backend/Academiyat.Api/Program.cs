@@ -3038,6 +3038,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/curriculum-imports/stages/{batc
                 ["courseId"] = result.CourseId,
                 ["levels"] = result.ImportedLevels,
                 ["assets"] = result.ImportedAssets,
+                ["concepts"] = result.ImportedConcepts,
                 ["reusedAssets"] = result.ReusedAssets,
                 ["status"] = "imported"
             }, ct);
@@ -3047,6 +3048,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/curriculum-imports/stages/{batc
             result.CourseId,
             result.ImportedLevels,
             result.ImportedAssets,
+            result.ImportedConcepts,
             result.ReusedAssets,
             status = "imported",
             courseStatus = "draft",
