@@ -93,6 +93,35 @@ public sealed class ContentAuthoringStore(
         }
     }
 
+    public async Task<bool> IsLessonPublishedForLearnersAsync(
+        string academyId, string courseId, string? levelId, string? lessonId,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(lessonId)) return true;
+        if (string.IsNullOrWhiteSpace(levelId)) return false;
+        var json = await ReadLevelForEditingAsync(academyId, courseId, levelId, cancellationToken);
+        if (json is null) return false;
+        try
+        {
+            var level = JsonNode.Parse(json) as JsonObject;
+            if (ReadString(level?["documentType"]) != "level"
+                || ReadString(level?["id"]) != levelId
+                || ReadString(level?["courseId"]) != courseId)
+                return false;
+            var lesson = (level?["units"] as JsonArray ?? new JsonArray())
+                .OfType<JsonObject>()
+                .SelectMany(unit => (unit["lessons"] as JsonArray ?? new JsonArray()).OfType<JsonObject>())
+                .FirstOrDefault(item => ReadString(item["id"]) == lessonId);
+            var reviewStatus = ReadString(lesson?["reviewStatus"]);
+            return ReadString(lesson?["status"]) == "published"
+                && reviewStatus == "approved";
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
+
     public async Task<ContentWriteResult> CreateAcademyAsync(
         string academyId, JsonObject title, string stage, string registrationMode,
         CancellationToken cancellationToken)
