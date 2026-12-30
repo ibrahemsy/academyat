@@ -105,10 +105,20 @@ class MediaService {
       throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
     }
 
-    final response = await _get(
+    var response = await _get(
       Uri.parse('$_base/api/v1/media/${Uri.encodeComponent(mediaId)}/access'),
       headers: {'Authorization': 'Bearer $token'},
     ).timeout(const Duration(seconds: 15));
+
+    // Newly imported universal assets are stored in academy_content_assets;
+    // older uploaded media continues to use academy_media_assets. Try the
+    // legacy endpoint first and only fall back when it does not own this ID.
+    if (response.statusCode == 404) {
+      response = await _get(
+        Uri.parse('$_base/api/v1/content-assets/${Uri.encodeComponent(mediaId)}/access'),
+        headers: {'Authorization': 'Bearer $token'},
+      ).timeout(const Duration(seconds: 15));
+    }
 
     if (response.statusCode == 401) {
       await _auth.clearToken();
