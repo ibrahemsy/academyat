@@ -339,6 +339,95 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('edits experiment materials and steps in every configured locale',
+      (tester) async {
+    String? changed;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: LessonBlocksEditor(
+          value: jsonEncode([
+            {
+              'id': 'lab-multilingual',
+              'type': 'experiment',
+              'title': {'ar': 'تجربة متعددة اللغات'},
+              'subject': 'chemistry',
+              'materials': [],
+              'steps': [],
+            },
+          ]),
+          locales: const ['ar', 'tr', 'en'],
+          onChanged: (value) => changed = value,
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('lesson-block-action-menu-0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تحرير الكتلة'));
+    await tester.pumpAndSettle();
+
+    final addMaterial = find.byKey(
+      const ValueKey('lesson-block-repeatable-add-material'),
+    );
+    await tester.ensureVisible(addMaterial);
+    await tester.tap(addMaterial);
+    await tester.pumpAndSettle();
+
+    final materialArabic = find.byKey(
+      const ValueKey('lesson-block-repeatable-material-name-material-1'),
+    );
+    final materialTurkish = find.byKey(
+      const ValueKey('lesson-block-repeatable-material-name-material-1-tr'),
+    );
+    final materialEnglish = find.byKey(
+      const ValueKey('lesson-block-repeatable-material-name-material-1-en'),
+    );
+    await tester.ensureVisible(materialArabic);
+    await tester.enterText(materialArabic, 'ماء');
+    await tester.ensureVisible(materialTurkish);
+    await tester.enterText(materialTurkish, 'Su');
+    await tester.ensureVisible(materialEnglish);
+    await tester.enterText(materialEnglish, 'Water');
+
+    final addStep = find.byKey(
+      const ValueKey('lesson-block-repeatable-add-step'),
+    );
+    await tester.ensureVisible(addStep);
+    await tester.tap(addStep);
+    await tester.pumpAndSettle();
+
+    final stepArabic = find.byKey(
+      const ValueKey('lesson-block-repeatable-step-instruction-step-1'),
+    );
+    final stepTurkish = find.byKey(
+      const ValueKey('lesson-block-repeatable-step-instruction-step-1-tr'),
+    );
+    final stepEnglish = find.byKey(
+      const ValueKey('lesson-block-repeatable-step-instruction-step-1-en'),
+    );
+    await tester.ensureVisible(stepArabic);
+    await tester.enterText(stepArabic, 'أضف الماء إلى الكأس');
+    await tester.ensureVisible(stepTurkish);
+    await tester.enterText(stepTurkish, 'Suyu bardağa ekleyin');
+    await tester.ensureVisible(stepEnglish);
+    await tester.enterText(stepEnglish, 'Add water to the glass');
+
+    final save = find.text('حفظ التعديل');
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+
+    final experiment = (jsonDecode(changed!) as List).single;
+    expect(experiment['materials'].single['name']['ar'], 'ماء');
+    expect(experiment['materials'].single['name']['tr'], 'Su');
+    expect(experiment['materials'].single['name']['en'], 'Water');
+    expect(experiment['steps'].single['instruction']['ar'], 'أضف الماء إلى الكأس');
+    expect(experiment['steps'].single['instruction']['tr'], 'Suyu bardağa ekleyin');
+    expect(experiment['steps'].single['instruction']['en'], 'Add water to the glass');
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('removes a material and reorders repeatable experiment steps',
       (tester) async {
     String? changed;
