@@ -487,7 +487,7 @@ class _LessonContentPageState extends State<LessonContentPage> {
                 ),
             ],
             if (simulationKind == 'ohms_law') ...[
-              sectionTitle(Icons.electric_bolt_outlined, 'محاكاة تفاعلية'),
+              sectionTitle(Icons.bolt, 'محاكاة تفاعلية'),
               _OhmsLawSimulation(
                 key: ValueKey(
                   'ohms-law-' + (block['id']?.toString() ?? title),
