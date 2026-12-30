@@ -128,7 +128,8 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
 
             var identical = string.Equals(file.Sha256, exact.Sha256, StringComparison.OrdinalIgnoreCase)
                 && string.Equals(file.Status, exact.Status, StringComparison.Ordinal)
-                && string.Equals(file.Visibility, exact.Visibility, StringComparison.Ordinal);
+                && string.Equals(file.Visibility, exact.Visibility, StringComparison.Ordinal)
+                && string.Equals(file.CourseId, exact.CourseId, StringComparison.Ordinal);
             items.Add(file.ToItem(
                 identical ? "identical" : "conflict",
                 exact.Version,
@@ -201,7 +202,7 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 EnsureSafePath(courseDirectory);
-                var courseId = Path.GetFileName(courseDirectory);
+                var courseId = Path.GetFileName(courseDirectory) ?? string.Empty;
                 if (!SafeId.IsMatch(courseId)) continue;
 
                 var coursePath = Path.Combine(courseDirectory, "course.json");
@@ -219,7 +220,7 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                     EnsureSafePath(levelPath);
-                    var levelId = Path.GetFileNameWithoutExtension(levelPath);
+                    var levelId = Path.GetFileNameWithoutExtension(levelPath) ?? string.Empty;
                     if (!SafeId.IsMatch(levelId)) continue;
                     results.Add(await ReadFileDocumentAsync(
                         levelPath, "level", levelId, courseId, cancellationToken));
