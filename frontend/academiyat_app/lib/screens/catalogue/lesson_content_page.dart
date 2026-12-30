@@ -490,7 +490,8 @@ class _LessonContentPageState extends State<LessonContentPage> {
             if (simulationKind == 'ohms_law' ||
                 simulationKind == 'hookes_law' ||
                 simulationKind == 'ph_scale' ||
-                simulationKind == 'simple_pendulum') ...[
+                simulationKind == 'simple_pendulum' ||
+                simulationKind == 'density_lab') ...[
               sectionTitle(Icons.science_outlined, 'محاكاة تفاعلية'),
               if (simulationKind == 'ohms_law')
                 _OhmsLawSimulation(
@@ -510,10 +511,16 @@ class _LessonContentPageState extends State<LessonContentPage> {
                     'ph-scale-' + (block['id']?.toString() ?? title),
                   ),
                 )
-              else
+              else if (simulationKind == 'simple_pendulum')
                 _SimplePendulumSimulation(
                   key: ValueKey(
                     'simple-pendulum-' + (block['id']?.toString() ?? title),
+                  ),
+                )
+              else
+                _DensityLabSimulation(
+                  key: ValueKey(
+                    'density-lab-' + (block['id']?.toString() ?? title),
                   ),
                 ),
             ],
@@ -1030,6 +1037,100 @@ class _SimplePendulumSimulationState extends State<_SimplePendulumSimulation> {
             Text(
               'تقريب تعليمي للزوايا الصغيرة مع إهمال مقاومة الهواء والاحتكاك. '
               'لا يصف الحركة بدقة عند سعات التأرجح الكبيرة.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.error,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _DensityLabSimulation extends StatefulWidget {
+  const _DensityLabSimulation({super.key});
+
+  @override
+  State<_DensityLabSimulation> createState() => _DensityLabSimulationState();
+}
+
+class _DensityLabSimulationState extends State<_DensityLabSimulation> {
+  double _mass = 100.0;
+  double _volume = 100.0;
+
+  double get _density => _mass / _volume;
+
+  String get _buoyancyResult {
+    if (_density < 0.98) return 'الجسم يطفو على الماء';
+    if (_density > 1.02) return 'الجسم يغوص في الماء';
+    return 'كثافة الجسم قريبة من كثافة الماء';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      color: theme.colorScheme.surfaceContainerLow,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'مختبر الكثافة والطفو',
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: 6),
+            const Text('الكثافة = الكتلة ÷ الحجم'),
+            const SizedBox(height: 14),
+            Text('كتلة الجسم: ' + _mass.toStringAsFixed(0) + ' غرام'),
+            Slider(
+              key: const ValueKey('density-lab-mass-slider'),
+              min: 10,
+              max: 500,
+              divisions: 98,
+              value: _mass,
+              label: _mass.toStringAsFixed(0) + ' g',
+              onChanged: (value) => setState(() => _mass = value),
+            ),
+            const SizedBox(height: 8),
+            Text('حجم الجسم: ' + _volume.toStringAsFixed(0) + ' سم³'),
+            Slider(
+              key: const ValueKey('density-lab-volume-slider'),
+              min: 10,
+              max: 500,
+              divisions: 98,
+              value: _volume,
+              label: _volume.toStringAsFixed(0) + ' cm³',
+              onChanged: (value) => setState(() => _volume = value),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              'الكثافة: ' + _density.toStringAsFixed(2) + ' غ/سم³',
+              key: const ValueKey('density-lab-density'),
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            Text(
+              _buoyancyResult,
+              key: const ValueKey('density-lab-buoyancy-result'),
+              style: theme.textTheme.titleMedium?.copyWith(
+                color: theme.colorScheme.primary,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 10),
+            const Text(
+              'للمقارنة التعليمية تُستخدم كثافة الماء التقريبية 1 غ/سم³. '
+              'قد يتغير الحكم في الحالات الواقعية بسبب شكل الجسم والهواء المحبوس '
+              'والتوتر السطحي وحركة السائل.',
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'النموذج يفترض جسماً متجانساً وحجماً ثابتاً، ولا يحاكي شكل الجسم '
+              'أو مقاومة السائل أو تغير درجة الحرارة.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.error,
               ),
