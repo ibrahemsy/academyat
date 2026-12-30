@@ -265,6 +265,7 @@ class _CurriculumImportPageState extends State<CurriculumImportPage> {
           };
         });
         await _refreshBatchDetails();
+        await _loadRecentBatches();
         return;
       }
       if (response.statusCode == 403) {
@@ -403,6 +404,7 @@ class _CurriculumImportPageState extends State<CurriculumImportPage> {
           });
         }
         await _refreshBatchDetails();
+        await _loadRecentBatches();
         return;
       }
       if (response.statusCode == 409 || response.statusCode == 422) {
@@ -877,6 +879,10 @@ class _CurriculumImportPageState extends State<CurriculumImportPage> {
                         ),
                         if (_importResult?['courseId'] != null)
                           SelectableText('رمز الدورة: ${_importResult!['courseId']}'),
+                        if (_importResult != null)
+                          Text(
+                            'المستويات: ${_importResult!['importedLevels'] ?? 0} • الأصول: ${_importResult!['importedAssets'] ?? 0} • المفاهيم: ${_importResult!['importedConcepts'] ?? 0}',
+                          ),
                         const Text(
                           'انتقل إلى محرر المنهج لاستكمال المراجعة التعليمية والموافقة قبل النشر.',
                         ),
