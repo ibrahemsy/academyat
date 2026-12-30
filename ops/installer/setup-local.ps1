@@ -283,8 +283,11 @@ try { Stop-Transcript | Out-Null } catch {}
 ) {
         $confirmation = Read-Host "This permanently deletes Academiyat records and uploaded media. Type DELETE ACADEMIYAT DATA to confirm"
         if ($confirmation -ceq "DELETE ACADEMIYAT DATA") {
-            & $dockerCommand.Source compose --env-file .env -f docker-compose.local.yml down
-            if ($LASTEXITCODE -ne 0) { throw "Could not stop the existing Academiyat services safely; existing data was not deleted." }
+            $existingContainerIds = @(& $dockerCommand.Source ps -aq --filter "label=com.docker.compose.project=academiyat-local")
+            if ($existingContainerIds.Count -gt 0) {
+                & $dockerCommand.Source rm -f $existingContainerIds
+                if ($LASTEXITCODE -ne 0) { throw "Could not stop the existing Academiyat containers safely; existing data was not deleted." }
+            }
             foreach ($volumeName in $existingVolumeNames) {
                 & $dockerCommand.Source volume rm $volumeName
                 if ($LASTEXITCODE -ne 0) { throw "Could not remove the existing database volume '$volumeName'." }
