@@ -933,6 +933,82 @@ public sealed class CurriculumImportBatchStore : IAsyncDisposable
         }
     }
 
+    public async Task SyncCoursePublicationAsync(
+        string academyId,
+        string courseId,
+        bool published,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null)
+            throw new InvalidOperationException("database_unavailable");
+        if (!SafeId.IsMatch(academyId) || !SafeId.IsMatch(courseId))
+            throw new InvalidOperationException("invalid_course_identity");
+
+        var status = published ? "published" : "draft";
+        var visibility = published ? "public" : "private";
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        await using (var updateDocuments = new NpgsqlCommand("""
+            UPDATE public.academy_content_documents
+            SET status = @status,
+                visibility = @visibility,
+                published_at = CASE WHEN @published THEN COALESCE(published_at, now()) ELSE NULL END,
+                updated_at = now()
+            WHERE academy_id = @academy
+              AND document_type = 'course'
+              AND document_key = @course;
+            """, connection, transaction))
+        {
+            updateDocuments.Parameters.AddWithValue("status", status);
+            updateDocuments.Parameters.AddWithValue("visibility", visibility);
+            updateDocuments.Parameters.AddWithValue("published", published);
+            updateDocuments.Parameters.AddWithValue("academy", academyId);
+            updateDocuments.Parameters.AddWithValue("course", courseId);
+            await updateDocuments.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await using (var updateConcepts = new NpgsqlCommand("""
+            UPDATE public.academy_learning_concepts concept
+            SET status = @status, updated_at = now()
+            FROM public.academy_content_document_concepts link
+            JOIN public.academy_content_documents document
+              ON document.id = link.content_document_id
+            WHERE link.concept_id = concept.id
+              AND document.academy_id = @academy
+              AND document.document_type = 'course'
+              AND document.document_key = @course
+              AND concept.academy_id = @academy;
+            """, connection, transaction))
+        {
+            updateConcepts.Parameters.AddWithValue("status", status);
+            updateConcepts.Parameters.AddWithValue("academy", academyId);
+            updateConcepts.Parameters.AddWithValue("course", courseId);
+            await updateConcepts.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        await using (var updateEntries = new NpgsqlCommand("""
+            UPDATE public.academy_vocabulary_entries entry
+            SET status = @status, updated_at = now()
+            FROM public.academy_learning_concepts concept
+            JOIN public.academy_content_document_concepts link
+              ON link.concept_id = concept.id
+            JOIN public.academy_content_documents document
+              ON document.id = link.content_document_id
+            WHERE entry.concept_id = concept.id
+              AND document.academy_id = @academy
+              AND document.document_type = 'course'
+              AND document.document_key = @course
+              AND concept.academy_id = @academy;
+            """, connection, transaction))
+        {
+            updateEntries.Parameters.AddWithValue("status", status);
+            updateEntries.Parameters.AddWithValue("academy", academyId);
+            updateEntries.Parameters.AddWithValue("course", courseId);
+            await updateEntries.ExecuteNonQueryAsync(cancellationToken);
+        }
+        await transaction.CommitAsync(cancellationToken);
+    }
+
     public async Task<JsonArray> ListCourseConceptsAsync(
         string academyId,
         string courseId,
