@@ -620,12 +620,42 @@ public sealed class ContentAuthoringStoreTests : IDisposable
             "academy-one", "course-one", "level-one", CancellationToken.None));
 
         var level = JsonNode.Parse(await File.ReadAllTextAsync(LevelPath("level-one")))!.AsObject();
+        level["units"] = new JsonArray(new JsonObject
+        {
+            ["id"] = "unit-one",
+            ["title"] = new JsonObject { ["ar"] = "الوحدة الأولى" },
+            ["order"] = 1000,
+            ["lessons"] = new JsonArray(new JsonObject
+            {
+                ["id"] = "lesson-one",
+                ["title"] = new JsonObject { ["ar"] = "الدرس الأول" },
+                ["order"] = 1000,
+                ["status"] = "draft",
+                ["reviewStatus"] = "needs_review",
+                ["contentVersion"] = 1,
+                ["content"] = new JsonObject { ["blocks"] = new JsonArray() }
+            })
+        });
         level["status"] = "published";
         level["provenance"]!["reviewStatus"] = "approved";
         await File.WriteAllTextAsync(LevelPath("level-one"), level.ToJsonString());
 
         Assert.True(await _store.IsLevelPublishedForLearnersAsync(
             "academy-one", "course-one", "level-one", CancellationToken.None));
+        Assert.False(await _store.IsLessonPublishedForLearnersAsync(
+            "academy-one", "course-one", "level-one", "lesson-one", CancellationToken.None));
+
+        level["units"]![0]!["lessons"]![0]!["status"] = "published";
+        level["units"]![0]!["lessons"]![0]!["reviewStatus"] = "approved";
+        await File.WriteAllTextAsync(LevelPath("level-one"), level.ToJsonString());
+        Assert.True(await _store.IsLessonPublishedForLearnersAsync(
+            "academy-one", "course-one", "level-one", "lesson-one", CancellationToken.None));
+
+        level["units"]![0]!["lessons"]![0]!["status"] = "draft";
+        level["units"]![0]!["lessons"]![0]!["reviewStatus"] = "rejected";
+        await File.WriteAllTextAsync(LevelPath("level-one"), level.ToJsonString());
+        Assert.False(await _store.IsLessonPublishedForLearnersAsync(
+            "academy-one", "course-one", "level-one", "lesson-one", CancellationToken.None));
 
         level["status"] = "draft";
         level["provenance"]!["reviewStatus"] = "rejected";
