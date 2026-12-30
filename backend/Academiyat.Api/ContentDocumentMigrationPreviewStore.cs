@@ -62,6 +62,8 @@ public sealed record ContentDocumentBackfillReport(
 public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
 {
     private const long MaxDocumentBytes = 32L * 1024 * 1024;
+    private const long MaxBackfillSnapshotBytes = 128L * 1024 * 1024;
+    private const int MaxBackfillDocuments = 1000;
     private const int MaxReturnedItems = 1000;
     private static readonly Regex SafeId = new(
         "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$",
@@ -105,7 +107,7 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
         if (_dataSource is null)
             throw new InvalidOperationException("database_unavailable");
 
-        var fileDocuments = await ReadFileDocumentsAsync(academyId, cancellationToken);
+        var fileDocuments = await ReadFileDocumentsAsync(academyId, cancellationToken, includeBodies: true);
         var databaseDocuments = await ReadDatabaseDocumentsAsync(academyId, cancellationToken);
         var items = new List<ContentDocumentMigrationPreviewItem>();
 
@@ -206,9 +208,20 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
 
     private async Task<List<FileDocument>> ReadFileDocumentsAsync(
         string academyId,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool includeBodies = false)
     {
         var results = new List<FileDocument>();
+        long totalBytes = 0;
+
+        void AddFile(FileDocument file)
+        {
+            results.Add(file);
+            if (!includeBodies) return;
+            totalBytes += file.SizeBytes;
+            if (results.Count > MaxBackfillDocuments || totalBytes > MaxBackfillSnapshotBytes)
+                throw new InvalidOperationException("backfill_limit_exceeded");
+        }
         var academyRoot = Path.Combine(_contentRoot, "academies", academyId);
         var coursesRoot = Path.Combine(academyRoot, "courses");
         EnsureSafePath(academyRoot);
@@ -228,8 +241,8 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
                 var coursePath = Path.Combine(courseDirectory, "course.json");
                 EnsureSafePath(coursePath);
                 if (File.Exists(coursePath))
-                    results.Add(await ReadFileDocumentAsync(
-                        coursePath, "course", courseId, courseId, cancellationToken));
+                    AddFile(await ReadFileDocumentAsync(
+                        coursePath, "course", courseId, courseId, cancellationToken, includeBodies));
 
                 var levelsRoot = Path.Combine(courseDirectory, "levels");
                 EnsureSafePath(levelsRoot);
@@ -242,8 +255,8 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
                     EnsureSafePath(levelPath);
                     var levelId = Path.GetFileNameWithoutExtension(levelPath) ?? string.Empty;
                     if (!SafeId.IsMatch(levelId)) continue;
-                    results.Add(await ReadFileDocumentAsync(
-                        levelPath, "level", levelId, courseId, cancellationToken));
+                    AddFile(await ReadFileDocumentAsync(
+                        levelPath, "level", levelId, courseId, cancellationToken, includeBodies));
                 }
             }
         }
@@ -260,7 +273,8 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
         string expectedType,
         string expectedId,
         string courseId,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool includeBody)
     {
         var relativePath = Path.GetRelativePath(_contentRoot, path)
             .Replace(Path.DirectorySeparatorChar, '/');
@@ -304,7 +318,8 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
             var sha256 = HashJsonObject(document);
             return new FileDocument(
                 expectedType, expectedId, courseId, version.Value, sha256,
-                status, visibility, relativePath, null, (JsonObject)document.DeepClone());
+                status, visibility, relativePath, null,
+                includeBody ? (JsonObject)document.DeepClone() : null, stream.Length);
         }
         catch (JsonException)
         {
@@ -880,11 +895,12 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
         string? Visibility,
         string? RelativePath,
         string? Detail,
-        JsonObject? Body)
+        JsonObject? Body,
+        long SizeBytes)
     {
         public static FileDocument Invalid(
             string type, string key, string course, string path, string detail) =>
-            new(type, key, course, null, null, null, null, path, detail, null);
+            new(type, key, course, null, null, null, null, path, detail, null, 0);
 
         public ContentDocumentMigrationPreviewItem ToItem(
             string status,
