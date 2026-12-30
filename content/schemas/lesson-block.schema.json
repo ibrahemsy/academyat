@@ -224,7 +224,8 @@
           "enum": [
             "ohms_law",
             "hookes_law",
-            "ph_scale"
+            "ph_scale",
+            "simple_pendulum"
           ]
         }
       },
