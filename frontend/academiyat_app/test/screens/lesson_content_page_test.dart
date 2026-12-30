@@ -155,4 +155,53 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('runs the interactive pH scale chemistry simulation',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: LessonContentPage(
+        academyId: 'academy-one',
+        courseId: 'course-one',
+        levelId: 'level-one',
+        lesson: {
+          'id': 'lesson-ph-scale',
+          'title': {'ar': 'مقياس الأس الهيدروجيني'},
+          'content': {
+            'blocks': [
+              {
+                'id': 'ph-scale-experiment',
+                'type': 'experiment',
+                'title': {'ar': 'تمييز الأحماض والقواعد'},
+                'subject': 'chemistry',
+                'objective': {'ar': 'استكشاف أثر قيمة pH على طبيعة المحلول'},
+                'materials': [],
+                'steps': [],
+                'simulation': {'kind': 'ph_scale'},
+              },
+            ],
+          },
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('مختبر مقياس الأس الهيدروجيني pH'), findsOneWidget);
+    expect(find.text('محلول متعادل'), findsOneWidget);
+    expect(find.text('قيمة pOH: 7.0'), findsOneWidget);
+    expect(
+      find.textContaining('1.0e-7 مول/لتر'),
+      findsNWidgets(2),
+    );
+
+    final slider = tester.widget<Slider>(
+      find.byKey(const ValueKey('ph-scale-slider')),
+    );
+    slider.onChanged!(3.0);
+    await tester.pump();
+
+    expect(find.text('محلول حمضي'), findsOneWidget);
+    expect(find.text('قيمة pOH: 11.0'), findsOneWidget);
+    expect(find.textContaining('1.0e-3 مول/لتر'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }

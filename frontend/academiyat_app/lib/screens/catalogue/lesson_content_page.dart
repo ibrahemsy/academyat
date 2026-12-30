@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -487,18 +488,25 @@ class _LessonContentPageState extends State<LessonContentPage> {
                 ),
             ],
             if (simulationKind == 'ohms_law' ||
-                simulationKind == 'hookes_law') ...[
-              sectionTitle(Icons.bolt, 'محاكاة تفاعلية'),
+                simulationKind == 'hookes_law' ||
+                simulationKind == 'ph_scale') ...[
+              sectionTitle(Icons.science_outlined, 'محاكاة تفاعلية'),
               if (simulationKind == 'ohms_law')
                 _OhmsLawSimulation(
                   key: ValueKey(
                     'ohms-law-' + (block['id']?.toString() ?? title),
                   ),
                 )
-              else
+              else if (simulationKind == 'hookes_law')
                 _HookesLawSimulation(
                   key: ValueKey(
                     'hookes-law-' + (block['id']?.toString() ?? title),
+                  ),
+                )
+              else
+                _PhScaleSimulation(
+                  key: ValueKey(
+                    'ph-scale-' + (block['id']?.toString() ?? title),
                   ),
                 ),
             ],
@@ -833,6 +841,102 @@ class _HookesLawSimulationState extends State<_HookesLawSimulation> {
             Text(
               'نموذج رياضي مبسط لنابض مثالي ضمن المجال المرن؛ لا يحاكي '
               'الانكسار أو الاحتكاك أو السلوك غير الخطي للمواد الحقيقية.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.error,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PhScaleSimulation extends StatefulWidget {
+  const _PhScaleSimulation({super.key});
+
+  @override
+  State<_PhScaleSimulation> createState() => _PhScaleSimulationState();
+}
+
+class _PhScaleSimulationState extends State<_PhScaleSimulation> {
+  double _ph = 7.0;
+
+  double get _pOH => 14.0 - _ph;
+  double get _hydrogenIonConcentration => math.pow(10.0, -_ph).toDouble();
+  double get _hydroxideIonConcentration => math.pow(10.0, -_pOH).toDouble();
+
+  String get _classification {
+    if (_ph < 7.0) return 'محلول حمضي';
+    if (_ph > 7.0) return 'محلول قاعدي';
+    return 'محلول متعادل';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      color: theme.colorScheme.surfaceContainerLow,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'مختبر مقياس الأس الهيدروجيني pH',
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: 6),
+            const Text('عند 25 درجة مئوية: pH + pOH = 14'),
+            const SizedBox(height: 16),
+            Text('قيمة pH: ${_ph.toStringAsFixed(1)}'),
+            Slider(
+              key: const ValueKey('ph-scale-slider'),
+              min: 0,
+              max: 14,
+              divisions: 140,
+              value: _ph,
+              label: _ph.toStringAsFixed(1),
+              onChanged: (value) => setState(() => _ph = value),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              _classification,
+              key: const ValueKey('ph-scale-classification'),
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              'قيمة pOH: ${_pOH.toStringAsFixed(1)}',
+              key: const ValueKey('ph-scale-poh'),
+            ),
+            Text(
+              'تركيز أيونات الهيدروجين [H⁺]: '
+              '${_hydrogenIonConcentration.toStringAsExponential(1)} مول/لتر',
+              key: const ValueKey('ph-scale-hydrogen-concentration'),
+            ),
+            Text(
+              'تركيز أيونات الهيدروكسيد [OH⁻]: '
+              '${_hydroxideIonConcentration.toStringAsExponential(1)} مول/لتر',
+              key: const ValueKey('ph-scale-hydroxide-concentration'),
+            ),
+            const SizedBox(height: 10),
+            LinearProgressIndicator(
+              value: (_ph / 14.0).clamp(0.0, 1.0).toDouble(),
+              minHeight: 8,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'انخفاض pH يعني زيادة تركيز أيونات الهيدروجين، وارتفاعه يعني '
+              'زيادة الطابع القاعدي للمحلول.',
+              style: theme.textTheme.bodySmall,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'نموذج تعليمي للمحاليل المائية المخففة عند 25°C، ضمن المجال '
+              'التقليدي من 0 إلى 14. لا يستبدل القياس المخبري الفعلي.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.error,
               ),
