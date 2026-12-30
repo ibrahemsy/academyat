@@ -6,7 +6,7 @@ concurrency:
 
 on:
   pull_request:
-    branches: [main, feature/platform-multitenant-foundation, 'feature/**', 'fix/**', 'test/**']
+    branches: [main, feature/platform-multitenant-foundation, 'feature/**', 'fix/**', 'test/**', 'docs/**']
   push:
     branches: [feature/platform-multitenant-foundation, 'test/**']
   workflow_dispatch:
