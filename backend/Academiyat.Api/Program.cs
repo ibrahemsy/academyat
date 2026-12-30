@@ -2620,6 +2620,112 @@ app.MapGet("/api/v1/academies/{academyId}/courses/{courseId}/levels/{levelId}", 
 
 
 
+app.MapGet("/api/v1/academies/{academyId}/courses/{courseId}/concepts", async (
+    string academyId, string courseId, string? locales,
+    ClaimsPrincipal principal, IdentityStore identity, EducatorStore educators,
+    ContentAuthoringStore authoring, CourseContentStore courses,
+    CurriculumImportBatchStore concepts, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    var includeDrafts = false;
+    var canRead = false;
+
+    if (userId is Guid actorId
+        && await identity.IsActiveUserAsync(actorId, ct)
+        && await identity.IsAcademyActiveAsync(academyId, ct))
+    {
+        includeDrafts = await CanAccessCourseAsync(
+            principal, identity, educators, authoring, academyId, courseId, ct);
+        canRead = includeDrafts
+            || await identity.HasActiveCourseEnrollmentAsync(actorId, academyId, courseId, ct);
+    }
+
+    // Public visitors (and signed-in learners without a private enrollment)
+    // can only read concepts attached to an actually published public course.
+    if (!canRead)
+    {
+        var publicCourse = await courses.ReadCourseAsync(academyId, courseId, ct);
+        if (publicCourse is null)
+            return userId is null
+                ? Results.NotFound(new { code = "course_not_found" })
+                : Results.Forbid();
+    }
+
+    var visibleLocales = (locales ?? "ar,tr,en")
+        .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .Take(12)
+        .ToArray();
+    var items = await concepts.ListCourseConceptsAsync(
+        academyId, courseId, visibleLocales, includeDrafts, ct);
+    return Results.Ok(new { items });
+}).AllowAnonymous().RequireRateLimiting("media-access");
+
+app.MapGet("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academyId}/courses/{courseId}/concepts/{conceptId:guid}/progress", async (
+    Guid enrollmentId, string academyId, string courseId, Guid conceptId, string locale,
+    IdentityStore identity, CurriculumImportBatchStore concepts,
+    ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!await identity.HasActiveEnrollmentAsync(
+            userId.Value, enrollmentId, academyId, courseId, ct))
+        return Results.Forbid();
+    try
+    {
+        var progress = await concepts.GetVocabularyProgressAsync(
+            userId.Value, conceptId, locale, ct);
+        return Results.Ok(progress);
+    }
+    catch (InvalidOperationException exception) when (exception.Message == "database_unavailable")
+    {
+        return Results.Problem(title: "Database is unavailable", statusCode: 503);
+    }
+    catch (InvalidOperationException exception)
+    {
+        return Results.BadRequest(new { code = exception.Message });
+    }
+}).RequireAuthorization();
+
+app.MapPut("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academyId}/courses/{courseId}/concepts/{conceptId:guid}/progress", async (
+    Guid enrollmentId, string academyId, string courseId, Guid conceptId,
+    UpdateVocabularyProgressRequest request, IdentityStore identity,
+    CurriculumImportBatchStore concepts, ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!await identity.HasActiveEnrollmentAsync(
+            userId.Value, enrollmentId, academyId, courseId, ct))
+        return Results.Forbid();
+    try
+    {
+        var progress = await concepts.SaveVocabularyProgressAsync(
+            userId.Value, academyId, courseId, conceptId,
+            request.Locale, request.Status, ct);
+        await identity.RecordAuditEventAsync(userId, academyId,
+            "vocabulary.progress_updated", "vocabulary_concept", conceptId.ToString("D"),
+            new JsonObject
+            {
+                ["courseId"] = courseId,
+                ["locale"] = request.Locale,
+                ["status"] = request.Status
+            }, ct);
+        return Results.Ok(progress);
+    }
+    catch (KeyNotFoundException)
+    {
+        return Results.NotFound(new { code = "vocabulary_concept_not_in_course" });
+    }
+    catch (InvalidOperationException exception) when (exception.Message == "database_unavailable")
+    {
+        return Results.Problem(title: "Database is unavailable", statusCode: 503);
+    }
+    catch (InvalidOperationException exception)
+    {
+        return Results.BadRequest(new { code = exception.Message });
+    }
+}).RequireAuthorization();
+
 app.MapPost("/api/v1/admin/academies", async (
     CreateAcademyRequest request, IdentityStore store, ContentAuthoringStore content,
     ClaimsPrincipal principal, CancellationToken ct) =>
@@ -3971,6 +4077,7 @@ public sealed record CreateAcademyUserRequest(string Email, string Password, str
 public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword);
 
 public sealed record CreateEnrollmentRequest(string AcademyId, string CourseId);
+public sealed record UpdateVocabularyProgressRequest(string Locale, string Status);
 public sealed record CreateManualCheckoutRequest(string AcademyId, string CourseId, string PaymentMethod, string? EvidenceReference);
 public sealed record CreateWalletCheckoutRequest(string AcademyId, string CourseId);
 public sealed record CreateStudentWalletCreditRequest(string CurrencyCode, long AmountMinor, string IdempotencyKey, string Note, string? ExternalReference);
