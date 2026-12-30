@@ -107,7 +107,7 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
         if (_dataSource is null)
             throw new InvalidOperationException("database_unavailable");
 
-        var fileDocuments = await ReadFileDocumentsAsync(academyId, cancellationToken, includeBodies: true);
+        var fileDocuments = await ReadFileDocumentsAsync(academyId, cancellationToken);
         var databaseDocuments = await ReadDatabaseDocumentsAsync(academyId, cancellationToken);
         var items = new List<ContentDocumentMigrationPreviewItem>();
 
@@ -364,7 +364,7 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
                 await lockCommand.ExecuteNonQueryAsync(cancellationToken);
             }
 
-            var fileDocuments = await ReadFileDocumentsAsync(academyId, cancellationToken);
+            var fileDocuments = await ReadFileDocumentsAsync(academyId, cancellationToken, includeBodies: true);
             var initialFileFingerprint = FileSetFingerprint(fileDocuments);
             var databaseDocuments = await ReadDatabaseDocumentsAsync(
                 connection, transaction, academyId, cancellationToken);
