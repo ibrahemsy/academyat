@@ -245,7 +245,7 @@ class LessonBlocksEditor extends StatelessWidget {
             json: true,
             multiline: true,
             jsonInitialValue: <String, dynamic>{},
-            helperText: 'اكتب {"kind":"ohms_law"} لقانون أوم أو {"kind":"hookes_law"} لقانون هوك، أو اتركها {}.',
+            helperText: 'اختر ohms_law أو hookes_law أو ph_scale داخل kind، أو اتركها {}.',
           ),
         ];
       case 'interactive_activity':

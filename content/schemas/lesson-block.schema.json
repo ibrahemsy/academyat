@@ -223,7 +223,8 @@
         "kind": {
           "enum": [
             "ohms_law",
-            "hookes_law"
+            "hookes_law",
+            "ph_scale"
           ]
         }
       },
