@@ -555,6 +555,7 @@ void main() {
     var saveCalls = 0;
     final expectedVersions = <int>[];
     final savedLessonTitles = <String>[];
+    final savedBlockTexts = <String>[];
 
     await _openVisualEditor(
       tester,
@@ -570,7 +571,15 @@ void main() {
               {
                 'id': 'lesson-autosave',
                 'title': {'ar': 'عنوان قبل التعديل', 'en': 'Before edit'},
-                'content': {'blocks': <Object>[]},
+                'content': {
+                  'blocks': [
+                    {
+                      'id': 'intro-text',
+                      'type': 'text',
+                      'text': {'ar': 'نص قديم'},
+                    },
+                  ],
+                },
               },
             ],
           },
@@ -583,6 +592,10 @@ void main() {
         final lessons = (units.single as Map)['lessons'] as List;
         final title = (lessons.single as Map)['title'] as Map;
         savedLessonTitles.add(title['ar'].toString());
+        final content = (lessons.single as Map)['content'] as Map;
+        final blocks = content['blocks'] as List;
+        final blockText = (blocks.single as Map)['text'] as Map;
+        savedBlockTexts.add(blockText['ar'].toString());
         return {...document, 'version': expectedVersion + 1};
       },
     );
@@ -604,13 +617,27 @@ void main() {
     expect(expectedVersions, [4]);
     expect(savedLessonTitles, ['عنوان الدرس بعد التعديل']);
 
-    await tester.enterText(lessonTitleField, 'عنوان الدرس المعدل مرة ثانية');
+    final lessonContent = find.text('محتوى الدرس (1 كتلة)');
+    await tester.ensureVisible(lessonContent);
+    await tester.tap(lessonContent);
+    await tester.pumpAndSettle();
+    final blockMenu = find.byKey(const ValueKey('lesson-block-action-menu-0'));
+    await tester.ensureVisible(blockMenu);
+    await tester.tap(blockMenu);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تحرير الكتلة'));
+    await tester.pumpAndSettle();
+    final blockTextField = find.byKey(const ValueKey('lesson-block-field-text.ar'));
+    await tester.enterText(blockTextField, 'نص محفوظ تلقائياً');
+    await tester.tap(find.text('حفظ التعديل'));
+    await tester.pumpAndSettle();
     await tester.pump(const Duration(milliseconds: 1850));
     await tester.pumpAndSettle();
 
     expect(saveCalls, 2);
     expect(expectedVersions, [4, 5]);
-    expect(savedLessonTitles.last, 'عنوان الدرس المعدل مرة ثانية');
+    expect(savedLessonTitles, ['عنوان الدرس بعد التعديل', 'عنوان الدرس بعد التعديل']);
+    expect(savedBlockTexts, ['نص قديم', 'نص محفوظ تلقائياً']);
     expect(tester.takeException(), isNull);
   });
 
