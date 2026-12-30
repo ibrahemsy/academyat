@@ -331,10 +331,11 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
         if (_dataSource is null)
             throw new InvalidOperationException("database_unavailable");
 
-        var fileDocuments = await ReadFileDocumentsAsync(academyId, cancellationToken);
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        // ReadCommitted obtains a fresh snapshot after the advisory lock has been
+        // acquired, so a queued retry sees the previous migration's committed rows.
         await using var transaction = await connection.BeginTransactionAsync(
-            System.Data.IsolationLevel.Serializable, cancellationToken);
+            System.Data.IsolationLevel.ReadCommitted, cancellationToken);
 
         try
         {
@@ -348,6 +349,8 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
                 await lockCommand.ExecuteNonQueryAsync(cancellationToken);
             }
 
+            var fileDocuments = await ReadFileDocumentsAsync(academyId, cancellationToken);
+            var initialFileFingerprint = FileSetFingerprint(fileDocuments);
             var databaseDocuments = await ReadDatabaseDocumentsAsync(
                 connection, transaction, academyId, cancellationToken);
             var courseResults = new List<ContentDocumentBackfillCourseResult>();
@@ -503,9 +506,23 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
             }
 
             if (apply)
+            {
+                // Existing file-backed editors do not yet participate in this
+                // database lock. Re-scan immediately before commit and abort the
+                // whole academy batch if any source document changed mid-run.
+                var finalFiles = await ReadFileDocumentsAsync(academyId, cancellationToken);
+                if (!string.Equals(
+                    initialFileFingerprint,
+                    FileSetFingerprint(finalFiles),
+                    StringComparison.Ordinal))
+                    throw new InvalidOperationException("file_changed_during_backfill");
+
                 await transaction.CommitAsync(cancellationToken);
+            }
             else
+            {
                 await transaction.RollbackAsync(cancellationToken);
+            }
 
             var insertedCourseCount = apply ? insertedCourses : 0;
             var insertedLevelCount = apply ? insertedLevels : 0;
@@ -520,12 +537,35 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
                 skippedCourses,
                 courseResults);
         }
+        catch (NpgsqlException exception)
+        {
+            try { await transaction.RollbackAsync(CancellationToken.None); }
+            catch (NpgsqlException) { /* preserve the database failure */ }
+            throw new InvalidOperationException("database_unavailable", exception);
+        }
         catch
         {
             try { await transaction.RollbackAsync(CancellationToken.None); }
             catch (NpgsqlException) { /* preserve the original exception */ }
             throw;
         }
+    }
+
+    private static string FileSetFingerprint(IReadOnlyCollection<FileDocument> files)
+    {
+        var snapshot = string.Join("\n", files
+            .OrderBy(item => item.RelativePath, StringComparer.Ordinal)
+            .Select(item => string.Join("|",
+                item.RelativePath ?? string.Empty,
+                item.DocumentType ?? string.Empty,
+                item.DocumentKey ?? string.Empty,
+                item.CourseId ?? string.Empty,
+                item.Version?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty,
+                item.Sha256 ?? string.Empty,
+                item.Status ?? string.Empty,
+                item.Visibility ?? string.Empty,
+                item.Detail ?? string.Empty)));
+        return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(snapshot)));
     }
 
     private static async Task<Dictionary<string, List<DatabaseDocument>>> ReadDatabaseDocumentsAsync(
