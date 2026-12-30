@@ -299,6 +299,10 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
 
   Future<void> _reviewContent(String documentType, String documentId, String decision) async {
     if (!widget.canManageLiveSessions || _saving || _uploadingMedia) return;
+    if (_autosaveDirty) {
+      await _save();
+      if (!mounted || _autosaveDirty) return;
+    }
     String? notes;
     if (decision == 'reject') {
       final controller = TextEditingController();
