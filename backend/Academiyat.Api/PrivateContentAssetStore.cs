@@ -181,7 +181,7 @@ public sealed class PrivateContentAssetStore(IWebHostEnvironment environment, IC
         if (parts.Length != 2
             || !Regex.IsMatch(parts[0], "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$", RegexOptions.CultureInvariant)
             || !Regex.IsMatch(parts[1],
-                "^[a-fA-F0-9]{32}[.](png|jpg|jpeg|webp|gif|mp3|wav|ogg|mp4|webm|pdf|txt|srt|vtt|csv|docx|xlsx|pptx)$",
+                "^[a-fA-F0-9]{32}[.](png|jpg|jpeg|webp|gif|bmp|tif|tiff|avif|mp3|wav|ogg|opus|flac|aac|m4a|mp4|webm|mov|mkv|pdf|txt|srt|vtt|csv|md|rtf|odt|ods|odp|docx|xlsx|pptx)$",
                 RegexOptions.CultureInvariant))
             return false;
 
