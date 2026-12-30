@@ -518,7 +518,7 @@ public sealed class CurriculumImportBatchStoreIntegrationTests
             {
                 ["conceptId"] = "concept-accounting-001",
                 ["imageAssetId"] = "asset-import-test-001",
-                ["tags"] = new JsonArray("accounting", "fundamentals"),
+                ["tags"] = new JsonArray(JsonValue.Create("accounting"), JsonValue.Create("fundamentals")),
                 ["lexicalEntries"] = new JsonArray(new JsonObject
                 {
                     ["entryId"] = "entry-ar-001",
@@ -530,7 +530,7 @@ public sealed class CurriculumImportBatchStoreIntegrationTests
                     },
                     ["grammaticalFeatures"] = new JsonObject(),
                     ["variants"] = new JsonArray(),
-                    ["synonyms"] = new JsonArray("الموجودات"),
+                    ["synonyms"] = new JsonArray(JsonValue.Create("الموجودات")),
                     ["exampleSentenceIds"] = new JsonArray("example-001")
                 })
             })
