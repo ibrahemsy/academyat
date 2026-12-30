@@ -236,6 +236,76 @@ try {
 }
 finally { Pop-Location }
 
+Write-Step "Checking for existing Academiyat data"
+$existingVolumeNames = @(& $dockerCommand.Source volume ls --format "{{.Name}}" | Where-Object { $_ -match '(^|_)academiyat-local-postgres
+Push-Location $installRoot
+try {
+    & (Join-Path $installRoot "install-local.ps1") -NoLaunch
+    if ($LASTEXITCODE -ne 0) { throw "The Academiyat service installer failed. Review the messages above and run this setup again." }
+}
+finally { Pop-Location }
+
+Write-Host ""
+Write-Host "Academiyat local setup completed." -ForegroundColor Green
+Write-Host "Use the normal Start menu shortcuts to launch the Windows or Web client without administrator privileges."
+Write-Host "Web:      http://localhost:8081"
+Write-Host "API:      http://localhost:8080"
+Write-Host "Windows:  $installRoot\windows\academiyat_app.exe"
+Write-Host "Initial administrator credentials: $installRoot\FIRST_LOGIN.txt"
+Write-Host "Keep FIRST_LOGIN.txt private and delete it after saving the credentials securely."
+try { Stop-Transcript | Out-Null } catch {}
+ })
+$privateMediaPath = Join-Path $installRoot "private-media"
+$hasPrivateMedia = (Test-Path -LiteralPath $privateMediaPath) -and (@(Get-ChildItem -LiteralPath $privateMediaPath -Force -ErrorAction SilentlyContinue).Count -gt 0)
+if ($existingVolumeNames.Count -gt 0 -or $hasPrivateMedia) {
+    Write-Host ""
+    Write-Warning "An existing Academiyat database and/or uploaded media was found."
+    Write-Host "K = Keep the existing database and files (recommended)." -ForegroundColor Green
+    Write-Host "D = Delete the existing Academiyat database and uploaded media." -ForegroundColor Yellow
+    $dataChoice = Read-Host "Choose K or D [K]"
+    if ($dataChoice -match '^[Dd]
+Push-Location $installRoot
+try {
+    & (Join-Path $installRoot "install-local.ps1") -NoLaunch
+    if ($LASTEXITCODE -ne 0) { throw "The Academiyat service installer failed. Review the messages above and run this setup again." }
+}
+finally { Pop-Location }
+
+Write-Host ""
+Write-Host "Academiyat local setup completed." -ForegroundColor Green
+Write-Host "Use the normal Start menu shortcuts to launch the Windows or Web client without administrator privileges."
+Write-Host "Web:      http://localhost:8081"
+Write-Host "API:      http://localhost:8080"
+Write-Host "Windows:  $installRoot\windows\academiyat_app.exe"
+Write-Host "Initial administrator credentials: $installRoot\FIRST_LOGIN.txt"
+Write-Host "Keep FIRST_LOGIN.txt private and delete it after saving the credentials securely."
+try { Stop-Transcript | Out-Null } catch {}
+) {
+        $confirmation = Read-Host "This permanently deletes Academiyat records and uploaded media. Type DELETE ACADEMIYAT DATA to confirm"
+        if ($confirmation -ceq "DELETE ACADEMIYAT DATA") {
+            & $dockerCommand.Source compose --env-file .env -f docker-compose.local.yml down
+            if ($LASTEXITCODE -ne 0) { throw "Could not stop the existing Academiyat services safely; existing data was not deleted." }
+            foreach ($volumeName in $existingVolumeNames) {
+                & $dockerCommand.Source volume rm $volumeName
+                if ($LASTEXITCODE -ne 0) { throw "Could not remove the existing database volume '$volumeName'." }
+            }
+            if ($hasPrivateMedia) {
+                Get-ChildItem -LiteralPath $privateMediaPath -Force | Remove-Item -Recurse -Force
+            }
+            Write-Host "The confirmed existing Academiyat database and uploaded media were deleted." -ForegroundColor Yellow
+        }
+        else {
+            Write-Host "Confirmation did not match. Existing data will be kept." -ForegroundColor Green
+        }
+    }
+    else {
+        Write-Host "Existing Academiyat database and uploaded media will be kept." -ForegroundColor Green
+    }
+}
+else {
+    Write-Host "No existing Academiyat database volume or uploaded media was found." -ForegroundColor Green
+}
+
 Write-Step "Creating the first administrator and starting Academiyat"
 Push-Location $installRoot
 try {
