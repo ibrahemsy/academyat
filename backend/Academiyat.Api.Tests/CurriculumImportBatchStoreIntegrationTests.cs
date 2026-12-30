@@ -620,6 +620,48 @@ public sealed class CurriculumImportBatchStoreIntegrationTests
                     await createEnrollment.ExecuteNonQueryAsync();
                 }
 
+                var levelAssetId = Guid.NewGuid();
+                var levelAssetSha = Convert.ToHexString(
+                    SHA256.HashData(Encoding.UTF8.GetBytes("level-only-publication-test")))
+                    .ToLowerInvariant();
+                await using (var insertLevelAsset = new NpgsqlCommand("""
+                    INSERT INTO public.academy_content_assets
+                        (id, asset_key, tenant_scope, academy_id, owner_user_id, kind,
+                         original_file_name, mime_type, size_bytes, sha256, storage_provider,
+                         storage_key, source_provider, rights_status, malware_scan_status,
+                         processing_status, status)
+                    VALUES
+                        (@id, @key, 'academy', @academy, @owner, 'image',
+                         'level-only.png', 'image/png', 8, @sha, 'private_local',
+                         @storage, 'direct_upload', 'owned', 'clean', 'ready', 'ready');
+                    """, connection))
+                {
+                    insertLevelAsset.Parameters.AddWithValue("id", levelAssetId);
+                    insertLevelAsset.Parameters.AddWithValue("key", "level-only-" + levelAssetId.ToString("N"));
+                    insertLevelAsset.Parameters.AddWithValue("academy", academyId);
+                    insertLevelAsset.Parameters.AddWithValue("owner", actorId);
+                    insertLevelAsset.Parameters.AddWithValue("sha", levelAssetSha);
+                    insertLevelAsset.Parameters.AddWithValue("storage", "level-test/" + levelAssetId.ToString("N") + ".png");
+                    await insertLevelAsset.ExecuteNonQueryAsync();
+                }
+                await using (var insertLevelAssetLink = new NpgsqlCommand("""
+                    INSERT INTO public.academy_content_document_assets
+                        (id, content_document_id, asset_id, block_id, role, order_index)
+                    SELECT @id, document.id, @asset, 'block-level-only', 'inline_image', 0
+                    FROM public.academy_content_documents document
+                    WHERE document.academy_id = @academy
+                      AND document.document_type = 'level'
+                      AND document.document_key = 'level-test-001';
+                    """, connection))
+                {
+                    insertLevelAssetLink.Parameters.AddWithValue("id", Guid.NewGuid());
+                    insertLevelAssetLink.Parameters.AddWithValue("asset", levelAssetId);
+                    insertLevelAssetLink.Parameters.AddWithValue("academy", academyId);
+                    Assert.Equal(1, await insertLevelAssetLink.ExecuteNonQueryAsync());
+                }
+
+                Assert.False(await identity.CanAccessContentAssetAsync(
+                    studentId, levelAssetId, CancellationToken.None));
                 Assert.False(await identity.CanAccessMediaAsync(
                     studentId, academyId, "course-test-001", false, CancellationToken.None));
                 Assert.True(await identity.CanAccessMediaAsync(
@@ -642,6 +684,20 @@ public sealed class CurriculumImportBatchStoreIntegrationTests
 
                 Assert.True(await identity.CanAccessContentAssetAsync(
                     studentId, assetId, CancellationToken.None));
+                Assert.False(await identity.CanAccessContentAssetAsync(
+                    studentId, levelAssetId, CancellationToken.None),
+                    "A published course must not expose media attached to an unpublished level.");
+
+                Assert.Equal(1, await batches.SyncLevelPublicationAsync(
+                    academyId, "course-test-001", "level-test-001", true, CancellationToken.None));
+                Assert.True(await identity.CanAccessContentAssetAsync(
+                    studentId, levelAssetId, CancellationToken.None));
+
+                Assert.Equal(1, await batches.SyncLevelPublicationAsync(
+                    academyId, "course-test-001", "level-test-001", false, CancellationToken.None));
+                Assert.False(await identity.CanAccessContentAssetAsync(
+                    studentId, levelAssetId, CancellationToken.None),
+                    "Unpublishing a level must revoke access to its linked assets.");
 
                 await using (var unpublishCourse = new NpgsqlCommand("""
                     UPDATE public.academy_content_documents
