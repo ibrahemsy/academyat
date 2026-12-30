@@ -3539,7 +3539,8 @@ app.MapPost("/api/v1/academies/{academyId}/courses/{courseId}/submit-review", as
 
 app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/review", async (
     string academyId, string courseId, ReviewCourseRequest request,
-    ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+    ContentAuthoringStore store, IdentityStore identity, CurriculumImportBatchStore imports,
+    ClaimsPrincipal principal, ILogger<ContentAuthoringStore> logger, CancellationToken ct) =>
 {
     if (!principal.IsInRole("super_admin"))
         return Results.Forbid();
@@ -3555,6 +3556,22 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/review", asy
         academyId, courseId, request.Decision, reviewerId.Value.ToString("D"),
         request.Notes, request.ExpectedVersion, ct);
     if (result.Success)
+    {
+        try
+        {
+            await imports.SyncCoursePublicationAsync(
+                academyId, courseId, request.Decision == "approve", ct);
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(exception,
+                "Course {CourseId} was reviewed but concept publication synchronization failed for academy {AcademyId}",
+                courseId, academyId);
+            return Results.Problem(
+                title: "Course review was saved, but the concept library synchronization needs retry",
+                statusCode: StatusCodes.Status503ServiceUnavailable);
+        }
+
         await identity.RecordAuditEventAsync(reviewerId, academyId,
             request.Decision == "approve" ? "course.approved" : "course.rejected",
             "course", courseId,
@@ -3563,6 +3580,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/review", asy
                 ["contentVersion"] = result.Document?["contentVersion"]?.DeepClone(),
                 ["notes"] = string.IsNullOrWhiteSpace(request.Notes) ? null : request.Notes.Trim()
             }, ct);
+    }
     return ToWriteResult(result);
 }).RequireAuthorization("SuperAdmin");
 
