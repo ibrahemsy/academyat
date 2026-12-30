@@ -11,7 +11,7 @@ namespace Academiyat.Api;
 
 public sealed record CurriculumImportResult(
     Guid BatchId, string CourseId, int ImportedLevels, int ImportedAssets,
-    int ReusedAssets, string Message);
+    int ImportedConcepts, int ReusedAssets, string Message);
 
 public sealed record CurriculumImportScanSummary(
     Guid BatchId, string Status, int ScannedAssets, int InfectedAssets, string Message);
@@ -690,6 +690,92 @@ public sealed class CurriculumImportBatchStore : IAsyncDisposable
                         await insertLink.ExecuteNonQueryAsync(commitToken);
                     }
 
+                    foreach (var concept in importedConcepts)
+                    {
+                        await using (var insertConcept = new NpgsqlCommand("""
+                            INSERT INTO public.academy_learning_concepts
+                                (id, concept_key, tenant_scope, academy_id, domain, category_id,
+                                 metadata, status, created_by)
+                            VALUES
+                                (@id, @key, 'academy', @academy, @domain, @category,
+                                 @metadata, 'draft', @actor);
+                            """, connection, transaction))
+                        {
+                            insertConcept.Parameters.AddWithValue("id", concept.Id);
+                            insertConcept.Parameters.AddWithValue("key", concept.Key);
+                            insertConcept.Parameters.AddWithValue("academy", academyId);
+                            insertConcept.Parameters.AddWithValue("domain", concept.Domain);
+                            insertConcept.Parameters.Add("category", NpgsqlDbType.Text).Value =
+                                (object?)concept.CategoryId ?? DBNull.Value;
+                            insertConcept.Parameters.Add("metadata", NpgsqlDbType.Jsonb).Value =
+                                concept.Metadata.ToJsonString();
+                            insertConcept.Parameters.AddWithValue("actor", importingUserId);
+                            await insertConcept.ExecuteNonQueryAsync(commitToken);
+                        }
+
+                        await using (var insertPrimaryImage = new NpgsqlCommand("""
+                            INSERT INTO public.academy_concept_assets
+                                (concept_id, asset_id, role, order_index)
+                            VALUES (@concept, @asset, 'primary_image', 0);
+                            """, connection, transaction))
+                        {
+                            insertPrimaryImage.Parameters.AddWithValue("concept", concept.Id);
+                            insertPrimaryImage.Parameters.AddWithValue("asset", concept.PrimaryImageAssetId);
+                            await insertPrimaryImage.ExecuteNonQueryAsync(commitToken);
+                        }
+
+                        var audioOrder = 0;
+                        foreach (var audioAssetId in concept.AudioAssetIds)
+                        {
+                            await using var insertAudio = new NpgsqlCommand("""
+                                INSERT INTO public.academy_concept_assets
+                                    (concept_id, asset_id, role, order_index)
+                                VALUES (@concept, @asset, 'audio_example', @order)
+                                ON CONFLICT (concept_id, asset_id, role) DO NOTHING;
+                                """, connection, transaction);
+                            insertAudio.Parameters.AddWithValue("concept", concept.Id);
+                            insertAudio.Parameters.AddWithValue("asset", audioAssetId);
+                            insertAudio.Parameters.AddWithValue("order", audioOrder++);
+                            await insertAudio.ExecuteNonQueryAsync(commitToken);
+                        }
+
+                        foreach (var entry in concept.LexicalEntries)
+                        {
+                            await using var insertEntry = new NpgsqlCommand("""
+                                INSERT INTO public.academy_vocabulary_entries
+                                    (id, entry_key, concept_id, locale, lemma, transliteration,
+                                     ipa, part_of_speech, grammatical_features, definitions,
+                                     pronunciation_asset_id, variants, status, metadata)
+                                VALUES
+                                    (@id, @entry_key, @concept, @locale, @lemma, @transliteration,
+                                     @ipa, @part_of_speech, @grammatical, @definitions,
+                                     @pronunciation, @variants, 'draft', @metadata);
+                                """, connection, transaction);
+                            insertEntry.Parameters.AddWithValue("id", Guid.NewGuid());
+                            insertEntry.Parameters.AddWithValue("entry_key", entry.EntryKey);
+                            insertEntry.Parameters.AddWithValue("concept", concept.Id);
+                            insertEntry.Parameters.AddWithValue("locale", entry.Locale);
+                            insertEntry.Parameters.AddWithValue("lemma", entry.Lemma);
+                            insertEntry.Parameters.Add("transliteration", NpgsqlDbType.Text).Value =
+                                (object?)entry.Transliteration ?? DBNull.Value;
+                            insertEntry.Parameters.Add("ipa", NpgsqlDbType.Text).Value =
+                                (object?)entry.Ipa ?? DBNull.Value;
+                            insertEntry.Parameters.Add("part_of_speech", NpgsqlDbType.Text).Value =
+                                (object?)entry.PartOfSpeech ?? DBNull.Value;
+                            insertEntry.Parameters.Add("grammatical", NpgsqlDbType.Jsonb).Value =
+                                entry.GrammaticalFeatures.ToJsonString();
+                            insertEntry.Parameters.Add("definitions", NpgsqlDbType.Jsonb).Value =
+                                entry.Definitions.ToJsonString();
+                            insertEntry.Parameters.Add("pronunciation", NpgsqlDbType.Uuid).Value =
+                                (object?)entry.PronunciationAssetId ?? DBNull.Value;
+                            insertEntry.Parameters.Add("variants", NpgsqlDbType.Jsonb).Value =
+                                entry.Variants.ToJsonString();
+                            insertEntry.Parameters.Add("metadata", NpgsqlDbType.Jsonb).Value =
+                                entry.Metadata.ToJsonString();
+                            await insertEntry.ExecuteNonQueryAsync(commitToken);
+                        }
+                    }
+
                     foreach (var imported in importedAssets.Values)
                     {
                         await using var updateItem = new NpgsqlCommand("""
@@ -713,13 +799,15 @@ public sealed class CurriculumImportBatchStore : IAsyncDisposable
                             manifest = manifest || jsonb_build_object(
                                 'importedCourseDocumentId', @course_document_id,
                                 'importedLevelCount', @level_count,
-                                'importedAssetCount', @asset_count)
+                                'importedAssetCount', @asset_count,
+                                'importedConceptCount', @concept_count)
                         WHERE id = @batch AND academy_id = @academy AND status = 'validated';
                         """, connection, transaction))
                     {
                         updateBatch.Parameters.AddWithValue("course_document_id", courseDocumentId);
                         updateBatch.Parameters.AddWithValue("level_count", levels.Count);
                         updateBatch.Parameters.AddWithValue("asset_count", importedAssets.Count);
+                        updateBatch.Parameters.AddWithValue("concept_count", importedConcepts.Count);
                         updateBatch.Parameters.AddWithValue("batch", batchId);
                         updateBatch.Parameters.AddWithValue("academy", academyId);
                         if (await updateBatch.ExecuteNonQueryAsync(commitToken) != 1)
@@ -734,9 +822,9 @@ public sealed class CurriculumImportBatchStore : IAsyncDisposable
                 throw new InvalidOperationException(contentResult.Error ?? "curriculum_file_projection_failed");
 
             return new CurriculumImportResult(
-                batchId, courseId, levels.Count, importedAssets.Count,
+                batchId, courseId, levels.Count, importedAssets.Count, importedConcepts.Count,
                 importedAssets.Values.Count(asset => asset.ReusedExisting),
-                "تم استيراد المنهج كمسودة خاصة. يلزم إكمال المراجعة والموافقة قبل النشر.");
+                "تم استيراد المنهج ومكتبة المفاهيم كمسودات خاصة. يلزم إكمال المراجعة والموافقة قبل النشر.");
         }
         catch
         {
@@ -1095,6 +1183,18 @@ public sealed class CurriculumImportBatchStore : IAsyncDisposable
         string SourceAssetId, Guid Id, string AssetKey, string StorageKey,
         string Kind, string FileName, string MimeType, long SizeBytes, string Sha256,
         bool ReusedExisting, string RightsStatus, string? LicenseId, string? Attribution);
+
+    private sealed record ImportedVocabularyEntry(
+        string EntryKey, string Locale, string Lemma, string? Transliteration,
+        string? Ipa, string? PartOfSpeech, JsonObject GrammaticalFeatures,
+        JsonObject Definitions, Guid? PronunciationAssetId, JsonArray Variants,
+        JsonObject Metadata);
+
+    private sealed record ImportedConcept(
+        Guid Id, string Key, string Domain, string? CategoryId, JsonObject Metadata,
+        Guid PrimaryImageAssetId, IReadOnlyList<Guid> AudioAssetIds,
+        IReadOnlyList<ImportedVocabularyEntry> LexicalEntries);
+
 
     private sealed record ImportDocumentAssetLink(
         Guid DocumentId, Guid AssetId, string? BlockId, string Role, int Order);
