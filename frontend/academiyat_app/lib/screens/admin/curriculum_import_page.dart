@@ -28,6 +28,79 @@ class _CurriculumImportPageState extends State<CurriculumImportPage> {
   Map<String, dynamic>? _batchDetails;
   String? _statusMessage;
   Map<String, dynamic>? _importResult;
+  List<Map<String, dynamic>> _recentBatches = const [];
+
+  @override
+  void initState() {
+    super.initState();
+    _loadRecentBatches();
+  }
+
+  Future<void> _loadRecentBatches() async {
+    try {
+      final headers = await _authHeaders();
+      final uri = Uri.parse(
+        '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/curriculum-imports/stages?take=15',
+      );
+      final response = await http.get(uri, headers: headers)
+          .timeout(const Duration(seconds: 30));
+      if (response.statusCode == 401) {
+        await _auth.clearToken();
+        return;
+      }
+      if (response.statusCode != 200) return;
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (decoded is! Map || decoded['items'] is! List) return;
+      final items = (decoded['items'] as List)
+          .whereType<Map>()
+          .map((item) => Map<String, dynamic>.from(item))
+          .toList(growable: false);
+      if (mounted) setState(() => _recentBatches = items);
+    } catch (_) {
+      // The page remains usable for a new package when the batch history is unavailable.
+    }
+  }
+
+  Future<void> _openExistingBatch(String batchId) async {
+    if (_busy || batchId.isEmpty) return;
+    setState(() {
+      _busy = true;
+      _error = null;
+      _statusMessage = null;
+      _stagedBatchId = batchId;
+      _batchDetails = null;
+      _importResult = null;
+      _packageBytes = null;
+      _fileName = 'دفعة محفوظة';
+    });
+    try {
+      await _refreshBatchDetails();
+      final manifest = _batchDetails?['manifest'];
+      if (manifest is Map && mounted) {
+        setState(() {
+          _preview = {
+            'valid': true,
+            'packageId': manifest['packageId'],
+            'courseId': manifest['courseId'],
+            'courseTitle': manifest['courseTitle'],
+            'levelCount': manifest['levelCount'],
+            'unitCount': manifest['unitCount'],
+            'lessonCount': manifest['lessonCount'],
+            'assetCount': manifest['assetCount'],
+            'warnings': const <String>[],
+          };
+        });
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _error = error.toString().replaceFirst('Exception: ', '');
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
   Future<void> _choosePackage() async {
     if (_busy) return;
@@ -577,6 +650,65 @@ class _CurriculumImportPageState extends State<CurriculumImportPage> {
                 child: Padding(
                   padding: const EdgeInsets.all(14),
                   child: Text(_error!),
+                ),
+              ),
+            ],
+            if (_recentBatches.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          const Expanded(
+                            child: Text(
+                              'دفعات الاستيراد المحفوظة',
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                          ),
+                          IconButton(
+                            tooltip: 'تحديث القائمة',
+                            onPressed: _busy ? null : _loadRecentBatches,
+                            icon: const Icon(Icons.refresh),
+                          ),
+                        ],
+                      ),
+                      for (final saved in _recentBatches.take(15)) ...[
+                        const Divider(height: 12),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    saved['courseTitle']?.toString() ??
+                                        saved['courseId']?.toString() ?? 'منهج',
+                                    style: const TextStyle(fontWeight: FontWeight.w600),
+                                  ),
+                                  Text(
+                                    'الحالة: ${saved['status'] ?? '—'} • الفحص: ${saved['malwareScan'] ?? 'pending'} • الحقوق: ${saved['rightsReview'] ?? 'pending'}',
+                                    style: Theme.of(context).textTheme.bodySmall,
+                                  ),
+                                ],
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: _busy
+                                  ? null
+                                  : () => _openExistingBatch(
+                                        saved['batchId']?.toString() ?? '',
+                                      ),
+                              child: const Text('فتح'),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
               ),
             ],
