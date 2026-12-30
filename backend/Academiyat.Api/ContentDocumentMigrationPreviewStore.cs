@@ -163,7 +163,6 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
                 null,
                 latest.Visibility,
                 null,
-                null,
                 "يوجد مستند في PostgreSQL ولا يوجد له ملف JSON مقابل ضمن مجلد الأكاديمية."));
         }
 
