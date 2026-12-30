@@ -1249,7 +1249,7 @@ class _WaveMotionSimulationState extends State<_WaveMotionSimulation> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final visibleCycles = (4.0 / _wavelength).clamp(0.25, 12.0);
+    final visibleCycles = (4.0 / _wavelength).clamp(0.25, 12.0).toDouble();
     return Card(
       color: theme.colorScheme.surfaceContainerLow,
       child: Padding(
