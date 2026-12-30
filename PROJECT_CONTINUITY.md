@@ -971,3 +971,21 @@ Transfer handover final synchronization: the reviewed PR head before this synchr
 - أضيف توثيق معماري عربي يحدد عقد عامل الإسقاط المستقبلي.
 - **التحقق:** لم يُشغّل CI بعد على commit هذه الإضافة وقت كتابة هذا السجل. لا تعتبر الاختبارات ناجحة حتى اكتمال GitHub Actions.
 - **الحد الحالي:** لم يُنفذ عامل الاستهلاك، ولم يتحول محرر الدروس اليدوي أو قارئ المتعلم إلى PostgreSQL-primary. ملفات JSON ما زالت مصدر المسارين الحاليين.
+
+## متابعة عامل إسقاط المحتوى — 2026-12-30
+
+- اكتمل تشغيل CI للـPR #329 على commit `af96280b0c25423602257e375723cfcd95f21edd` بنجاح 10/10، بما فيها مهمة iOS Simulator QA. نجاح هذه المهمة يخص محاكي iOS، وليس حزمة iOS موقعة للتوزيع.
+- أنشئ الفرع `feature/content-document-projection-worker` فوق `feature/content-document-projection-outbox`، وفتح PR #330 كمسودة مراجعة: https://github.com/ibrahemsy/academyat/pull/330.
+- أضيف `ContentDocumentProjectionWorker` كخدمة مستضافة. النطاق الحالي مقصور على إسقاط `course` و`level` إلى ملفات JSON الحالية؛ أنواع `unit` و`lesson` والاختبارات وبنوك الأسئلة والقوالب لا يعالجها العامل حتى الآن.
+- أضيف اختبار PostgreSQL يغطي إسقاط أحدث نسخة من الدورة وتعليم الحدث الأقدم بأنه `superseded`، مع توثيق عربي لنطاق العامل والحدود.
+- تشغيل CI للـPR #330 هو run `52766906790`؛ عند تحديث هذا السجل كانت مهام API وFlutter/Windows وWeb لا تزال قيد التنفيذ أو في قائمة الانتظار، بينما اجتازت مهمتا JSON وLearning AI. لا تسجل PR #330 نجاحاً حتى تنتهي جميع المهام واختبارات PostgreSQL.
+- بقي `ContentAuthoringStore` كاتب JSON و`CourseContentStore` قارئ JSON؛ لم يحدث تحويل كامل إلى PostgreSQL-primary، ولم يُنفّذ backfill على بيانات مستخدمين أو نشر إنتاجي.
+- حزم التشغيل في #329 هي حزم محلية/QA؛ بناء Android release-mode وWindows release وiOS release كان متخطّى في ذلك التشغيل، وiOS الذي نجح هو Simulator QA فقط. لا يوجد إصدار نهائي موقع أو Release منشور.
+- لا تدمج #330 أو #329 خارج ترتيب سلسلة الاعتماد؛ PRs ما زالت Draft ومبنية فوق فروع مراجعة وليست على `main` مباشرة.
+
+### نتيجة تحقق إضافية لعامل الإسقاط — 2026-12-30
+
+- على commit الشيفرة `fe8154d7574b8e39c38ccbe55a12f83ff0b160ac`، نجح بناء API، واجتاز مشروع الاختبارات `Academiyat.Api.Tests` عدد **589 اختباراً من 589** دون إخفاق أو تخطٍ، مستخدماً PostgreSQL 16.16 في CI.
+- في run `52766906790` نجحت أيضاً مهمتا `validate-json` و`test-learning-ai`. أُلغيت مهام Windows وiOS وFlutter/Web وAndroid والتغليف قبل اكتمال التشغيل؛ لذلك حالة التشغيل الإجمالية `cancelled` وليست `success`.
+- أُضيف بعد commit الشيفرة تعديلان توثيقيان فقط لسجلي الاستمرارية والتقدم، وأصبح رأس PR #330 هو `2ded06b96d1ea2166f9741530439af69adb61db6`. لا توجد نتيجة CI كاملة على رأس PR الحالي حتى هذا التحديث.
+- حاولت إعادة المهام الملغاة، لكن GitHub رفض إعادة التشغيل وأعاد أن التشغيل ما زال قيد التنفيذ رغم أن بيانات التشغيل أظهرت `completed/cancelled`. يلزم استعادة حالة Actions ثم إعادة التحقق من جميع المهام؛ لا تعتمد PR #330 قبلها.

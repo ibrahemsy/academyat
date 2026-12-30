@@ -217,6 +217,62 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('edits structured experiment fields and parses materials and steps JSON',
+      (tester) async {
+    String? changed;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: LessonBlocksEditor(
+          value: jsonEncode([
+            {
+              'id': 'lab-1',
+              'type': 'experiment',
+              'title': {'ar': 'تجربة الماء'},
+              'subject': 'chemistry',
+              'objective': {'ar': 'ملاحظة التبخر'},
+              'materials': [],
+              'steps': [],
+              'safetyNotes': {'ar': 'لا تلمس السطح الساخن'},
+              'expectedResult': {'ar': 'يتحول الماء إلى بخار'},
+              'mediaAssetId': '',
+              'mediaKind': 'video',
+            },
+          ]),
+          onChanged: (value) => changed = value,
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('تجربة / مختبر علمي'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('lesson-block-action-menu-0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تحرير الكتلة'));
+    await tester.pumpAndSettle();
+
+    final titleField = find.byKey(const ValueKey('lesson-block-field-title.ar'));
+    await tester.ensureVisible(titleField);
+    await tester.enterText(titleField, 'تجربة التبخر');
+    final materialsField = find.byKey(const ValueKey('lesson-block-field-materials'));
+    await tester.ensureVisible(materialsField);
+    await tester.enterText(materialsField,
+        '[{"id":"glass","name":{"ar":"كأس زجاجي"}},{"id":"water","name":{"ar":"ماء"}}]');
+    final stepsField = find.byKey(const ValueKey('lesson-block-field-steps'));
+    await tester.ensureVisible(stepsField);
+    await tester.enterText(stepsField,
+        '[{"id":"step-1","instruction":{"ar":"ضع الماء في الكأس"}},{"id":"step-2","instruction":{"ar":"راقب التبخر"}}]');
+
+    await tester.tap(find.text('حفظ التعديل'));
+    await tester.pumpAndSettle();
+
+    final experiment = (jsonDecode(changed!) as List).single;
+    expect(experiment['title']['ar'], 'تجربة التبخر');
+    expect(experiment['materials'], hasLength(2));
+    expect(experiment['steps'], hasLength(2));
+    expect(experiment['safetyNotes']['ar'], 'لا تلمس السطح الساخن');
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('retains an advanced JSON editor for complex blocks', (tester) async {
     String? changed;
     await tester.pumpWidget(MaterialApp(

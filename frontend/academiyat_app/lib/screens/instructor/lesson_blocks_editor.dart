@@ -92,6 +92,7 @@ class LessonBlocksEditor extends StatelessWidget {
       'code_exercise': 'تمرين برمجي',
       'formula': 'معادلة',
       'table': 'جدول',
+      'experiment': 'تجربة / مختبر علمي',
       'interactive_activity': 'نشاط تفاعلي',
       'quiz_ref': 'اختبار مرتبط',
       'callout': 'ملاحظة أو تنبيه',
@@ -107,6 +108,13 @@ class LessonBlocksEditor extends StatelessWidget {
       if (localized.isNotEmpty) return localized;
     } else if (text is String && text.trim().isNotEmpty) {
       return text.trim();
+    }
+
+    if (type == 'experiment') {
+      final title = localizedCourseValue(block['title'], locales).trim();
+      if (title.isNotEmpty) return title;
+      final objective = localizedCourseValue(block['objective'], locales).trim();
+      if (objective.isNotEmpty) return objective;
     }
 
     for (final key in const [
@@ -207,6 +215,18 @@ class LessonBlocksEditor extends StatelessWidget {
       case 'code_exercise':
         return const [
           _BlockFieldSpec('taskSteps', 'خطوات التمرين (JSON)', json: true, multiline: true),
+        ];
+      case 'experiment':
+        return [
+          ..._localizedFields('title', 'عنوان التجربة'),
+          const _BlockFieldSpec('subject', 'المادة (physics / chemistry / biology / general)'),
+          ..._localizedFields('objective', 'هدف التجربة'),
+          const _BlockFieldSpec('materials', 'المواد والأدوات (JSON)', json: true, multiline: true),
+          const _BlockFieldSpec('steps', 'خطوات التجربة (JSON)', json: true, multiline: true),
+          ..._localizedFields('safetyNotes', 'تنبيهات السلامة'),
+          ..._localizedFields('expectedResult', 'النتيجة المتوقعة'),
+          const _BlockFieldSpec('mediaAssetId', 'معرّف مادة التجربة mediaAssetId'),
+          const _BlockFieldSpec('mediaKind', 'نوع المادة (video / audio / pdf / file)'),
         ];
       case 'interactive_activity':
         return const [
