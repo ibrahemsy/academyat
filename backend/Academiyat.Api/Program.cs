@@ -2666,12 +2666,15 @@ app.MapPost("/api/v1/admin/academies/{academyId}/content-documents/backfill", as
     }
     catch (InvalidOperationException exception) when (
         exception.Message is "database_unavailable" or "invalid_academy_id" or "invalid_backfill_actor"
-            or "unsafe_content_path" or "content_files_unavailable" or "file_changed_during_backfill")
+            or "unsafe_content_path" or "content_files_unavailable" or "file_changed_during_backfill"
+            or "backfill_limit_exceeded")
     {
         if (exception.Message == "database_unavailable")
             return Results.Problem(title: "Database is unavailable", statusCode: StatusCodes.Status503ServiceUnavailable);
         if (exception.Message == "file_changed_during_backfill")
             return Results.Conflict(new { code = exception.Message });
+        if (exception.Message == "backfill_limit_exceeded")
+            return Results.StatusCode(StatusCodes.Status413PayloadTooLarge);
         return Results.BadRequest(new { code = exception.Message });
     }
     catch (Npgsql.NpgsqlException)
