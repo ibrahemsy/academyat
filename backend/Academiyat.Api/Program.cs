@@ -46,6 +46,7 @@ builder.Services.AddSingleton<CurriculumImportBatchStore>();
 builder.Services.AddSingleton<ClamAvScanner>();
 builder.Services.AddSingleton<AssessmentGradingService>();
 builder.Services.AddSingleton<PrivateMediaStore>();
+builder.Services.AddSingleton<PrivateContentAssetStore>();
 builder.Services.AddSingleton<AuthTokenService>();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -2997,6 +2998,67 @@ app.MapPut("/api/v1/admin/academies/{academyId}/curriculum-imports/stages/{batch
         return Results.BadRequest(new { code = exception.Message });
     }
 }).RequireAuthorization();
+
+app.MapPost("/api/v1/admin/academies/{academyId}/curriculum-imports/stages/{batchId:guid}/import", async (
+    string academyId, Guid batchId, CurriculumImportBatchStore batches,
+    CurriculumPackageInspector inspector, ContentAuthoringStore authoring,
+    PrivateContentAssetStore privateAssets, IdentityStore identity,
+    ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    var actorId = ActorId(principal);
+    if (actorId is null) return Results.Unauthorized();
+
+    try
+    {
+        var result = await batches.ImportAsync(
+            academyId, batchId, actorId.Value, inspector, authoring, privateAssets, ct);
+        await identity.RecordAuditEventAsync(actorId, academyId,
+            "curriculum_import.imported", "curriculum_import_batch", batchId.ToString("D"),
+            new JsonObject
+            {
+                ["courseId"] = result.CourseId,
+                ["levels"] = result.ImportedLevels,
+                ["assets"] = result.ImportedAssets,
+                ["reusedAssets"] = result.ReusedAssets,
+                ["status"] = "imported"
+            }, ct);
+        return Results.Ok(new
+        {
+            batchId = result.BatchId,
+            result.CourseId,
+            result.ImportedLevels,
+            result.ImportedAssets,
+            result.ReusedAssets,
+            status = "imported",
+            courseStatus = "draft",
+            visibility = "private",
+            reviewStatus = "needs_review",
+            result.Message
+        });
+    }
+    catch (KeyNotFoundException)
+    {
+        return Results.NotFound(new { code = "import_batch_not_found" });
+    }
+    catch (InvalidOperationException exception)
+    {
+        return Results.Conflict(new { code = exception.Message });
+    }
+    catch (InvalidDataException exception)
+    {
+        return Results.UnprocessableEntity(new { code = exception.Message });
+    }
+    catch (FileNotFoundException)
+    {
+        return Results.Problem(title: "Quarantined package or media asset is missing", statusCode: 503);
+    }
+    catch (IOException)
+    {
+        return Results.Problem(title: "Private content storage is unavailable", statusCode: 503);
+    }
+}).RequireAuthorization().RequireRateLimiting("media-upload");
 
 app.MapGet("/api/v1/educator/academies/{academyId}/courses/{courseId}", async (
     string academyId, string courseId, ContentAuthoringStore content,
