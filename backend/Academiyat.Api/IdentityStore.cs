@@ -1147,6 +1147,8 @@ public sealed class IdentityStore : IAsyncDisposable
                          AND membership.role = 'student'
                         WHERE link.asset_id = asset.id
                           AND document.academy_id = asset.academy_id
+                          AND document.status = 'published'
+                          AND document.visibility IN ('public', 'unlisted')
                           AND EXISTS (
                               SELECT 1
                               FROM public.academy_content_documents course_document
