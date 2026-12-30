@@ -43,6 +43,7 @@ builder.Services.AddSingleton<EducatorStore>();
 builder.Services.AddSingleton<ContentAuthoringStore>();
 builder.Services.AddSingleton<CurriculumPackageInspector>();
 builder.Services.AddSingleton<CurriculumImportBatchStore>();
+builder.Services.AddSingleton<ClamAvScanner>();
 builder.Services.AddSingleton<AssessmentGradingService>();
 builder.Services.AddSingleton<PrivateMediaStore>();
 builder.Services.AddSingleton<AuthTokenService>();
@@ -2827,7 +2828,8 @@ app.MapPost("/api/v1/admin/academies/{academyId}/curriculum-imports/preview", as
 
 app.MapPost("/api/v1/admin/academies/{academyId}/curriculum-imports/stages", async (
     string academyId, HttpRequest request, CurriculumPackageInspector inspector,
-    CurriculumImportBatchStore batches, IdentityStore identity, ClaimsPrincipal principal,
+    CurriculumImportBatchStore batches, ContentAuthoringStore authoring,
+    IdentityStore identity, ClaimsPrincipal principal,
     CancellationToken ct) =>
 {
     if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
@@ -2863,6 +2865,11 @@ app.MapPost("/api/v1/admin/academies/{academyId}/curriculum-imports/stages", asy
             preview.Errors,
             preview.Warnings
         });
+
+    if (preview.CourseId is null)
+        return Results.UnprocessableEntity(new { code = "course_identity_missing" });
+    if (await authoring.ReadCourseForEditingAsync(academyId, preview.CourseId, ct) is not null)
+        return Results.Conflict(new { code = "course_id_already_exists", courseId = preview.CourseId });
 
     try
     {
@@ -2900,6 +2907,96 @@ app.MapPost("/api/v1/admin/academies/{academyId}/curriculum-imports/stages", asy
     }
 }).RequireAuthorization().RequireRateLimiting("media-upload")
   .WithMetadata(new RequestSizeLimitAttribute(maxCurriculumArchiveBytes));
+
+app.MapGet("/api/v1/admin/academies/{academyId}/curriculum-imports/stages/{batchId:guid}", async (
+    string academyId, Guid batchId, CurriculumImportBatchStore batches,
+    IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    var details = await batches.GetBatchDetailsAsync(academyId, batchId, ct);
+    return details is null ? Results.NotFound(new { code = "import_batch_not_found" }) : Results.Ok(details);
+}).RequireAuthorization();
+
+app.MapPost("/api/v1/admin/academies/{academyId}/curriculum-imports/stages/{batchId:guid}/security-scan", async (
+    string academyId, Guid batchId, CurriculumImportBatchStore batches,
+    ClamAvScanner scanner, IdentityStore identity, ClaimsPrincipal principal,
+    CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    try
+    {
+        var result = await batches.ScanAsync(academyId, batchId, scanner, ct);
+        await identity.RecordAuditEventAsync(ActorId(principal), academyId,
+            "curriculum_import.security_scanned", "curriculum_import_batch", batchId.ToString("D"),
+            new JsonObject
+            {
+                ["status"] = result.Status,
+                ["scannedAssets"] = result.ScannedAssets,
+                ["infectedAssets"] = result.InfectedAssets
+            }, ct);
+        return Results.Ok(result);
+    }
+    catch (KeyNotFoundException)
+    {
+        return Results.NotFound(new { code = "import_batch_not_found" });
+    }
+    catch (InvalidOperationException exception) when (
+        exception.Message == "malware_scanner_not_configured"
+        || exception.Message == "database_unavailable")
+    {
+        return Results.Problem(title: "Configure and start the malware scanner before scanning imports",
+            statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
+    catch (InvalidOperationException exception)
+    {
+        return Results.Conflict(new { code = exception.Message });
+    }
+    catch (Exception exception) when (exception is IOException or System.Net.Sockets.SocketException)
+    {
+        return Results.Problem(title: "The malware scanner is unavailable or could not complete the scan",
+            statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
+}).RequireAuthorization().RequireRateLimiting("media-upload");
+
+app.MapPut("/api/v1/admin/academies/{academyId}/curriculum-imports/stages/{batchId:guid}/assets/{assetId}/rights", async (
+    string academyId, Guid batchId, string assetId, JsonObject request,
+    CurriculumImportBatchStore batches, IdentityStore identity,
+    ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    var status = request["status"]?.GetValue<string>() ?? "";
+    var licenseId = request["licenseId"]?.GetValue<string>();
+    var attribution = request["attribution"]?.GetValue<string>();
+    try
+    {
+        var result = await batches.UpdateRightsAsync(
+            academyId, batchId, assetId, status, licenseId, attribution, ct);
+        await identity.RecordAuditEventAsync(ActorId(principal), academyId,
+            "curriculum_import.asset_rights_reviewed", "curriculum_import_asset", assetId,
+            new JsonObject
+            {
+                ["batchId"] = batchId.ToString("D"),
+                ["rightsStatus"] = status,
+                ["reviewComplete"] = result.Complete
+            }, ct);
+        return Results.Ok(result);
+    }
+    catch (KeyNotFoundException)
+    {
+        return Results.NotFound(new { code = "import_asset_not_found" });
+    }
+    catch (InvalidOperationException exception) when (exception.Message == "database_unavailable")
+    {
+        return Results.Problem(title: "Database is unavailable", statusCode: 503);
+    }
+    catch (InvalidOperationException exception)
+    {
+        return Results.BadRequest(new { code = exception.Message });
+    }
+}).RequireAuthorization();
 
 app.MapGet("/api/v1/educator/academies/{academyId}/courses/{courseId}", async (
     string academyId, string courseId, ContentAuthoringStore content,
