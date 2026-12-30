@@ -86,6 +86,23 @@ public sealed class CurriculumPackageInspectorTests
     }
 
     [Fact]
+    public async Task Package_with_supported_open_document_asset_is_previewed()
+    {
+        var odtBytes = BuildOpenDocumentArchive("application/vnd.oasis.opendocument.text");
+        var archive = BuildPackage(
+            overrideAssetMimeType: "application/vnd.oasis.opendocument.text",
+            overrideAssetFileName: "lesson-notes.odt",
+            overrideAssetKind: "document",
+            overrideAssetBytes: odtBytes);
+
+        using var input = new MemoryStream(archive);
+        var result = await _inspector.InspectAsync(input, CancellationToken.None);
+
+        Assert.True(result.IsValid, string.Join("; ", result.Errors));
+        Assert.Equal(1, result.AssetCount);
+    }
+
+    [Fact]
     public async Task Package_with_missing_level_file_is_rejected()
     {
         var archive = BuildPackage(omitLevelFile: true);
@@ -104,9 +121,10 @@ public sealed class CurriculumPackageInspectorTests
         (string Path, string Content)[]? extraEntries = null,
         string overrideAssetMimeType = "image/png",
         string overrideAssetFileName = "intro.png",
-        string overrideAssetKind = "image")
+        string overrideAssetKind = "image",
+        byte[]? overrideAssetBytes = null)
     {
-        var assetBytes = new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A };
+        var assetBytes = overrideAssetBytes ?? new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A };
         var hash = overrideAssetHash ?? Convert.ToHexString(SHA256.HashData(assetBytes)).ToLowerInvariant();
 
         var package = """
@@ -206,6 +224,24 @@ public sealed class CurriculumPackageInspectorTests
 
             foreach (var (path, content) in extraEntries ?? [])
                 AddEntry(zip, path, content);
+        }
+        return output.ToArray();
+    }
+
+    private static byte[] BuildOpenDocumentArchive(string mimeType)
+    {
+        using var output = new MemoryStream();
+        using (var archive = new ZipArchive(output, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            var mime = archive.CreateEntry("mimetype", CompressionLevel.NoCompression);
+            using (var writer = new StreamWriter(mime.Open(), Encoding.ASCII))
+                writer.Write(mimeType);
+            foreach (var name in new[] { "content.xml", "meta.xml" })
+            {
+                var entry = archive.CreateEntry(name, CompressionLevel.Optimal);
+                using var writer = new StreamWriter(entry.Open(), new UTF8Encoding(false));
+                writer.Write("<document/>");
+            }
         }
         return output.ToArray();
     }
