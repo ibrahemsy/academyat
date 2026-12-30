@@ -427,6 +427,7 @@ jobs:
         run: |
           mkdir -p package/content package/private-media
           cp -a content/. package/content/
+          cp -a services/learning-ai package/learning-ai
           cp ops/local-deployment/docker-compose.local.yml package/docker-compose.local.yml
           cp ops/local-deployment/nginx.conf package/nginx.conf
           cp ops/local-deployment/install-local.ps1 package/install-local.ps1
@@ -442,6 +443,8 @@ jobs:
           test -f package/windows/academiyat_app.exe
           test -f package/web/index.html
           test -f package/content/catalog/courses-index.json
+          test -f package/learning-ai/Dockerfile
+          test -f package/learning-ai/app/main.py
           test -f package/verify-local.ps1
           test -f package/.env.example
           (cd package && zip -qr ../academiyat-local-windows-web-stack.zip .)
