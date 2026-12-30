@@ -494,6 +494,47 @@ public sealed class CurriculumImportBatchStoreIntegrationTests
                     await deleteBatch.ExecuteNonQueryAsync();
                 }
 
+                await using (var deleteConceptLinks = new NpgsqlCommand("""
+                    DELETE FROM public.academy_concept_assets link
+                    USING public.academy_learning_concepts concept
+                    WHERE link.concept_id = concept.id AND concept.academy_id = @academy;
+                    """, cleanup))
+                {
+                    deleteConceptLinks.Parameters.AddWithValue("academy", academyId);
+                    await deleteConceptLinks.ExecuteNonQueryAsync();
+                }
+
+                await using (var deleteDocumentLinks = new NpgsqlCommand("""
+                    DELETE FROM public.academy_content_document_assets link
+                    USING public.academy_content_documents document
+                    WHERE link.content_document_id = document.id AND document.academy_id = @academy;
+                    """, cleanup))
+                {
+                    deleteDocumentLinks.Parameters.AddWithValue("academy", academyId);
+                    await deleteDocumentLinks.ExecuteNonQueryAsync();
+                }
+
+                await using (var deleteAssets = new NpgsqlCommand(
+                    "DELETE FROM public.academy_content_assets WHERE academy_id = @academy;", cleanup))
+                {
+                    deleteAssets.Parameters.AddWithValue("academy", academyId);
+                    await deleteAssets.ExecuteNonQueryAsync();
+                }
+
+                await using (var deleteConcepts = new NpgsqlCommand(
+                    "DELETE FROM public.academy_learning_concepts WHERE academy_id = @academy;", cleanup))
+                {
+                    deleteConcepts.Parameters.AddWithValue("academy", academyId);
+                    await deleteConcepts.ExecuteNonQueryAsync();
+                }
+
+                await using (var deleteDocuments = new NpgsqlCommand(
+                    "DELETE FROM public.academy_content_documents WHERE academy_id = @academy;", cleanup))
+                {
+                    deleteDocuments.Parameters.AddWithValue("academy", academyId);
+                    await deleteDocuments.ExecuteNonQueryAsync();
+                }
+
                 await using (var deleteAcademy = new NpgsqlCommand(
                     "DELETE FROM public.academies WHERE id = @academy;", cleanup))
                 {
