@@ -625,6 +625,52 @@ public sealed class CurriculumImportBatchStore : IAsyncDisposable
         }
     }
 
+    public async Task<JsonArray> ListRecentBatchesAsync(
+        string academyId,
+        int take,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null)
+            throw new InvalidOperationException("database_unavailable");
+        if (!SafeId.IsMatch(academyId))
+            throw new InvalidOperationException("invalid_academy_id");
+        take = Math.Clamp(take, 1, 50);
+
+        var batches = new JsonArray();
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT id, status, manifest::text, validation_report::text, created_at, imported_at
+            FROM public.academy_content_import_batches
+            WHERE academy_id = @academy
+            ORDER BY created_at DESC
+            LIMIT @take;
+            """, connection);
+        command.Parameters.AddWithValue("academy", academyId);
+        command.Parameters.AddWithValue("take", take);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            using var manifest = JsonDocument.Parse(reader.GetString(2));
+            using var report = JsonDocument.Parse(reader.GetString(3));
+            batches.Add(new JsonObject
+            {
+                ["batchId"] = reader.GetGuid(0).ToString("D"),
+                ["status"] = reader.GetString(1),
+                ["packageId"] = ReadString(manifest.RootElement, "packageId"),
+                ["courseId"] = ReadString(manifest.RootElement, "courseId"),
+                ["courseTitle"] = ReadString(manifest.RootElement, "courseTitle"),
+                ["assetCount"] = ReadInt64(manifest.RootElement, "assetCount"),
+                ["malwareScan"] = ReadString(report.RootElement, "malwareScan") ?? "pending",
+                ["rightsReview"] = ReadString(report.RootElement, "rightsReview") ?? "pending",
+                ["createdAt"] = reader.GetFieldValue<DateTimeOffset>(4).ToString("O"),
+                ["importedAt"] = reader.IsDBNull(5)
+                    ? null
+                    : reader.GetFieldValue<DateTimeOffset>(5).ToString("O")
+            });
+        }
+        return batches;
+    }
+
     public async Task<JsonObject?> GetBatchDetailsAsync(
         string academyId,
         Guid batchId,
