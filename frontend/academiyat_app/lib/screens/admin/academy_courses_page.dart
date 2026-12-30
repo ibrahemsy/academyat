@@ -6,6 +6,7 @@ import '../../core/course_locale_profile.dart';
 import '../../services/auth_service.dart';
 import '../catalogue/course_levels_page.dart';
 import 'course_instructors_page.dart';
+import 'curriculum_import_page.dart';
 
 typedef AcademyCoursesLoader = Future<List<Map<String, dynamic>>> Function();
 typedef AcademyCourseCreator = Future<void> Function(
@@ -527,6 +528,15 @@ class _AcademyCoursesPageState extends State<AcademyCoursesPage> {
       textDirection: TextDirection.rtl,
       child: Scaffold(
         appBar: AppBar(title: const Text('برامج ودورات الأكاديمية'), actions: [
+          IconButton(
+            tooltip: 'استيراد منهج من ZIP',
+            onPressed: _busy
+                ? null
+                : () => Navigator.of(context).push(MaterialPageRoute<void>(
+                      builder: (_) => CurriculumImportPage(academyId: widget.academyId),
+                    )),
+            icon: const Icon(Icons.drive_folder_upload_outlined),
+          ),
           IconButton(tooltip: 'تحديث', onPressed: _busy ? null : () => setState(() => _courses = _load()), icon: const Icon(Icons.refresh)),
         ]),
         floatingActionButton: FloatingActionButton.extended(onPressed: _busy || _courseDialogOpen ? null : _createCourse, icon: const Icon(Icons.add), label: const Text('برنامج جديد')),
