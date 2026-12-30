@@ -1169,7 +1169,7 @@ public sealed class IdentityStore : IAsyncDisposable
 
     public async Task<bool> CanAccessMediaAsync(
         Guid userId, string academyId, string courseId, bool coursePublished,
-        string? levelId, bool levelPublished,
+        string? levelId, bool levelPublished, string? lessonId, bool lessonPublished,
         CancellationToken cancellationToken)
     {
         if (_dataSource is null) return false;
@@ -1200,6 +1200,7 @@ public sealed class IdentityStore : IAsyncDisposable
                     AND e.course_id = @course AND e.status = 'active'
                     AND @course_published = true
                     AND (@level_id IS NULL OR @level_published = true)
+                    AND (@lesson_id IS NULL OR @lesson_published = true)
                     AND m.status = 'active' AND m.role = 'student'
                 )
               );
@@ -1211,6 +1212,9 @@ public sealed class IdentityStore : IAsyncDisposable
         command.Parameters.Add("level_id", NpgsqlDbType.Text).Value =
             (object?)levelId ?? DBNull.Value;
         command.Parameters.AddWithValue("level_published", levelPublished);
+        command.Parameters.Add("lesson_id", NpgsqlDbType.Text).Value =
+            (object?)lessonId ?? DBNull.Value;
+        command.Parameters.AddWithValue("lesson_published", lessonPublished);
         return (bool)(await command.ExecuteScalarAsync(cancellationToken) ?? false);
     }
 
