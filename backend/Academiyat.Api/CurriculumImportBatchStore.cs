@@ -1103,6 +1103,53 @@ public sealed class CurriculumImportBatchStore : IAsyncDisposable
         await transaction.CommitAsync(cancellationToken);
     }
 
+    /// <summary>
+    /// Mirrors the level review decision into the imported-content document
+    /// registry used by the private asset authorization policy. Legacy
+    /// file-backed courses without an imported PostgreSQL level row are left
+    /// untouched; imported levels must change publication state in both stores.
+    /// </summary>
+    public async Task<int> SyncLevelPublicationAsync(
+        string academyId,
+        string courseId,
+        string levelId,
+        bool published,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null)
+            throw new InvalidOperationException("database_unavailable");
+        if (!SafeId.IsMatch(academyId) || !SafeId.IsMatch(courseId) || !SafeId.IsMatch(levelId))
+            throw new InvalidOperationException("invalid_level_identity");
+
+        var status = published ? "published" : "draft";
+        var visibility = published ? "public" : "private";
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        int updated;
+        await using (var command = new NpgsqlCommand("""
+            UPDATE public.academy_content_documents
+            SET status = @status,
+                visibility = @visibility,
+                published_at = CASE WHEN @published THEN COALESCE(published_at, now()) ELSE NULL END,
+                updated_at = now()
+            WHERE academy_id = @academy
+              AND course_id = @course
+              AND document_type = 'level'
+              AND document_key = @level;
+            """, connection, transaction))
+        {
+            command.Parameters.AddWithValue("status", status);
+            command.Parameters.AddWithValue("visibility", visibility);
+            command.Parameters.AddWithValue("published", published);
+            command.Parameters.AddWithValue("academy", academyId);
+            command.Parameters.AddWithValue("course", courseId);
+            command.Parameters.AddWithValue("level", levelId);
+            updated = await command.ExecuteNonQueryAsync(cancellationToken);
+        }
+        await transaction.CommitAsync(cancellationToken);
+        return updated;
+    }
+
     public async Task<JsonArray> ListCourseConceptsAsync(
         string academyId,
         string courseId,

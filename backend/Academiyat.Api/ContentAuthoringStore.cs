@@ -70,6 +70,58 @@ public sealed class ContentAuthoringStore(
         return await ReadTextBoundedAsync(path, cancellationToken);
     }
 
+    public async Task<bool> IsLevelPublishedForLearnersAsync(
+        string academyId, string courseId, string? levelId, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(levelId)) return true;
+        var json = await ReadLevelForEditingAsync(academyId, courseId, levelId, cancellationToken);
+        if (json is null) return false;
+        try
+        {
+            var level = JsonNode.Parse(json) as JsonObject;
+            var reviewStatus = ReadString(level?["provenance"]?["reviewStatus"])
+                ?? ReadString(level?["reviewStatus"]);
+            return ReadString(level?["documentType"]) == "level"
+                && ReadString(level?["id"]) == levelId
+                && ReadString(level?["courseId"]) == courseId
+                && ReadString(level?["status"]) == "published"
+                && reviewStatus == "approved";
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
+
+    public async Task<bool> IsLessonPublishedForLearnersAsync(
+        string academyId, string courseId, string? levelId, string? lessonId,
+        CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(lessonId)) return true;
+        if (string.IsNullOrWhiteSpace(levelId)) return false;
+        var json = await ReadLevelForEditingAsync(academyId, courseId, levelId, cancellationToken);
+        if (json is null) return false;
+        try
+        {
+            var level = JsonNode.Parse(json) as JsonObject;
+            if (ReadString(level?["documentType"]) != "level"
+                || ReadString(level?["id"]) != levelId
+                || ReadString(level?["courseId"]) != courseId)
+                return false;
+            var lesson = (level?["units"] as JsonArray ?? new JsonArray())
+                .OfType<JsonObject>()
+                .SelectMany(unit => (unit["lessons"] as JsonArray ?? new JsonArray()).OfType<JsonObject>())
+                .FirstOrDefault(item => ReadString(item["id"]) == lessonId);
+            var reviewStatus = ReadString(lesson?["reviewStatus"]);
+            return ReadString(lesson?["status"]) == "published"
+                && reviewStatus == "approved";
+        }
+        catch (JsonException)
+        {
+            return false;
+        }
+    }
+
     public async Task<ContentWriteResult> CreateAcademyAsync(
         string academyId, JsonObject title, string stage, string registrationMode,
         CancellationToken cancellationToken)
@@ -1261,6 +1313,53 @@ public sealed class ContentAuthoringStore(
             return Fail("review_rejection_reason_required");
         if (normalizedNotes is { Length: > 2000 }) return Fail("review_notes_too_long");
 
+        // A review can already be persisted in the file-backed catalogue while
+        // its PostgreSQL publication projection is waiting for a retry. Treat
+        // the same decision as idempotent even when the client still has the
+        // prior expectedVersion from the failed request.
+        var currentJson = await ReadLevelForEditingAsync(
+            academyId, courseId, levelId, cancellationToken);
+        if (currentJson is not null)
+        {
+            try
+            {
+                var currentRoot = JsonNode.Parse(currentJson) as JsonObject;
+                JsonObject? currentTarget = null;
+                if (documentType == "level")
+                {
+                    currentTarget = currentRoot;
+                }
+                else if (documentType == "lesson")
+                {
+                    currentTarget = (currentRoot?["units"] as JsonArray ?? new JsonArray())
+                        .OfType<JsonObject>()
+                        .SelectMany(unit => (unit["lessons"] as JsonArray ?? new JsonArray()).OfType<JsonObject>())
+                        .FirstOrDefault(item => ReadString(item["id"]) == documentId);
+                }
+                else
+                {
+                    currentTarget = (currentRoot?["assessments"] as JsonArray ?? new JsonArray())
+                        .OfType<JsonObject>()
+                        .FirstOrDefault(item => ReadString(item["id"]) == documentId);
+                }
+
+                var currentStatus = ReadString(currentTarget?["status"]);
+                var currentReviewStatus = documentType == "level"
+                    ? ReadString(currentTarget?["provenance"]?["reviewStatus"])
+                        ?? ReadString(currentTarget?["reviewStatus"])
+                    : ReadString(currentTarget?["reviewStatus"]);
+                var alreadyReviewed = decision == "approve"
+                    ? currentStatus == "published" && currentReviewStatus == "approved"
+                    : currentStatus == "draft" && currentReviewStatus == "rejected";
+                if (alreadyReviewed && currentRoot is not null)
+                    return new ContentWriteResult(true, null, currentRoot);
+            }
+            catch (JsonException)
+            {
+                return Fail("document_invalid_json");
+            }
+        }
+
         return await MutateLevelAsync(
             LevelPath(academyId, courseId, levelId), academyId, courseId, levelId,
             expectedVersion, root =>
@@ -1295,11 +1394,17 @@ public sealed class ContentAuthoringStore(
                 var reviewStatus = documentType == "level"
                     ? ReadString(target["provenance"]?["reviewStatus"]) ?? ReadString(target["reviewStatus"])
                     : ReadString(target["reviewStatus"]);
-                if (status is not ("draft" or "review")
-                    || reviewStatus is not ("needs_review" or "in_review" or "rejected"))
+                var approved = decision == "approve";
+                var alreadyAtDecision = approved
+                    ? status == "published" && reviewStatus == "approved"
+                    : status == "draft" && reviewStatus == "rejected";
+                if (!alreadyAtDecision
+                    && (status is not ("draft" or "review")
+                        || reviewStatus is not ("needs_review" or "in_review" or "rejected")))
                     return "document_not_awaiting_review";
 
-                var approved = decision == "approve";
+                // Idempotent approvals/rejections let an administrator safely retry
+                // the PostgreSQL publication projection if its first sync failed.
                 target["status"] = approved ? "published" : "draft";
                 target["reviewStatus"] = approved ? "approved" : "rejected";
                 target["reviewedByUserId"] = reviewerId;

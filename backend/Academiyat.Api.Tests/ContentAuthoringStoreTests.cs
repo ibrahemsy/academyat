@@ -609,6 +609,66 @@ public sealed class ContentAuthoringStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Level_media_is_available_only_after_level_publication_is_approved()
+    {
+        await SeedAcademyAndCourseAsync();
+        var created = await _store.CreateLevelAsync(
+            "academy-one", "course-one", NewLevel("level-one"), 1, CancellationToken.None);
+        Assert.True(created.Success);
+
+        Assert.False(await _store.IsLevelPublishedForLearnersAsync(
+            "academy-one", "course-one", "level-one", CancellationToken.None));
+
+        var level = JsonNode.Parse(await File.ReadAllTextAsync(LevelPath("level-one")))!.AsObject();
+        level["units"] = new JsonArray(new JsonObject
+        {
+            ["id"] = "unit-one",
+            ["title"] = new JsonObject { ["ar"] = "الوحدة الأولى" },
+            ["order"] = 1000,
+            ["lessons"] = new JsonArray(new JsonObject
+            {
+                ["id"] = "lesson-one",
+                ["title"] = new JsonObject { ["ar"] = "الدرس الأول" },
+                ["order"] = 1000,
+                ["status"] = "draft",
+                ["reviewStatus"] = "needs_review",
+                ["contentVersion"] = 1,
+                ["content"] = new JsonObject { ["blocks"] = new JsonArray() }
+            })
+        });
+        level["status"] = "published";
+        level["provenance"]!["reviewStatus"] = "approved";
+        await File.WriteAllTextAsync(LevelPath("level-one"), level.ToJsonString());
+
+        Assert.True(await _store.IsLevelPublishedForLearnersAsync(
+            "academy-one", "course-one", "level-one", CancellationToken.None));
+        Assert.False(await _store.IsLessonPublishedForLearnersAsync(
+            "academy-one", "course-one", "level-one", "lesson-one", CancellationToken.None));
+
+        level["units"]![0]!["lessons"]![0]!["status"] = "published";
+        level["units"]![0]!["lessons"]![0]!["reviewStatus"] = "approved";
+        await File.WriteAllTextAsync(LevelPath("level-one"), level.ToJsonString());
+        Assert.True(await _store.IsLessonPublishedForLearnersAsync(
+            "academy-one", "course-one", "level-one", "lesson-one", CancellationToken.None));
+
+        level["units"]![0]!["lessons"]![0]!["status"] = "draft";
+        level["units"]![0]!["lessons"]![0]!["reviewStatus"] = "rejected";
+        await File.WriteAllTextAsync(LevelPath("level-one"), level.ToJsonString());
+        Assert.False(await _store.IsLessonPublishedForLearnersAsync(
+            "academy-one", "course-one", "level-one", "lesson-one", CancellationToken.None));
+
+        level["status"] = "draft";
+        level["provenance"]!["reviewStatus"] = "rejected";
+        await File.WriteAllTextAsync(LevelPath("level-one"), level.ToJsonString());
+
+        Assert.False(await _store.IsLevelPublishedForLearnersAsync(
+            "academy-one", "course-one", "level-one", CancellationToken.None));
+        Assert.True(await _store.IsLevelPublishedForLearnersAsync(
+            "academy-one", "course-one", null, CancellationToken.None),
+            "Course-level media without a level association keeps its course-only gate.");
+    }
+
+    [Fact]
     public async Task Create_level_updates_course_and_catalog_together()
     {
         await SeedAcademyAndCourseAsync();
@@ -754,6 +814,49 @@ public sealed class ContentAuthoringStoreTests : IDisposable
         Assert.Equal("دورة اختبار", savedCourse["title"]!["ar"]!.GetValue<string>());
     }
 
+
+    [Fact]
+    public async Task Review_level_approval_can_be_retried_after_publication_sync_failure()
+    {
+        await SeedAcademyAndCourseAsync();
+        var created = await _store.CreateLevelAsync(
+            "academy-one", "course-one", NewLevel("level-one"), 1, CancellationToken.None);
+        Assert.True(created.Success);
+
+        var level = JsonNode.Parse(await File.ReadAllTextAsync(LevelPath("level-one")))!.AsObject();
+        level["status"] = "review";
+        level["provenance"] = new JsonObject
+        {
+            ["license"] = "unknown",
+            ["reviewStatus"] = "needs_review",
+            ["createdByUserId"] = Guid.NewGuid().ToString("D")
+        };
+        await File.WriteAllTextAsync(LevelPath("level-one"), level.ToJsonString());
+        var reviewerId = Guid.NewGuid().ToString("D");
+
+        var firstReview = await _store.ReviewLevelContentAsync(
+            "academy-one", "course-one", "level-one", "level", "level-one",
+            "approve", reviewerId, null, 1, CancellationToken.None);
+
+        Assert.True(firstReview.Success);
+        Assert.Equal("published", firstReview.Document!["status"]!.GetValue<string>());
+        Assert.Equal("approved", firstReview.Document["provenance"]!["reviewStatus"]!.GetValue<string>());
+        Assert.Equal(2, firstReview.Document["version"]!.GetValue<int>());
+
+        // The API may need to retry the PostgreSQL publication projection after
+        // the file review already committed. A retry with the client's prior
+        // version must succeed without mutating the published level again.
+        var retry = await _store.ReviewLevelContentAsync(
+            "academy-one", "course-one", "level-one", "level", "level-one",
+            "approve", reviewerId, null, 1, CancellationToken.None);
+
+        Assert.True(retry.Success);
+        Assert.Equal(2, retry.Document!["version"]!.GetValue<int>());
+        var persisted = JsonNode.Parse(await File.ReadAllTextAsync(LevelPath("level-one")))!.AsObject();
+        Assert.Equal("published", persisted["status"]!.GetValue<string>());
+        Assert.Equal("approved", persisted["provenance"]!["reviewStatus"]!.GetValue<string>());
+        Assert.Equal(2, persisted["version"]!.GetValue<int>());
+    }
 
     [Fact]
     public async Task Update_level_rejects_replacement_with_wrong_document_type()

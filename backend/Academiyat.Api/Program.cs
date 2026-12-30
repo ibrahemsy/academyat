@@ -1075,8 +1075,13 @@ app.MapGet("/api/v1/media/{assetId:guid}/access", async (
     if (asset is null || asset.Status != "ready") return Results.NotFound();
     var coursePublished = await authoring.IsCoursePublishedForLearnersAsync(
         asset.AcademyId, asset.CourseId, ct);
+    var levelPublished = await authoring.IsLevelPublishedForLearnersAsync(
+        asset.AcademyId, asset.CourseId, asset.LevelId, ct);
+    var lessonPublished = await authoring.IsLessonPublishedForLearnersAsync(
+        asset.AcademyId, asset.CourseId, asset.LevelId, asset.LessonId, ct);
     if (!await identity.CanAccessMediaAsync(
-        userId.Value, asset.AcademyId, asset.CourseId, coursePublished, ct))
+        userId.Value, asset.AcademyId, asset.CourseId, coursePublished,
+        asset.LevelId, levelPublished, asset.LessonId, lessonPublished, ct))
         return Results.Forbid();
     var token = tokens.CreateMediaAccessToken(assetId, userId.Value);
     var configuredOrigin = configuration["Media:PublicBaseUrl"]?.TrimEnd('/');
@@ -1153,8 +1158,13 @@ app.MapGet("/api/v1/media/{assetId:guid}/stream", async (
         return Results.Unauthorized();
     var coursePublished = await authoring.IsCoursePublishedForLearnersAsync(
         asset.AcademyId, asset.CourseId, ct);
+    var levelPublished = await authoring.IsLevelPublishedForLearnersAsync(
+        asset.AcademyId, asset.CourseId, asset.LevelId, ct);
+    var lessonPublished = await authoring.IsLessonPublishedForLearnersAsync(
+        asset.AcademyId, asset.CourseId, asset.LevelId, asset.LessonId, ct);
     if (!await identity.CanAccessMediaAsync(
-        userId, asset.AcademyId, asset.CourseId, coursePublished, ct))
+        userId, asset.AcademyId, asset.CourseId, coursePublished,
+        asset.LevelId, levelPublished, asset.LessonId, lessonPublished, ct))
         return Results.Forbid();
     var stream = media.OpenRead(asset.StorageKey);
     if (stream is null) return Results.NotFound();
@@ -1176,8 +1186,13 @@ app.MapGet("/api/v1/media/{assetId:guid}", async (
     if (asset is null || asset.Status != "ready") return Results.NotFound();
     var coursePublished = await authoring.IsCoursePublishedForLearnersAsync(
         asset.AcademyId, asset.CourseId, ct);
+    var levelPublished = await authoring.IsLevelPublishedForLearnersAsync(
+        asset.AcademyId, asset.CourseId, asset.LevelId, ct);
+    var lessonPublished = await authoring.IsLessonPublishedForLearnersAsync(
+        asset.AcademyId, asset.CourseId, asset.LevelId, asset.LessonId, ct);
     if (!await identity.CanAccessMediaAsync(
-        userId.Value, asset.AcademyId, asset.CourseId, coursePublished, ct))
+        userId.Value, asset.AcademyId, asset.CourseId, coursePublished,
+        asset.LevelId, levelPublished, asset.LessonId, lessonPublished, ct))
         return Results.Forbid();
     var stream = media.OpenRead(asset.StorageKey);
     if (stream is null) return Results.NotFound();
@@ -3738,7 +3753,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/review", asy
 app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{levelId}/content/{documentType}/{documentId}/review", async (
     string academyId, string courseId, string levelId, string documentType, string documentId,
     ReviewLevelContentRequest request, ContentAuthoringStore store, IdentityStore identity,
-    ClaimsPrincipal principal, CancellationToken ct) =>
+    CurriculumImportBatchStore imports, ClaimsPrincipal principal, CancellationToken ct) =>
 {
     if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
         return Results.Forbid();
@@ -3749,6 +3764,24 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
         academyId, courseId, levelId, documentType, documentId,
         request.Decision, reviewerId.Value.ToString("D"), request.Notes,
         request.ExpectedVersion, ct);
+    if (result.Success && documentType == "level")
+    {
+        try
+        {
+            await imports.SyncLevelPublicationAsync(
+                academyId, courseId, levelId, request.Decision == "approve", ct);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception)
+        {
+            return Results.Problem(
+                title: "Level review was saved, but PostgreSQL asset publication synchronization needs retry",
+                statusCode: StatusCodes.Status503ServiceUnavailable);
+        }
+    }
     if (result.Success)
         await identity.RecordAuditEventAsync(reviewerId, academyId,
             $"content.{documentType}_{request.Decision}", documentType, documentId,
