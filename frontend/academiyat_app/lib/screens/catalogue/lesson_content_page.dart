@@ -356,6 +356,8 @@ class _LessonContentPageState extends State<LessonContentPage> {
             onTap: () => _openAssessment(block['assessmentId']?.toString() ?? ''),
           ),
         );
+      case 'experiment':
+        return _renderExperiment(block);
       case 'spreadsheet_exercise':
       case 'code_exercise':
       case 'interactive_activity':
@@ -389,6 +391,135 @@ class _LessonContentPageState extends State<LessonContentPage> {
           ),
         );
     }
+  }
+
+  Widget _renderExperiment(Map<String, dynamic> block) {
+    final title = _localized(block['title'], fallback: 'تجربة علمية');
+    final subject = block['subject']?.toString() ?? 'general';
+    final subjectLabel = switch (subject) {
+      'physics' => 'الفيزياء',
+      'chemistry' => 'الكيمياء',
+      'biology' => 'الأحياء',
+      'mathematics' => 'الرياضيات',
+      'computer_science' => 'علوم الحاسوب',
+      _ => 'تجربة تعليمية',
+    };
+    final objective = _localized(block['objective']);
+    final safetyNotes = _localized(block['safetyNotes']);
+    final expectedResult = _localized(block['expectedResult']);
+    final materials = (block['materials'] as List? ?? const [])
+        .map((item) => item is Map
+            ? _localized(item['name'] ?? item['label'] ?? item)
+            : item?.toString() ?? '')
+        .where((value) => value.trim().isNotEmpty)
+        .toList(growable: false);
+    final steps = (block['steps'] as List? ?? const [])
+        .whereType<Map>()
+        .toList(growable: false);
+    final mediaAssetId = block['mediaAssetId']?.toString() ?? '';
+    final mediaKind = block['mediaKind']?.toString() ?? 'video';
+
+    Widget sectionTitle(IconData icon, String label) => Padding(
+          padding: const EdgeInsetsDirectional.only(top: 12, bottom: 6),
+          child: Row(
+            children: [
+              Icon(icon, size: 18),
+              const SizedBox(width: 8),
+              Text(label, style: Theme.of(context).textTheme.titleSmall),
+            ],
+          ),
+        );
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.science_outlined),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(title,
+                      style: Theme.of(context).textTheme.titleMedium),
+                ),
+                Chip(label: Text(subjectLabel)),
+              ],
+            ),
+            if (objective.isNotEmpty) ...[
+              sectionTitle(Icons.flag_outlined, 'هدف التجربة'),
+              Text(objective),
+            ],
+            if (materials.isNotEmpty) ...[
+              sectionTitle(Icons.inventory_2_outlined, 'المواد والأدوات'),
+              for (final material in materials)
+                ListTile(
+                  dense: true,
+                  visualDensity: VisualDensity.compact,
+                  leading: const Icon(Icons.check_circle_outline, size: 18),
+                  title: Text(material),
+                  contentPadding: EdgeInsets.zero,
+                ),
+            ],
+            if (steps.isNotEmpty) ...[
+              sectionTitle(Icons.format_list_numbered, 'خطوات التنفيذ'),
+              for (var index = 0; index < steps.length; index++)
+                ListTile(
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  leading: CircleAvatar(
+                    radius: 14,
+                    child: Text((index + 1).toString()),
+                  ),
+                  title: Text(_localized(
+                    steps[index]['instruction'] ??
+                        steps[index]['title'] ??
+                        steps[index]['text'],
+                    fallback: 'الخطوة ${index + 1}',
+                  )),
+                  subtitle: steps[index]['hint'] == null
+                      ? null
+                      : Text(_localized(steps[index]['hint'])),
+                ),
+            ],
+            if (expectedResult.isNotEmpty) ...[
+              sectionTitle(Icons.lightbulb_outline, 'النتيجة المتوقعة'),
+              Text(expectedResult),
+            ],
+            if (safetyNotes.isNotEmpty) ...[
+              sectionTitle(Icons.health_and_safety_outlined, 'السلامة'),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.errorContainer,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(safetyNotes),
+              ),
+            ],
+            if (mediaAssetId.isNotEmpty)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.perm_media_outlined),
+                title: const Text('فتح مادة التجربة المرفقة'),
+                trailing: const Icon(Icons.open_in_new),
+                onTap: () => _openAsset(title, mediaAssetId, mediaKind),
+              ),
+            if (objective.isEmpty &&
+                materials.isEmpty &&
+                steps.isEmpty &&
+                safetyNotes.isEmpty &&
+                expectedResult.isEmpty &&
+                mediaAssetId.isEmpty)
+              const Padding(
+                padding: EdgeInsets.only(top: 8),
+                child: Text('لم تُضف تفاصيل التجربة بعد.'),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 
   Widget _renderTable(Map<String, dynamic> block) {
