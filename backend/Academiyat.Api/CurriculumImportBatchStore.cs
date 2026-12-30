@@ -311,9 +311,26 @@ public sealed class CurriculumImportBatchStore : IAsyncDisposable
             var packageEntry = archive.GetEntry("package.json")
                 ?? throw new InvalidDataException("package_json_missing");
             var package = await ReadJsonObjectEntryAsync(packageEntry, cancellationToken);
-            var conceptPaths = package["conceptLibraryPaths"] as JsonArray;
-            if (conceptPaths is { Count: > 0 })
-                throw new InvalidOperationException("concept_library_import_not_supported_yet");
+            var conceptLibraries = new List<JsonObject>();
+            if (package["conceptLibraryPaths"] is JsonArray conceptPaths)
+            {
+                foreach (var conceptPathNode in conceptPaths)
+                {
+                    var conceptPath = NodeString(conceptPathNode);
+                    if (conceptPath is null
+                        || !Regex.IsMatch(conceptPath, "^concepts/[a-zA-Z0-9_-]{1,80}[.]json$", RegexOptions.CultureInvariant)
+                        || archive.GetEntry(conceptPath) is not { } conceptEntry)
+                        throw new InvalidDataException("concept_library_missing_or_invalid");
+                    var library = await ReadJsonObjectEntryAsync(conceptEntry, cancellationToken);
+                    if (NodeString(library["schemaVersion"]) != "1.0.0"
+                        || string.IsNullOrWhiteSpace(NodeString(library["libraryId"]))
+                        || string.IsNullOrWhiteSpace(NodeString(library["domain"]))
+                        || NodeString(library["imagePolicy"]) != "one_primary_image_per_concept_shared_across_locales"
+                        || library["items"] is not JsonArray)
+                        throw new InvalidDataException("concept_library_schema_invalid");
+                    conceptLibraries.Add(library);
+                }
+            }
 
             var coursePath = NodeString(package["coursePath"]);
             if (coursePath is null || archive.GetEntry(coursePath) is not { } courseEntry)
@@ -383,6 +400,7 @@ public sealed class CurriculumImportBatchStore : IAsyncDisposable
                 var sizeBytes = ReadInt64(asset, "sizeBytes");
                 if (sourceAssetId is null || relativePath is null || originalFileName is null
                     || kind is null || mimeType is null || expectedSha is null || sizeBytes <= 0
+                    || !string.Equals(kind, ExpectedAssetKind(mimeType), StringComparison.Ordinal)
                     || !stagedItems.TryGetValue(sourceAssetId, out var item)
                     || item.RelativePath != relativePath
                     || item.Status != "ready"
@@ -398,7 +416,7 @@ public sealed class CurriculumImportBatchStore : IAsyncDisposable
 
                 ImportedContentAsset imported;
                 await using (var duplicateQuery = new NpgsqlCommand("""
-                    SELECT id, asset_key, storage_key, rights_status, malware_scan_status,
+                    SELECT id, asset_key, storage_key, kind, rights_status, malware_scan_status,
                            status, mime_type, size_bytes, sha256
                     FROM public.academy_content_assets
                     WHERE academy_id = @academy AND sha256 = @sha AND status <> 'archived'
@@ -410,18 +428,19 @@ public sealed class CurriculumImportBatchStore : IAsyncDisposable
                     await using var reader = await duplicateQuery.ExecuteReaderAsync(cancellationToken);
                     if (await reader.ReadAsync(cancellationToken))
                     {
-                        if (reader.GetString(3) is not ("owned" or "licensed" or "public_domain" or "creative_commons")
-                            || reader.GetString(4) != "clean"
-                            || reader.GetString(5) != "ready"
-                            || reader.GetString(6) != mimeType
-                            || reader.GetInt64(7) != sizeBytes
+                        if (reader.GetString(3) != kind
+                            || reader.GetString(4) is not ("owned" or "licensed" or "public_domain" or "creative_commons")
+                            || reader.GetString(5) != "clean"
+                            || reader.GetString(6) != "ready"
+                            || reader.GetString(7) != mimeType
+                            || reader.GetInt64(8) != sizeBytes
                             || !CryptographicOperations.FixedTimeEquals(
-                                Convert.FromHexString(reader.GetString(8)),
+                                Convert.FromHexString(reader.GetString(9)),
                                 Convert.FromHexString(expectedSha)))
                             throw new InvalidOperationException("duplicate_asset_is_not_ready_or_rights_conflict");
                         imported = new ImportedContentAsset(
                             sourceAssetId, reader.GetGuid(0), reader.GetString(1),
-                            reader.GetString(2), kind, originalFileName, mimeType,
+                            reader.GetString(2), reader.GetString(3), originalFileName, mimeType,
                             sizeBytes, expectedSha, true, item.RightsStatus,
                             item.LicenseId, item.Attribution);
                     }
@@ -1003,6 +1022,20 @@ public sealed class CurriculumImportBatchStore : IAsyncDisposable
         catch (InvalidOperationException) { return null; }
         catch (JsonException) { return null; }
     }
+
+    private static string? ExpectedAssetKind(string mimeType) => mimeType switch
+    {
+        "image/png" or "image/jpeg" or "image/webp" or "image/gif" => "image",
+        "audio/mpeg" or "audio/wav" or "audio/x-wav" or "audio/ogg" => "audio",
+        "video/mp4" or "video/webm" => "video",
+        "application/pdf" => "pdf",
+        "text/vtt" => "subtitle",
+        "text/plain" => "transcript",
+        "text/csv" or "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" => "spreadsheet",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+            or "application/vnd.openxmlformats-officedocument.presentationml.presentation" => "document",
+        _ => null
+    };
 
     private static string NormalizeAssetSource(string? value) => value is
         "direct_upload" or "telegram" or "icloud_drive" or "google_drive" or "onedrive"
