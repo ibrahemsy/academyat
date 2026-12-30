@@ -16,6 +16,85 @@ namespace Academiyat.Api.Tests;
 
 public sealed class CurriculumImportBatchStoreIntegrationTests
 {
+    [Fact]
+    public async Task Private_content_asset_store_accepts_open_document_files_outside_web_root()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "academiyat-asset-format-test-" + Guid.NewGuid().ToString("N"));
+        var webRoot = Path.Combine(root, "wwwroot");
+        var mediaRoot = Path.Combine(root, "private-media");
+        Directory.CreateDirectory(webRoot);
+        var configuration = new ConfigurationManager();
+        configuration["Media:Root"] = mediaRoot;
+        var environment = new TestWebHostEnvironment(root, webRoot);
+        try
+        {
+            var bytes = BuildOpenDocumentArchive("application/vnd.oasis.opendocument.text");
+            var store = new PrivateContentAssetStore(environment, configuration);
+            await using var input = new MemoryStream(bytes, writable: false);
+            var saved = await store.SaveAsync(
+                input, "academy-assets-test", Guid.NewGuid(), "lesson-notes.odt",
+                "application/vnd.oasis.opendocument.text", bytes.Length, CancellationToken.None);
+
+            Assert.Equal("document", saved.Kind);
+            Assert.Equal("application/vnd.oasis.opendocument.text", saved.ContentType);
+            Assert.Equal(bytes.Length, saved.SizeBytes);
+            var storedPath = Path.Combine(mediaRoot, "content-assets",
+                saved.StorageKey.Replace('/', Path.DirectorySeparatorChar));
+            Assert.True(File.Exists(storedPath));
+            Assert.False(storedPath.StartsWith(webRoot, StringComparison.OrdinalIgnoreCase));
+            store.Delete(saved.StorageKey);
+            Assert.False(File.Exists(storedPath));
+        }
+        finally
+        {
+            if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task Private_content_asset_store_rejects_mime_spoofed_binary_files()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "academiyat-asset-signature-test-" + Guid.NewGuid().ToString("N"));
+        var webRoot = Path.Combine(root, "wwwroot");
+        Directory.CreateDirectory(webRoot);
+        var configuration = new ConfigurationManager();
+        configuration["Media:Root"] = Path.Combine(root, "private-media");
+        var environment = new TestWebHostEnvironment(root, webRoot);
+        try
+        {
+            var fakePng = new byte[] { 0x42, 0x4D, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 };
+            var store = new PrivateContentAssetStore(environment, configuration);
+            await using var input = new MemoryStream(fakePng, writable: false);
+            await Assert.ThrowsAsync<InvalidDataException>(() => store.SaveAsync(
+                input, "academy-assets-test", Guid.NewGuid(), "spoofed.png",
+                "image/png", fakePng.Length, CancellationToken.None));
+            Assert.False(Directory.Exists(Path.Combine(root, "private-media", "content-assets", "academy-assets-test"))
+                && Directory.EnumerateFiles(Path.Combine(root, "private-media", "content-assets", "academy-assets-test")).Any());
+        }
+        finally
+        {
+            if (Directory.Exists(root)) Directory.Delete(root, recursive: true);
+        }
+    }
+
+    private static byte[] BuildOpenDocumentArchive(string mimeType)
+    {
+        using var output = new MemoryStream();
+        using (var archive = new ZipArchive(output, ZipArchiveMode.Create, leaveOpen: true))
+        {
+            var mime = archive.CreateEntry("mimetype", CompressionLevel.NoCompression);
+            using (var writer = new StreamWriter(mime.Open(), Encoding.ASCII))
+                writer.Write(mimeType);
+            foreach (var name in new[] { "content.xml", "meta.xml" })
+            {
+                var entry = archive.CreateEntry(name, CompressionLevel.Optimal);
+                using var writer = new StreamWriter(entry.Open(), new UTF8Encoding(false));
+                writer.Write("<document/>");
+            }
+        }
+        return output.ToArray();
+    }
+
     [PostgresFact]
     public async Task StageAsync_persists_batch_items_and_keeps_archive_outside_web_root()
     {
