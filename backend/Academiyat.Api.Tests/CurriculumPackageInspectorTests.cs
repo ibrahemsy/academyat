@@ -70,6 +70,22 @@ public sealed class CurriculumPackageInspectorTests
     }
 
     [Fact]
+    public async Task Package_with_unsupported_mime_or_mismatched_extension_is_rejected()
+    {
+        var archive = BuildPackage(
+            overrideAssetMimeType: "application/octet-stream",
+            overrideAssetFileName: "intro.bin",
+            overrideAssetKind: "other");
+
+        using var input = new MemoryStream(archive);
+        var result = await _inspector.InspectAsync(input, CancellationToken.None);
+
+        Assert.False(result.IsValid);
+        Assert.Contains(result.Errors, error =>
+            error.StartsWith("asset_type_unsupported_or_mismatched:", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task Package_with_missing_level_file_is_rejected()
     {
         var archive = BuildPackage(omitLevelFile: true);
@@ -85,9 +101,12 @@ public sealed class CurriculumPackageInspectorTests
         string? overrideAssetHash = null,
         string lessonAssetId = "asset-image-0001",
         bool omitLevelFile = false,
-        (string Path, string Content)[]? extraEntries = null)
+        (string Path, string Content)[]? extraEntries = null,
+        string overrideAssetMimeType = "image/png",
+        string overrideAssetFileName = "intro.png",
+        string overrideAssetKind = "image")
     {
-        var assetBytes = Encoding.UTF8.GetBytes("academy-test-image-placeholder");
+        var assetBytes = new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A };
         var hash = overrideAssetHash ?? Convert.ToHexString(SHA256.HashData(assetBytes)).ToLowerInvariant();
 
         var package = """
@@ -161,10 +180,10 @@ public sealed class CurriculumPackageInspectorTests
           "assets": [
             {
               "assetId": "asset-image-0001",
-              "kind": "other",
-              "relativePath": "assets/images/intro.bin",
-              "fileName": "intro.bin",
-              "mimeType": "application/octet-stream",
+              "kind": "{{overrideAssetKind}}",
+              "relativePath": "assets/images/{{overrideAssetFileName}}",
+              "fileName": "{{overrideAssetFileName}}",
+              "mimeType": "{{overrideAssetMimeType}}",
               "sizeBytes": {{assetBytes.Length}},
               "sha256": "{{hash}}",
               "source": { "provider": "direct_upload" },
@@ -182,7 +201,7 @@ public sealed class CurriculumPackageInspectorTests
             if (!omitLevelFile)
                 AddEntry(zip, "courses/course-1/levels/level-1.json", level);
             AddEntry(zip, "media/manifest.json", manifest);
-            var asset = zip.CreateEntry("assets/images/intro.bin");
+            var asset = zip.CreateEntry($"assets/images/{overrideAssetFileName}");
             using (var stream = asset.Open()) stream.Write(assetBytes);
 
             foreach (var (path, content) in extraEntries ?? [])
