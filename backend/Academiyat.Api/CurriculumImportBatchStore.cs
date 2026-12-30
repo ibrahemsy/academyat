@@ -477,6 +477,111 @@ public sealed class CurriculumImportBatchStore : IAsyncDisposable
                     throw new InvalidDataException("duplicate_asset_id_in_manifest");
             }
 
+            var importedConcepts = new List<ImportedConcept>();
+            var seenConceptKeys = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var library in conceptLibraries)
+            {
+                var domain = NodeString(library["domain"])?.Trim();
+                var libraryId = NodeString(library["libraryId"])?.Trim();
+                if (string.IsNullOrWhiteSpace(domain) || domain.Length > 100
+                    || string.IsNullOrWhiteSpace(libraryId) || libraryId.Length > 128
+                    || library["items"] is not JsonArray conceptItems)
+                    throw new InvalidDataException("concept_library_metadata_invalid");
+
+                foreach (var item in conceptItems.OfType<JsonObject>())
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    var conceptKey = NodeString(item["conceptId"])?.Trim();
+                    var imageSourceAssetId = NodeString(item["imageAssetId"])?.Trim();
+                    if (conceptKey is null
+                        || !Regex.IsMatch(conceptKey, "^[a-zA-Z0-9][a-zA-Z0-9_-]{1,79}$", RegexOptions.CultureInvariant)
+                        || !seenConceptKeys.Add(conceptKey)
+                        || imageSourceAssetId is null
+                        || !importedAssets.TryGetValue(imageSourceAssetId, out var primaryImage)
+                        || primaryImage.Kind != "image")
+                        throw new InvalidDataException("concept_identity_or_primary_image_invalid");
+
+                    if (item["lexicalEntries"] is not JsonArray lexicalArray || lexicalArray.Count == 0)
+                        throw new InvalidDataException("concept_lexical_entries_missing");
+
+                    var lexicalEntries = new List<ImportedVocabularyEntry>();
+                    var seenEntryKeys = new HashSet<string>(StringComparer.Ordinal);
+                    var seenLocaleLemmas = new HashSet<string>(StringComparer.Ordinal);
+                    var audioAssetIds = new HashSet<Guid>();
+                    foreach (var lexical in lexicalArray.OfType<JsonObject>())
+                    {
+                        var entryKey = NodeString(lexical["entryId"])?.Trim();
+                        var locale = NodeString(lexical["locale"])?.Trim();
+                        var lemma = NodeString(lexical["lemma"])?.Trim();
+                        if (entryKey is null || entryKey.Length is < 3 or > 128
+                            || !Regex.IsMatch(entryKey, "^[a-zA-Z0-9][a-zA-Z0-9_-]{2,127}$", RegexOptions.CultureInvariant)
+                            || locale is null || locale.Length is < 2 or > 35
+                            || lemma is null || lemma.Length is < 1 or > 300
+                            || !seenEntryKeys.Add(entryKey)
+                            || !seenLocaleLemmas.Add(locale + "\u001f" + lemma))
+                            throw new InvalidDataException("concept_lexical_entry_invalid_or_duplicate");
+
+                        Guid? pronunciationAssetId = null;
+                        var pronunciationSourceId = NodeString(lexical["pronunciationAssetId"]);
+                        if (!string.IsNullOrWhiteSpace(pronunciationSourceId))
+                        {
+                            if (!importedAssets.TryGetValue(pronunciationSourceId, out var pronunciation)
+                                || pronunciation.Kind != "audio")
+                                throw new InvalidDataException("concept_pronunciation_asset_invalid");
+                            pronunciationAssetId = pronunciation.Id;
+                            audioAssetIds.Add(pronunciation.Id);
+                        }
+
+                        var definitions = lexical["definitions"] is JsonObject definitionObject
+                            ? (JsonObject)definitionObject.DeepClone()
+                            : new JsonObject();
+                        var grammatical = lexical["grammaticalFeatures"] is JsonObject grammaticalObject
+                            ? (JsonObject)grammaticalObject.DeepClone()
+                            : new JsonObject();
+                        var variants = lexical["variants"] is JsonArray variantArray
+                            ? (JsonArray)variantArray.DeepClone()
+                            : new JsonArray();
+                        var entryMetadata = new JsonObject();
+                        if (lexical["synonyms"] is JsonArray synonyms)
+                            entryMetadata["synonyms"] = synonyms.DeepClone();
+                        if (lexical["exampleSentenceIds"] is JsonArray examples)
+                            entryMetadata["exampleSentenceIds"] = examples.DeepClone();
+
+                        lexicalEntries.Add(new ImportedVocabularyEntry(
+                            entryKey,
+                            locale,
+                            lemma,
+                            NodeString(lexical["transliteration"]),
+                            NodeString(lexical["ipa"]),
+                            NodeString(lexical["partOfSpeech"]),
+                            grammatical,
+                            definitions,
+                            pronunciationAssetId,
+                            variants,
+                            entryMetadata));
+                    }
+
+                    if (lexicalEntries.Count == 0)
+                        throw new InvalidDataException("concept_lexical_entries_invalid");
+
+                    var conceptMetadata = new JsonObject
+                    {
+                        ["libraryId"] = libraryId,
+                        ["tags"] = item["tags"] is JsonArray tags ? tags.DeepClone() : new JsonArray(),
+                        ["sourceImageAssetId"] = imageSourceAssetId
+                    };
+                    importedConcepts.Add(new ImportedConcept(
+                        Guid.NewGuid(),
+                        conceptKey,
+                        domain,
+                        NodeString(item["categoryId"]) ?? NodeString(library["categoryId"]),
+                        conceptMetadata,
+                        primaryImage.Id,
+                        audioAssetIds.ToArray(),
+                        lexicalEntries));
+                }
+            }
+
             RewriteAssetReferences(course, importedAssets);
             foreach (var level in levels)
                 RewriteAssetReferences(level, importedAssets);
