@@ -217,7 +217,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('edits structured experiment fields and parses materials and steps JSON',
+  testWidgets('edits structured experiment fields and repeatable materials and steps',
       (tester) async {
     String? changed;
     await tester.pumpWidget(MaterialApp(
@@ -253,14 +253,59 @@ void main() {
     final titleField = find.byKey(const ValueKey('lesson-block-field-title.ar'));
     await tester.ensureVisible(titleField);
     await tester.enterText(titleField, 'تجربة التبخر');
-    final materialsField = find.byKey(const ValueKey('lesson-block-field-materials'));
-    await tester.ensureVisible(materialsField);
-    await tester.enterText(materialsField,
-        '[{"id":"glass","name":{"ar":"كأس زجاجي"}},{"id":"water","name":{"ar":"ماء"}}]');
-    final stepsField = find.byKey(const ValueKey('lesson-block-field-steps'));
-    await tester.ensureVisible(stepsField);
-    await tester.enterText(stepsField,
-        '[{"id":"step-1","instruction":{"ar":"ضع الماء في الكأس"}},{"id":"step-2","instruction":{"ar":"راقب التبخر"}}]');
+
+    final addMaterial = find.byKey(
+      const ValueKey('lesson-block-repeatable-add-material'),
+    );
+    await tester.ensureVisible(addMaterial);
+    await tester.tap(addMaterial);
+    await tester.pumpAndSettle();
+    await tester.tap(addMaterial);
+    await tester.pumpAndSettle();
+
+    final glassName = find.byKey(
+      const ValueKey('lesson-block-repeatable-material-name-material-1'),
+    );
+    await tester.ensureVisible(glassName);
+    await tester.enterText(glassName, 'كأس زجاجي');
+    final glassQuantity = find.byKey(
+      const ValueKey('lesson-block-repeatable-material-quantity-material-1'),
+    );
+    await tester.ensureVisible(glassQuantity);
+    await tester.enterText(glassQuantity, 'كأس واحد');
+
+    final waterName = find.byKey(
+      const ValueKey('lesson-block-repeatable-material-name-material-2'),
+    );
+    await tester.ensureVisible(waterName);
+    await tester.enterText(waterName, 'ماء');
+
+    final addStep = find.byKey(
+      const ValueKey('lesson-block-repeatable-add-step'),
+    );
+    await tester.ensureVisible(addStep);
+    await tester.tap(addStep);
+    await tester.pumpAndSettle();
+    await tester.tap(addStep);
+    await tester.pumpAndSettle();
+
+    final firstInstruction = find.byKey(
+      const ValueKey('lesson-block-repeatable-step-instruction-step-1'),
+    );
+    await tester.ensureVisible(firstInstruction);
+    await tester.enterText(firstInstruction, 'ضع الماء في الكأس');
+    final firstHint = find.byKey(
+      const ValueKey('lesson-block-repeatable-step-hint-step-1'),
+    );
+    await tester.ensureVisible(firstHint);
+    await tester.enterText(firstHint, 'استخدم كأساً نظيفاً');
+
+    final secondInstruction = find.byKey(
+      const ValueKey('lesson-block-repeatable-step-instruction-step-2'),
+    );
+    await tester.ensureVisible(secondInstruction);
+    await tester.enterText(secondInstruction, 'راقب التبخر');
+
     final simulationField =
         find.byKey(const ValueKey('lesson-block-field-simulation.kind'));
     await tester.ensureVisible(simulationField);
@@ -275,9 +320,79 @@ void main() {
     final experiment = (jsonDecode(changed!) as List).single;
     expect(experiment['title']['ar'], 'تجربة التبخر');
     expect(experiment['materials'], hasLength(2));
+    expect(experiment['materials'][0]['id'], 'material-1');
+    expect(experiment['materials'][0]['name']['ar'], 'كأس زجاجي');
+    expect(experiment['materials'][0]['quantity']['ar'], 'كأس واحد');
+    expect(experiment['materials'][1]['name']['ar'], 'ماء');
     expect(experiment['steps'], hasLength(2));
+    expect(experiment['steps'][0]['instruction']['ar'], 'ضع الماء في الكأس');
+    expect(experiment['steps'][0]['hint']['ar'], 'استخدم كأساً نظيفاً');
+    expect(experiment['steps'][0]['order'], 0);
+    expect(experiment['steps'][1]['instruction']['ar'], 'راقب التبخر');
+    expect(experiment['steps'][1]['order'], 1);
     expect(experiment['simulation']['kind'], 'ohms_law');
     expect(experiment['safetyNotes']['ar'], 'لا تلمس السطح الساخن');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('removes a material and reorders repeatable experiment steps',
+      (tester) async {
+    String? changed;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: LessonBlocksEditor(
+          value: jsonEncode([
+            {
+              'id': 'lab-repeatable',
+              'type': 'experiment',
+              'title': {'ar': 'تجربة ترتيب الخطوات'},
+              'subject': 'physics',
+              'objective': {'ar': 'اختبار ترتيب الإجراء'},
+              'materials': [
+                {'id': 'glass', 'name': {'ar': 'كأس'}},
+                {'id': 'water', 'name': {'ar': 'ماء'}},
+              ],
+              'steps': [
+                {'id': 'step-1', 'instruction': {'ar': 'الخطوة الأولى'}, 'order': 0},
+                {'id': 'step-2', 'instruction': {'ar': 'الخطوة الثانية'}, 'order': 1},
+              ],
+            },
+          ]),
+          onChanged: (value) => changed = value,
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('lesson-block-action-menu-0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تحرير الكتلة'));
+    await tester.pumpAndSettle();
+
+    final removeGlass = find.byKey(
+      const ValueKey('lesson-block-repeatable-remove-material-glass'),
+    );
+    await tester.ensureVisible(removeGlass);
+    await tester.tap(removeGlass);
+    await tester.pumpAndSettle();
+
+    final moveFirstDown = find.byKey(
+      const ValueKey('lesson-block-repeatable-down-step-step-1'),
+    );
+    await tester.ensureVisible(moveFirstDown);
+    await tester.tap(moveFirstDown);
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('حفظ التعديل'));
+    await tester.pumpAndSettle();
+
+    final experiment = (jsonDecode(changed!) as List).single;
+    expect(experiment['materials'], hasLength(1));
+    expect(experiment['materials'].single['id'], 'water');
+    expect(experiment['steps'][0]['id'], 'step-2');
+    expect(experiment['steps'][0]['order'], 0);
+    expect(experiment['steps'][1]['id'], 'step-1');
+    expect(experiment['steps'][1]['order'], 1);
     expect(tester.takeException(), isNull);
   });
 
