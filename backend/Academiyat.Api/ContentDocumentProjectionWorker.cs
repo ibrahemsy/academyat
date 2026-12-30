@@ -185,6 +185,7 @@ public sealed class ContentDocumentProjectionWorker : BackgroundService
 
         // Lock the outbox row first. An expired worker cannot write after a new
         // worker has acquired a different lease token.
+        var leaseValid = false;
         await using (var leaseCommand = new NpgsqlCommand("""
             SELECT status, lease_token, locked_until > now()
             FROM public.academy_content_projection_outbox
@@ -194,16 +195,18 @@ public sealed class ContentDocumentProjectionWorker : BackgroundService
         {
             leaseCommand.Parameters.AddWithValue("event_id", item.EventId);
             await using var leaseReader = await leaseCommand.ExecuteReaderAsync(cancellationToken);
-            if (!await leaseReader.ReadAsync(cancellationToken)
-                || leaseReader.GetString(0) != "processing"
-                || leaseReader.IsDBNull(1)
-                || leaseReader.GetGuid(1) != item.LeaseToken
-                || leaseReader.IsDBNull(2)
-                || !leaseReader.GetBoolean(2))
-            {
-                await transaction.RollbackAsync(cancellationToken);
-                return;
-            }
+            leaseValid = await leaseReader.ReadAsync(cancellationToken)
+                && leaseReader.GetString(0) == "processing"
+                && !leaseReader.IsDBNull(1)
+                && leaseReader.GetGuid(1) == item.LeaseToken
+                && !leaseReader.IsDBNull(2)
+                && leaseReader.GetBoolean(2);
+        }
+
+        if (!leaseValid)
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            return;
         }
 
         // Lock the current head until the file rename and outbox completion commit.
