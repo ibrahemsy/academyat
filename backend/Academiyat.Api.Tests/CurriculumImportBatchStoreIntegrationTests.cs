@@ -699,7 +699,15 @@ public sealed class CurriculumImportBatchStoreIntegrationTests
             ["status"] = "draft",
             ["visibility"] = "private",
             ["language"] = "ar",
-            ["levelRefs"] = new JsonArray(),
+            ["levelRefs"] = new JsonArray(new JsonObject
+            {
+                ["id"] = "level-test-001",
+                ["path"] = "levels/level-test-001.json",
+                ["title"] = new JsonObject { ["ar"] = "المستوى الأول" },
+                ["order"] = 1,
+                ["status"] = "draft",
+                ["version"] = 1
+            }),
             ["contentVersion"] = 1,
             ["provenance"] = new JsonObject
             {
@@ -725,6 +733,9 @@ public sealed class CurriculumImportBatchStoreIntegrationTests
                 {
                     ["id"] = "lesson-test-001",
                     ["title"] = new JsonObject { ["ar"] = "درس الاختبار" },
+                    ["order"] = 1,
+                    ["status"] = "draft",
+                    ["contentVersion"] = 1,
                     ["content"] = new JsonObject
                     {
                         ["blocks"] = new JsonArray(new JsonObject
