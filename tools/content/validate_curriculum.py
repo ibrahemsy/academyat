@@ -13,7 +13,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 SAFE_ID = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$")
 CONTENT_DOMAIN = re.compile(r"^[a-z][a-z0-9_-]{0,63}$")
-LOCALE_TAG = re.compile(r"^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$")
+LOCALE_TAG = re.compile(r"^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$")
 LEARNING_PROFILE_KINDS = {
     "language", "office_skill", "software_training", "academic_subject",
     "vocational_training", "certification", "other",
@@ -167,7 +167,8 @@ def validate_course_learning_profile(course: dict[str, Any], course_id: str) -> 
             raise ValueError(f"Course {course_id} learningProfile.{field} must be an array")
         if any(not isinstance(locale, str) or not LOCALE_TAG.fullmatch(locale) for locale in locales):
             raise ValueError(f"Course {course_id} learningProfile.{field} contains an invalid locale")
-        if len(locales) != len(set(locales)):
+        normalized_locales = [locale.casefold() for locale in locales]
+        if len(normalized_locales) != len(set(normalized_locales)):
             raise ValueError(f"Course {course_id} learningProfile.{field} contains duplicates")
 
     show_bridge_language = profile.get("showBridgeLanguage", True)

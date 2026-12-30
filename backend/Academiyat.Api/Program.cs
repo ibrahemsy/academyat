@@ -12,6 +12,7 @@ using Microsoft.IdentityModel.Tokens;
 var builder = WebApplication.CreateBuilder(args);
 const long defaultMaxRequestBodyBytes = 64L * 1024 * 1024;
 const long maxMediaUploadBytes = 2L * 1024 * 1024 * 1024 + 10L * 1024 * 1024;
+const long maxCurriculumArchiveBytes = CurriculumPackageInspector.MaximumArchiveBytes;
 // Keep ordinary API requests bounded; only the authenticated media endpoints opt into the larger upload limit.
 builder.WebHost.ConfigureKestrel(options =>
     options.Limits.MaxRequestBodySize = defaultMaxRequestBodyBytes);
@@ -40,8 +41,12 @@ builder.Services.AddSingleton<CreatorWorkspaceStore>();
 builder.Services.AddSingleton<PlatformBillingStore>();
 builder.Services.AddSingleton<EducatorStore>();
 builder.Services.AddSingleton<ContentAuthoringStore>();
+builder.Services.AddSingleton<CurriculumPackageInspector>();
+builder.Services.AddSingleton<CurriculumImportBatchStore>();
+builder.Services.AddSingleton<ClamAvScanner>();
 builder.Services.AddSingleton<AssessmentGradingService>();
 builder.Services.AddSingleton<PrivateMediaStore>();
+builder.Services.AddSingleton<PrivateContentAssetStore>();
 builder.Services.AddSingleton<AuthTokenService>();
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
@@ -973,6 +978,91 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
 }).RequireAuthorization().RequireRateLimiting("media-upload").WithMetadata(new RequestSizeLimitAttribute(maxMediaUploadBytes)).DisableAntiforgery();
 
 
+
+app.MapGet("/api/v1/content-assets/{assetId:guid}/access", async (
+    Guid assetId, ClaimsPrincipal principal, IdentityStore identity,
+    AuthTokenService tokens, HttpRequest request, IConfiguration configuration,
+    IWebHostEnvironment environment, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    var asset = await identity.GetContentAssetAsync(assetId, ct);
+    if (asset is null || asset.Status != "ready"
+        || asset.MalwareScanStatus != "clean"
+        || asset.RightsStatus is not ("owned" or "licensed" or "public_domain" or "creative_commons"))
+        return Results.NotFound();
+    if (!await identity.CanAccessContentAssetAsync(userId.Value, assetId, ct))
+        return Results.Forbid();
+
+    var token = tokens.CreateMediaAccessToken(assetId, userId.Value);
+    var configuredOrigin = configuration["Media:PublicBaseUrl"]?.TrimEnd('/');
+    string publicOrigin;
+    if (!string.IsNullOrWhiteSpace(configuredOrigin))
+    {
+        if (!Uri.TryCreate(configuredOrigin, UriKind.Absolute, out var publicUri)
+            || (publicUri.Scheme != Uri.UriSchemeHttps
+                && !(environment.IsDevelopment() && publicUri.Host is "localhost" or "127.0.0.1")))
+            return Results.Problem(title: "Media public origin must be HTTPS", statusCode: 503);
+        publicOrigin = configuredOrigin;
+    }
+    else
+    {
+        var localHost = request.Host.Host is "localhost" or "127.0.0.1";
+        if (!environment.IsDevelopment() && !localHost)
+            return Results.Problem(title: "Configure Media:PublicBaseUrl with the public HTTPS API origin", statusCode: 503);
+        publicOrigin = $"{request.Scheme}://{request.Host}";
+    }
+
+    request.HttpContext.Response.Headers["Cache-Control"] = "private, no-store";
+    request.HttpContext.Response.Headers["Pragma"] = "no-cache";
+    request.HttpContext.Response.Headers["Referrer-Policy"] = "no-referrer";
+    request.HttpContext.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    var streamPath = $"{publicOrigin}/api/v1/content-assets/{assetId}/stream";
+    var isVideo = asset.ContentType.StartsWith("video/", StringComparison.OrdinalIgnoreCase);
+    return Results.Ok(new
+    {
+        streamUrl = isVideo ? streamPath : $"{streamPath}?token={Uri.EscapeDataString(token)}",
+        mediaAccessToken = token,
+        expiresAt = DateTimeOffset.UtcNow.AddHours(2)
+    });
+}).RequireAuthorization().RequireRateLimiting("media-access");
+
+app.MapGet("/api/v1/content-assets/{assetId:guid}/stream", async (
+    Guid assetId, HttpContext context, IdentityStore identity,
+    AuthTokenService tokens, PrivateContentAssetStore contentAssets, CancellationToken ct) =>
+{
+    context.Response.Headers["Cache-Control"] = "private, no-store";
+    context.Response.Headers["Pragma"] = "no-cache";
+    context.Response.Headers["Referrer-Policy"] = "no-referrer";
+    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+
+    var authorization = context.Request.Headers.Authorization.ToString();
+    var usesQueryToken = string.IsNullOrWhiteSpace(authorization)
+        && !string.IsNullOrWhiteSpace(context.Request.Query["token"]);
+    var token = authorization.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
+        ? authorization["Bearer ".Length..].Trim()
+        : string.IsNullOrWhiteSpace(authorization)
+            ? context.Request.Query["token"].ToString()
+            : string.Empty;
+    if (string.IsNullOrWhiteSpace(token)
+        || !tokens.TryValidateMediaAccessToken(token, assetId, out var userId))
+        return Results.Unauthorized();
+
+    var asset = await identity.GetContentAssetAsync(assetId, ct);
+    if (asset is null || asset.Status != "ready"
+        || asset.MalwareScanStatus != "clean"
+        || asset.RightsStatus is not ("owned" or "licensed" or "public_domain" or "creative_commons"))
+        return Results.NotFound();
+    if (usesQueryToken && !AuthTokenService.AllowsQueryStringMediaToken(asset.ContentType))
+        return Results.Unauthorized();
+    if (!await identity.CanAccessContentAssetAsync(userId, assetId, ct))
+        return Results.Forbid();
+
+    var stream = contentAssets.OpenRead(asset.StorageKey);
+    if (stream is null) return Results.NotFound();
+    context.Response.Headers["Content-Disposition"] = "inline";
+    return Results.File(stream, asset.ContentType, enableRangeProcessing: true);
+}).RequireRateLimiting("media-access");
 
 app.MapGet("/api/v1/media/{assetId:guid}/access", async (
     Guid assetId, ClaimsPrincipal principal, IdentityStore identity,
@@ -2530,6 +2620,112 @@ app.MapGet("/api/v1/academies/{academyId}/courses/{courseId}/levels/{levelId}", 
 
 
 
+app.MapGet("/api/v1/academies/{academyId}/courses/{courseId}/concepts", async (
+    string academyId, string courseId, string? locales,
+    ClaimsPrincipal principal, IdentityStore identity, EducatorStore educators,
+    ContentAuthoringStore authoring, CourseContentStore courses,
+    CurriculumImportBatchStore concepts, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    var includeDrafts = false;
+    var canRead = false;
+
+    if (userId is Guid actorId
+        && await identity.IsActiveUserAsync(actorId, ct)
+        && await identity.IsAcademyActiveAsync(academyId, ct))
+    {
+        includeDrafts = await CanAccessCourseAsync(
+            principal, identity, educators, authoring, academyId, courseId, ct);
+        canRead = includeDrafts
+            || await identity.HasActiveCourseEnrollmentAsync(actorId, academyId, courseId, ct);
+    }
+
+    // Public visitors (and signed-in learners without a private enrollment)
+    // can only read concepts attached to an actually published public course.
+    if (!canRead)
+    {
+        var publicCourse = await courses.ReadCourseAsync(academyId, courseId, ct);
+        if (publicCourse is null)
+            return userId is null
+                ? Results.NotFound(new { code = "course_not_found" })
+                : Results.Forbid();
+    }
+
+    var visibleLocales = (locales ?? "ar,tr,en")
+        .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .Take(12)
+        .ToArray();
+    var items = await concepts.ListCourseConceptsAsync(
+        academyId, courseId, visibleLocales, includeDrafts, ct);
+    return Results.Ok(new { items });
+}).AllowAnonymous().RequireRateLimiting("media-access");
+
+app.MapGet("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academyId}/courses/{courseId}/concepts/{conceptId:guid}/progress", async (
+    Guid enrollmentId, string academyId, string courseId, Guid conceptId, string locale,
+    IdentityStore identity, CurriculumImportBatchStore concepts,
+    ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!await identity.HasActiveEnrollmentAsync(
+            userId.Value, enrollmentId, academyId, courseId, ct))
+        return Results.Forbid();
+    try
+    {
+        var progress = await concepts.GetVocabularyProgressAsync(
+            userId.Value, conceptId, locale, ct);
+        return Results.Ok(progress);
+    }
+    catch (InvalidOperationException exception) when (exception.Message == "database_unavailable")
+    {
+        return Results.Problem(title: "Database is unavailable", statusCode: 503);
+    }
+    catch (InvalidOperationException exception)
+    {
+        return Results.BadRequest(new { code = exception.Message });
+    }
+}).RequireAuthorization();
+
+app.MapPut("/api/v1/learning/enrollments/{enrollmentId:guid}/academies/{academyId}/courses/{courseId}/concepts/{conceptId:guid}/progress", async (
+    Guid enrollmentId, string academyId, string courseId, Guid conceptId,
+    UpdateVocabularyProgressRequest request, IdentityStore identity,
+    CurriculumImportBatchStore concepts, ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    if (!await identity.HasActiveEnrollmentAsync(
+            userId.Value, enrollmentId, academyId, courseId, ct))
+        return Results.Forbid();
+    try
+    {
+        var progress = await concepts.SaveVocabularyProgressAsync(
+            userId.Value, academyId, courseId, conceptId,
+            request.Locale, request.Status, ct);
+        await identity.RecordAuditEventAsync(userId, academyId,
+            "vocabulary.progress_updated", "vocabulary_concept", conceptId.ToString("D"),
+            new JsonObject
+            {
+                ["courseId"] = courseId,
+                ["locale"] = request.Locale,
+                ["status"] = request.Status
+            }, ct);
+        return Results.Ok(progress);
+    }
+    catch (KeyNotFoundException)
+    {
+        return Results.NotFound(new { code = "vocabulary_concept_not_in_course" });
+    }
+    catch (InvalidOperationException exception) when (exception.Message == "database_unavailable")
+    {
+        return Results.Problem(title: "Database is unavailable", statusCode: 503);
+    }
+    catch (InvalidOperationException exception)
+    {
+        return Results.BadRequest(new { code = exception.Message });
+    }
+}).RequireAuthorization();
+
 app.MapPost("/api/v1/admin/academies", async (
     CreateAcademyRequest request, IdentityStore store, ContentAuthoringStore content,
     ClaimsPrincipal principal, CancellationToken ct) =>
@@ -2746,6 +2942,411 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses", async (
 }).RequireAuthorization();
 
 
+
+app.MapPost("/api/v1/admin/academies/{academyId}/curriculum-imports/preview", async (
+    string academyId, HttpRequest request, CurriculumPackageInspector inspector,
+    ContentAuthoringStore authoring, IdentityStore identity, ClaimsPrincipal principal,
+    CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+
+    if (request.ContentLength is > 0 && request.ContentLength > maxCurriculumArchiveBytes)
+        return Results.StatusCode(StatusCodes.Status413PayloadTooLarge);
+    if (request.ContentType is null
+        || !(request.ContentType.StartsWith("application/zip", StringComparison.OrdinalIgnoreCase)
+            || request.ContentType.StartsWith("application/x-zip-compressed", StringComparison.OrdinalIgnoreCase)))
+        return Results.StatusCode(StatusCodes.Status415UnsupportedMediaType);
+
+    await using var archiveBuffer = new MemoryStream();
+    var buffer = new byte[64 * 1024];
+    while (true)
+    {
+        var read = await request.Body.ReadAsync(buffer.AsMemory(), ct);
+        if (read == 0) break;
+        if (archiveBuffer.Length + read > maxCurriculumArchiveBytes)
+            return Results.StatusCode(StatusCodes.Status413PayloadTooLarge);
+        await archiveBuffer.WriteAsync(buffer.AsMemory(0, read), ct);
+    }
+    archiveBuffer.Position = 0;
+
+    var preview = await inspector.InspectAsync(archiveBuffer, ct);
+    if (!preview.IsValid)
+        return Results.UnprocessableEntity(new
+        {
+            previewOnly = true,
+            valid = false,
+            preview.Errors,
+            preview.Warnings
+        });
+
+    if (preview.CourseId is null)
+        return Results.UnprocessableEntity(new { code = "course_identity_missing" });
+
+    if (await authoring.ReadCourseForEditingAsync(academyId, preview.CourseId, ct) is not null)
+        return Results.Conflict(new
+        {
+            code = "course_id_already_exists",
+            courseId = preview.CourseId,
+            previewOnly = true
+        });
+
+    await identity.RecordAuditEventAsync(ActorId(principal), academyId,
+        "curriculum_import.previewed", "curriculum_package", preview.PackageId ?? "unknown",
+        new JsonObject
+        {
+            ["courseId"] = preview.CourseId,
+            ["levels"] = preview.LevelCount,
+            ["lessons"] = preview.LessonCount,
+            ["assets"] = preview.AssetCount
+        }, ct);
+
+    return Results.Ok(new
+    {
+        previewOnly = true,
+        valid = true,
+        preview.PackageId,
+        preview.CourseId,
+        preview.CourseTitle,
+        preview.LevelCount,
+        preview.UnitCount,
+        preview.LessonCount,
+        preview.AssetCount,
+        preview.UncompressedBytes,
+        preview.Warnings
+    });
+}).RequireAuthorization().RequireRateLimiting("media-upload")
+  .WithMetadata(new RequestSizeLimitAttribute(maxCurriculumArchiveBytes));
+
+app.MapPost("/api/v1/admin/academies/{academyId}/curriculum-imports/stages", async (
+    string academyId, HttpRequest request, CurriculumPackageInspector inspector,
+    CurriculumImportBatchStore batches, ContentAuthoringStore authoring,
+    IdentityStore identity, ClaimsPrincipal principal,
+    CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    var actorId = ActorId(principal);
+    if (actorId is null) return Results.Unauthorized();
+
+    if (request.ContentLength is > 0 && request.ContentLength > maxCurriculumArchiveBytes)
+        return Results.StatusCode(StatusCodes.Status413PayloadTooLarge);
+    if (request.ContentType is null
+        || !(request.ContentType.StartsWith("application/zip", StringComparison.OrdinalIgnoreCase)
+            || request.ContentType.StartsWith("application/x-zip-compressed", StringComparison.OrdinalIgnoreCase)))
+        return Results.StatusCode(StatusCodes.Status415UnsupportedMediaType);
+
+    await using var archiveBuffer = new MemoryStream();
+    var buffer = new byte[64 * 1024];
+    while (true)
+    {
+        var read = await request.Body.ReadAsync(buffer.AsMemory(), ct);
+        if (read == 0) break;
+        if (archiveBuffer.Length + read > maxCurriculumArchiveBytes)
+            return Results.StatusCode(StatusCodes.Status413PayloadTooLarge);
+        await archiveBuffer.WriteAsync(buffer.AsMemory(0, read), ct);
+    }
+
+    var bytes = archiveBuffer.ToArray();
+    await using var previewStream = new MemoryStream(bytes, writable: false);
+    var preview = await inspector.InspectAsync(previewStream, ct);
+    if (!preview.IsValid)
+        return Results.UnprocessableEntity(new
+        {
+            valid = false,
+            preview.Errors,
+            preview.Warnings
+        });
+
+    if (preview.CourseId is null)
+        return Results.UnprocessableEntity(new { code = "course_identity_missing" });
+    if (await authoring.ReadCourseForEditingAsync(academyId, preview.CourseId, ct) is not null)
+        return Results.Conflict(new { code = "course_id_already_exists", courseId = preview.CourseId });
+
+    try
+    {
+        var staged = await batches.StageAsync(academyId, actorId.Value, bytes, preview, ct);
+        await identity.RecordAuditEventAsync(actorId, academyId,
+            "curriculum_import.staged", "curriculum_import_batch", staged.BatchId.ToString("D"),
+            new JsonObject
+            {
+                ["packageId"] = staged.PackageId,
+                ["courseId"] = staged.CourseId,
+                ["archiveSha256"] = staged.ArchiveSha256,
+                ["assetCount"] = staged.AssetCount,
+                ["status"] = staged.Status
+            }, ct);
+        return Results.Created(
+            $"/api/v1/admin/academies/{academyId}/curriculum-imports/stages/{staged.BatchId:D}",
+            new
+            {
+                batchId = staged.BatchId,
+                staged.Status,
+                staged.PackageId,
+                staged.CourseId,
+                staged.ArchiveSha256,
+                staged.ArchiveSizeBytes,
+                staged.AssetCount,
+                staged.Message,
+                malwareScan = "pending",
+                rightsReview = "pending",
+                importAvailable = false
+            });
+    }
+    catch (InvalidOperationException exception) when (exception.Message == "database_unavailable")
+    {
+        return Results.Problem(title: "Database is unavailable", statusCode: 503);
+    }
+}).RequireAuthorization().RequireRateLimiting("media-upload")
+  .WithMetadata(new RequestSizeLimitAttribute(maxCurriculumArchiveBytes));
+
+app.MapGet("/api/v1/admin/academies/{academyId}/curriculum-imports/stages", async (
+    string academyId, int? take, CurriculumImportBatchStore batches,
+    IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    try
+    {
+        var results = await batches.ListRecentBatchesAsync(academyId, take ?? 20, ct);
+        return Results.Ok(new { items = results });
+    }
+    catch (InvalidOperationException exception) when (exception.Message == "database_unavailable")
+    {
+        return Results.Problem(title: "Database is unavailable", statusCode: 503);
+    }
+}).RequireAuthorization();
+
+app.MapGet("/api/v1/admin/academies/{academyId}/curriculum-imports/stages/{batchId:guid}", async (
+    string academyId, Guid batchId, CurriculumImportBatchStore batches,
+    IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    var details = await batches.GetBatchDetailsAsync(academyId, batchId, ct);
+    return details is null ? Results.NotFound(new { code = "import_batch_not_found" }) : Results.Ok(details);
+}).RequireAuthorization();
+
+app.MapPost("/api/v1/admin/academies/{academyId}/curriculum-imports/stages/{batchId:guid}/security-scan", async (
+    string academyId, Guid batchId, CurriculumImportBatchStore batches,
+    ClamAvScanner scanner, IdentityStore identity, ClaimsPrincipal principal,
+    CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    try
+    {
+        var result = await batches.ScanAsync(academyId, batchId, scanner, ct);
+        await identity.RecordAuditEventAsync(ActorId(principal), academyId,
+            "curriculum_import.security_scanned", "curriculum_import_batch", batchId.ToString("D"),
+            new JsonObject
+            {
+                ["status"] = result.Status,
+                ["scannedAssets"] = result.ScannedAssets,
+                ["infectedAssets"] = result.InfectedAssets
+            }, ct);
+        return Results.Ok(result);
+    }
+    catch (KeyNotFoundException)
+    {
+        return Results.NotFound(new { code = "import_batch_not_found" });
+    }
+    catch (InvalidOperationException exception) when (
+        exception.Message == "malware_scanner_not_configured"
+        || exception.Message == "database_unavailable")
+    {
+        return Results.Problem(title: "Configure and start the malware scanner before scanning imports",
+            statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
+    catch (InvalidOperationException exception)
+    {
+        return Results.Conflict(new { code = exception.Message });
+    }
+    catch (Exception exception) when (exception is IOException or System.Net.Sockets.SocketException)
+    {
+        return Results.Problem(title: "The malware scanner is unavailable or could not complete the scan",
+            statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
+}).RequireAuthorization().RequireRateLimiting("media-upload");
+
+app.MapPut("/api/v1/admin/academies/{academyId}/curriculum-imports/stages/{batchId:guid}/assets/{assetId}/rights", async (
+    string academyId, Guid batchId, string assetId, JsonObject request,
+    CurriculumImportBatchStore batches, IdentityStore identity,
+    ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    var status = request["status"]?.GetValue<string>() ?? "";
+    var licenseId = request["licenseId"]?.GetValue<string>();
+    var attribution = request["attribution"]?.GetValue<string>();
+    try
+    {
+        var result = await batches.UpdateRightsAsync(
+            academyId, batchId, assetId, status, licenseId, attribution, ct);
+        await identity.RecordAuditEventAsync(ActorId(principal), academyId,
+            "curriculum_import.asset_rights_reviewed", "curriculum_import_asset", assetId,
+            new JsonObject
+            {
+                ["batchId"] = batchId.ToString("D"),
+                ["rightsStatus"] = status,
+                ["reviewComplete"] = result.Complete
+            }, ct);
+        return Results.Ok(result);
+    }
+    catch (KeyNotFoundException)
+    {
+        return Results.NotFound(new { code = "import_asset_not_found" });
+    }
+    catch (InvalidOperationException exception) when (exception.Message == "database_unavailable")
+    {
+        return Results.Problem(title: "Database is unavailable", statusCode: 503);
+    }
+    catch (InvalidOperationException exception)
+    {
+        return Results.BadRequest(new { code = exception.Message });
+    }
+}).RequireAuthorization();
+
+app.MapPost("/api/v1/admin/academies/{academyId}/curriculum-imports/stages/{batchId:guid}/cancel", async (
+    string academyId, Guid batchId, string? reason,
+    CurriculumImportBatchStore batches, IdentityStore identity,
+    ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    var actorId = ActorId(principal);
+    if (actorId is null) return Results.Unauthorized();
+    try
+    {
+        var result = await batches.CancelAsync(
+            academyId, batchId, actorId.Value, reason, ct);
+        await identity.RecordAuditEventAsync(actorId, academyId,
+            "curriculum_import.cancelled", "curriculum_import_batch", batchId.ToString("D"),
+            new JsonObject
+            {
+                ["archiveDeleted"] = result.ArchiveDeleted,
+                ["reason"] = string.IsNullOrWhiteSpace(reason) ? null : reason.Trim()
+            }, ct);
+        return Results.Ok(result);
+    }
+    catch (KeyNotFoundException)
+    {
+        return Results.NotFound(new { code = "import_batch_not_found" });
+    }
+    catch (InvalidOperationException exception) when (exception.Message == "database_unavailable")
+    {
+        return Results.Problem(title: "Database is unavailable", statusCode: 503);
+    }
+    catch (InvalidOperationException exception)
+    {
+        return Results.Conflict(new { code = exception.Message });
+    }
+}).RequireAuthorization();
+
+app.MapPost("/api/v1/admin/academies/{academyId}/curriculum-imports/stages/{batchId:guid}/approve", async (
+    string academyId, Guid batchId, CurriculumImportBatchStore batches,
+    IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    var actorId = ActorId(principal);
+    if (actorId is null) return Results.Unauthorized();
+    try
+    {
+        var result = await batches.ApproveAsync(
+            academyId, batchId, actorId.Value, ct);
+        await identity.RecordAuditEventAsync(actorId, academyId,
+            "curriculum_import.approved", "curriculum_import_batch", batchId.ToString("D"),
+            new JsonObject
+            {
+                ["status"] = result.Status,
+                ["approvedByUserId"] = result.ApprovedByUserId.ToString("D")
+            }, ct);
+        return Results.Ok(new
+        {
+            batchId = result.BatchId,
+            result.Status,
+            result.ApprovedByUserId,
+            result.Message,
+            canImport = true
+        });
+    }
+    catch (KeyNotFoundException)
+    {
+        return Results.NotFound(new { code = "import_batch_not_found" });
+    }
+    catch (InvalidOperationException exception) when (exception.Message == "database_unavailable")
+    {
+        return Results.Problem(title: "Database is unavailable", statusCode: 503);
+    }
+    catch (InvalidOperationException exception)
+    {
+        return Results.Conflict(new { code = exception.Message });
+    }
+}).RequireAuthorization();
+
+app.MapPost("/api/v1/admin/academies/{academyId}/curriculum-imports/stages/{batchId:guid}/import", async (
+    string academyId, Guid batchId, CurriculumImportBatchStore batches,
+    CurriculumPackageInspector inspector, ContentAuthoringStore authoring,
+    PrivateContentAssetStore privateAssets, IdentityStore identity,
+    ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    var actorId = ActorId(principal);
+    if (actorId is null) return Results.Unauthorized();
+
+    try
+    {
+        var result = await batches.ImportAsync(
+            academyId, batchId, actorId.Value, inspector, authoring, privateAssets, ct);
+        await identity.RecordAuditEventAsync(actorId, academyId,
+            "curriculum_import.imported", "curriculum_import_batch", batchId.ToString("D"),
+            new JsonObject
+            {
+                ["courseId"] = result.CourseId,
+                ["levels"] = result.ImportedLevels,
+                ["assets"] = result.ImportedAssets,
+                ["concepts"] = result.ImportedConcepts,
+                ["reusedAssets"] = result.ReusedAssets,
+                ["status"] = "imported"
+            }, ct);
+        return Results.Ok(new
+        {
+            batchId = result.BatchId,
+            result.CourseId,
+            result.ImportedLevels,
+            result.ImportedAssets,
+            result.ImportedConcepts,
+            result.ReusedAssets,
+            status = "imported",
+            courseStatus = "draft",
+            visibility = "private",
+            reviewStatus = "needs_review",
+            result.Message
+        });
+    }
+    catch (KeyNotFoundException)
+    {
+        return Results.NotFound(new { code = "import_batch_not_found" });
+    }
+    catch (InvalidOperationException exception)
+    {
+        return Results.Conflict(new { code = exception.Message });
+    }
+    catch (InvalidDataException exception)
+    {
+        return Results.UnprocessableEntity(new { code = exception.Message });
+    }
+    catch (FileNotFoundException)
+    {
+        return Results.Problem(title: "Quarantined package or media asset is missing", statusCode: 503);
+    }
+    catch (IOException)
+    {
+        return Results.Problem(title: "Private content storage is unavailable", statusCode: 503);
+    }
+}).RequireAuthorization().RequireRateLimiting("media-upload");
 
 app.MapGet("/api/v1/educator/academies/{academyId}/courses/{courseId}", async (
     string academyId, string courseId, ContentAuthoringStore content,
@@ -3080,7 +3681,8 @@ app.MapPost("/api/v1/academies/{academyId}/courses/{courseId}/submit-review", as
 
 app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/review", async (
     string academyId, string courseId, ReviewCourseRequest request,
-    ContentAuthoringStore store, IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+    ContentAuthoringStore store, IdentityStore identity, CurriculumImportBatchStore imports,
+    ClaimsPrincipal principal, ILogger<ContentAuthoringStore> logger, CancellationToken ct) =>
 {
     if (!principal.IsInRole("super_admin"))
         return Results.Forbid();
@@ -3096,6 +3698,22 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/review", asy
         academyId, courseId, request.Decision, reviewerId.Value.ToString("D"),
         request.Notes, request.ExpectedVersion, ct);
     if (result.Success)
+    {
+        try
+        {
+            await imports.SyncCoursePublicationAsync(
+                academyId, courseId, request.Decision == "approve", ct);
+        }
+        catch (Exception exception)
+        {
+            logger.LogError(exception,
+                "Course {CourseId} was reviewed but concept publication synchronization failed for academy {AcademyId}",
+                courseId, academyId);
+            return Results.Problem(
+                title: "Course review was saved, but the concept library synchronization needs retry",
+                statusCode: StatusCodes.Status503ServiceUnavailable);
+        }
+
         await identity.RecordAuditEventAsync(reviewerId, academyId,
             request.Decision == "approve" ? "course.approved" : "course.rejected",
             "course", courseId,
@@ -3104,6 +3722,7 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/review", asy
                 ["contentVersion"] = result.Document?["contentVersion"]?.DeepClone(),
                 ["notes"] = string.IsNullOrWhiteSpace(request.Notes) ? null : request.Notes.Trim()
             }, ct);
+    }
     return ToWriteResult(result);
 }).RequireAuthorization("SuperAdmin");
 
@@ -3494,6 +4113,7 @@ public sealed record CreateAcademyUserRequest(string Email, string Password, str
 public sealed record ChangePasswordRequest(string CurrentPassword, string NewPassword);
 
 public sealed record CreateEnrollmentRequest(string AcademyId, string CourseId);
+public sealed record UpdateVocabularyProgressRequest(string Locale, string Status);
 public sealed record CreateManualCheckoutRequest(string AcademyId, string CourseId, string PaymentMethod, string? EvidenceReference);
 public sealed record CreateWalletCheckoutRequest(string AcademyId, string CourseId);
 public sealed record CreateStudentWalletCreditRequest(string CurrencyCode, long AmountMinor, string IdempotencyKey, string Note, string? ExternalReference);

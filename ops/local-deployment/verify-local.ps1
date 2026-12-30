@@ -65,6 +65,13 @@ Add-Check "Docker engine is running" {
 }
 
 if (Test-Path ".\.env") {
+    Add-Check "Learning-intelligence service is healthy" {
+        docker compose --env-file .env -f $ComposeFile exec -T learning-ai python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/health/live', timeout=3)" *> $null
+        if ($LASTEXITCODE -ne 0) {
+            throw "Learning-intelligence service is not healthy. Run: docker compose --env-file .env -f $ComposeFile logs learning-ai"
+        }
+    }
+
     Add-Check "PostgreSQL accepts connections" {
         docker compose --env-file .env -f $ComposeFile exec -T db pg_isready -U academiyat -d academiyat *> $null
         if ($LASTEXITCODE -ne 0) {

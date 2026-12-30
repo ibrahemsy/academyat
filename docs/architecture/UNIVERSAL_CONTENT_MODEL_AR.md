@@ -19,11 +19,23 @@
   "contentDomain": "language_learning",
   "language": "ar",
   "supportedLanguages": ["ar", "tr", "en"],
+  "title": {
+    "ar": "تعلم اللغة التركية",
+    "tr": "Türkçe öğren",
+    "en": "Learn Turkish"
+  },
+  "description": {
+    "ar": "دورة لتعلم التركية من الصفر.",
+    "tr": "Türkçeyi sıfırdan öğrenin.",
+    "en": "Learn Turkish from the beginning."
+  },
   "learningProfile": {
     "kind": "language",
     "instructionLocales": ["ar"],
     "targetLocales": ["tr"],
     "bridgeLocales": ["en"],
+    "visibleLanguages": ["ar", "tr", "en"],
+    "showBridgeLanguage": true,
     "terminologyLocales": ["tr", "en"]
   }
 }
@@ -46,7 +58,11 @@
 }
 ```
 
-بهذا لا نضع الإنجليزية كلغة إلزامية، ولا نخلط لغة شرح الدورة مع اللغة المستهدفة. يمكن اعتماد أي رمز لغة صالح، كما يمكن أن تستخدم دورة Excel مصطلحات إنجليزية مع شرح عربي دون أن تصبح دورة لغات. تصنيف المجال قابل للتوسع، مثل `accounting` و`programming` و`cybersecurity` و`professional_skills`.
+بهذا لا نضع الإنجليزية كلغة إلزامية، ولا نخلط لغة شرح الدورة مع اللغة المستهدفة. يمكن اعتماد أي رمز لغة صالح بصيغة BCP-47 مثل `pt-BR` و`zh-Hans-CN`؛ القائمة الظاهرة في واجهة الإنشاء اختصارات جاهزة وليست قائمة حصرية.
+
+تحدد `visibleLanguages` ترتيب اللغات التي تعرض للمتعلم، بينما يحدد `showBridgeLanguage` هل تظهر لغة الجسر أم تبقى مخفية حتى لو كانت مسجلة في `bridgeLocales`. تتيح واجهة إنشاء الدورة إدخال عنوان لكل لغة ظاهرة إضافية، وتتيح وصفاً اختيارياً لكل منها. وعند إعداد حزم الاستيراد ينبغي توفير ترجمة `title` لكل لغة ظاهرة. لا يعرض التطبيق ترجمة من لغة مخفية عند غياب الترجمة المطلوبة.
+
+كما يمكن أن تستخدم دورة Excel مصطلحات إنجليزية مع شرح عربي دون أن تصبح دورة لغات. تصنيف المجال قابل للتوسع، مثل `accounting` و`programming` و`cybersecurity` و`professional_skills`.
 
 ## هيكل المحتوى
 

@@ -17,6 +17,40 @@ services:
       timeout: 5s
       retries: 20
 
+  clamav:
+    image: clamav/clamav:stable
+    container_name: academiyat-local-clamav
+    profiles: ["content-import"]
+    restart: unless-stopped
+    environment:
+      CLAMD_CONF_StreamMaxLength: 150M
+      CLAMD_CONF_MaxFileSize: 150M
+      CLAMD_CONF_MaxScanSize: 600M
+    volumes:
+      - academiyat-local-clamav-db:/var/lib/clamav
+    healthcheck:
+      test: ["CMD-SHELL", "clamdscan --ping 1 >/dev/null 2>&1"]
+      interval: 15s
+      timeout: 10s
+      retries: 40
+      start_period: 120s
+    mem_limit: 4g
+
+  learning-ai:
+    build:
+      context: ./learning-ai
+      dockerfile: Dockerfile
+    container_name: academiyat-local-learning-ai
+    restart: unless-stopped
+    environment:
+      ACADEMIYAT_AI_SERVICE_TOKEN: ${ACADEMIYAT_AI_SERVICE_TOKEN:?Run install-local.ps1 first}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8090/health/live', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
   api:
     image: mcr.microsoft.com/dotnet/aspnet:10.0
     container_name: academiyat-local-api
@@ -25,6 +59,8 @@ services:
     command: ["dotnet", "Academiyat.Api.dll"]
     depends_on:
       db:
+        condition: service_healthy
+      learning-ai:
         condition: service_healthy
     environment:
       ASPNETCORE_ENVIRONMENT: Production
@@ -49,8 +85,11 @@ services:
       Payments__AllowedCurrencies__3: ${PAYMENTS_ALLOWED_CURRENCY_4:-}
       Payments__AllowedCurrencies__4: ${PAYMENTS_ALLOWED_CURRENCY_5:-}
       LearningIntelligence__BaseUrl: ${ACADEMIYAT_AI_SERVICE_BASE_URL:-http://learning-ai:8090}
-      LearningIntelligence__ServiceToken: ${ACADEMIYAT_AI_SERVICE_TOKEN:-}
+      LearningIntelligence__ServiceToken: ${ACADEMIYAT_AI_SERVICE_TOKEN:?Run install-local.ps1 first}
       LearningIntelligence__RecommendationsEnabled: ${ACADEMIYAT_AI_RECOMMENDATIONS_ENABLED:-false}
+      ContentImport__Scanner__Host: ${ACADEMIYAT_CLAMAV_HOST:-clamav}
+      ContentImport__Scanner__Port: ${ACADEMIYAT_CLAMAV_PORT:-3310}
+      ContentImport__Scanner__TimeoutSeconds: ${ACADEMIYAT_CLAMAV_TIMEOUT_SECONDS:-180}
     ports:
       - "127.0.0.1:8080:8080"
     volumes:
@@ -72,3 +111,4 @@ services:
 
 volumes:
   academiyat-local-postgres:
+  academiyat-local-clamav-db:

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../../core/api_config.dart';
+import '../../core/course_locale_profile.dart';
 import '../../services/auth_service.dart';
 
 typedef AssessmentLoader = Future<Map<String, dynamic>> Function();
@@ -81,21 +82,8 @@ class _AssessmentPageState extends State<AssessmentPage> {
     throw Exception('الاختبار غير موجود ضمن هذا المستوى.');
   }
 
-  String _localizedText(dynamic value, String fallback) {
-    if (value is Map) {
-      for (final locale in widget.locales) {
-        final localized = value[locale]?.toString().trim() ?? '';
-        if (localized.isNotEmpty) return localized;
-      }
-      for (final candidate in value.values) {
-        final localized = candidate?.toString().trim() ?? '';
-        if (localized.isNotEmpty) return localized;
-      }
-    }
-
-    final plainText = value?.toString().trim() ?? '';
-    return plainText.isEmpty ? fallback : plainText;
-  }
+  String _localizedText(dynamic value, String fallback) =>
+      localizedCourseValue(value, widget.locales, fallback: fallback);
 
   bool _isAnswered(Map<String, dynamic> question) {
     final id = question['id']?.toString() ?? 'q';
@@ -422,28 +410,8 @@ class _QuestionCard extends StatelessWidget {
   final List<String> locales;
   final dynamic value;
 
-  List<MapEntry<String, String>> _localizedEntries(dynamic source) {
-    if (source is! Map) {
-      final text = source?.toString().trim() ?? '';
-      return text.isEmpty ? const [] : [MapEntry(locales.isEmpty ? 'ar' : locales.first, text)];
-    }
-
-    final entries = <MapEntry<String, String>>[];
-    final seen = <String>{};
-    for (final locale in locales) {
-      final key = locale.trim();
-      if (key.isEmpty || !seen.add(key)) continue;
-      final text = source[key]?.toString().trim() ?? '';
-      if (text.isNotEmpty) entries.add(MapEntry(key, text));
-    }
-    if (entries.isEmpty) {
-      for (final entry in source.entries) {
-        final text = entry.value?.toString().trim() ?? '';
-        if (text.isNotEmpty) entries.add(MapEntry(entry.key.toString(), text));
-      }
-    }
-    return entries;
-  }
+  List<MapEntry<String, String>> _localizedEntries(dynamic source) =>
+      localizedCourseEntries(source, locales);
 
   Widget _localizedContent(
     BuildContext context,
@@ -453,7 +421,7 @@ class _QuestionCard extends StatelessWidget {
     final entries = _localizedEntries(source);
     if (entries.length <= 1) {
       return Text(
-        entries.isEmpty ? '' : entries.first.value,
+        entries.isEmpty ? 'لا تتوفر ترجمة ضمن اللغات المختارة.' : entries.first.value,
         style: prominent ? Theme.of(context).textTheme.titleMedium : null,
       );
     }

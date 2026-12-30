@@ -2,12 +2,14 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../../core/api_config.dart';
+import '../../core/course_locale_profile.dart';
 import '../../services/auth_service.dart';
 import '../../services/media_service.dart';
 import '../instructor/content_editor_page.dart';
 import '../instructor/visual_level_editor_page.dart';
 import 'assessment_page.dart';
 import 'live_sessions_page.dart';
+import 'lesson_content_page.dart';
 import 'pdf_viewer_page.dart';
 import 'video_player_page.dart';
 
@@ -22,6 +24,7 @@ class LevelDetailPage extends StatefulWidget {
     this.enrollmentId,
     this.loadLevel,
     this.loadAssessment,
+    this.loadVisualLevel,
     this.locales = const ['ar', 'tr', 'en'],
     super.key,
   });
@@ -32,6 +35,7 @@ class LevelDetailPage extends StatefulWidget {
   final String? enrollmentId;
   final LevelDetailLoader? loadLevel;
   final LevelAssessmentLoader? loadAssessment;
+  final VisualLevelLoader? loadVisualLevel;
   final List<String> locales;
 
   @override
@@ -94,21 +98,8 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
     return Map<String, dynamic>.from(decoded);
   }
 
-  String _titleOf(dynamic title, String fallback) {
-    if (title is Map) {
-      for (final locale in widget.locales) {
-        final localized = title[locale]?.toString().trim() ?? '';
-        if (localized.isNotEmpty) return localized;
-      }
-      for (final value in title.values) {
-        final localized = value?.toString().trim() ?? '';
-        if (localized.isNotEmpty) return localized;
-      }
-      return fallback;
-    }
-    final plain = title?.toString().trim() ?? '';
-    return plain.isEmpty ? fallback : plain;
-  }
+  String _titleOf(dynamic title, String fallback) =>
+      localizedCourseValue(title, widget.locales, fallback: fallback);
 
   bool _looksLikePdf(String? url, String? type, String? mediaId) {
     final t = (type ?? '').toLowerCase();
@@ -169,6 +160,22 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
 
   Future<void> _openLesson(Map<String, dynamic> lesson) async {
     final title = _titleOf(lesson['title'], lesson['id']?.toString() ?? 'درس');
+    final content = lesson['content'];
+    final contentBlocks = content is Map ? content['blocks'] : null;
+    if (contentBlocks is List && contentBlocks.isNotEmpty) {
+      await Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => LessonContentPage(
+          academyId: widget.academyId,
+          courseId: widget.courseId,
+          levelId: widget.levelId,
+          lesson: lesson,
+          enrollmentId: widget.enrollmentId,
+          locales: widget.locales,
+          loadAssessment: widget.loadAssessment,
+        ),
+      ));
+      return;
+    }
     final media = lesson['media'] is Map
         ? Map<String, dynamic>.from(lesson['media'] as Map)
         : <String, dynamic>{};
@@ -328,6 +335,8 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
                       academyId: widget.academyId,
                       courseId: widget.courseId,
                       levelId: widget.levelId,
+                      loadLevel: widget.loadVisualLevel,
+                      locales: widget.locales,
                     ),
                   ),
                 );

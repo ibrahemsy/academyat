@@ -76,6 +76,34 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('course detail uses its ID rather than exposing a hidden translation',
+      (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: CourseDetailPage(
+        academyId: 'language',
+        courseId: 'course-hidden-locale',
+        courseSummary: {
+          'title': {'ar': 'عنوان مخفي', 'en': 'Hidden title'},
+          'description': {'ar': 'وصف مخفي', 'en': 'Hidden description'},
+          'learningProfile': {
+            'visibleLanguages': ['tr'],
+            'bridgeLocales': ['en'],
+            'showBridgeLanguage': false,
+          },
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('عنوان مخفي'), findsNothing);
+    expect(find.text('Hidden title'), findsNothing);
+    expect(find.text('وصف مخفي'), findsNothing);
+    expect(find.text('Hidden description'), findsNothing);
+    expect(find.text('course-hidden-locale'), findsWidgets);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('free course detail renders localized information and status',
       (tester) async {
     await tester.pumpWidget(const MaterialApp(

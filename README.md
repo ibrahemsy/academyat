@@ -82,6 +82,23 @@ flutter run -d chrome --web-port 8081 --dart-define=ACADEMIYAT_API_URL=http://lo
 - بث الوسائط عبر صلاحيات العضوية أو التسجيل الفعّال في الدورة، وتوكن وصول قصير العمر، وHTTP Range للفيديو، مع منع التخزين المؤقت العام.
 - إبقاء المناهج المستوردة كمسودات خاصة حتى مراجعتها واعتمادها.
 
+
+## تجهيز واستيراد منهج من ZIP
+
+يمكن إنشاء مجلد منهج جاهز للتعديل بأداة Python محلية دون تثبيت حزم إضافية:
+
+```powershell
+python tools/content/build_curriculum_package.py --init C:\Academiyat\curricula\sample-course --course-id sample-course
+```
+
+عدّل `course.json` وملفات `levels/*.json`، وأضف الملفات التعليمية تحت `assets/`. سجّل ملكية وترخيص كل ملف في `media/asset-rights.json`. ثم أنشئ الحزمة:
+
+```powershell
+python tools/content/build_curriculum_package.py --source C:\Academiyat\curricula\sample-course --output C:\Academiyat\sample-course.zip
+```
+
+ينشئ الأمر `media/asset-map.json` لمطابقة مسارات الملفات مع `assetId` داخل كتل الدروس. بعد تحديث مراجع الدروس أعد إنشاء ZIP وارفعها من صفحة إدارة الأكاديمية. تتطلب عملية الاستيراد تشغيل ClamAV، ومراجعة حقوق الأصول، واعتماد المدير. يُستورد المنهج كمسودة خاصة ولا يتم نشره تلقائياً. التفاصيل والحدود في [تقرير جاهزية الاستيراد](docs/operations/CURRICULUM_IMPORT_READINESS_AR.md).
+
 ## ضوابط المحتوى والخصوصية
 
 - لا يحمّل العميل كل المناهج دفعة واحدة؛ يقرأ الفهرس ثم ملف الدورة ثم المستوى المطلوب فقط.
