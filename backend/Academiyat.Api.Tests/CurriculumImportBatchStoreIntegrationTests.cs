@@ -663,13 +663,13 @@ public sealed class CurriculumImportBatchStoreIntegrationTests
                 Assert.False(await identity.CanAccessContentAssetAsync(
                     studentId, levelAssetId, CancellationToken.None));
                 Assert.False(await identity.CanAccessMediaAsync(
-                    studentId, academyId, "course-test-001", false, null, false, CancellationToken.None));
+                    studentId, academyId, "course-test-001", false, null, false, null, false, CancellationToken.None));
                 Assert.True(await identity.CanAccessMediaAsync(
-                    studentId, academyId, "course-test-001", true, null, true, CancellationToken.None));
+                    studentId, academyId, "course-test-001", true, null, true, null, true, CancellationToken.None));
                 Assert.False(await identity.CanAccessMediaAsync(
-                    studentId, academyId, "course-test-001", true, "level-test-001", false, CancellationToken.None));
+                    studentId, academyId, "course-test-001", true, "level-test-001", false, null, true, CancellationToken.None));
                 Assert.True(await identity.CanAccessMediaAsync(
-                    studentId, academyId, "course-test-001", true, "level-test-001", true, CancellationToken.None));
+                    studentId, academyId, "course-test-001", true, "level-test-001", true, null, true, CancellationToken.None));
 
                 Assert.False(await identity.CanAccessContentAssetAsync(
                     studentId, assetId, CancellationToken.None));
