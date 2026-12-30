@@ -111,4 +111,48 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('runs the interactive Hooke law spring simulation',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: LessonContentPage(
+        academyId: 'academy-one',
+        courseId: 'course-one',
+        levelId: 'level-one',
+        lesson: {
+          'id': 'lesson-hookes-law',
+          'title': {'ar': 'قانون هوك'},
+          'content': {
+            'blocks': [
+              {
+                'id': 'hookes-law-experiment',
+                'type': 'experiment',
+                'title': {'ar': 'مرونة النابض'},
+                'subject': 'physics',
+                'objective': {'ar': 'استكشاف العلاقة بين القوة والاستطالة'},
+                'materials': [],
+                'steps': [],
+                'simulation': {'kind': 'hookes_law'},
+              },
+            ],
+          },
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('مختبر قانون هوك للمرونة'), findsOneWidget);
+    expect(find.text('قوة النابض: 5.00 نيوتن'), findsOneWidget);
+    expect(find.text('طاقة الوضع المرونية: 0.250 جول'), findsOneWidget);
+
+    final extensionSlider = tester.widget<Slider>(
+      find.byKey(const ValueKey('hookes-law-extension-slider')),
+    );
+    extensionSlider.onChanged!(0.20);
+    await tester.pump();
+
+    expect(find.text('قوة النابض: 10.00 نيوتن'), findsOneWidget);
+    expect(find.text('طاقة الوضع المرونية: 1.000 جول'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
