@@ -7,7 +7,6 @@ using System.Text;
 using Academiyat.Api;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.FileProviders;
 using Npgsql;
 using Xunit;
@@ -138,7 +137,7 @@ public sealed class CurriculumImportBatchStoreIntegrationTests
                 await using var stream = client.GetStream();
                 var command = new byte[10];
                 await stream.ReadExactlyAsync(command);
-                Assert.Equal("zINSTREAM\\0", Encoding.ASCII.GetString(command));
+                Assert.Equal("zINSTREAM\0", Encoding.ASCII.GetString(command));
                 var lengthBytes = new byte[4];
                 using var scanned = new MemoryStream();
                 while (true)
@@ -151,7 +150,7 @@ public sealed class CurriculumImportBatchStoreIntegrationTests
                     await scanned.WriteAsync(chunk);
                 }
                 Assert.Equal(assetBytes, scanned.ToArray());
-                await stream.WriteAsync(Encoding.ASCII.GetBytes("stream: OK\\n"));
+                await stream.WriteAsync(Encoding.ASCII.GetBytes("stream: OK\n"));
             });
 
             configuration["ContentImport:Scanner:Host"] = "127.0.0.1";
