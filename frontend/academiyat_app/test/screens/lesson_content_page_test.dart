@@ -248,4 +248,57 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('runs the interactive density and buoyancy simulation',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: LessonContentPage(
+        academyId: 'academy-one',
+        courseId: 'course-one',
+        levelId: 'level-one',
+        lesson: {
+          'id': 'lesson-density-lab',
+          'title': {'ar': 'درس الكثافة والطفو'},
+          'content': {
+            'blocks': [
+              {
+                'id': 'density-lab-experiment',
+                'type': 'experiment',
+                'title': {'ar': 'الكثافة والطفو'},
+                'subject': 'physics',
+                'objective': {'ar': 'استكشاف أثر الكتلة والحجم على الطفو'},
+                'materials': [],
+                'steps': [],
+                'simulation': {'kind': 'density_lab'},
+              },
+            ],
+          },
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('مختبر الكثافة والطفو'), findsOneWidget);
+    expect(find.text('الكثافة: 1.00 غ/سم³'), findsOneWidget);
+    expect(find.text('كثافة الجسم قريبة من كثافة الماء'), findsOneWidget);
+
+    final massSlider = tester.widget<Slider>(
+      find.byKey(const ValueKey('density-lab-mass-slider')),
+    );
+    massSlider.onChanged!(300);
+    await tester.pump();
+
+    expect(find.text('الكثافة: 3.00 غ/سم³'), findsOneWidget);
+    expect(find.text('الجسم يغوص في الماء'), findsOneWidget);
+
+    final volumeSlider = tester.widget<Slider>(
+      find.byKey(const ValueKey('density-lab-volume-slider')),
+    );
+    volumeSlider.onChanged!(400);
+    await tester.pump();
+
+    expect(find.text('الكثافة: 0.75 غ/سم³'), findsOneWidget);
+    expect(find.text('الجسم يطفو على الماء'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }

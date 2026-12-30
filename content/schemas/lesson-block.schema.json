@@ -225,7 +225,8 @@
             "ohms_law",
             "hookes_law",
             "ph_scale",
-            "simple_pendulum"
+            "simple_pendulum",
+            "density_lab"
           ]
         }
       },
