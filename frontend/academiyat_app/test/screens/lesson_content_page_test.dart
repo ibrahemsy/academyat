@@ -301,4 +301,51 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('runs the interactive Boyle law gas simulation',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: LessonContentPage(
+        academyId: 'academy-one',
+        courseId: 'course-one',
+        levelId: 'level-one',
+        lesson: {
+          'id': 'lesson-boyles-law',
+          'title': {'ar': 'قانون بويل'},
+          'content': {
+            'blocks': [
+              {
+                'id': 'boyles-law-experiment',
+                'type': 'experiment',
+                'title': {'ar': 'قانون بويل'},
+                'subject': 'physics',
+                'objective': {'ar': 'دراسة علاقة الضغط بالحجم'},
+                'materials': [],
+                'steps': [],
+                'simulation': {'kind': 'boyles_law'},
+              },
+            ],
+          },
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('مختبر قانون بويل'), findsOneWidget);
+    expect(find.text('الضغط: 100.0 كيلوباسكال'), findsOneWidget);
+
+    final volumeSlider = tester.widget<Slider>(
+      find.byKey(const ValueKey('boyles-law-volume-slider')),
+    );
+    volumeSlider.onChanged!(0.5);
+    await tester.pump();
+
+    expect(find.text('الضغط: 200.0 كيلوباسكال'), findsOneWidget);
+
+    volumeSlider.onChanged!(2.0);
+    await tester.pump();
+
+    expect(find.text('الضغط: 50.0 كيلوباسكال'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }

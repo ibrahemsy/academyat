@@ -491,7 +491,8 @@ class _LessonContentPageState extends State<LessonContentPage> {
                 simulationKind == 'hookes_law' ||
                 simulationKind == 'ph_scale' ||
                 simulationKind == 'simple_pendulum' ||
-                simulationKind == 'density_lab') ...[
+                simulationKind == 'density_lab' ||
+                simulationKind == 'boyles_law') ...[
               sectionTitle(Icons.science_outlined, 'محاكاة تفاعلية'),
               if (simulationKind == 'ohms_law')
                 _OhmsLawSimulation(
@@ -517,10 +518,16 @@ class _LessonContentPageState extends State<LessonContentPage> {
                     'simple-pendulum-' + (block['id']?.toString() ?? title),
                   ),
                 )
-              else
+              else if (simulationKind == 'density_lab')
                 _DensityLabSimulation(
                   key: ValueKey(
                     'density-lab-' + (block['id']?.toString() ?? title),
+                  ),
+                )
+              else
+                _BoylesLawSimulation(
+                  key: ValueKey(
+                    'boyles-law-' + (block['id']?.toString() ?? title),
                   ),
                 ),
             ],
@@ -1131,6 +1138,83 @@ class _DensityLabSimulationState extends State<_DensityLabSimulation> {
             Text(
               'النموذج يفترض جسماً متجانساً وحجماً ثابتاً، ولا يحاكي شكل الجسم '
               'أو مقاومة السائل أو تغير درجة الحرارة.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.error,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _BoylesLawSimulation extends StatefulWidget {
+  const _BoylesLawSimulation({super.key});
+
+  @override
+  State<_BoylesLawSimulation> createState() => _BoylesLawSimulationState();
+}
+
+class _BoylesLawSimulationState extends State<_BoylesLawSimulation> {
+  static const double _initialPressure = 100.0;
+  static const double _initialVolume = 1.0;
+  double _volume = _initialVolume;
+
+  double get _pressure =>
+      _initialPressure * _initialVolume / _volume;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      color: theme.colorScheme.surfaceContainerLow,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'مختبر قانون بويل',
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: 6),
+            const Text('P₁ × V₁ = P₂ × V₂'),
+            const Text(
+              'درجة الحرارة وكمية الغاز ثابتتان في هذا النموذج.',
+            ),
+            const SizedBox(height: 14),
+            Text('حجم الغاز: ' + _volume.toStringAsFixed(2) + ' لتر'),
+            Slider(
+              key: const ValueKey('boyles-law-volume-slider'),
+              min: 0.5,
+              max: 2.0,
+              divisions: 30,
+              value: _volume,
+              label: _volume.toStringAsFixed(2) + ' L',
+              onChanged: (value) => setState(() => _volume = value),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              'الضغط: ' + _pressure.toStringAsFixed(1) + ' كيلوباسكال',
+              key: const ValueKey('boyles-law-pressure'),
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            Text(
+              'الحالة المرجعية: 100 كيلوباسكال عند حجم 1.00 لتر.',
+              style: theme.textTheme.bodySmall,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'عند تقليل الحجم يزداد الضغط، وعند زيادة الحجم ينخفض الضغط.',
+              style: theme.textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'النموذج يفترض غازاً مثالياً في نظام مغلق ودرجة حرارة ثابتة؛ '
+              'ولا يحاكي تغير الحرارة أو التكاثف أو السلوك الحقيقي عند الضغوط العالية.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.error,
               ),
