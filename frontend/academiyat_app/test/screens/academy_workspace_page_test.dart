@@ -5,6 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   testWidgets('active academy memberships open role-specific workspace tools',
       (tester) async {
+    tester.view.physicalSize = const Size(1100, 2200);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(MaterialApp(
       home: AcademyWorkspacePage(loadMemberships: () async => [
         {'academyId': 'tech', 'role': 'academy_admin', 'status': 'active'},
