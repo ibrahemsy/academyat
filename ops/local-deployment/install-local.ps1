@@ -41,6 +41,10 @@ if (-not (Test-Path ".\windows\academiyat_app.exe")) {
 if (-not (Test-Path ".\content\catalog\courses-index.json")) {
     throw "The course catalogue is missing from .\content."
 }
+if (-not (Test-Path ".\learning-ai\Dockerfile") -or -not (Test-Path ".\learning-ai\app\main.py")) {
+    throw "The bundled learning-intelligence service is missing from .\learning-ai."
+}
+
 
 if (-not (Test-Path ".\.env")) {
     $AdminEmail = Read-Host "Enter the first SuperAdmin email address"
@@ -121,13 +125,19 @@ Protect-LocalSecretFile -Path (Join-Path $Root ".env")
 Protect-LocalSecretFile -Path (Join-Path $Root "FIRST_LOGIN.txt")
 
 New-Item -ItemType Directory -Force -Path ".\private-media" | Out-Null
-Write-Host "Downloading the PostgreSQL, .NET 10 API, and Nginx images..." -ForegroundColor Cyan
-docker compose --env-file .env -f "$ComposeFile" pull
+Write-Host "Downloading PostgreSQL, .NET 10 API, and Nginx images..." -ForegroundColor Cyan
+docker compose --env-file .env -f "$ComposeFile" pull db api web
 if ($LASTEXITCODE -ne 0) {
     throw "Required runtime images could not be downloaded. Check the Internet connection and Docker Desktop status, then run setup again."
 }
 
-Write-Host "Starting PostgreSQL and the Academiyat API/Web services..." -ForegroundColor Cyan
+Write-Host "Building the bundled Python learning-intelligence service..." -ForegroundColor Cyan
+docker compose --env-file .env -f "$ComposeFile" build learning-ai
+if ($LASTEXITCODE -ne 0) {
+    throw "The learning-intelligence service image could not be built. Review the Docker build output and try again."
+}
+
+Write-Host "Starting PostgreSQL, learning intelligence, and the Academiyat API/Web services..." -ForegroundColor Cyan
 docker compose --env-file .env -f "$ComposeFile" up -d
 if ($LASTEXITCODE -ne 0) {
     docker compose --env-file .env -f "$ComposeFile" logs --tail 80
