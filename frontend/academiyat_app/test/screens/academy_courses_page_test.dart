@@ -102,6 +102,14 @@ void main() {
     await tester.tap(bridgeLanguageToggle);
     await tester.pumpAndSettle();
 
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('course-title-locale-de')),
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey('course-title-locale-de')),
+      'Deutsch lernen',
+    );
+    await tester.ensureVisible(find.text('إنشاء الدورة'));
     await tester.tap(find.text('إنشاء الدورة'));
     await tester.pumpAndSettle();
 
