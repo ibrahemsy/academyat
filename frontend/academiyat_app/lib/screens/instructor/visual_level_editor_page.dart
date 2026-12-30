@@ -624,6 +624,10 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
 
   Future<void> _uploadLessonMedia(_LessonDraft lesson) async {
     if (_uploadingMedia || _saving || !mounted) return;
+    if (_autosaveDirty) {
+      await _save();
+      if (!mounted || _autosaveDirty) return;
+    }
     final lessonId = lesson.idCtrl.text.trim().isEmpty
         ? lesson.id
         : lesson.idCtrl.text.trim();
@@ -753,7 +757,13 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
         _error = true;
       });
     } finally {
-      if (mounted) setState(() => _uploadingMedia = false);
+      if (mounted) {
+        setState(() => _uploadingMedia = false);
+        if (_autosavePending || _autosaveDirty) {
+          _autosavePending = false;
+          _armAutosaveTimer();
+        }
+      }
     }
   }
 
@@ -1938,7 +1948,7 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                                 ),
                               ),
                             TextButton.icon(
-                              onPressed: () => setState(() {
+                              onPressed: _saving || _uploadingMedia ? null : () {
                                 final existingIds = _units
                                     .expand((unit) => unit.lessons)
                                     .map((lesson) => lesson.idCtrl.text.trim());
@@ -1948,9 +1958,9 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                                   localizedTitleCtrls: _localizedTitleControllers(null),
                                 );
                                 _watchLesson(lesson);
-                                _units[i].lessons.add(lesson);
+                                setState(() => _units[i].lessons.add(lesson));
                                 _scheduleAutosave();
-                              }),
+                              },
                               icon: const Icon(Icons.add),
                               label: const Text('درس'),
                             ),
