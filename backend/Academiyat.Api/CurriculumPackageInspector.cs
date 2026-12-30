@@ -155,26 +155,33 @@ public sealed class CurriculumPackageInspector
                 {
                     using var courseDocument = await ReadJsonEntryAsync(courseEntry, MaximumJsonBytes, cancellationToken);
                     var course = courseDocument.RootElement;
-                    if (ReadString(course, "documentType") != "course"
-                        || ReadString(course, "id") != courseId)
-                        errors.Add("course_identity_mismatch");
-                    if (course.TryGetProperty("title", out var titleElement)
-                        && titleElement.ValueKind == JsonValueKind.Object)
+                    if (course.ValueKind != JsonValueKind.Object)
                     {
-                        courseTitle = titleElement.EnumerateObject()
-                            .Select(item => item.Value.ValueKind == JsonValueKind.String ? item.Value.GetString() : null)
-                            .FirstOrDefault(value => !string.IsNullOrWhiteSpace(value));
+                        errors.Add("course_document_must_be_object");
                     }
-                    if (string.IsNullOrWhiteSpace(courseTitle))
-                        errors.Add("course_title_missing");
-                    if (!course.TryGetProperty("academic", out var academic)
-                        || academic.ValueKind != JsonValueKind.Object
-                        || string.IsNullOrWhiteSpace(ReadString(academic, "stage")))
-                        errors.Add("course_academic_stage_missing");
-                    if (!course.TryGetProperty("delivery", out var delivery)
-                        || delivery.ValueKind != JsonValueKind.Object
-                        || string.IsNullOrWhiteSpace(ReadString(delivery, "mode")))
-                        errors.Add("course_delivery_mode_missing");
+                    else
+                    {
+                        if (ReadString(course, "documentType") != "course"
+                            || ReadString(course, "id") != courseId)
+                            errors.Add("course_identity_mismatch");
+                        if (course.TryGetProperty("title", out var titleElement)
+                            && titleElement.ValueKind == JsonValueKind.Object)
+                        {
+                            courseTitle = titleElement.EnumerateObject()
+                                .Select(item => item.Value.ValueKind == JsonValueKind.String ? item.Value.GetString() : null)
+                                .FirstOrDefault(value => !string.IsNullOrWhiteSpace(value));
+                        }
+                        if (string.IsNullOrWhiteSpace(courseTitle))
+                            errors.Add("course_title_missing");
+                        if (!course.TryGetProperty("academic", out var academic)
+                            || academic.ValueKind != JsonValueKind.Object
+                            || string.IsNullOrWhiteSpace(ReadString(academic, "stage")))
+                            errors.Add("course_academic_stage_missing");
+                        if (!course.TryGetProperty("delivery", out var delivery)
+                            || delivery.ValueKind != JsonValueKind.Object
+                            || string.IsNullOrWhiteSpace(ReadString(delivery, "mode")))
+                            errors.Add("course_delivery_mode_missing");
+                    }
                 }
             }
 
@@ -222,7 +229,8 @@ public sealed class CurriculumPackageInspector
 
                 using var levelDocument = await ReadJsonEntryAsync(levelEntry, MaximumJsonBytes, cancellationToken);
                 var root = levelDocument.RootElement;
-                if (ReadString(root, "documentType") != "level"
+                if (root.ValueKind != JsonValueKind.Object
+                    || ReadString(root, "documentType") != "level"
                     || ReadString(root, "id") != level.Id
                     || ReadString(root, "courseId") != courseId)
                 {
@@ -302,6 +310,8 @@ public sealed class CurriculumPackageInspector
 
             using var manifestDocument = await ReadJsonEntryAsync(manifestEntry, MaximumJsonBytes, cancellationToken);
             var manifest = manifestDocument.RootElement;
+            if (manifest.ValueKind != JsonValueKind.Object)
+                return Invalid("media_manifest_must_be_object");
             if (ReadString(manifest, "schemaVersion") != "1.0.0"
                 || ReadString(manifest, "format") != "academiyat-media-bundle")
                 errors.Add("unsupported_media_manifest");
@@ -441,6 +451,8 @@ public sealed class CurriculumPackageInspector
                 throw new InvalidDataException("JSON entry expanded beyond the allowed size.");
             await buffer.WriteAsync(chunk.AsMemory(0, read), cancellationToken);
         }
+        if (buffer.Length != entry.Length)
+            throw new InvalidDataException("JSON entry size does not match its ZIP metadata.");
         return JsonDocument.Parse(buffer.ToArray());
     }
 
