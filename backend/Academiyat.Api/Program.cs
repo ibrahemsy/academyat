@@ -979,6 +979,91 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses/{courseId}/levels/{leve
 
 
 
+app.MapGet("/api/v1/content-assets/{assetId:guid}/access", async (
+    Guid assetId, ClaimsPrincipal principal, IdentityStore identity,
+    AuthTokenService tokens, HttpRequest request, IConfiguration configuration,
+    IWebHostEnvironment environment, CancellationToken ct) =>
+{
+    var userId = ActorId(principal);
+    if (userId is null) return Results.Unauthorized();
+    var asset = await identity.GetContentAssetAsync(assetId, ct);
+    if (asset is null || asset.Status != "ready"
+        || asset.MalwareScanStatus != "clean"
+        || asset.RightsStatus is not ("owned" or "licensed" or "public_domain" or "creative_commons"))
+        return Results.NotFound();
+    if (!await identity.CanAccessContentAssetAsync(userId.Value, assetId, ct))
+        return Results.Forbid();
+
+    var token = tokens.CreateMediaAccessToken(assetId, userId.Value);
+    var configuredOrigin = configuration["Media:PublicBaseUrl"]?.TrimEnd('/');
+    string publicOrigin;
+    if (!string.IsNullOrWhiteSpace(configuredOrigin))
+    {
+        if (!Uri.TryCreate(configuredOrigin, UriKind.Absolute, out var publicUri)
+            || (publicUri.Scheme != Uri.UriSchemeHttps
+                && !(environment.IsDevelopment() && publicUri.Host is "localhost" or "127.0.0.1")))
+            return Results.Problem(title: "Media public origin must be HTTPS", statusCode: 503);
+        publicOrigin = configuredOrigin;
+    }
+    else
+    {
+        var localHost = request.Host.Host is "localhost" or "127.0.0.1";
+        if (!environment.IsDevelopment() && !localHost)
+            return Results.Problem(title: "Configure Media:PublicBaseUrl with the public HTTPS API origin", statusCode: 503);
+        publicOrigin = $"{request.Scheme}://{request.Host}";
+    }
+
+    request.HttpContext.Response.Headers["Cache-Control"] = "private, no-store";
+    request.HttpContext.Response.Headers["Pragma"] = "no-cache";
+    request.HttpContext.Response.Headers["Referrer-Policy"] = "no-referrer";
+    request.HttpContext.Response.Headers["X-Content-Type-Options"] = "nosniff";
+    var streamPath = $"{publicOrigin}/api/v1/content-assets/{assetId}/stream";
+    var isVideo = asset.ContentType.StartsWith("video/", StringComparison.OrdinalIgnoreCase);
+    return Results.Ok(new
+    {
+        streamUrl = isVideo ? streamPath : $"{streamPath}?token={Uri.EscapeDataString(token)}",
+        mediaAccessToken = token,
+        expiresAt = DateTimeOffset.UtcNow.AddHours(2)
+    });
+}).RequireAuthorization().RequireRateLimiting("media-access");
+
+app.MapGet("/api/v1/content-assets/{assetId:guid}/stream", async (
+    Guid assetId, HttpContext context, IdentityStore identity,
+    AuthTokenService tokens, PrivateContentAssetStore contentAssets, CancellationToken ct) =>
+{
+    context.Response.Headers["Cache-Control"] = "private, no-store";
+    context.Response.Headers["Pragma"] = "no-cache";
+    context.Response.Headers["Referrer-Policy"] = "no-referrer";
+    context.Response.Headers["X-Content-Type-Options"] = "nosniff";
+
+    var authorization = context.Request.Headers.Authorization.ToString();
+    var usesQueryToken = string.IsNullOrWhiteSpace(authorization)
+        && !string.IsNullOrWhiteSpace(context.Request.Query["token"]);
+    var token = authorization.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
+        ? authorization["Bearer ".Length..].Trim()
+        : string.IsNullOrWhiteSpace(authorization)
+            ? context.Request.Query["token"].ToString()
+            : string.Empty;
+    if (string.IsNullOrWhiteSpace(token)
+        || !tokens.TryValidateMediaAccessToken(token, assetId, out var userId))
+        return Results.Unauthorized();
+
+    var asset = await identity.GetContentAssetAsync(assetId, ct);
+    if (asset is null || asset.Status != "ready"
+        || asset.MalwareScanStatus != "clean"
+        || asset.RightsStatus is not ("owned" or "licensed" or "public_domain" or "creative_commons"))
+        return Results.NotFound();
+    if (usesQueryToken && !AuthTokenService.AllowsQueryStringMediaToken(asset.ContentType))
+        return Results.Unauthorized();
+    if (!await identity.CanAccessContentAssetAsync(userId, assetId, ct))
+        return Results.Forbid();
+
+    var stream = contentAssets.OpenRead(asset.StorageKey);
+    if (stream is null) return Results.NotFound();
+    context.Response.Headers["Content-Disposition"] = "inline";
+    return Results.File(stream, asset.ContentType, enableRangeProcessing: true);
+}).RequireRateLimiting("media-access");
+
 app.MapGet("/api/v1/media/{assetId:guid}/access", async (
     Guid assetId, ClaimsPrincipal principal, IdentityStore identity,
     AuthTokenService tokens, HttpRequest request, IConfiguration configuration,
