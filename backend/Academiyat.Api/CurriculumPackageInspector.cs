@@ -358,10 +358,29 @@ public sealed class CurriculumPackageInspector
                     }
 
                     await using var assetStream = assetEntry.Open();
-                    var actualHash = Convert.ToHexString(
-                        await SHA256.HashDataAsync(assetStream, cancellationToken)).ToLowerInvariant();
+                    using var assetHasher = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+                    var assetBuffer = new byte[64 * 1024];
+                    long actualSize = 0;
+                    while (true)
+                    {
+                        var read = await assetStream.ReadAsync(assetBuffer.AsMemory(), cancellationToken);
+                        if (read == 0) break;
+                        actualSize = checked(actualSize + read);
+                        if (actualSize > sizeBytes || actualSize > MaximumAssetBytes)
+                        {
+                            errors.Add("asset_expanded_size_exceeded:" + assetId);
+                            break;
+                        }
+                        assetHasher.AppendData(assetBuffer, 0, read);
+                    }
+                    if (actualSize != sizeBytes)
+                    {
+                        errors.Add("asset_size_mismatch:" + assetId);
+                        continue;
+                    }
+                    var actualHash = assetHasher.GetHashAndReset();
                     if (!CryptographicOperations.FixedTimeEquals(
-                            Convert.FromHexString(actualHash),
+                            actualHash,
                             Convert.FromHexString(sha256)))
                         errors.Add("asset_sha256_mismatch:" + assetId);
 
