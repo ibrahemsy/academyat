@@ -1,0 +1,905 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'package:url_launcher/url_launcher.dart';
+import 'package:video_player/video_player.dart';
+
+import '../../core/api_config.dart';
+import '../../core/course_locale_profile.dart';
+import '../../services/auth_service.dart';
+import '../../services/media_service.dart';
+import 'assessment_page.dart';
+import 'pdf_viewer_page.dart';
+import 'video_player_page.dart';
+
+typedef LessonConceptsLoader = Future<List<Map<String, dynamic>>> Function();
+
+class LessonContentPage extends StatefulWidget {
+  const LessonContentPage({
+    required this.academyId,
+    required this.courseId,
+    required this.levelId,
+    required this.lesson,
+    this.enrollmentId,
+    this.locales = const ['ar', 'tr', 'en'],
+    this.loadConcepts,
+    this.loadAssessment,
+    super.key,
+  });
+
+  final String academyId;
+  final String courseId;
+  final String levelId;
+  final Map<String, dynamic> lesson;
+  final String? enrollmentId;
+  final List<String> locales;
+  final LessonConceptsLoader? loadConcepts;
+  final Future<Map<String, dynamic>> Function(String assessmentId)? loadAssessment;
+
+  @override
+  State<LessonContentPage> createState() => _LessonContentPageState();
+}
+
+class _LessonContentPageState extends State<LessonContentPage> {
+  final AuthService _auth = AuthService();
+  final MediaService _media = MediaService();
+  late final Future<List<Map<String, dynamic>>> _conceptsFuture;
+
+  String _localized(dynamic value, {String fallback = ''}) =>
+      localizedCourseValue(value, widget.locales, fallback: fallback);
+
+  List<Map<String, dynamic>> get _blocks {
+    final content = widget.lesson['content'];
+    if (content is! Map || content['blocks'] is! List) return const [];
+    return (content['blocks'] as List)
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList(growable: false);
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    final needsConcepts = _blocks.any(
+      (block) => block['type']?.toString() == 'vocabulary_card',
+    );
+    _conceptsFuture = !needsConcepts
+        ? Future<List<Map<String, dynamic>>>.value(const [])
+        : widget.loadConcepts?.call() ?? _loadConcepts();
+  }
+
+  Future<List<Map<String, dynamic>>> _loadConcepts() async {
+    final token = await _auth.ensureAccessToken();
+    final uri = Uri.parse(
+      apiBaseUrl + '/api/v1/academies/' + Uri.encodeComponent(widget.academyId) +
+      '/courses/' + Uri.encodeComponent(widget.courseId) + '/concepts',
+    ).replace(queryParameters: {'locales': widget.locales.join(',')});
+    final headers = <String, String>{'Accept': 'application/json'};
+    if (token != null && token.isNotEmpty) headers['Authorization'] = 'Bearer ' + token;
+    final response = await http.get(uri, headers: headers)
+        .timeout(const Duration(seconds: 30));
+    if (response.statusCode != 200) {
+      throw Exception('تعذر تحميل مكتبة المفاهيم (HTTP ' + response.statusCode.toString() + ').');
+    }
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    if (decoded is! Map || decoded['items'] is! List) {
+      throw const FormatException('استجابة مكتبة المفاهيم غير صحيحة.');
+    }
+    return (decoded['items'] as List)
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList(growable: false);
+  }
+
+  Future<void> _openAsset(String title, String assetId, String kind) async {
+    if (assetId.isEmpty) return;
+    try {
+      final access = await _media.resolveStreamAccess(assetId);
+      if (!mounted) return;
+      if (kind == 'pdf') {
+        await Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => PdfViewerPage(title: title, pdfUrl: access.streamUrl),
+        ));
+      } else if (kind == 'video') {
+        await openLessonVideo(
+          context,
+          title: title,
+          streamUrl: access.streamUrl,
+          accessToken: access.mediaAccessToken,
+        );
+      } else if (kind == 'audio') {
+        await Navigator.of(context).push(MaterialPageRoute<void>(
+          builder: (_) => AudioPlayerPage(
+            title: title,
+            streamUrl: access.streamUrl,
+            accessToken: access.mediaAccessToken,
+          ),
+        ));
+      } else {
+        final uri = Uri.tryParse(access.streamUrl);
+        if (uri == null || !uri.hasAuthority ||
+            (uri.scheme != 'https' && uri.scheme != 'http')) {
+          throw const FormatException('رابط الملف غير صالح.');
+        }
+        await launchUrl(uri, mode: LaunchMode.externalApplication);
+      }
+    } catch (error) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(error.toString().replaceFirst('Exception: ', '')),
+      ));
+    }
+  }
+
+  void _openAssessment(String assessmentId) {
+    if (assessmentId.isEmpty) return;
+    Navigator.of(context).push(MaterialPageRoute<void>(
+      builder: (_) => AssessmentPage(
+        academyId: widget.academyId,
+        courseId: widget.courseId,
+        assessmentId: assessmentId,
+        enrollmentId: widget.enrollmentId,
+        levelId: widget.levelId,
+        locales: widget.locales,
+        loadAssessment: widget.loadAssessment == null
+            ? null
+            : () => widget.loadAssessment!(assessmentId),
+      ),
+    ));
+  }
+
+  TextSpan _formattedText(String text, TextStyle base) {
+    final pattern = RegExp(r'(\*\*[^*]+\*\*|\x60[^\x60]+\x60)');
+    final children = <TextSpan>[];
+    var cursor = 0;
+    for (final match in pattern.allMatches(text)) {
+      if (match.start > cursor) {
+        children.add(TextSpan(text: text.substring(cursor, match.start)));
+      }
+      final token = match.group(0)!;
+      if (token.startsWith('**')) {
+        children.add(TextSpan(
+          text: token.substring(2, token.length - 2),
+          style: base.copyWith(fontWeight: FontWeight.bold),
+        ));
+      } else {
+        children.add(TextSpan(
+          text: token.substring(1, token.length - 1),
+          style: base.copyWith(
+            fontFamily: 'monospace',
+            backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+          ),
+        ));
+      }
+      cursor = match.end;
+    }
+    if (cursor < text.length) children.add(TextSpan(text: text.substring(cursor)));
+    return TextSpan(style: base, children: children);
+  }
+
+  Widget _textBlock(dynamic value, {bool heading = false, bool quote = false}) {
+    final text = _localized(value);
+    final base = heading
+        ? Theme.of(context).textTheme.titleLarge!
+        : Theme.of(context).textTheme.bodyLarge!;
+    final style = quote
+        ? base.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)
+        : base;
+    final child = SelectableText.rich(_formattedText(text, style));
+    if (!quote) return child;
+    return Container(
+      padding: const EdgeInsetsDirectional.only(start: 14, top: 8, bottom: 8),
+      decoration: BoxDecoration(
+        border: BorderDirectional(
+          start: BorderSide(color: Theme.of(context).colorScheme.primary, width: 3),
+        ),
+      ),
+      child: child,
+    );
+  }
+
+  Widget _renderBlock(Map<String, dynamic> block, List<Map<String, dynamic>> concepts) {
+    final type = block['type']?.toString() ?? 'unknown';
+    final title = _localized(block['title'], fallback: type);
+    final text = block['text'];
+    switch (type) {
+      case 'text':
+      case 'rich_text':
+        return _textBlock(text ?? block['body']);
+      case 'heading':
+        return _textBlock(text ?? block['title'], heading: true);
+      case 'quote':
+        return _textBlock(text ?? block['quote'], quote: true);
+      case 'callout':
+        final tone = block['calloutTone']?.toString() ?? 'info';
+        final icon = switch (tone) {
+          'tip' => Icons.lightbulb_outline,
+          'warning' => Icons.warning_amber_outlined,
+          'success' => Icons.check_circle_outline,
+          _ => Icons.info_outline,
+        };
+        return Card(
+          color: Theme.of(context).colorScheme.surfaceContainerHighest,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(icon),
+                const SizedBox(width: 10),
+                Expanded(child: _textBlock(text ?? block['body'])),
+              ],
+            ),
+          ),
+        );
+      case 'image':
+      case 'diagram':
+        return _ProtectedImage(
+          assetId: block['assetId']?.toString() ??
+              block['imageAssetId']?.toString() ?? '',
+          altText: _localized(block['altText'], fallback: title),
+          media: _media,
+        );
+      case 'video':
+      case 'audio':
+      case 'pdf':
+      case 'file':
+        final assetId = block['assetId']?.toString() ??
+            block['videoAssetId']?.toString() ??
+            block['audioAssetId']?.toString() ?? '';
+        final kind = type == 'video' ? 'video' :
+            type == 'audio' ? 'audio' : type == 'pdf' ? 'pdf' : 'file';
+        return Card(
+          child: ListTile(
+            leading: Icon(kind == 'video' ? Icons.play_circle_outline :
+                kind == 'audio' ? Icons.headphones_outlined :
+                kind == 'pdf' ? Icons.picture_as_pdf_outlined : Icons.attach_file),
+            title: Text(title.isEmpty ? 'فتح المادة المرفقة' : title),
+            subtitle: Text(assetId),
+            trailing: const Icon(Icons.open_in_new),
+            onTap: () => _openAsset(title, assetId, kind),
+          ),
+        );
+      case 'audio_text':
+        final audioId = block['audioAssetId']?.toString() ?? '';
+        final segments = (block['segments'] as List? ?? const [])
+            .whereType<Map>().toList(growable: false);
+        return Card(
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.hearing_outlined),
+                  title: Text(title.isEmpty ? 'استمع واقرأ' : title),
+                  trailing: IconButton(
+                    tooltip: 'تشغيل الصوت',
+                    onPressed: () => _openAsset(title, audioId, 'audio'),
+                    icon: const Icon(Icons.play_arrow),
+                  ),
+                ),
+                for (final segment in segments)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 5),
+                    child: Row(
+                      children: [
+                        Text((segment['startMs'] ?? segment['start'] ?? '').toString(),
+                            style: Theme.of(context).textTheme.labelSmall),
+                        const SizedBox(width: 12),
+                        Expanded(child: _textBlock(segment['text'])),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      case 'table':
+        return _renderTable(block);
+      case 'formula':
+        return Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: SelectableText(
+            block['expression']?.toString() ?? block['formula']?.toString() ?? '',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontFamily: 'monospace'),
+          ),
+        );
+      case 'dialogue':
+        return _renderDialogue(block);
+      case 'flashcards':
+        final cards = (block['cards'] as List? ?? const [])
+            .whereType<Map>()
+            .map((item) => Map<String, dynamic>.from(item))
+            .toList(growable: false);
+        return _FlashcardDeck(cards: cards, locales: widget.locales);
+      case 'vocabulary_card':
+        final key = block['conceptId']?.toString();
+        Map<String, dynamic>? concept;
+        for (final item in concepts) {
+          if (item['conceptId']?.toString() == key || item['id']?.toString() == key) {
+            concept = item;
+            break;
+          }
+        }
+        if (concept == null) {
+          return Card(
+            child: ListTile(
+              leading: const Icon(Icons.translate),
+              title: const Text('مفهوم لغوي غير متاح'),
+              subtitle: Text(key ?? 'conceptId غير محدد'),
+            ),
+          );
+        }
+        return _VocabularyConceptCard(
+          academyId: widget.academyId,
+          courseId: widget.courseId,
+          enrollmentId: widget.enrollmentId,
+          concept: concept,
+          locales: widget.locales,
+          media: _media,
+        );
+      case 'quiz_ref':
+        return Card(
+          child: ListTile(
+            leading: const Icon(Icons.quiz_outlined),
+            title: Text(title.isEmpty ? 'اختبار قصير' : title),
+            trailing: const Icon(Icons.chevron_left),
+            onTap: () => _openAssessment(block['assessmentId']?.toString() ?? ''),
+          ),
+        );
+      case 'spreadsheet_exercise':
+      case 'code_exercise':
+      case 'interactive_activity':
+        return _renderActivity(block, type);
+      case 'code':
+        return Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(12),
+          ),
+          child: SelectableText(
+            block['code']?.toString() ?? '',
+            style: const TextStyle(fontFamily: 'monospace'),
+          ),
+        );
+      default:
+        return Card(
+          child: ExpansionTile(
+            title: Text('محتوى إضافي: ' + type),
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: SelectableText(
+                  const JsonEncoder.withIndent('  ').convert(block),
+                  style: const TextStyle(fontFamily: 'monospace', fontSize: 12),
+                ),
+              ),
+            ],
+          ),
+        );
+    }
+  }
+
+  Widget _renderTable(Map<String, dynamic> block) {
+    final columns = (block['columns'] as List? ?? const [])
+        .map((value) => value is Map
+            ? _localized(value['title'] ?? value['label'])
+            : value.toString())
+        .toList(growable: false);
+    final rows = (block['rows'] as List? ?? const [])
+        .whereType<List>()
+        .map((row) => row.map((cell) => cell is Map
+            ? _localized(cell)
+            : cell?.toString() ?? '').toList(growable: false))
+        .toList(growable: false);
+    if (columns.isEmpty || rows.isEmpty) {
+      return const Card(child: Padding(
+        padding: EdgeInsets.all(12),
+        child: Text('الجدول غير مكتمل.'),
+      ));
+    }
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: DataTable(
+        columns: columns.map((value) => DataColumn(label: Text(value))).toList(),
+        rows: rows.map((row) => DataRow(
+          cells: List.generate(
+            columns.length,
+            (index) => DataCell(Text(index < row.length ? row[index] : '')),
+          ),
+        )).toList(),
+      ),
+    );
+  }
+
+  Widget _renderDialogue(Map<String, dynamic> block) {
+    final turns = (block['turns'] as List? ?? const []).whereType<Map>();
+    return Column(
+      children: [
+        for (final turn in turns)
+          Card(
+            child: ListTile(
+              leading: CircleAvatar(child: Text((turn['speaker']?.toString() ?? '?').characters.first)),
+              title: Text(_localized(turn['speaker'])),
+              subtitle: _textBlock(turn['text']),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _renderActivity(Map<String, dynamic> block, String type) {
+    final steps = block['taskSteps'] is List
+        ? (block['taskSteps'] as List).whereType<Map>().toList()
+        : block['steps'] is List
+            ? (block['steps'] as List).whereType<Map>().toList()
+            : const <Map>[];
+    final title = _localized(block['title'],
+        fallback: type == 'spreadsheet_exercise' ? 'تمرين جدول بيانات' : 'نشاط تطبيقي');
+    final assetId = block['workbookAssetId']?.toString() ??
+        block['assetId']?.toString() ?? '';
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(title, style: Theme.of(context).textTheme.titleMedium),
+            if (assetId.isNotEmpty)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.file_open_outlined),
+                title: const Text('فتح ملف التمرين'),
+                onTap: () => _openAsset(title, assetId, 'file'),
+              ),
+            for (var i = 0; i < steps.length; i++)
+              ListTile(
+                leading: CircleAvatar(child: Text((i + 1).toString())),
+                title: Text(_localized(steps[i]['title'] ??
+                    steps[i]['instruction'] ?? steps[i]['text'])),
+                subtitle: steps[i]['hint'] == null ? null : Text(_localized(steps[i]['hint'])),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final title = _localized(
+      widget.lesson['title'],
+      fallback: widget.lesson['id']?.toString() ?? 'درس',
+    );
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(title: Text(title)),
+        body: _blocks.isEmpty
+            ? const Center(child: Text('لا يوجد محتوى نصي لهذا الدرس بعد.'))
+            : FutureBuilder<List<Map<String, dynamic>>>(
+                future: _conceptsFuture,
+                builder: (context, snapshot) {
+                  final concepts = snapshot.data ?? const <Map<String, dynamic>>[];
+                  final hasVocabulary = _blocks.any(
+                    (block) => block['type']?.toString() == 'vocabulary_card',
+                  );
+                  if (hasVocabulary && snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  if (hasVocabulary && snapshot.hasError) {
+                    return Center(
+                      child: Padding(
+                        padding: const EdgeInsets.all(24),
+                        child: Text(snapshot.error.toString().replaceFirst('Exception: ', '')),
+                      ),
+                    );
+                  }
+                  return ListView.separated(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: _blocks.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 14),
+                    itemBuilder: (context, index) => _renderBlock(_blocks[index], concepts),
+                  );
+                },
+              ),
+      ),
+    );
+  }
+}
+
+class _ProtectedImage extends StatefulWidget {
+  const _ProtectedImage({required this.assetId, required this.altText, required this.media});
+  final String assetId;
+  final String altText;
+  final MediaService media;
+
+  @override
+  State<_ProtectedImage> createState() => _ProtectedImageState();
+}
+
+class _ProtectedImageState extends State<_ProtectedImage> {
+  late Future<MediaStreamAccess?> _access;
+
+  @override
+  void initState() {
+    super.initState();
+    _access = widget.assetId.isEmpty
+        ? Future<MediaStreamAccess?>.value(null)
+        : widget.media.resolveStreamAccess(widget.assetId);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<MediaStreamAccess?>(
+      future: _access,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const SizedBox(height: 180, child: Center(child: CircularProgressIndicator()));
+        }
+        if (snapshot.hasError || snapshot.data == null) {
+          return Card(child: ListTile(
+            leading: const Icon(Icons.broken_image_outlined),
+            title: Text(widget.altText.isEmpty ? 'الصورة غير متاحة' : widget.altText),
+          ));
+        }
+        return ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: Image.network(
+            snapshot.data!.streamUrl,
+            fit: BoxFit.contain,
+            errorBuilder: (_, __, ___) => Card(child: ListTile(
+              leading: const Icon(Icons.broken_image_outlined),
+              title: Text(widget.altText.isEmpty ? 'تعذر تحميل الصورة' : widget.altText),
+            )),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _VocabularyConceptCard extends StatelessWidget {
+  const _VocabularyConceptCard({
+    required this.academyId,
+    required this.courseId,
+    required this.enrollmentId,
+    required this.concept,
+    required this.locales,
+    required this.media,
+  });
+
+  final String academyId;
+  final String courseId;
+  final String? enrollmentId;
+  final Map<String, dynamic> concept;
+  final List<String> locales;
+  final MediaService media;
+
+  String _value(dynamic value, String locale) =>
+      localizedCourseValue(value, [locale], fallback: '');
+
+  String _languageName(String locale) {
+    const names = {'ar': 'العربية', 'tr': 'التركية', 'en': 'الإنجليزية'};
+    return names[locale.split('-').first.toLowerCase()] ?? locale;
+  }
+
+  Future<void> _setProgress(BuildContext context, String locale, String status) async {
+    final enrollment = enrollmentId;
+    if (enrollment == null || enrollment.isEmpty) return;
+    final token = await AuthService().ensureAccessToken();
+    if (token == null || token.isEmpty) return;
+    try {
+      final conceptUuid = concept['id']?.toString() ?? '';
+      final uri = Uri.parse(
+        apiBaseUrl + '/api/v1/learning/enrollments/' + Uri.encodeComponent(enrollment) +
+        '/academies/' + Uri.encodeComponent(academyId) +
+        '/courses/' + Uri.encodeComponent(courseId) +
+        '/concepts/' + Uri.encodeComponent(conceptUuid) + '/progress',
+      );
+      final response = await http.put(
+        uri,
+        headers: {
+          'Authorization': 'Bearer ' + token,
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+        body: jsonEncode({'locale': locale, 'status': status}),
+      ).timeout(const Duration(seconds: 20));
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(response.statusCode == 200
+            ? 'تم حفظ تقدم ' + _languageName(locale) + '.'
+            : 'تعذر حفظ تقدم المفردة (HTTP ' + response.statusCode.toString() + ').'),
+      ));
+    } catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(error.toString().replaceFirst('Exception: ', '')),
+      ));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final entries = (concept['entries'] as List? ?? const [])
+        .whereType<Map>()
+        .map((entry) => Map<String, dynamic>.from(entry))
+        .toList(growable: false);
+    final imageId = concept['imageAssetId']?.toString() ?? '';
+    final title = concept['conceptId']?.toString() ?? concept['id']?.toString() ?? 'مفهوم';
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.translate),
+                const SizedBox(width: 8),
+                Expanded(child: Text(title, style: Theme.of(context).textTheme.titleMedium)),
+              ],
+            ),
+            if (imageId.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              _ProtectedImage(assetId: imageId, altText: title, media: media),
+            ],
+            for (final locale in locales) ...[
+              const Divider(height: 24),
+              Text(_languageName(locale), style: Theme.of(context).textTheme.labelLarge),
+              for (final entry in entries.where((item) =>
+                  (item['locale']?.toString() ?? '').toLowerCase() == locale.toLowerCase())) ...[
+                const SizedBox(height: 5),
+                Text(entry['lemma']?.toString() ?? '',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold)),
+                if (entry['transliteration'] != null) Text('النقل الصوتي: ' + entry['transliteration'].toString()),
+                if (entry['ipa'] != null) Text('IPA: ' + entry['ipa'].toString()),
+                if (entry['partOfSpeech'] != null) Text('النوع: ' + entry['partOfSpeech'].toString()),
+                Text(_value(entry['definitions'], locale)),
+                if ((entry['synonyms'] as List? ?? const []).isNotEmpty)
+                  Text('مرادفات: ' + (entry['synonyms'] as List).join('، ')),
+                _PronunciationButton(entry: entry, media: media),
+                if (enrollmentId != null)
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: Wrap(
+                      spacing: 6,
+                      children: [
+                        TextButton(
+                          onPressed: () => _setProgress(context, locale, 'learning'),
+                          child: const Text('أتعلمها'),
+                        ),
+                        TextButton(
+                          onPressed: () => _setProgress(context, locale, 'mastered'),
+                          child: const Text('أتقنتها'),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PronunciationButton extends StatelessWidget {
+  const _PronunciationButton({required this.entry, required this.media});
+  final Map<String, dynamic> entry;
+  final MediaService media;
+
+  @override
+  Widget build(BuildContext context) {
+    final id = entry['pronunciationAssetId']?.toString() ?? '';
+    if (id.isEmpty) return const SizedBox.shrink();
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: TextButton.icon(
+        onPressed: () async {
+          try {
+            final access = await media.resolveStreamAccess(id);
+            if (!context.mounted) return;
+            await Navigator.of(context).push(MaterialPageRoute<void>(
+              builder: (_) => AudioPlayerPage(
+                title: entry['lemma']?.toString() ?? 'النطق',
+                streamUrl: access.streamUrl,
+                accessToken: access.mediaAccessToken,
+              ),
+            ));
+          } catch (error) {
+            if (!context.mounted) return;
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+              content: Text(error.toString().replaceFirst('Exception: ', '')),
+            ));
+          }
+        },
+        icon: const Icon(Icons.volume_up_outlined),
+        label: const Text('استمع إلى النطق'),
+      ),
+    );
+  }
+}
+
+class _FlashcardDeck extends StatefulWidget {
+  const _FlashcardDeck({required this.cards, required this.locales});
+  final List<Map<String, dynamic>> cards;
+  final List<String> locales;
+
+  @override
+  State<_FlashcardDeck> createState() => _FlashcardDeckState();
+}
+
+class _FlashcardDeckState extends State<_FlashcardDeck> {
+  final Set<int> _revealed = <int>{};
+  String _localized(dynamic value) =>
+      localizedCourseValue(value, widget.locales, fallback: value?.toString() ?? '');
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        for (var i = 0; i < widget.cards.length; i++)
+          Card(
+            child: InkWell(
+              onTap: () => setState(() {
+                if (!_revealed.add(i)) _revealed.remove(i);
+              }),
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(_revealed.contains(i) ? 'الإجابة' : 'البطاقة ' + (i + 1).toString()),
+                    const SizedBox(height: 8),
+                    Text(
+                      _localized(_revealed.contains(i)
+                          ? widget.cards[i]['back'] ?? widget.cards[i]['answer']
+                          : widget.cards[i]['front'] ?? widget.cards[i]['question']),
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    const SizedBox(height: 6),
+                    Text(_revealed.contains(i) ? 'اضغط لإخفاء الإجابة' : 'اضغط لعرض الإجابة'),
+                  ],
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class AudioPlayerPage extends StatefulWidget {
+  const AudioPlayerPage({
+    required this.title,
+    required this.streamUrl,
+    this.accessToken,
+    super.key,
+  });
+
+  final String title;
+  final String streamUrl;
+  final String? accessToken;
+
+  @override
+  State<AudioPlayerPage> createState() => _AudioPlayerPageState();
+}
+
+class _AudioPlayerPageState extends State<AudioPlayerPage> {
+  VideoPlayerController? _controller;
+  String? _error;
+  late final Future<void> _initialized;
+
+  @override
+  void initState() {
+    super.initState();
+    final uri = Uri.tryParse(widget.streamUrl);
+    if (uri == null || !uri.hasAuthority ||
+        (uri.scheme != 'https' && uri.scheme != 'http')) {
+      _error = 'رابط الملف الصوتي غير صالح.';
+      _initialized = Future<void>.value();
+      return;
+    }
+    final headers = <String, String>{};
+    if (widget.accessToken?.isNotEmpty == true) {
+      headers['Authorization'] = 'Bearer ' + widget.accessToken!;
+    }
+    final controller = VideoPlayerController.networkUrl(uri, httpHeaders: headers);
+    _controller = controller;
+    _initialized = controller.initialize().then((_) {
+      if (mounted) setState(() {});
+    }).catchError((Object error) {
+      if (mounted) setState(() => _error = error.toString());
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  String _time(Duration duration) {
+    final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return minutes + ':' + seconds;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(title: Text(widget.title)),
+        body: FutureBuilder<void>(
+          future: _initialized,
+          builder: (context, snapshot) {
+            final controller = _controller;
+            if (_error != null) return Center(child: Text('تعذر تشغيل الصوت: ' + _error!));
+            if (snapshot.connectionState != ConnectionState.done ||
+                controller == null || !controller.value.isInitialized) {
+              return const Center(child: CircularProgressIndicator());
+            }
+            final value = controller.value;
+            final durationMs = value.duration.inMilliseconds;
+            final positionMs = value.position.inMilliseconds.clamp(0, durationMs);
+            return Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.graphic_eq, size: 88),
+                  const SizedBox(height: 20),
+                  Text(widget.title, style: Theme.of(context).textTheme.titleLarge),
+                  const SizedBox(height: 24),
+                  Slider(
+                    min: 0,
+                    max: durationMs <= 0 ? 1 : durationMs.toDouble(),
+                    value: durationMs <= 0 ? 0 : positionMs.toDouble(),
+                    onChanged: durationMs <= 0
+                        ? null
+                        : (position) => controller.seekTo(
+                              Duration(milliseconds: position.round()),
+                            ),
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [Text(_time(value.position)), Text(_time(value.duration))],
+                  ),
+                  const SizedBox(height: 20),
+                  IconButton.filled(
+                    iconSize: 48,
+                    onPressed: () async {
+                      if (controller.value.isPlaying) {
+                        await controller.pause();
+                      } else {
+                        await controller.play();
+                      }
+                      if (mounted) setState(() {});
+                    },
+                    icon: Icon(value.isPlaying ? Icons.pause : Icons.play_arrow),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
