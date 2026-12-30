@@ -631,7 +631,6 @@ class LessonBlocksEditor extends StatelessWidget {
                           decoration: InputDecoration(
                             labelText: spec.label,
                             border: const OutlineInputBorder(),
-                            helperText: spec.helperText,
                           ),
                           items: spec.options!.entries
                               .map((entry) => DropdownMenuItem<String>(
@@ -655,8 +654,7 @@ class LessonBlocksEditor extends StatelessWidget {
                             labelText: spec.label,
                             alignLabelWithHint: spec.multiline,
                             border: const OutlineInputBorder(),
-                            helperText: spec.helperText ??
-                                (spec.json ? 'أدخل قيمة JSON صالحة.' : null),
+                            helperText: spec.json ? 'أدخل قيمة JSON صالحة.' : null,
                           ),
                         ),
                       const SizedBox(height: 12),
@@ -968,7 +966,6 @@ class _BlockFieldSpec {
     this.label, {
     this.json = false,
     this.multiline = false,
-    this.helperText,
     this.options,
     this.repeatableKind,
   });
@@ -977,7 +974,6 @@ class _BlockFieldSpec {
   final String label;
   final bool json;
   final bool multiline;
-  final String? helperText;
   final Map<String, String>? options;
   final String? repeatableKind;
 }
