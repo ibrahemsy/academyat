@@ -237,7 +237,12 @@ try {
 finally { Pop-Location }
 
 Write-Step "Checking for existing Academiyat data"
-$existingVolumeNames = @(& $dockerCommand.Source volume ls -q | Where-Object { $_.EndsWith("academiyat-local-postgres") })
+# Restrict discovery to the exact Compose project and named database volume.
+# Suffix matching could otherwise include another project's similarly named volume.
+$existingVolumeNames = @(
+    & $dockerCommand.Source volume ls -q --filter "label=com.docker.compose.project=academiyat-local" --filter "label=com.docker.compose.volume=academiyat-local-postgres"
+)
+if ($LASTEXITCODE -ne 0) { throw "Could not inspect Academiyat database volumes. Existing data was not changed." }
 $privateMediaPath = Join-Path $installRoot "private-media"
 $hasPrivateMedia = (Test-Path -LiteralPath $privateMediaPath) -and (@(Get-ChildItem -LiteralPath $privateMediaPath -Force -ErrorAction SilentlyContinue).Count -gt 0)
 if ($existingVolumeNames.Count -gt 0 -or $hasPrivateMedia) {
