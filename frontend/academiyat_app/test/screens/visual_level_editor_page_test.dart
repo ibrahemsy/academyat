@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 Future<void> _openVisualEditor(
   WidgetTester tester, {
   required VisualLevelLoader loadLevel,
+  VisualLevelSaver? saveLevel,
   List<String> locales = const ['ar', 'tr', 'en'],
 }) async {
   await tester.pumpWidget(MaterialApp(
@@ -14,6 +15,7 @@ Future<void> _openVisualEditor(
       courseId: 'course-1',
       levelId: 'level-1',
       loadLevel: loadLevel,
+      saveLevel: saveLevel,
       locales: locales,
     ),
   ));
@@ -539,6 +541,76 @@ void main() {
     expect(attempts, 2);
     expect(find.text('مستوى تجريبي'), findsOneWidget);
     expect(find.text('تعذر تحميل المستوى مؤقتاً.'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+
+  testWidgets('automatically saves lesson edits after typing pauses and advances the level version',
+      (tester) async {
+    tester.view.physicalSize = const Size(1400, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    var saveCalls = 0;
+    final expectedVersions = <int>[];
+    final savedLessonTitles = <String>[];
+
+    await _openVisualEditor(
+      tester,
+      loadLevel: () async => {
+        'id': 'level-autosave',
+        'title': {'ar': 'مستوى الحفظ التلقائي', 'en': 'Autosave level'},
+        'version': 4,
+        'units': [
+          {
+            'id': 'unit-autosave',
+            'title': {'ar': 'الوحدة الأولى', 'en': 'First unit'},
+            'lessons': [
+              {
+                'id': 'lesson-autosave',
+                'title': {'ar': 'عنوان قبل التعديل', 'en': 'Before edit'},
+                'content': {'blocks': <Object>[]},
+              },
+            ],
+          },
+        ],
+      },
+      saveLevel: (document, expectedVersion) async {
+        saveCalls++;
+        expectedVersions.add(expectedVersion);
+        final units = document['units'] as List;
+        final lessons = (units.single as Map)['lessons'] as List;
+        final title = (lessons.single as Map)['title'] as Map;
+        savedLessonTitles.add(title['ar'].toString());
+        return {...document, 'version': expectedVersion + 1};
+      },
+    );
+
+    final lessonTitleField = find.byWidgetPredicate(
+      (widget) => widget is TextField && widget.decoration?.labelText == 'عنوان الدرس',
+    );
+    expect(lessonTitleField, findsOneWidget);
+
+    await tester.enterText(lessonTitleField, 'عنوان الدرس بعد التعديل');
+    expect(saveCalls, 0);
+
+    await tester.pump(const Duration(milliseconds: 1700));
+    expect(saveCalls, 0, reason: 'autosave must wait until the debounce interval ends');
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.pumpAndSettle();
+
+    expect(saveCalls, 1);
+    expect(expectedVersions, [4]);
+    expect(savedLessonTitles, ['عنوان الدرس بعد التعديل']);
+
+    await tester.enterText(lessonTitleField, 'عنوان الدرس المعدل مرة ثانية');
+    await tester.pump(const Duration(milliseconds: 1850));
+    await tester.pumpAndSettle();
+
+    expect(saveCalls, 2);
+    expect(expectedVersions, [4, 5]);
+    expect(savedLessonTitles.last, 'عنوان الدرس المعدل مرة ثانية');
     expect(tester.takeException(), isNull);
   });
 
