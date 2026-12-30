@@ -669,6 +669,21 @@ public sealed class CurriculumImportBatchStore : IAsyncDisposable
                 var levelId = NodeString(level["id"])!;
                 documentAssetLinks.AddRange(CollectDocumentAssetLinks(levelDocumentIds[levelId], level));
             }
+            // The concept vocabulary is part of this curriculum package. Linking
+            // its shared illustrations and pronunciation examples to the course
+            // document lets the same enrollment/teacher permissions protect them.
+            foreach (var concept in importedConcepts)
+            {
+                documentAssetLinks.Add(new ImportDocumentAssetLink(
+                    courseDocumentId, concept.PrimaryImageAssetId,
+                    "concept:" + concept.Key, "inline_image", 0));
+                var audioIndex = 0;
+                foreach (var audioAssetId in concept.AudioAssetIds)
+                    documentAssetLinks.Add(new ImportDocumentAssetLink(
+                        courseDocumentId, audioAssetId,
+                        "concept:" + concept.Key + ":audio:" + audioIndex,
+                        "audio", audioIndex++));
+            }
 
             var contentResult = await authoring.ImportCoursePackageAsync(
                 academyId, course, levels, importingUserId,
