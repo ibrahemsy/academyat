@@ -3101,6 +3101,48 @@ app.MapPut("/api/v1/admin/academies/{academyId}/curriculum-imports/stages/{batch
     }
 }).RequireAuthorization();
 
+app.MapPost("/api/v1/admin/academies/{academyId}/curriculum-imports/stages/{batchId:guid}/approve", async (
+    string academyId, Guid batchId, CurriculumImportBatchStore batches,
+    IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    var actorId = ActorId(principal);
+    if (actorId is null) return Results.Unauthorized();
+    try
+    {
+        var result = await batches.ApproveAsync(
+            academyId, batchId, actorId.Value, ct);
+        await identity.RecordAuditEventAsync(actorId, academyId,
+            "curriculum_import.approved", "curriculum_import_batch", batchId.ToString("D"),
+            new JsonObject
+            {
+                ["status"] = result.Status,
+                ["approvedByUserId"] = result.ApprovedByUserId.ToString("D")
+            }, ct);
+        return Results.Ok(new
+        {
+            batchId = result.BatchId,
+            result.Status,
+            result.ApprovedByUserId,
+            result.Message,
+            canImport = true
+        });
+    }
+    catch (KeyNotFoundException)
+    {
+        return Results.NotFound(new { code = "import_batch_not_found" });
+    }
+    catch (InvalidOperationException exception) when (exception.Message == "database_unavailable")
+    {
+        return Results.Problem(title: "Database is unavailable", statusCode: 503);
+    }
+    catch (InvalidOperationException exception)
+    {
+        return Results.Conflict(new { code = exception.Message });
+    }
+}).RequireAuthorization();
+
 app.MapPost("/api/v1/admin/academies/{academyId}/curriculum-imports/stages/{batchId:guid}/import", async (
     string academyId, Guid batchId, CurriculumImportBatchStore batches,
     CurriculumPackageInspector inspector, ContentAuthoringStore authoring,
