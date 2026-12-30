@@ -131,6 +131,105 @@ public sealed class ContentDocumentProjectionWorkerTests
         }
     }
 
+    [PostgresFact]
+    public async Task Two_workers_claim_events_without_duplicate_processing()
+    {
+        var connectionString = Environment.GetEnvironmentVariable("ACADEMIYAT_TEST_CONNECTION_STRING")
+            ?? throw new InvalidOperationException(
+                "PostgreSQL integration tests require ACADEMIYAT_TEST_CONNECTION_STRING.");
+
+        var contentRoot = Path.Combine(
+            Path.GetTempPath(), "academiyat-content-projection-concurrency", Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(contentRoot);
+
+        var configuration = new ConfigurationManager();
+        configuration["ConnectionStrings:Academiyat"] = connectionString;
+        configuration["Content:Root"] = contentRoot;
+
+        await using var identity = new IdentityStore(
+            configuration, NullLogger<IdentityStore>.Instance);
+        await identity.InitializeAsync(configuration);
+        await using var dataSource = NpgsqlDataSource.Create(connectionString);
+
+        var actorId = Guid.NewGuid();
+        var academyId = "projection-concurrency-" + Guid.NewGuid().ToString("N");
+        var email = "projection-concurrency-" + actorId.ToString("N") + "@example.invalid";
+        var courseIds = Enumerable.Range(0, 8)
+            .Select(_ => "course-" + Guid.NewGuid().ToString("N")[..16])
+            .ToArray();
+
+        try
+        {
+            await CreateActorAndAcademyAsync(dataSource, actorId, email, academyId);
+            await using (var connection = await dataSource.OpenConnectionAsync())
+            {
+                foreach (var courseId in courseIds)
+                    await InsertCourseAsync(connection, academyId, actorId, courseId, 1);
+            }
+
+            var environment = new TestWebHostEnvironment(contentRoot);
+            using var workerOne = new ContentDocumentProjectionWorker(
+                configuration, environment, NullLogger<ContentDocumentProjectionWorker>.Instance);
+            using var workerTwo = new ContentDocumentProjectionWorker(
+                configuration, environment, NullLogger<ContentDocumentProjectionWorker>.Instance);
+
+            var results = await Task.WhenAll(
+                workerOne.ProcessPendingBatchAsync(),
+                workerTwo.ProcessPendingBatchAsync());
+
+            Assert.Equal(courseIds.Length, results.Sum());
+
+            await using var verifyConnection = await dataSource.OpenConnectionAsync();
+            await using var verify = new NpgsqlCommand("""
+                SELECT count(*), count(*) FILTER (WHERE status = 'completed'),
+                       count(*) FILTER (WHERE status = 'processing')
+                FROM public.academy_content_projection_outbox
+                WHERE academy_id = @academy
+                  AND document_type = 'course';
+                """, verifyConnection);
+            verify.Parameters.AddWithValue("academy", academyId);
+            await using var reader = await verify.ExecuteReaderAsync();
+            Assert.True(await reader.ReadAsync());
+            Assert.Equal((long)courseIds.Length, reader.GetInt64(0));
+            Assert.Equal((long)courseIds.Length, reader.GetInt64(1));
+            Assert.Equal(0L, reader.GetInt64(2));
+
+            foreach (var courseId in courseIds)
+            {
+                var path = Path.Combine(
+                    contentRoot, "academies", academyId, "courses", courseId, "course.json");
+                Assert.True(File.Exists(path));
+            }
+        }
+        finally
+        {
+            await using var cleanup = await dataSource.OpenConnectionAsync();
+            await using (var deleteAcademy = new NpgsqlCommand(
+                "DELETE FROM public.academies WHERE id = @academy;", cleanup))
+            {
+                deleteAcademy.Parameters.AddWithValue("academy", academyId);
+                await deleteAcademy.ExecuteNonQueryAsync();
+            }
+
+            await using (var deleteActor = new NpgsqlCommand(
+                "DELETE FROM public.academy_users WHERE id = @actor;", cleanup))
+            {
+                deleteActor.Parameters.AddWithValue("actor", actorId);
+                await deleteActor.ExecuteNonQueryAsync();
+            }
+
+            try
+            {
+                if (Directory.Exists(contentRoot))
+                    Directory.Delete(contentRoot, recursive: true);
+            }
+            catch (IOException)
+            {
+                // Preserve the test result if temporary-file cleanup is blocked.
+            }
+        }
+    }
+
     private static async Task CreateActorAndAcademyAsync(
         NpgsqlDataSource dataSource,
         Guid actorId,
