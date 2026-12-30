@@ -8,6 +8,12 @@ using NpgsqlTypes;
 
 namespace Academiyat.Api;
 
+public sealed record CurriculumImportScanSummary(
+    Guid BatchId, string Status, int ScannedAssets, int InfectedAssets, string Message);
+
+public sealed record CurriculumImportRightsResult(
+    Guid BatchId, bool Complete, int PendingAssets, string Message);
+
 public sealed record CurriculumImportStagedBatch(
     Guid BatchId,
     string Status,
@@ -217,6 +223,232 @@ public sealed class CurriculumImportBatchStore : IAsyncDisposable
             }
             throw;
         }
+    }
+
+    public async Task<CurriculumImportScanSummary> ScanAsync(
+        string academyId,
+        Guid batchId,
+        ClamAvScanner scanner,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null)
+            throw new InvalidOperationException("database_unavailable");
+        if (!SafeId.IsMatch(academyId) || batchId == Guid.Empty)
+            throw new InvalidOperationException("invalid_batch_identity");
+
+        string status;
+        await using (var connection = await _dataSource.OpenConnectionAsync(cancellationToken))
+        await using (var read = new NpgsqlCommand("""
+            SELECT status, manifest
+            FROM public.academy_content_import_batches
+            WHERE id = @batch AND academy_id = @academy;
+            """, connection))
+        {
+            read.Parameters.AddWithValue("batch", batchId);
+            read.Parameters.AddWithValue("academy", academyId);
+            await using var reader = await read.ExecuteReaderAsync(cancellationToken);
+            if (!await reader.ReadAsync(cancellationToken))
+                throw new KeyNotFoundException("import_batch_not_found");
+            status = reader.GetString(0);
+            var manifestJson = reader.GetString(1);
+            using var manifest = JsonDocument.Parse(manifestJson);
+            if (status != "validated")
+                throw new InvalidOperationException("import_batch_not_ready_for_scan");
+        }
+
+        var archivePath = Path.Combine(_quarantineRoot, academyId, $"{batchId:N}.zip");
+        EnsureSafePath(archivePath);
+        if (!File.Exists(archivePath))
+            throw new FileNotFoundException("quarantined_archive_missing");
+        var scanResults = new List<(string RelativePath, bool IsClean, string Response)>();
+
+        await using (var archiveStream = new FileStream(
+            archivePath, FileMode.Open, FileAccess.Read, FileShare.Read,
+            1024 * 1024, FileOptions.Asynchronous | FileOptions.SequentialScan))
+        using (var archive = new ZipArchive(archiveStream, ZipArchiveMode.Read, leaveOpen: false))
+        {
+            var manifestEntry = archive.GetEntry("media/manifest.json")
+                ?? throw new InvalidDataException("media_manifest_missing");
+            using var manifestStream = manifestEntry.Open();
+            using var manifest = await JsonDocument.ParseAsync(
+                manifestStream, cancellationToken: cancellationToken);
+            if (!manifest.RootElement.TryGetProperty("assets", out var assets)
+                || assets.ValueKind != JsonValueKind.Array)
+                throw new InvalidDataException("media_manifest_invalid");
+
+            foreach (var asset in assets.EnumerateArray())
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                var relativePath = ReadString(asset, "relativePath");
+                if (relativePath is null || !relativePath.StartsWith("assets/", StringComparison.Ordinal)
+                    || relativePath.Contains("..", StringComparison.Ordinal)
+                    || relativePath.Contains('\\'))
+                    throw new InvalidDataException("media_manifest_asset_invalid");
+                var entry = archive.GetEntry(relativePath)
+                    ?? throw new InvalidDataException("media_asset_missing:" + relativePath);
+                await using var input = entry.Open();
+                var result = await scanner.ScanAsync(input, cancellationToken);
+                scanResults.Add((relativePath, result.IsClean, result.Response));
+            }
+        }
+
+        var infectedCount = scanResults.Count(item => !item.IsClean);
+        var scanStatus = infectedCount == 0 ? "clean" : "infected";
+        await using (var connection = await _dataSource.OpenConnectionAsync(cancellationToken))
+        await using (var transaction = await connection.BeginTransactionAsync(cancellationToken))
+        {
+            var storedItemCount = 0;
+            await using (var count = new NpgsqlCommand("""
+                SELECT count(*)
+                FROM public.academy_content_import_items
+                WHERE batch_id = @batch;
+                """, connection, transaction))
+            {
+                count.Parameters.AddWithValue("batch", batchId);
+                storedItemCount = Convert.ToInt32(await count.ExecuteScalarAsync(cancellationToken));
+            }
+            if (storedItemCount != scanResults.Count)
+                throw new InvalidDataException("import_batch_item_count_mismatch");
+
+            foreach (var result in scanResults)
+            {
+                await using var updateItem = new NpgsqlCommand("""
+                    UPDATE public.academy_content_import_items
+                    SET status = @status,
+                        error_code = @error,
+                        error_details = error_details || @details::jsonb
+                    WHERE batch_id = @batch AND relative_path = @path;
+                    """, connection, transaction);
+                updateItem.Parameters.AddWithValue("status", result.IsClean ? "ready" : "rejected");
+                updateItem.Parameters.AddWithValue("error", result.IsClean ? DBNull.Value : "malware_detected");
+                updateItem.Parameters.AddWithValue("details", NpgsqlDbType.Jsonb,
+                    new JsonObject
+                    {
+                        ["malwareScan"] = result.IsClean ? "clean" : "infected",
+                        ["clamavResponse"] = result.Response
+                    }.ToJsonString());
+                updateItem.Parameters.AddWithValue("batch", batchId);
+                updateItem.Parameters.AddWithValue("path", result.RelativePath);
+                if (await updateItem.ExecuteNonQueryAsync(cancellationToken) != 1)
+                    throw new InvalidDataException("import_batch_item_update_conflict");
+            }
+
+            await using (var updateBatch = new NpgsqlCommand("""
+                UPDATE public.academy_content_import_batches
+                SET status = @batch_status,
+                    validation_report = validation_report ||
+                        jsonb_build_object(
+                            'malwareScan', @scan_status,
+                            'malwareScannedAt', now(),
+                            'infectedCount', @infected_count)
+                WHERE id = @batch AND academy_id = @academy;
+                """, connection, transaction))
+            {
+                updateBatch.Parameters.AddWithValue("batch_status", infectedCount == 0 ? "validated" : "failed");
+                updateBatch.Parameters.AddWithValue("scan_status", scanStatus);
+                updateBatch.Parameters.AddWithValue("infected_count", infectedCount);
+                updateBatch.Parameters.AddWithValue("batch", batchId);
+                updateBatch.Parameters.AddWithValue("academy", academyId);
+                await updateBatch.ExecuteNonQueryAsync(cancellationToken);
+            }
+            await transaction.CommitAsync(cancellationToken);
+        }
+
+        return new CurriculumImportScanSummary(
+            batchId, scanStatus, scanResults.Count, infectedCount,
+            infectedCount == 0
+                ? "اجتازت الملفات فحص ClamAV. ما زالت مراجعة الحقوق مطلوبة."
+                : "تم رفض الدفعة لاحتوائها على ملف اكتشفه ClamAV.");
+    }
+
+    public async Task<CurriculumImportRightsResult> UpdateRightsAsync(
+        string academyId,
+        Guid batchId,
+        string assetId,
+        string rightsStatus,
+        string? licenseId,
+        string? attribution,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null)
+            throw new InvalidOperationException("database_unavailable");
+        if (!SafeId.IsMatch(academyId) || batchId == Guid.Empty
+            || string.IsNullOrWhiteSpace(assetId) || assetId.Length is < 8 or > 128)
+            throw new InvalidOperationException("invalid_rights_review_identity");
+        var allowed = new HashSet<string>(StringComparer.Ordinal)
+        {
+            "unknown", "owned", "licensed", "public_domain",
+            "creative_commons", "permission_required", "rejected"
+        };
+        if (!allowed.Contains(rightsStatus))
+            throw new InvalidOperationException("invalid_rights_status");
+        if (licenseId?.Length > 160 || attribution?.Length > 1000)
+            throw new InvalidOperationException("rights_metadata_too_long");
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        await using (var update = new NpgsqlCommand("""
+            UPDATE public.academy_content_import_items AS item
+            SET error_details = item.error_details || @details::jsonb
+            FROM public.academy_content_import_batches AS batch
+            WHERE item.batch_id = batch.id
+              AND batch.id = @batch
+              AND batch.academy_id = @academy
+              AND batch.status = 'validated'
+              AND item.error_details->>'assetId' = @asset;
+            """, connection, transaction))
+        {
+            update.Parameters.AddWithValue("batch", batchId);
+            update.Parameters.AddWithValue("academy", academyId);
+            update.Parameters.AddWithValue("asset", assetId);
+            update.Parameters.Add("details", NpgsqlDbType.Jsonb).Value =
+                new JsonObject
+                {
+                    ["rightsStatus"] = rightsStatus,
+                    ["licenseId"] = string.IsNullOrWhiteSpace(licenseId) ? null : licenseId.Trim(),
+                    ["attribution"] = string.IsNullOrWhiteSpace(attribution) ? null : attribution.Trim(),
+                    ["rightsReviewedAt"] = DateTimeOffset.UtcNow.ToString("O")
+                }.ToJsonString();
+            if (await update.ExecuteNonQueryAsync(cancellationToken) != 1)
+                throw new KeyNotFoundException("import_asset_not_found_or_batch_not_reviewable");
+        }
+
+        bool complete;
+        int pending;
+        await using (var check = new NpgsqlCommand("""
+            SELECT count(*) FILTER (
+                WHERE coalesce(error_details->>'rightsStatus', 'unknown')
+                    NOT IN ('owned', 'licensed', 'public_domain', 'creative_commons')),
+                   count(*) FILTER (WHERE status <> 'ready')
+            FROM public.academy_content_import_items
+            WHERE batch_id = @batch;
+            """, connection, transaction))
+        {
+            check.Parameters.AddWithValue("batch", batchId);
+            await using var reader = await check.ExecuteReaderAsync(cancellationToken);
+            await reader.ReadAsync(cancellationToken);
+            pending = reader.GetInt32(0);
+            var notScanned = reader.GetInt32(1);
+            complete = pending == 0 && notScanned == 0;
+        }
+
+        await using (var report = new NpgsqlCommand("""
+            UPDATE public.academy_content_import_batches
+            SET validation_report = validation_report ||
+                jsonb_build_object('rightsReview', @rights_status, 'rightsReviewedAt', now())
+            WHERE id = @batch AND academy_id = @academy;
+            """, connection, transaction))
+        {
+            report.Parameters.AddWithValue("rights_status", complete ? "complete" : "pending");
+            report.Parameters.AddWithValue("batch", batchId);
+            report.Parameters.AddWithValue("academy", academyId);
+            await report.ExecuteNonQueryAsync(cancellationToken);
+        }
+        await transaction.CommitAsync(cancellationToken);
+        return new CurriculumImportRightsResult(batchId, complete, pending,
+            complete
+                ? "اكتملت مراجعة حقوق جميع الأصول."
+                : "ما زالت هناك أصول تحتاج إلى توثيق الملكية أو الترخيص أو اجتياز الفحص الأمني.");
     }
 
     private void EnsureSafeQuarantineRoot()
