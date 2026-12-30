@@ -467,7 +467,7 @@ class LessonBlocksEditor extends StatelessWidget {
         for (var index = 0; index < items.length; index++)
           Card(
             key: ValueKey(
-              'lesson-block-repeatable-$kind-\${items[index]['id'] ?? index}',
+              'lesson-block-repeatable-$kind-${items[index]['id'] ?? index}',
             ),
             margin: const EdgeInsets.only(bottom: 8),
             child: Padding(
@@ -479,13 +479,13 @@ class LessonBlocksEditor extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          isMaterial ? 'المادة \${index + 1}' : 'الخطوة \${index + 1}',
+                          isMaterial ? 'المادة ${index + 1}' : 'الخطوة ${index + 1}',
                           style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                       ),
                       IconButton(
                         key: ValueKey(
-                          'lesson-block-repeatable-up-$kind-\${items[index]['id']}',
+                          'lesson-block-repeatable-up-$kind-${items[index]['id']}',
                         ),
                         tooltip: 'نقل إلى الأعلى',
                         onPressed: index == 0
@@ -505,7 +505,7 @@ class LessonBlocksEditor extends StatelessWidget {
                       ),
                       IconButton(
                         key: ValueKey(
-                          'lesson-block-repeatable-down-$kind-\${items[index]['id']}',
+                          'lesson-block-repeatable-down-$kind-${items[index]['id']}',
                         ),
                         tooltip: 'نقل إلى الأسفل',
                         onPressed: index == items.length - 1
@@ -525,7 +525,7 @@ class LessonBlocksEditor extends StatelessWidget {
                       ),
                       IconButton(
                         key: ValueKey(
-                          'lesson-block-repeatable-remove-$kind-\${items[index]['id']}',
+                          'lesson-block-repeatable-remove-$kind-${items[index]['id']}',
                         ),
                         tooltip: 'حذف',
                         onPressed: () {
