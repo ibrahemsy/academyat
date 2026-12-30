@@ -723,9 +723,9 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
       }
       final attachedVersion = decoded['attachedDocumentVersion'];
       if (!mounted) return;
+      final assetId = decoded['assetId'].toString();
+      lesson.mediaCtrl.text = assetId;
       setState(() {
-        final assetId = decoded['assetId'].toString();
-        lesson.mediaCtrl.text = assetId;
         final collectionKey = kind == 'pdf' ? 'pdfs' : 'videos';
         final media = lesson.media;
         final collection = media[collectionKey] is List
@@ -1861,9 +1861,9 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                                         LessonBlocksEditor(
                                           value: _units[i].lessons[j].blocksCtrl.text,
                                           locales: widget.locales,
-                                          onChanged: (value) => setState(() {
+                                          onChanged: (value) {
                                             _units[i].lessons[j].blocksCtrl.text = value;
-                                          }),
+                                          },
                                         ),
                                         Align(
                                           alignment: AlignmentDirectional.centerStart,
