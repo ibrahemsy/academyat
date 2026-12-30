@@ -18,6 +18,7 @@ void main() {
       'البرامج والدورات والمستويات',
       'طلاب الأكاديمية وتقدمهم',
       'الأعضاء والعضويات',
+      'فحص وترحيل محتوى المناهج',
     ]) {
       expect(find.text(label), findsOneWidget, reason: 'missing admin tool: $label');
     }
@@ -34,6 +35,7 @@ void main() {
       expect(find.text('البرامج والدورات والمستويات'), findsNothing, reason: 'role=$role');
       expect(find.text('طلاب الأكاديمية وتقدمهم'), findsNothing, reason: 'role=$role');
       expect(find.text('الأعضاء والعضويات'), findsNothing, reason: 'role=$role');
+      expect(find.text('فحص وترحيل محتوى المناهج'), findsNothing, reason: 'role=$role');
     }
   });
 }
