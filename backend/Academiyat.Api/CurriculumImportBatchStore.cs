@@ -856,6 +856,20 @@ public sealed class CurriculumImportBatchStore : IAsyncDisposable
                                 entry.Metadata.ToJsonString();
                             await insertEntry.ExecuteNonQueryAsync(commitToken);
                         }
+
+                        await using (var linkConceptToCourse = new NpgsqlCommand("""
+                            INSERT INTO public.academy_content_document_concepts
+                                (id, content_document_id, concept_id, role, order_index)
+                            VALUES (@id, @document, @concept, 'vocabulary', @order)
+                            ON CONFLICT (content_document_id, concept_id, role) DO NOTHING;
+                            """, connection, transaction))
+                        {
+                            linkConceptToCourse.Parameters.AddWithValue("id", Guid.NewGuid());
+                            linkConceptToCourse.Parameters.AddWithValue("document", courseDocumentId);
+                            linkConceptToCourse.Parameters.AddWithValue("concept", concept.Id);
+                            linkConceptToCourse.Parameters.AddWithValue("order", importedConcepts.IndexOf(concept));
+                            await linkConceptToCourse.ExecuteNonQueryAsync(commitToken);
+                        }
                     }
 
                     foreach (var imported in importedAssets.Values)
