@@ -3207,6 +3207,42 @@ app.MapPut("/api/v1/admin/academies/{academyId}/curriculum-imports/stages/{batch
     }
 }).RequireAuthorization();
 
+app.MapPost("/api/v1/admin/academies/{academyId}/curriculum-imports/stages/{batchId:guid}/cancel", async (
+    string academyId, Guid batchId, string? reason,
+    CurriculumImportBatchStore batches, IdentityStore identity,
+    ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    var actorId = ActorId(principal);
+    if (actorId is null) return Results.Unauthorized();
+    try
+    {
+        var result = await batches.CancelAsync(
+            academyId, batchId, actorId.Value, reason, ct);
+        await identity.RecordAuditEventAsync(actorId, academyId,
+            "curriculum_import.cancelled", "curriculum_import_batch", batchId.ToString("D"),
+            new JsonObject
+            {
+                ["archiveDeleted"] = result.ArchiveDeleted,
+                ["reason"] = string.IsNullOrWhiteSpace(reason) ? null : reason.Trim()
+            }, ct);
+        return Results.Ok(result);
+    }
+    catch (KeyNotFoundException)
+    {
+        return Results.NotFound(new { code = "import_batch_not_found" });
+    }
+    catch (InvalidOperationException exception) when (exception.Message == "database_unavailable")
+    {
+        return Results.Problem(title: "Database is unavailable", statusCode: 503);
+    }
+    catch (InvalidOperationException exception)
+    {
+        return Results.Conflict(new { code = exception.Message });
+    }
+}).RequireAuthorization();
+
 app.MapPost("/api/v1/admin/academies/{academyId}/curriculum-imports/stages/{batchId:guid}/approve", async (
     string academyId, Guid batchId, CurriculumImportBatchStore batches,
     IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
