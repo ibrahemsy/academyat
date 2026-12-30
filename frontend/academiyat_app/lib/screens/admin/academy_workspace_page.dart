@@ -9,6 +9,7 @@ import 'payment_orders_page.dart';
 import 'academy_courses_page.dart';
 import 'academy_course_instructors_page.dart';
 import 'academy_learners_page.dart';
+import 'content_migration_page.dart';
 
 typedef AcademyMembershipsLoader = Future<List<Map<String, dynamic>>> Function();
 
@@ -355,6 +356,26 @@ class AcademyToolsPage extends StatelessWidget {
                   onTap: () {
                     Navigator.of(context).push(MaterialPageRoute<void>(
                       builder: (_) => AcademyCoursesPage(academyId: academyId),
+                    ));
+                  },
+                ),
+              ),
+              Card(
+                elevation: 0,
+                color: Colors.white,
+                margin: const EdgeInsets.only(bottom: 10),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(15),
+                  side: const BorderSide(color: Color(0xFFE5EAF1)),
+                ),
+                child: ListTile(
+                  leading: const Icon(Icons.sync_alt_outlined),
+                  title: const Text('فحص وترحيل محتوى المناهج'),
+                  subtitle: const Text('مقارنة ملفات JSON مع PostgreSQL وتشغيل تجربة جافة قبل الترحيل'),
+                  trailing: const Icon(Icons.chevron_left),
+                  onTap: () {
+                    Navigator.of(context).push(MaterialPageRoute<void>(
+                      builder: (_) => ContentMigrationPage(academyId: academyId),
                     ));
                   },
                 ),
