@@ -896,3 +896,19 @@ Transfer handover synchronization: continuity sync commit `dd69f44fe0401a0c4abbc
 - Added three regression tests asserting token cleanup for the three read categories. Tests are committed but **not executed**.
 
 - Extended the 401 regression coverage to the full learner-order-history aggregation path as well; all four read paths are now explicitly covered. Test remains unexecuted.
+
+
+## Next PostgreSQL milestone — content document head and projection outbox
+
+Branch: `feature/content-document-projection-outbox`  
+Planned PR: #329, stacked on #328.  
+CI: not yet evaluated at the time this entry was written.
+
+- Added migration `20261230_content_document_projection_outbox.sql`.
+- Adds one current-version head per academy/document type/document key, with seed of existing rows using the highest version.
+- Adds an outbox event for every newly inserted content-document snapshot in the same transaction via a database trigger. Lower historical versions do not move the head backwards.
+- Adds lease/status fields for a future JSON projector and uniqueness per document/event.
+- Added PostgreSQL integration test `ContentDocumentProjectionOutboxTests` for latest-head selection, academy isolation, pending events per version, and atomic rollback of document/head/outbox.
+- Added Arabic architecture contract `CONTENT_DOCUMENT_PROJECTION_OUTBOX_AR.md`.
+
+**Not implemented yet:** no outbox worker consumes the events; no manual authoring endpoint has been switched to PostgreSQL; learner reads still use JSON files. Do not claim the migration is the new content write/read source of truth. The PostgreSQL integration test needs a successful CI run against PostgreSQL 16 before this milestone is considered validated.
