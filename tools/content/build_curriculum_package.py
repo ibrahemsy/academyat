@@ -22,6 +22,9 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 SAFE_ID = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$")
 MAX_ASSET_BYTES = 128 * 1024 * 1024
 MAX_ARCHIVE_BYTES = 128 * 1024 * 1024
+MAX_EXPANDED_BYTES = 512 * 1024 * 1024
+MAX_ENTRIES = 2_000
+MAX_JSON_BYTES = 8 * 1024 * 1024
 
 SUPPORTED = {
     ".png": ("image/png", "image"),
@@ -223,9 +226,13 @@ def _validate_documents(course: dict[str, Any], levels: list[dict[str, Any]]) ->
         raise ValueError("course.json has an invalid course id")
     if course.get("documentType") != "course":
         raise ValueError("course.json documentType must be 'course'")
-    if course.get("academic", {}).get("stage") not in {"basic", "secondary", "university", "professional"}:
+    academic = course.get("academic")
+    delivery = course.get("delivery")
+    if not isinstance(academic, dict) or academic.get("stage") not in {"basic", "secondary", "university", "professional"}:
         raise ValueError("course.json academic.stage is invalid")
-    if course.get("delivery", {}).get("mode") not in {"self_paced", "instructor_led", "blended", "live_online"}:
+    if not isinstance(academic.get("subjectId"), str) or not academic["subjectId"].strip():
+        raise ValueError("course.json academic.subjectId is required")
+    if not isinstance(delivery, dict) or delivery.get("mode") not in {"self_paced", "instructor_led", "blended", "live_online"}:
         raise ValueError("course.json delivery.mode is invalid")
     title = course.get("title")
     if not isinstance(title, dict) or not any(isinstance(v, str) and v.strip() for v in title.values()):
@@ -265,11 +272,13 @@ def _validate_documents(course: dict[str, Any], levels: list[dict[str, Any]]) ->
                 content = lesson.get("content")
                 if not isinstance(content, dict) or not isinstance(content.get("blocks"), list):
                     raise ValueError(f"lesson {lesson_id} requires content.blocks array")
+        raw_order = level.get("order")
+        order = raw_order if isinstance(raw_order, int) and not isinstance(raw_order, bool) and raw_order > 0 else index * 1000
         references.append({
             "id": level_id,
             "path": f"levels/{level_id}.json",
             "title": level.get("title", {}),
-            "order": index * 1000,
+            "order": order,
             "status": "draft",
             "reviewStatus": "needs_review",
             "version": 1,
@@ -374,6 +383,8 @@ def build_package(source: Path, output: Path, package_id: str | None = None) -> 
             raise ValueError(f"unsupported asset extension: {relative}")
         mime_type, kind = SUPPORTED[extension]
         size = path.stat().st_size
+        if len(path.name) > 255:
+            raise ValueError(f"asset file name exceeds 255 characters: {relative}")
         if size <= 0 or size > MAX_ASSET_BYTES:
             raise ValueError(f"asset size must be between 1 byte and 128 MiB: {relative}")
         raw = path.read_bytes()
@@ -423,6 +434,14 @@ def build_package(source: Path, output: Path, package_id: str | None = None) -> 
         level_payloads.append((f"courses/{course_id}/levels/{level_id}.json", payload))
 
     course_payload = json.dumps(course, ensure_ascii=False, indent=2).encode("utf-8")
+    if len(course_payload) > MAX_JSON_BYTES:
+        raise ValueError("course.json exceeds the 8 MiB import limit")
+    for level_path, payload in level_payloads:
+        if len(payload) > MAX_JSON_BYTES:
+            raise ValueError(f"level document exceeds the 8 MiB import limit: {level_path}")
+    for concept_path, payload in concept_documents:
+        if len(payload) > MAX_JSON_BYTES:
+            raise ValueError(f"concept library exceeds the 8 MiB import limit: {concept_path}")
     package = {
         "schemaVersion": "1.0.0",
         "format": "academiyat-content-package",
@@ -453,6 +472,11 @@ def build_package(source: Path, output: Path, package_id: str | None = None) -> 
     archive_files.extend((name, data, False) for name, data in level_payloads)
     archive_files.extend((name, data, False) for name, data in concept_documents)
     archive_files.sort(key=lambda item: item[0])
+    if len(archive_files) > MAX_ENTRIES:
+        raise ValueError(f"package contains more than {MAX_ENTRIES} entries")
+    expanded_bytes = sum(len(data) for _, data, _ in archive_files)
+    if expanded_bytes > MAX_EXPANDED_BYTES:
+        raise ValueError("uncompressed package content exceeds 512 MiB")
 
     output.parent.mkdir(parents=True, exist_ok=True)
     with ZipFile(output, "w", compression=ZIP_DEFLATED, compresslevel=6) as archive:
