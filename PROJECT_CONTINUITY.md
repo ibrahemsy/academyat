@@ -982,3 +982,10 @@ Transfer handover final synchronization: the reviewed PR head before this synchr
 - بقي `ContentAuthoringStore` كاتب JSON و`CourseContentStore` قارئ JSON؛ لم يحدث تحويل كامل إلى PostgreSQL-primary، ولم يُنفّذ backfill على بيانات مستخدمين أو نشر إنتاجي.
 - حزم التشغيل في #329 هي حزم محلية/QA؛ بناء Android release-mode وWindows release وiOS release كان متخطّى في ذلك التشغيل، وiOS الذي نجح هو Simulator QA فقط. لا يوجد إصدار نهائي موقع أو Release منشور.
 - لا تدمج #330 أو #329 خارج ترتيب سلسلة الاعتماد؛ PRs ما زالت Draft ومبنية فوق فروع مراجعة وليست على `main` مباشرة.
+
+### نتيجة تحقق إضافية لعامل الإسقاط — 2026-12-30
+
+- على commit الشيفرة `fe8154d7574b8e39c38ccbe55a12f83ff0b160ac`، نجح بناء API، واجتاز مشروع الاختبارات `Academiyat.Api.Tests` عدد **589 اختباراً من 589** دون إخفاق أو تخطٍ، مستخدماً PostgreSQL 16.16 في CI.
+- في run `52766906790` نجحت أيضاً مهمتا `validate-json` و`test-learning-ai`. أُلغيت مهام Windows وiOS وFlutter/Web وAndroid والتغليف قبل اكتمال التشغيل؛ لذلك حالة التشغيل الإجمالية `cancelled` وليست `success`.
+- أُضيف بعد commit الشيفرة تعديلان توثيقيان فقط لسجلي الاستمرارية والتقدم، وأصبح رأس PR #330 هو `2ded06b96d1ea2166f9741530439af69adb61db6`. لا توجد نتيجة CI كاملة على رأس PR الحالي حتى هذا التحديث.
+- حاولت إعادة المهام الملغاة، لكن GitHub رفض إعادة التشغيل وأعاد أن التشغيل ما زال قيد التنفيذ رغم أن بيانات التشغيل أظهرت `completed/cancelled`. يلزم استعادة حالة Actions ثم إعادة التحقق من جميع المهام؛ لا تعتمد PR #330 قبلها.
