@@ -381,15 +381,15 @@ public sealed class CurriculumPackageInspector
         }
         catch (InvalidDataException)
         {
-            return Invalid("invalid_or_corrupt_zip");
+            return Failure("invalid_or_corrupt_zip");
         }
         catch (JsonException)
         {
-            return Invalid("invalid_json_document");
+            return Failure("invalid_json_document");
         }
         catch (OverflowException)
         {
-            return Invalid("archive_size_overflow");
+            return Failure("archive_size_overflow");
         }
     }
 
@@ -402,7 +402,9 @@ public sealed class CurriculumPackageInspector
             return "unsafe_archive_path";
 
         var parts = name.Split('/');
-        if (parts.Any(part => part is "." or ".." || part.Length == 0 && part != parts[^1]))
+        var effectiveParts = IsDirectory(entry) ? parts[..^1] : parts;
+        if (effectiveParts.Length == 0
+            || effectiveParts.Any(part => string.IsNullOrEmpty(part) || part is "." or ".."))
             return "unsafe_archive_path";
 
         // Unix file type bits are stored in the upper 16 bits of ExternalAttributes.
@@ -466,6 +468,9 @@ public sealed class CurriculumPackageInspector
                 break;
         }
     }
+
+    private static CurriculumPackagePreview Failure(string error) =>
+        new(false, null, null, null, 0, 0, 0, 0, 0, [error], Array.Empty<string>());
 
     private static string? ReadString(JsonElement element, string name) =>
         element.ValueKind == JsonValueKind.Object
