@@ -12,6 +12,7 @@ using Microsoft.IdentityModel.Tokens;
 var builder = WebApplication.CreateBuilder(args);
 const long defaultMaxRequestBodyBytes = 64L * 1024 * 1024;
 const long maxMediaUploadBytes = 2L * 1024 * 1024 * 1024 + 10L * 1024 * 1024;
+const long maxCurriculumArchiveBytes = CurriculumPackageInspector.MaximumArchiveBytes;
 // Keep ordinary API requests bounded; only the authenticated media endpoints opt into the larger upload limit.
 builder.WebHost.ConfigureKestrel(options =>
     options.Limits.MaxRequestBodySize = defaultMaxRequestBodyBytes);
@@ -40,6 +41,7 @@ builder.Services.AddSingleton<CreatorWorkspaceStore>();
 builder.Services.AddSingleton<PlatformBillingStore>();
 builder.Services.AddSingleton<EducatorStore>();
 builder.Services.AddSingleton<ContentAuthoringStore>();
+builder.Services.AddSingleton<CurriculumPackageInspector>();
 builder.Services.AddSingleton<AssessmentGradingService>();
 builder.Services.AddSingleton<PrivateMediaStore>();
 builder.Services.AddSingleton<AuthTokenService>();
@@ -2746,6 +2748,81 @@ app.MapPost("/api/v1/admin/academies/{academyId}/courses", async (
 }).RequireAuthorization();
 
 
+
+app.MapPost("/api/v1/admin/academies/{academyId}/curriculum-imports/preview", async (
+    string academyId, HttpRequest request, CurriculumPackageInspector inspector,
+    ContentAuthoringStore authoring, IdentityStore identity, ClaimsPrincipal principal,
+    CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+
+    if (request.ContentLength is > 0 && request.ContentLength > maxCurriculumArchiveBytes)
+        return Results.StatusCode(StatusCodes.Status413PayloadTooLarge);
+    if (request.ContentType is null
+        || !(request.ContentType.StartsWith("application/zip", StringComparison.OrdinalIgnoreCase)
+            || request.ContentType.StartsWith("application/x-zip-compressed", StringComparison.OrdinalIgnoreCase)))
+        return Results.StatusCode(StatusCodes.Status415UnsupportedMediaType);
+
+    await using var archiveBuffer = new MemoryStream();
+    var buffer = new byte[64 * 1024];
+    while (true)
+    {
+        var read = await request.Body.ReadAsync(buffer.AsMemory(), ct);
+        if (read == 0) break;
+        if (archiveBuffer.Length + read > maxCurriculumArchiveBytes)
+            return Results.StatusCode(StatusCodes.Status413PayloadTooLarge);
+        await archiveBuffer.WriteAsync(buffer.AsMemory(0, read), ct);
+    }
+    archiveBuffer.Position = 0;
+
+    var preview = await inspector.InspectAsync(archiveBuffer, ct);
+    if (!preview.IsValid)
+        return Results.UnprocessableEntity(new
+        {
+            previewOnly = true,
+            valid = false,
+            preview.Errors,
+            preview.Warnings
+        });
+
+    if (preview.CourseId is null)
+        return Results.UnprocessableEntity(new { code = "course_identity_missing" });
+
+    if (await authoring.ReadCourseForEditingAsync(academyId, preview.CourseId, ct) is not null)
+        return Results.Conflict(new
+        {
+            code = "course_id_already_exists",
+            courseId = preview.CourseId,
+            previewOnly = true
+        });
+
+    await identity.RecordAuditEventAsync(ActorId(principal), academyId,
+        "curriculum_import.previewed", "curriculum_package", preview.PackageId ?? "unknown",
+        new JsonObject
+        {
+            ["courseId"] = preview.CourseId,
+            ["levels"] = preview.LevelCount,
+            ["lessons"] = preview.LessonCount,
+            ["assets"] = preview.AssetCount
+        }, ct);
+
+    return Results.Ok(new
+    {
+        previewOnly = true,
+        valid = true,
+        preview.PackageId,
+        preview.CourseId,
+        preview.CourseTitle,
+        preview.LevelCount,
+        preview.UnitCount,
+        preview.LessonCount,
+        preview.AssetCount,
+        preview.UncompressedBytes,
+        preview.Warnings
+    });
+}).RequireAuthorization().RequireRateLimiting("media-upload")
+  .WithMetadata(new RequestSizeLimitAttribute(maxCurriculumArchiveBytes));
 
 app.MapGet("/api/v1/educator/academies/{academyId}/courses/{courseId}", async (
     string academyId, string courseId, ContentAuthoringStore content,
