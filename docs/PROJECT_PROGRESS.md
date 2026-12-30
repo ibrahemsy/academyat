@@ -912,3 +912,13 @@ CI: not yet evaluated at the time this entry was written.
 - Added Arabic architecture contract `CONTENT_DOCUMENT_PROJECTION_OUTBOX_AR.md`.
 
 **Not implemented yet:** no outbox worker consumes the events; no manual authoring endpoint has been switched to PostgreSQL; learner reads still use JSON files. Do not claim the migration is the new content write/read source of truth. The PostgreSQL integration test needs a successful CI run against PostgreSQL 16 before this milestone is considered validated.
+
+## تحديث متابعة عامل إسقاط المحتوى — 2026-12-30
+
+- PR #329 (رؤوس مستندات المحتوى وTransactional Outbox) أصبح تشغيل CI الخاص به `52757025029` ناجحاً 10/10، بما في ذلك iOS Simulator QA. خطوات إصدار Android وWindows وiOS الموقعة/النهائية لم تُنفّذ في ذلك التشغيل.
+- أُنشئ PR #330 كمسودة فوق فرع #329: https://github.com/ibrahemsy/academyat/pull/330.
+- أضيف عامل إسقاط مستضاف يستهلك أحداث outbox لنوعي `course` و`level` فقط، مع leases، وحماية من الإسقاط القديم، وكتابة ملفات ذرية، والتحقق من مسارات المحتوى، وإعادة محاولة محدودة.
+- أضيف اختبار PostgreSQL يؤكد أن أحدث إصدار للدورة وحده يظهر في ملف JSON وأن الإصدار السابق يصبح `superseded`.
+- تشغيل PR #330 الحالي هو `52766906790`. آخر حالة مسجلة عند تحديث هذا السجل: JSON وLearning AI ناجحتان؛ API وFlutter وWindows وWeb كانت قيد التنفيذ؛ iOS في الانتظار. لا تعتبر PR ناجحاً قبل اكتمال جميع الفحوص.
+- النطاق غير المكتمل: لا توجد إسقاطات عاملية حتى الآن لأنواع الوحدات والدروس والتقييمات وبنوك الأسئلة وأوراق العمل والقوالب وحزم الدروس. ما زال التأليف اليدوي والقراءة التعليمية يعتمدان على JSON؛ لا يوجد انتقال كامل إلى PostgreSQL-primary ولا ترحيل بيانات حية.
+- PR #330 لم يدمج، ولم يُنشر إصدار إنتاجي. حزم #329 مخرجات محلية/QA وليست إصدارات متجر موقعة.
