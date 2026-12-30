@@ -42,6 +42,24 @@ public sealed class CurriculumPackageInspector
         "^courses/([a-zA-Z0-9_-]{1,80})/levels/([a-zA-Z0-9_-]{1,80})[.]json$",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
+    private static readonly HashSet<string> ContentStatuses = new(StringComparer.Ordinal)
+    {
+        "draft", "review", "approved", "published", "archived"
+    };
+
+    private static readonly HashSet<string> ReviewStatuses = new(StringComparer.Ordinal)
+    {
+        "needs_review", "in_review", "approved", "rejected"
+    };
+
+    private static readonly HashSet<string> LessonBlockTypes = new(StringComparer.Ordinal)
+    {
+        "text", "heading", "rich_text", "quote", "code", "image", "audio",
+        "audio_text", "video", "file", "pdf", "table", "formula", "diagram",
+        "dialogue", "vocabulary_card", "flashcards", "spreadsheet_exercise",
+        "code_exercise", "interactive_activity", "quiz_ref", "callout"
+    };
+
     private static readonly HashSet<string> AssetReferenceProperties = new(StringComparer.Ordinal)
     {
         "assetId", "imageAssetId", "audioAssetId", "videoAssetId",
@@ -189,6 +207,7 @@ public sealed class CurriculumPackageInspector
                         if (ReadString(course, "documentType") != "course"
                             || ReadString(course, "id") != courseId)
                             errors.Add("course_identity_mismatch");
+                        ValidateCourseDocument(course, errors);
                         if (course.TryGetProperty("title", out var titleElement)
                             && titleElement.ValueKind == JsonValueKind.Object)
                         {
@@ -264,6 +283,7 @@ public sealed class CurriculumPackageInspector
                 }
 
                 levelCount++;
+                ValidateLevelDocument(root, level.Id, errors);
                 if (!root.TryGetProperty("units", out var units) || units.ValueKind != JsonValueKind.Array)
                 {
                     errors.Add("level_units_must_be_array:" + level.Id);
@@ -292,6 +312,7 @@ public sealed class CurriculumPackageInspector
                         var lessonId = ReadString(lesson, "id");
                         if (lessonId is null || !SafeId.IsMatch(lessonId) || !lessonIds.Add(lessonId))
                             errors.Add("invalid_or_duplicate_lesson_id:" + level.Id);
+                        ValidateLessonDocument(lesson, lessonId ?? "unknown", errors);
 
                         if (!lesson.TryGetProperty("content", out var lessonContent)
                             || lessonContent.ValueKind != JsonValueKind.Object
@@ -486,6 +507,321 @@ public sealed class CurriculumPackageInspector
             return "symbolic_link_not_allowed";
 
         return null;
+    }
+
+    private static void ValidateCourseDocument(JsonElement course, List<string> errors)
+    {
+        if (ReadString(course, "schemaVersion") != "1.0.0")
+            errors.Add("course_schema_version_unsupported");
+        if (!SafeId.IsMatch(ReadString(course, "id") ?? ""))
+            errors.Add("course_id_invalid");
+        if (string.IsNullOrWhiteSpace(ReadString(course, "slug")))
+            errors.Add("course_slug_missing");
+        if (!IsLocalizedObject(course, "title"))
+            errors.Add("course_title_invalid");
+        if (!course.TryGetProperty("academic", out var academic)
+            || academic.ValueKind != JsonValueKind.Object
+            || ReadString(academic, "stage") is not ("basic" or "secondary" or "university" or "professional")
+            || string.IsNullOrWhiteSpace(ReadString(academic, "subjectId")))
+            errors.Add("course_academic_metadata_invalid");
+        if (!course.TryGetProperty("delivery", out var delivery)
+            || delivery.ValueKind != JsonValueKind.Object
+            || ReadString(delivery, "mode") is not ("self_paced" or "instructor_led" or "blended" or "live_online"))
+            errors.Add("course_delivery_mode_invalid");
+        if (ReadString(course, "status") is not { } status || !ContentStatuses.Contains(status))
+            errors.Add("course_status_invalid");
+        if (ReadString(course, "visibility") is not ("private" or "unlisted" or "public"))
+            errors.Add("course_visibility_invalid");
+        if (ReadString(course, "language") is not { Length: >= 2 })
+            errors.Add("course_language_invalid");
+        if (!TryPositiveInt(course, "contentVersion", out _))
+            errors.Add("course_content_version_invalid");
+        if (!course.TryGetProperty("levelRefs", out var references)
+            || references.ValueKind != JsonValueKind.Array)
+        {
+            errors.Add("course_level_refs_must_be_array");
+        }
+        else
+        {
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var reference in references.EnumerateArray())
+            {
+                if (reference.ValueKind != JsonValueKind.Object)
+                {
+                    errors.Add("course_level_reference_invalid");
+                    continue;
+                }
+                var id = ReadString(reference, "id");
+                var path = ReadString(reference, "path");
+                if (id is null || !SafeId.IsMatch(id) || !ids.Add(id)
+                    || path != $"levels/{id}.json"
+                    || !IsLocalizedObject(reference, "title")
+                    || !TryPositiveInt(reference, "order", out _)
+                    || ReadString(reference, "status") is not { } levelStatus
+                    || !ContentStatuses.Contains(levelStatus)
+                    || !TryPositiveInt(reference, "version", out _))
+                    errors.Add("course_level_reference_invalid_or_duplicate");
+            }
+        }
+
+        if (!course.TryGetProperty("provenance", out var provenance)
+            || provenance.ValueKind != JsonValueKind.Object
+            || string.IsNullOrWhiteSpace(ReadString(provenance, "license"))
+            || ReadString(provenance, "reviewStatus") is not { } reviewStatus
+            || !ReviewStatuses.Contains(reviewStatus))
+            errors.Add("course_provenance_invalid");
+
+        if (course.TryGetProperty("assessments", out var assessments))
+            ValidateAssessments(assessments, "course", errors);
+        if (course.TryGetProperty("supportedLanguages", out var languages)
+            && languages.ValueKind != JsonValueKind.Array)
+            errors.Add("course_supported_languages_must_be_array");
+    }
+
+    private static void ValidateLevelDocument(JsonElement level, string levelId, List<string> errors)
+    {
+        if (ReadString(level, "schemaVersion") != "1.0.0")
+            errors.Add("level_schema_version_unsupported:" + levelId);
+        if (!SafeId.IsMatch(levelId) || !IsLocalizedObject(level, "title"))
+            errors.Add("level_title_or_identity_invalid:" + levelId);
+        if (ReadString(level, "status") is not { } status || !ContentStatuses.Contains(status))
+            errors.Add("level_status_invalid:" + levelId);
+        if (!TryPositiveInt(level, "version", out _))
+            errors.Add("level_version_invalid:" + levelId);
+        if (!level.TryGetProperty("assessments", out var assessments))
+            errors.Add("level_assessments_missing:" + levelId);
+        else
+            ValidateAssessments(assessments, "level:" + levelId, errors);
+        if (level.TryGetProperty("provenance", out var provenance)
+            && (provenance.ValueKind != JsonValueKind.Object
+                || string.IsNullOrWhiteSpace(ReadString(provenance, "license"))
+                || ReadString(provenance, "reviewStatus") is not { } reviewStatus
+                || !ReviewStatuses.Contains(reviewStatus)))
+            errors.Add("level_provenance_invalid:" + levelId);
+    }
+
+    private static void ValidateLessonDocument(JsonElement lesson, string lessonId, List<string> errors)
+    {
+        if (!IsLocalizedObject(lesson, "title"))
+            errors.Add("lesson_title_invalid:" + lessonId);
+        if (!TryNonNegativeInt(lesson, "order", out _))
+            errors.Add("lesson_order_invalid:" + lessonId);
+        if (ReadString(lesson, "status") is not { } status || !ContentStatuses.Contains(status))
+            errors.Add("lesson_status_invalid:" + lessonId);
+        if (!TryPositiveInt(lesson, "contentVersion", out _))
+            errors.Add("lesson_content_version_invalid:" + lessonId);
+        if (lesson.TryGetProperty("estimatedMinutes", out var minutes)
+            && (minutes.ValueKind != JsonValueKind.Number
+                || !minutes.TryGetInt32(out var estimate)
+                || estimate < 0))
+            errors.Add("lesson_estimated_minutes_invalid:" + lessonId);
+
+        if (!lesson.TryGetProperty("content", out var content)
+            || content.ValueKind != JsonValueKind.Object
+            || !content.TryGetProperty("blocks", out var blocks)
+            || blocks.ValueKind != JsonValueKind.Array)
+        {
+            errors.Add("lesson_blocks_missing:" + lessonId);
+            return;
+        }
+
+        var blockIds = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var block in blocks.EnumerateArray())
+        {
+            if (block.ValueKind != JsonValueKind.Object)
+            {
+                errors.Add("lesson_block_invalid:" + lessonId);
+                continue;
+            }
+            var blockType = ReadString(block, "type");
+            if (blockType is null || !LessonBlockTypes.Contains(blockType))
+            {
+                errors.Add("lesson_block_type_unsupported:" + lessonId);
+                continue;
+            }
+            var blockId = ReadString(block, "id");
+            if (blockId is not null
+                && (blockId.Length > 128 || string.IsNullOrWhiteSpace(blockId) || !blockIds.Add(blockId)))
+                errors.Add("lesson_block_id_invalid_or_duplicate:" + lessonId);
+
+            var requiredField = blockType switch
+            {
+                "text" or "heading" or "rich_text" or "quote" => "text",
+                "code" => "code",
+                "image" => "assetId",
+                "audio" => "assetId",
+                "audio_text" => "audioAssetId",
+                "video" => "assetId",
+                "file" or "pdf" => "assetId",
+                "table" => "columns",
+                "formula" => "expression",
+                "dialogue" => "turns",
+                "vocabulary_card" => "conceptId",
+                "spreadsheet_exercise" => "workbookAssetId",
+                "interactive_activity" => "activityKind",
+                "quiz_ref" => "assessmentId",
+                _ => null
+            };
+            if (requiredField is not null && !block.TryGetProperty(requiredField, out _))
+            {
+                if (blockType is "image" or "audio" or "video")
+                {
+                    var alternate = blockType switch
+                    {
+                        "image" => "imageAssetId",
+                        "audio" => "audioAssetId",
+                        _ => "videoAssetId"
+                    };
+                    if (!block.TryGetProperty(alternate, out _))
+                        errors.Add("lesson_block_required_field_missing:" + lessonId + ":" + requiredField);
+                }
+                else
+                {
+                    errors.Add("lesson_block_required_field_missing:" + lessonId + ":" + requiredField);
+                }
+            }
+            if (blockType is "text" or "heading" or "rich_text" or "quote"
+                && !IsLocalizedObject(block, "text"))
+                errors.Add("lesson_block_localized_text_invalid:" + lessonId);
+            if (blockType == "code" && ReadString(block, "code") is null)
+                errors.Add("lesson_block_code_invalid:" + lessonId);
+            if (blockType == "table"
+                && (!block.TryGetProperty("rows", out var rows) || rows.ValueKind != JsonValueKind.Array))
+                errors.Add("lesson_block_table_rows_missing:" + lessonId);
+            if (blockType == "spreadsheet_exercise"
+                && (!block.TryGetProperty("taskSteps", out var taskSteps)
+                    || taskSteps.ValueKind != JsonValueKind.Array
+                    || taskSteps.GetArrayLength() == 0))
+                errors.Add("lesson_block_task_steps_missing:" + lessonId);
+            if (blockType == "quiz_ref" && ReadString(block, "assessmentId") is null)
+                errors.Add("lesson_block_assessment_id_invalid:" + lessonId);
+        }
+    }
+
+    private static void ValidateAssessments(JsonElement assessments, string scope, List<string> errors)
+    {
+        if (assessments.ValueKind != JsonValueKind.Array)
+        {
+            errors.Add("assessments_must_be_array:" + scope);
+            return;
+        }
+
+        var assessmentIds = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var assessment in assessments.EnumerateArray())
+        {
+            if (assessment.ValueKind != JsonValueKind.Object)
+            {
+                errors.Add("assessment_invalid:" + scope);
+                continue;
+            }
+            var id = ReadString(assessment, "id");
+            if (id is null || !SafeId.IsMatch(id) || !assessmentIds.Add(id)
+                || !IsLocalizedObject(assessment, "title")
+                || ReadString(assessment, "scope") is not ("lesson" or "unit" or "level" or "course")
+                || ReadString(assessment, "status") is not { } status
+                || !ContentStatuses.Contains(status)
+                || !TryPositiveInt(assessment, "version", out _)
+                || !assessment.TryGetProperty("questions", out var questions)
+                || questions.ValueKind != JsonValueKind.Array)
+            {
+                errors.Add("assessment_metadata_invalid_or_duplicate:" + scope);
+                continue;
+            }
+
+            var questionIds = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var question in questions.EnumerateArray())
+            {
+                if (question.ValueKind != JsonValueKind.Object)
+                {
+                    errors.Add("assessment_question_invalid:" + id);
+                    continue;
+                }
+                var questionId = ReadString(question, "id");
+                if (questionId is null || !SafeId.IsMatch(questionId) || !questionIds.Add(questionId)
+                    || ReadString(question, "type") is not ("single_choice" or "multiple_choice" or "short_answer")
+                    || !IsLocalizedObject(question, "prompt")
+                    || !question.TryGetProperty("options", out var options)
+                    || options.ValueKind != JsonValueKind.Array)
+                {
+                    errors.Add("assessment_question_metadata_invalid_or_duplicate:" + id);
+                    continue;
+                }
+                if (!question.TryGetProperty("points", out var points)
+                    || points.ValueKind != JsonValueKind.Number
+                    || !points.TryGetDecimal(out var pointValue)
+                    || pointValue < 0)
+                    errors.Add("assessment_question_points_invalid:" + id);
+
+                var optionIds = new HashSet<string>(StringComparer.Ordinal);
+                foreach (var option in options.EnumerateArray())
+                {
+                    if (option.ValueKind != JsonValueKind.Object)
+                    {
+                        errors.Add("assessment_option_invalid:" + id);
+                        continue;
+                    }
+                    var optionId = ReadString(option, "id");
+                    if (optionId is null || !SafeId.IsMatch(optionId) || !optionIds.Add(optionId)
+                        || !IsLocalizedObject(option, "text"))
+                        errors.Add("assessment_option_invalid_or_duplicate:" + id);
+                }
+
+                var correctIds = new HashSet<string>(StringComparer.Ordinal);
+                if (question.TryGetProperty("correctOptionId", out var correctSingle)
+                    && correctSingle.ValueKind == JsonValueKind.String)
+                    correctIds.Add(correctSingle.GetString()!);
+                if (question.TryGetProperty("correctOptionIds", out var correctMultiple))
+                {
+                    if (correctMultiple.ValueKind != JsonValueKind.Array)
+                        errors.Add("assessment_correct_options_must_be_array:" + id);
+                    else
+                    {
+                        foreach (var correct in correctMultiple.EnumerateArray())
+                        {
+                            if (correct.ValueKind != JsonValueKind.String
+                                || !correctIds.Add(correct.GetString()!))
+                                errors.Add("assessment_correct_option_invalid_or_duplicate:" + id);
+                        }
+                    }
+                }
+                if (correctIds.Any(correct => !optionIds.Contains(correct)))
+                    errors.Add("assessment_correct_option_unknown:" + id);
+                if (ReadString(question, "type") == "short_answer"
+                    && (!question.TryGetProperty("correctTextAnswers", out var textAnswers)
+                        || textAnswers.ValueKind != JsonValueKind.Array
+                        || textAnswers.GetArrayLength() == 0))
+                    errors.Add("assessment_short_answer_key_missing:" + id);
+            }
+        }
+    }
+
+    private static bool IsLocalizedObject(JsonElement parent, string property)
+    {
+        if (!parent.TryGetProperty(property, out var value)
+            || value.ValueKind != JsonValueKind.Object
+            || !value.EnumerateObject().Any())
+            return false;
+        return value.EnumerateObject().All(item =>
+            item.Value.ValueKind == JsonValueKind.String
+            && item.Name.Length is >= 2 and <= 35);
+    }
+
+    private static bool TryPositiveInt(JsonElement parent, string property, out int result)
+    {
+        result = 0;
+        return parent.TryGetProperty(property, out var value)
+            && value.ValueKind == JsonValueKind.Number
+            && value.TryGetInt32(out result)
+            && result > 0;
+    }
+
+    private static bool TryNonNegativeInt(JsonElement parent, string property, out int result)
+    {
+        result = -1;
+        return parent.TryGetProperty(property, out var value)
+            && value.ValueKind == JsonValueKind.Number
+            && value.TryGetInt32(out result)
+            && result >= 0;
     }
 
     private static bool IsDirectory(ZipArchiveEntry entry) =>
