@@ -439,6 +439,13 @@ class _CurriculumImportPageState extends State<CurriculumImportPage> {
     final valid = preview?['valid'] == true;
     final errors = (preview?['errors'] as List?) ?? const [];
     final warnings = (preview?['warnings'] as List?) ?? const [];
+    final batch = _batchDetails;
+    final validationReport = batch?['validationReport'] is Map
+        ? Map<String, dynamic>.from(batch!['validationReport'] as Map)
+        : <String, dynamic>{};
+    final batchAssets = (batch?['assets'] as List?)?.whereType<Map>().toList() ?? const <Map>[];
+    final malwareScan = validationReport['malwareScan']?.toString() ?? 'pending';
+    final rightsReview = validationReport['rightsReview']?.toString() ?? 'pending';
 
     return Directionality(
       textDirection: TextDirection.rtl,
@@ -493,6 +500,15 @@ class _CurriculumImportPageState extends State<CurriculumImportPage> {
               ),
             ),
             if (_busy) const LinearProgressIndicator(),
+            if (_statusMessage != null) ...[
+              const SizedBox(height: 12),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Text(_statusMessage!),
+                ),
+              ),
+            ],
             if (_error != null) ...[
               const SizedBox(height: 12),
               Card(
@@ -577,6 +593,77 @@ class _CurriculumImportPageState extends State<CurriculumImportPage> {
                           style: TextStyle(color: Theme.of(context).colorScheme.error),
                         ),
                       ],
+                    ],
+                  ),
+                ),
+              ),
+            ],
+            if (batch != null && _stagedBatchId != null) ...[
+              const SizedBox(height: 12),
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'مراجعة دفعة الاستيراد',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(height: 8),
+                      Text('الحالة: ${batch['status'] ?? '—'}'),
+                      Text('فحص ClamAV: $malwareScan'),
+                      Text('مراجعة الحقوق: $rightsReview'),
+                      if (malwareScan != 'clean' && batch['status'] == 'validated') ...[
+                        const SizedBox(height: 10),
+                        FilledButton.icon(
+                          onPressed: _busy ? null : _scanBatch,
+                          icon: const Icon(Icons.shield_outlined),
+                          label: const Text('فحص جميع الملفات أمنياً'),
+                        ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'يتطلب تشغيل خدمة ClamAV الاختيارية قبل الفحص. لا يسمح النظام بالمتابعة عند غياب الماسح.',
+                        ),
+                      ],
+                      if (malwareScan == 'clean') ...[
+                        const SizedBox(height: 12),
+                        const Text('الأصول والملفات:'),
+                        for (final asset in batchAssets) ...[
+                          const Divider(height: 16),
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Icon(Icons.insert_drive_file_outlined, size: 20),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      asset['fileName']?.toString() ?? 'ملف',
+                                      style: const TextStyle(fontWeight: FontWeight.w600),
+                                    ),
+                                    Text(
+                                      'الفحص: ${asset['status'] ?? '—'} • الحقوق: ${asset['rightsStatus'] ?? 'unknown'}',
+                                      style: Theme.of(context).textTheme.bodySmall,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              TextButton(
+                                onPressed: _busy ? null : () => _reviewAssetRights(asset),
+                                child: const Text('مراجعة الحقوق'),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ],
+                      const SizedBox(height: 12),
+                      const Text(
+                        'مرحلة الاعتماد والاستيراد النهائي لم تُنفّذ بعد. لا يزال المحتوى داخل الحجر ولا يظهر للطلاب.',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
                     ],
                   ),
                 ),
