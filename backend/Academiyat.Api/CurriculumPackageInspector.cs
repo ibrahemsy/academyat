@@ -48,6 +48,31 @@ public sealed class CurriculumPackageInspector
         "workbookAssetId", "referenceAssetId", "expectedResultAssetId", "pronunciationAssetId"
     };
 
+    private static readonly Dictionary<string, (string Kind, HashSet<string> Extensions)> SupportedAssetTypes =
+        new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["image/png"] = ("image", new(StringComparer.OrdinalIgnoreCase) { ".png" }),
+            ["image/jpeg"] = ("image", new(StringComparer.OrdinalIgnoreCase) { ".jpg", ".jpeg" }),
+            ["image/webp"] = ("image", new(StringComparer.OrdinalIgnoreCase) { ".webp" }),
+            ["image/gif"] = ("image", new(StringComparer.OrdinalIgnoreCase) { ".gif" }),
+            ["audio/mpeg"] = ("audio", new(StringComparer.OrdinalIgnoreCase) { ".mp3" }),
+            ["audio/wav"] = ("audio", new(StringComparer.OrdinalIgnoreCase) { ".wav" }),
+            ["audio/x-wav"] = ("audio", new(StringComparer.OrdinalIgnoreCase) { ".wav" }),
+            ["audio/ogg"] = ("audio", new(StringComparer.OrdinalIgnoreCase) { ".ogg" }),
+            ["video/mp4"] = ("video", new(StringComparer.OrdinalIgnoreCase) { ".mp4" }),
+            ["video/webm"] = ("video", new(StringComparer.OrdinalIgnoreCase) { ".webm" }),
+            ["application/pdf"] = ("pdf", new(StringComparer.OrdinalIgnoreCase) { ".pdf" }),
+            ["text/plain"] = ("transcript", new(StringComparer.OrdinalIgnoreCase) { ".txt", ".srt" }),
+            ["text/vtt"] = ("subtitle", new(StringComparer.OrdinalIgnoreCase) { ".vtt" }),
+            ["text/csv"] = ("spreadsheet", new(StringComparer.OrdinalIgnoreCase) { ".csv" }),
+            ["application/vnd.openxmlformats-officedocument.wordprocessingml.document"] =
+                ("document", new(StringComparer.OrdinalIgnoreCase) { ".docx" }),
+            ["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"] =
+                ("spreadsheet", new(StringComparer.OrdinalIgnoreCase) { ".xlsx" }),
+            ["application/vnd.openxmlformats-officedocument.presentationml.presentation"] =
+                ("document", new(StringComparer.OrdinalIgnoreCase) { ".pptx" })
+        };
+
     public async Task<CurriculumPackagePreview> InspectAsync(
         Stream archiveStream,
         CancellationToken cancellationToken)
@@ -334,6 +359,9 @@ public sealed class CurriculumPackageInspector
                     assetCount++;
                     var assetId = ReadString(asset, "assetId");
                     var relativePath = ReadString(asset, "relativePath");
+                    var fileName = ReadString(asset, "fileName");
+                    var mimeType = ReadString(asset, "mimeType");
+                    var declaredKind = ReadString(asset, "kind");
                     var sha256 = ReadString(asset, "sha256");
                     var sizeBytes = ReadInt64(asset, "sizeBytes");
                     if (assetId is null || assetId.Length is < 8 or > 128 || !seenAssetIds.Add(assetId))
@@ -342,6 +370,15 @@ public sealed class CurriculumPackageInspector
                         continue;
                     }
                     declaredAssetIds.Add(assetId);
+                    var extension = Path.GetExtension(fileName ?? "").ToLowerInvariant();
+                    if (string.IsNullOrWhiteSpace(fileName)
+                        || string.IsNullOrWhiteSpace(mimeType)
+                        || string.IsNullOrWhiteSpace(declaredKind)
+                        || !SupportedAssetTypes.TryGetValue(mimeType, out var supportedType)
+                        || !supportedType.Extensions.Contains(extension)
+                        || !string.Equals(supportedType.Kind, declaredKind, StringComparison.Ordinal))
+                        errors.Add("asset_type_unsupported_or_mismatched:" + assetId);
+
                     if (relativePath is null || !relativePath.StartsWith("assets/", StringComparison.Ordinal)
                         || !entries.TryGetValue(relativePath, out var assetEntry) || IsDirectory(assetEntry))
                     {
