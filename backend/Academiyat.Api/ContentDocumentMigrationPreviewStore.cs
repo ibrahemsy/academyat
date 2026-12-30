@@ -34,6 +34,8 @@ public sealed record ContentDocumentMigrationPreviewReport(
     IReadOnlyDictionary<string, int> Counts,
     IReadOnlyList<ContentDocumentMigrationPreviewItem> Items);
 
+public sealed record ContentDocumentBackfillRequest(bool Apply);
+
 public sealed record ContentDocumentBackfillCourseResult(
     string CourseId,
     string Status,
