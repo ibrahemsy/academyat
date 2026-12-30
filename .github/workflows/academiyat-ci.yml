@@ -29,7 +29,10 @@ jobs:
       - name: Validate local Docker Compose configuration
         run: |
           docker compose --env-file .env.example config --quiet
-          docker compose --env-file .env.example -f ops/local-deployment/docker-compose.local.yml config --quiet
+          mkdir -p /tmp/academiyat-compose/learning-ai
+          cp ops/local-deployment/docker-compose.local.yml /tmp/academiyat-compose/docker-compose.local.yml
+          cp -a services/learning-ai/. /tmp/academiyat-compose/learning-ai/
+          docker compose --env-file "$PWD/.env.example" -f /tmp/academiyat-compose/docker-compose.local.yml config --quiet
       - name: Validate source and generated JSON files
         run: |
           python - <<'PY'
