@@ -28,16 +28,29 @@ public sealed class PrivateContentAssetStore(IWebHostEnvironment environment, IC
             ["image/jpeg"] = ("image", new(StringComparer.OrdinalIgnoreCase) { ".jpg", ".jpeg" }),
             ["image/webp"] = ("image", new(StringComparer.OrdinalIgnoreCase) { ".webp" }),
             ["image/gif"] = ("image", new(StringComparer.OrdinalIgnoreCase) { ".gif" }),
+            ["image/bmp"] = ("image", new(StringComparer.OrdinalIgnoreCase) { ".bmp" }),
+            ["image/tiff"] = ("image", new(StringComparer.OrdinalIgnoreCase) { ".tif", ".tiff" }),
+            ["image/avif"] = ("image", new(StringComparer.OrdinalIgnoreCase) { ".avif" }),
             ["audio/mpeg"] = ("audio", new(StringComparer.OrdinalIgnoreCase) { ".mp3" }),
             ["audio/wav"] = ("audio", new(StringComparer.OrdinalIgnoreCase) { ".wav" }),
             ["audio/x-wav"] = ("audio", new(StringComparer.OrdinalIgnoreCase) { ".wav" }),
-            ["audio/ogg"] = ("audio", new(StringComparer.OrdinalIgnoreCase) { ".ogg" }),
+            ["audio/ogg"] = ("audio", new(StringComparer.OrdinalIgnoreCase) { ".ogg", ".opus" }),
+            ["audio/flac"] = ("audio", new(StringComparer.OrdinalIgnoreCase) { ".flac" }),
+            ["audio/aac"] = ("audio", new(StringComparer.OrdinalIgnoreCase) { ".aac" }),
+            ["audio/mp4"] = ("audio", new(StringComparer.OrdinalIgnoreCase) { ".m4a" }),
             ["video/mp4"] = ("video", new(StringComparer.OrdinalIgnoreCase) { ".mp4" }),
             ["video/webm"] = ("video", new(StringComparer.OrdinalIgnoreCase) { ".webm" }),
+            ["video/quicktime"] = ("video", new(StringComparer.OrdinalIgnoreCase) { ".mov" }),
+            ["video/x-matroska"] = ("video", new(StringComparer.OrdinalIgnoreCase) { ".mkv" }),
             ["application/pdf"] = ("pdf", new(StringComparer.OrdinalIgnoreCase) { ".pdf" }),
             ["text/plain"] = ("transcript", new(StringComparer.OrdinalIgnoreCase) { ".txt", ".srt" }),
+            ["text/markdown"] = ("document", new(StringComparer.OrdinalIgnoreCase) { ".md" }),
             ["text/vtt"] = ("subtitle", new(StringComparer.OrdinalIgnoreCase) { ".vtt" }),
             ["text/csv"] = ("spreadsheet", new(StringComparer.OrdinalIgnoreCase) { ".csv" }),
+            ["application/rtf"] = ("document", new(StringComparer.OrdinalIgnoreCase) { ".rtf" }),
+            ["application/vnd.oasis.opendocument.text"] = ("document", new(StringComparer.OrdinalIgnoreCase) { ".odt" }),
+            ["application/vnd.oasis.opendocument.spreadsheet"] = ("spreadsheet", new(StringComparer.OrdinalIgnoreCase) { ".ods" }),
+            ["application/vnd.oasis.opendocument.presentation"] = ("document", new(StringComparer.OrdinalIgnoreCase) { ".odp" }),
             ["application/vnd.openxmlformats-officedocument.wordprocessingml.document"] =
                 ("document", new(StringComparer.OrdinalIgnoreCase) { ".docx" }),
             ["application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"] =
@@ -129,6 +142,8 @@ public sealed class PrivateContentAssetStore(IWebHostEnvironment environment, IC
                 throw new InvalidDataException("asset_size_mismatch");
             if (extension is ".docx" or ".xlsx" or ".pptx")
                 ValidateOpenXmlPackage(destination, extension);
+            else if (extension is ".odt" or ".ods" or ".odp")
+                ValidateOpenDocumentPackage(destination, extension);
 
             return new StoredContentAsset(
                 $"{academyId}/{generatedName}",
@@ -206,20 +221,79 @@ public sealed class PrivateContentAssetStore(IWebHostEnvironment environment, IC
             "image/jpeg" => header.Length >= 3 && header[..3].SequenceEqual(new byte[] { 0xFF, 0xD8, 0xFF }),
             "image/webp" => header.Length >= 12 && header[..4].SequenceEqual("RIFF"u8) && header.Slice(8, 4).SequenceEqual("WEBP"u8),
             "image/gif" => header.Length >= 6 && (header[..6].SequenceEqual("GIF87a"u8) || header[..6].SequenceEqual("GIF89a"u8)),
+            "image/bmp" => header.Length >= 2 && header[..2].SequenceEqual("BM"u8),
+            "image/tiff" => header.Length >= 4 &&
+                (header[..4].SequenceEqual(new byte[] { 0x49, 0x49, 0x2A, 0x00 }) ||
+                 header[..4].SequenceEqual(new byte[] { 0x4D, 0x4D, 0x00, 0x2A })),
+            "image/avif" => HasIsoBmffBrand(header, "avif", "avis"),
             "audio/wav" or "audio/x-wav" => header.Length >= 12 && header[..4].SequenceEqual("RIFF"u8) && header.Slice(8, 4).SequenceEqual("WAVE"u8),
             "audio/ogg" => header.Length >= 4 && header[..4].SequenceEqual("OggS"u8),
+            "audio/flac" => header.Length >= 4 && header[..4].SequenceEqual("fLaC"u8),
+            "audio/aac" => header.Length >= 2 && header[0] == 0xFF && (header[1] & 0xF6) == 0xF0,
+            "audio/mp4" => HasIsoBmffBrand(header, "M4A ", "M4B ", "mp42", "isom"),
             "audio/mpeg" => header.Length >= 3 && (header[..3].SequenceEqual("ID3"u8) || (header[0] == 0xFF && (header[1] & 0xE0) == 0xE0)),
-            "video/mp4" => header.Length >= 8 && header.Slice(4, 4).SequenceEqual("ftyp"u8),
-            "video/webm" => header.Length >= 4 && header[..4].SequenceEqual(new byte[] { 0x1A, 0x45, 0xDF, 0xA3 }),
+            "video/mp4" => HasIsoBmffBrand(header, "isom", "iso2", "mp41", "mp42", "avc1", "M4V "),
+            "video/quicktime" => HasIsoBmffBrand(header, "qt  "),
+            "video/x-matroska" or "video/webm" => header.Length >= 4 && header[..4].SequenceEqual(new byte[] { 0x1A, 0x45, 0xDF, 0xA3 }),
             "application/pdf" => header.Length >= 5 && header[..5].SequenceEqual("%PDF-"u8),
+            "application/rtf" => header.Length >= 5 && header[..5].SequenceEqual("{\\rtf"u8),
             "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
                 or "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                 or "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+                or "application/vnd.oasis.opendocument.text"
+                or "application/vnd.oasis.opendocument.spreadsheet"
+                or "application/vnd.oasis.opendocument.presentation"
                 => header.Length >= 4 && header[..4].SequenceEqual(new byte[] { 0x50, 0x4B, 0x03, 0x04 }),
-            "text/plain" or "text/vtt" or "text/csv" =>
+            "text/plain" or "text/markdown" or "text/vtt" or "text/csv" =>
                 header.IndexOf((byte)0) < 0 && IsUtf8(header),
             _ => false
         };
+    }
+
+    private static bool HasIsoBmffBrand(
+        ReadOnlySpan<byte> header, params string[] brands)
+    {
+        if (header.Length < 12 || !header.Slice(4, 4).SequenceEqual("ftyp"u8))
+            return false;
+        var majorBrand = Encoding.ASCII.GetString(header.Slice(8, 4));
+        return brands.Contains(majorBrand, StringComparer.Ordinal);
+    }
+
+    private static void ValidateOpenDocumentPackage(string path, string extension)
+    {
+        using var archive = ZipFile.OpenRead(path);
+        if (archive.Entries.Count is < 3 or > 1000)
+            throw new InvalidDataException("opendocument_entry_count_out_of_range");
+        long expanded = 0;
+        var names = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var entry in archive.Entries)
+        {
+            var name = entry.FullName;
+            if (string.IsNullOrWhiteSpace(name) || name.Contains('\\')
+                || name.StartsWith("/", StringComparison.Ordinal)
+                || name.Split('/').Any(part => part is "." or ".."))
+                throw new InvalidDataException("opendocument_unsafe_entry_path");
+            if (!names.Add(name))
+                throw new InvalidDataException("opendocument_duplicate_entry");
+            expanded = checked(expanded + entry.Length);
+            if (expanded > MaximumAssetBytes * 4)
+                throw new InvalidDataException("opendocument_expanded_size_exceeded");
+        }
+        var expected = extension switch
+        {
+            ".odt" => "application/vnd.oasis.opendocument.text",
+            ".ods" => "application/vnd.oasis.opendocument.spreadsheet",
+            ".odp" => "application/vnd.oasis.opendocument.presentation",
+            _ => ""
+        };
+        var mimeEntry = archive.GetEntry("mimetype");
+        if (mimeEntry is null || mimeEntry.Length > 128)
+            throw new InvalidDataException("opendocument_mimetype_missing");
+        using var reader = new StreamReader(mimeEntry.Open(), Encoding.ASCII);
+        if (reader.ReadToEnd() != expected)
+            throw new InvalidDataException("opendocument_mimetype_mismatch");
+        if (!names.Contains("content.xml"))
+            throw new InvalidDataException("opendocument_content_missing");
     }
 
     private static bool IsUtf8(ReadOnlySpan<byte> bytes)
