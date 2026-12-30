@@ -128,6 +128,9 @@ public sealed class CurriculumPackageInspector
             if (ReadString(package, "schemaVersion") != "1.0.0"
                 || ReadString(package, "format") != "academiyat-content-package")
                 errors.Add("unsupported_package_format");
+            if (package.TryGetProperty("assetsRoot", out var assetsRoot)
+                && (assetsRoot.ValueKind != JsonValueKind.String || assetsRoot.GetString() != "assets"))
+                errors.Add("invalid_assets_root");
 
             packageId = ReadString(package, "packageId");
             if (packageId is null || !SafeId.IsMatch(packageId))
@@ -135,9 +138,9 @@ public sealed class CurriculumPackageInspector
 
             var declaredCoursePath = ReadString(package, "coursePath");
             var coursePathMatch = declaredCoursePath is null
-                ? Match.Empty
+                ? null
                 : CoursePathPattern.Match(declaredCoursePath);
-            if (!coursePathMatch.Success)
+            if (coursePathMatch is null || !coursePathMatch.Success)
             {
                 errors.Add("invalid_course_path");
             }
@@ -309,6 +312,8 @@ public sealed class CurriculumPackageInspector
             }
             else
             {
+                if (assets.GetArrayLength() == 0)
+                    errors.Add("media_assets_empty");
                 var seenAssetIds = new HashSet<string>(StringComparer.Ordinal);
                 var declaredAssetIds = new HashSet<string>(StringComparer.Ordinal);
                 foreach (var asset in assets.EnumerateArray())
