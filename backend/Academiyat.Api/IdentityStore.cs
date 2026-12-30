@@ -1064,6 +1064,100 @@ public sealed class IdentityStore : IAsyncDisposable
             reader.GetInt64(9), reader.GetString(10), reader.GetString(11));
     }
 
+    public async Task<ContentAssetRecord?> GetContentAssetAsync(
+        Guid assetId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return null;
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT id, academy_id, kind, mime_type, storage_key, size_bytes, sha256,
+                   status, malware_scan_status, rights_status
+            FROM public.academy_content_assets
+            WHERE id = @id AND tenant_scope = 'academy';
+            """, connection);
+        command.Parameters.AddWithValue("id", assetId);
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        if (!await reader.ReadAsync(cancellationToken)) return null;
+        return new ContentAssetRecord(
+            reader.GetGuid(0), reader.GetString(1), reader.GetString(2),
+            reader.GetString(3), reader.GetString(4), reader.GetInt64(5),
+            reader.GetString(6), reader.GetString(7), reader.GetString(8),
+            reader.GetString(9));
+    }
+
+    public async Task<bool> CanAccessContentAssetAsync(
+        Guid userId, Guid assetId, CancellationToken cancellationToken)
+    {
+        if (_dataSource is null) return false;
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT EXISTS (
+                SELECT 1
+                FROM public.academy_content_assets asset
+                JOIN public.academy_users user_row
+                  ON user_row.id = @user AND user_row.is_active = true
+                JOIN public.academies academy
+                  ON academy.id = asset.academy_id AND academy.status = 'active'
+                WHERE asset.id = @asset
+                  AND asset.tenant_scope = 'academy'
+                  AND asset.status = 'ready'
+                  AND asset.malware_scan_status = 'clean'
+                  AND asset.rights_status IN ('owned', 'licensed', 'public_domain', 'creative_commons')
+                  AND (
+                    user_row.global_role = 'super_admin'
+                    OR EXISTS (
+                        SELECT 1
+                        FROM public.academy_memberships membership
+                        WHERE membership.academy_id = asset.academy_id
+                          AND membership.user_id = @user
+                          AND membership.status = 'active'
+                          AND membership.role = 'academy_admin'
+                    )
+                    OR EXISTS (
+                        SELECT 1
+                        FROM public.academy_content_document_assets link
+                        JOIN public.academy_content_documents document
+                          ON document.id = link.content_document_id
+                        JOIN public.academy_course_instructors instructor
+                          ON instructor.academy_id = document.academy_id
+                         AND instructor.course_id = document.course_id
+                         AND instructor.user_id = @user
+                        JOIN public.academy_memberships membership
+                          ON membership.academy_id = instructor.academy_id
+                         AND membership.user_id = instructor.user_id
+                         AND membership.status = 'active'
+                         AND membership.role = 'instructor'
+                        WHERE link.asset_id = asset.id
+                          AND document.academy_id = asset.academy_id
+                    )
+                    OR EXISTS (
+                        SELECT 1
+                        FROM public.academy_content_document_assets link
+                        JOIN public.academy_content_documents document
+                          ON document.id = link.content_document_id
+                        JOIN public.course_enrollments enrollment
+                          ON enrollment.academy_id = document.academy_id
+                         AND enrollment.course_id = document.course_id
+                         AND enrollment.user_id = @user
+                         AND enrollment.status = 'active'
+                        JOIN public.academy_memberships membership
+                          ON membership.academy_id = enrollment.academy_id
+                         AND membership.user_id = enrollment.user_id
+                         AND membership.status = 'active'
+                         AND membership.role = 'student'
+                        WHERE link.asset_id = asset.id
+                          AND document.academy_id = asset.academy_id
+                          AND document.status = 'published'
+                          AND document.visibility IN ('public', 'unlisted')
+                    )
+                  )
+            );
+            """, connection);
+        command.Parameters.AddWithValue("user", userId);
+        command.Parameters.AddWithValue("asset", assetId);
+        return (bool)(await command.ExecuteScalarAsync(cancellationToken) ?? false);
+    }
+
     public async Task<bool> CanAccessMediaAsync(
         Guid userId, string academyId, string courseId, CancellationToken cancellationToken)
     {
@@ -3024,6 +3118,10 @@ public sealed class IdentityStore : IAsyncDisposable
 
     public ValueTask DisposeAsync() => _dataSource?.DisposeAsync() ?? ValueTask.CompletedTask;
 }
+
+public sealed record ContentAssetRecord(
+    Guid Id, string AcademyId, string Kind, string ContentType, string StorageKey,
+    long SizeBytes, string Sha256, string Status, string MalwareScanStatus, string RightsStatus);
 
 public sealed record MediaAssetRecord(
     Guid Id, string AcademyId, string CourseId, string? LevelId, string? UnitId, string? LessonId,
