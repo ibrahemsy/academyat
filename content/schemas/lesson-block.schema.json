@@ -34,6 +34,7 @@
         "spreadsheet_exercise",
         "code_exercise",
         "interactive_activity",
+        "experiment",
         "quiz_ref",
         "callout"
       ]
@@ -172,6 +173,49 @@
     },
     "languageContext": {
       "$ref": "#/$defs/languageContext"
+    },
+    "subject": {
+      "enum": [
+        "physics",
+        "chemistry",
+        "biology",
+        "mathematics",
+        "computer_science",
+        "general"
+      ]
+    },
+    "objective": {
+      "$ref": "#/$defs/localizedText"
+    },
+    "materials": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/experimentMaterial"
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/taskStep"
+      }
+    },
+    "safetyNotes": {
+      "$ref": "#/$defs/localizedText"
+    },
+    "expectedResult": {
+      "$ref": "#/$defs/localizedText"
+    },
+    "mediaAssetId": {
+      "type": "string",
+      "maxLength": 128
+    },
+    "mediaKind": {
+      "enum": [
+        "video",
+        "audio",
+        "pdf",
+        "file"
+      ]
     }
   },
   "allOf": [
@@ -462,6 +506,24 @@
       "if": {
         "properties": {
           "type": {
+            "const": "experiment"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "title",
+          "subject",
+          "objective",
+          "materials",
+          "steps"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "type": {
             "const": "quiz_ref"
           }
         }
@@ -601,6 +663,29 @@
         "order": {
           "type": "integer",
           "minimum": 0
+        }
+      },
+      "additionalProperties": true
+    },
+    "experimentMaterial": {
+      "type": "object",
+      "required": [
+        "id",
+        "name"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,79}$"
+        },
+        "name": {
+          "$ref": "#/$defs/localizedText"
+        },
+        "quantity": {
+          "$ref": "#/$defs/localizedText"
+        },
+        "notes": {
+          "$ref": "#/$defs/localizedText"
         }
       },
       "additionalProperties": true

@@ -256,11 +256,11 @@ void main() {
     final materialsField = find.byKey(const ValueKey('lesson-block-field-materials'));
     await tester.ensureVisible(materialsField);
     await tester.enterText(materialsField,
-        '[{"name":{"ar":"كأس زجاجي"}},{"name":{"ar":"ماء"}}]');
+        '[{"id":"glass","name":{"ar":"كأس زجاجي"}},{"id":"water","name":{"ar":"ماء"}}]');
     final stepsField = find.byKey(const ValueKey('lesson-block-field-steps'));
     await tester.ensureVisible(stepsField);
     await tester.enterText(stepsField,
-        '[{"instruction":{"ar":"ضع الماء في الكأس"}},{"instruction":{"ar":"راقب التبخر"}}]');
+        '[{"id":"step-1","instruction":{"ar":"ضع الماء في الكأس"}},{"id":"step-2","instruction":{"ar":"راقب التبخر"}}]');
 
     await tester.tap(find.text('حفظ التعديل'));
     await tester.pumpAndSettle();
