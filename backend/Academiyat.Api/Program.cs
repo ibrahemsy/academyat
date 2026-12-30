@@ -1065,7 +1065,7 @@ app.MapGet("/api/v1/content-assets/{assetId:guid}/stream", async (
 }).RequireRateLimiting("media-access");
 
 app.MapGet("/api/v1/media/{assetId:guid}/access", async (
-    Guid assetId, ClaimsPrincipal principal, IdentityStore identity,
+    Guid assetId, ClaimsPrincipal principal, IdentityStore identity, ContentAuthoringStore authoring,
     AuthTokenService tokens, HttpRequest request, IConfiguration configuration,
     IWebHostEnvironment environment, CancellationToken ct) =>
 {
@@ -1073,7 +1073,10 @@ app.MapGet("/api/v1/media/{assetId:guid}/access", async (
     if (userId is null) return Results.Unauthorized();
     var asset = await identity.GetMediaAssetAsync(assetId, ct);
     if (asset is null || asset.Status != "ready") return Results.NotFound();
-    if (!await identity.CanAccessMediaAsync(userId.Value, asset.AcademyId, asset.CourseId, ct))
+    var coursePublished = await authoring.IsCoursePublishedForLearnersAsync(
+        asset.AcademyId, asset.CourseId, ct);
+    if (!await identity.CanAccessMediaAsync(
+        userId.Value, asset.AcademyId, asset.CourseId, coursePublished, ct))
         return Results.Forbid();
     var token = tokens.CreateMediaAccessToken(assetId, userId.Value);
     var configuredOrigin = configuration["Media:PublicBaseUrl"]?.TrimEnd('/');
@@ -1117,7 +1120,7 @@ app.MapGet("/api/v1/media/{assetId:guid}/access", async (
 }).RequireAuthorization().RequireRateLimiting("media-access");
 
 app.MapGet("/api/v1/media/{assetId:guid}/stream", async (
-    Guid assetId, HttpContext context, IdentityStore identity,
+    Guid assetId, HttpContext context, IdentityStore identity, ContentAuthoringStore authoring,
     AuthTokenService tokens, PrivateMediaStore media, CancellationToken ct) =>
 {
     // Apply privacy headers before authorization so error responses carrying a
@@ -1148,7 +1151,10 @@ app.MapGet("/api/v1/media/{assetId:guid}/stream", async (
     // Video playback must use the Authorization header to avoid URL/history/log leakage.
     if (usesQueryToken && !AuthTokenService.AllowsQueryStringMediaToken(asset.ContentType))
         return Results.Unauthorized();
-    if (!await identity.CanAccessMediaAsync(userId, asset.AcademyId, asset.CourseId, ct))
+    var coursePublished = await authoring.IsCoursePublishedForLearnersAsync(
+        asset.AcademyId, asset.CourseId, ct);
+    if (!await identity.CanAccessMediaAsync(
+        userId, asset.AcademyId, asset.CourseId, coursePublished, ct))
         return Results.Forbid();
     var stream = media.OpenRead(asset.StorageKey);
     if (stream is null) return Results.NotFound();
@@ -1161,14 +1167,17 @@ app.MapGet("/api/v1/media/{assetId:guid}/stream", async (
 }).RequireRateLimiting("media-access");
 
 app.MapGet("/api/v1/media/{assetId:guid}", async (
-    Guid assetId, ClaimsPrincipal principal, IdentityStore identity,
+    Guid assetId, ClaimsPrincipal principal, IdentityStore identity, ContentAuthoringStore authoring,
     PrivateMediaStore media, HttpContext context, CancellationToken ct) =>
 {
     var userId = ActorId(principal);
     if (userId is null) return Results.Unauthorized();
     var asset = await identity.GetMediaAssetAsync(assetId, ct);
     if (asset is null || asset.Status != "ready") return Results.NotFound();
-    if (!await identity.CanAccessMediaAsync(userId.Value, asset.AcademyId, asset.CourseId, ct))
+    var coursePublished = await authoring.IsCoursePublishedForLearnersAsync(
+        asset.AcademyId, asset.CourseId, ct);
+    if (!await identity.CanAccessMediaAsync(
+        userId.Value, asset.AcademyId, asset.CourseId, coursePublished, ct))
         return Results.Forbid();
     var stream = media.OpenRead(asset.StorageKey);
     if (stream is null) return Results.NotFound();

@@ -1166,7 +1166,8 @@ public sealed class IdentityStore : IAsyncDisposable
     }
 
     public async Task<bool> CanAccessMediaAsync(
-        Guid userId, string academyId, string courseId, CancellationToken cancellationToken)
+        Guid userId, string academyId, string courseId, bool coursePublished,
+        CancellationToken cancellationToken)
     {
         if (_dataSource is null) return false;
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
@@ -1194,6 +1195,7 @@ public sealed class IdentityStore : IAsyncDisposable
                     ON m.academy_id = e.academy_id AND m.user_id = e.user_id
                   WHERE e.user_id = @user AND e.academy_id = @academy
                     AND e.course_id = @course AND e.status = 'active'
+                    AND @course_published = true
                     AND m.status = 'active' AND m.role = 'student'
                 )
               );
@@ -1201,6 +1203,7 @@ public sealed class IdentityStore : IAsyncDisposable
         command.Parameters.AddWithValue("user", userId);
         command.Parameters.AddWithValue("academy", academyId);
         command.Parameters.AddWithValue("course", courseId);
+        command.Parameters.AddWithValue("course_published", coursePublished);
         return (bool)(await command.ExecuteScalarAsync(cancellationToken) ?? false);
     }
 

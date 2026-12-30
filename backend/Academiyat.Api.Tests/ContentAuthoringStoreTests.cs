@@ -26,6 +26,60 @@ public sealed class ContentAuthoringStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Learner_media_publication_check_requires_approved_public_course()
+    {
+        var courseDirectory = Path.Combine(_root, "academies", "academy-one", "courses", "course-one");
+        Directory.CreateDirectory(courseDirectory);
+        var coursePath = Path.Combine(courseDirectory, "course.json");
+        await File.WriteAllTextAsync(coursePath, """
+        {
+          "documentType": "course",
+          "id": "course-one",
+          "status": "published",
+          "visibility": "public",
+          "provenance": { "reviewStatus": "approved" }
+        }
+        """);
+        Assert.True(await _store.IsCoursePublishedForLearnersAsync("academy-one", "course-one", CancellationToken.None));
+
+        await File.WriteAllTextAsync(coursePath, """
+        {
+          "documentType": "course",
+          "id": "course-one",
+          "status": "published",
+          "visibility": "unlisted",
+          "provenance": { "reviewStatus": "approved" }
+        }
+        """);
+        Assert.True(await _store.IsCoursePublishedForLearnersAsync("academy-one", "course-one", CancellationToken.None));
+
+        await File.WriteAllTextAsync(coursePath, """
+        {
+          "documentType": "course",
+          "id": "course-one",
+          "status": "draft",
+          "visibility": "private",
+          "provenance": { "reviewStatus": "approved" }
+        }
+        """);
+        Assert.False(await _store.IsCoursePublishedForLearnersAsync("academy-one", "course-one", CancellationToken.None));
+
+        await File.WriteAllTextAsync(coursePath, """
+        {
+          "documentType": "course",
+          "id": "course-one",
+          "status": "published",
+          "visibility": "public",
+          "provenance": { "reviewStatus": "needs_review" }
+        }
+        """);
+        Assert.False(await _store.IsCoursePublishedForLearnersAsync("academy-one", "course-one", CancellationToken.None));
+
+        await File.WriteAllTextAsync(coursePath, "{ invalid json");
+        Assert.False(await _store.IsCoursePublishedForLearnersAsync("academy-one", "course-one", CancellationToken.None));
+    }
+
+    [Fact]
     public async Task Create_academy_rejects_content_root_with_symlinked_parent()
     {
         var outside = Path.Combine(Path.GetTempPath(), "academiyat-content-root-outside", Guid.NewGuid().ToString("N"));
