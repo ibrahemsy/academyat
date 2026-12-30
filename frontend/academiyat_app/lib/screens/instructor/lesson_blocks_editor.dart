@@ -240,12 +240,14 @@ class LessonBlocksEditor extends StatelessWidget {
           const _BlockFieldSpec('mediaAssetId', 'معرّف مادة التجربة mediaAssetId'),
           const _BlockFieldSpec('mediaKind', 'نوع المادة (video / audio / pdf / file)'),
           const _BlockFieldSpec(
-            'simulation',
-            'محاكاة تفاعلية اختيارية (JSON)',
-            json: true,
-            multiline: true,
-            jsonInitialValue: <String, dynamic>{},
-            helperText: 'اختر ohms_law أو hookes_law أو ph_scale داخل kind، أو اتركها {}.',
+            'simulation.kind',
+            'المحاكاة العلمية',
+            options: {
+              '': 'بدون محاكاة',
+              'ohms_law': 'مختبر قانون أوم',
+              'hookes_law': 'مختبر قانون هوك',
+              'ph_scale': 'مختبر مقياس pH',
+            },
           ),
         ];
       case 'interactive_activity':
@@ -302,6 +304,44 @@ class LessonBlocksEditor extends StatelessWidget {
     current[existingFinalKey] = value;
   }
 
+  void _removePath(Map<String, dynamic> target, String path) {
+    final parts = path.split('.');
+    Map<String, dynamic> current = target;
+    final parents = <Map<String, dynamic>>[];
+    final parentKeys = <String>[];
+
+    for (var i = 0; i < parts.length - 1; i++) {
+      final part = parts[i];
+      final existingKey = current.keys.firstWhere(
+        (key) => key.toLowerCase() == part.toLowerCase(),
+        orElse: () => '',
+      );
+      final child = existingKey.isEmpty ? null : current[existingKey];
+      if (child is! Map) return;
+      parents.add(current);
+      parentKeys.add(existingKey);
+      current = Map<String, dynamic>.from(child);
+      parents.last[parentKeys.last] = current;
+    }
+
+    final finalPart = parts.last;
+    final existingFinalKey = current.keys.firstWhere(
+      (key) => key.toLowerCase() == finalPart.toLowerCase(),
+      orElse: () => '',
+    );
+    if (existingFinalKey.isEmpty) return;
+    current.remove(existingFinalKey);
+
+    for (var i = parents.length - 1; i >= 0; i--) {
+      final child = parents[i][parentKeys[i]];
+      if (child is Map && child.isEmpty) {
+        parents[i].remove(parentKeys[i]);
+      } else {
+        break;
+      }
+    }
+  }
+
   Future<Map<String, dynamic>?> _editBlock(
     BuildContext context,
     Map<String, dynamic> original,
@@ -312,9 +352,7 @@ class LessonBlocksEditor extends StatelessWidget {
       final existing = _readPath(original, spec.path);
       final initial = spec.json
           ? const JsonEncoder.withIndent('  ').convert(
-              existing ??
-                  spec.jsonInitialValue ??
-                  (spec.path.isEmpty ? original : <dynamic>[]),
+              existing ?? (spec.path.isEmpty ? original : <dynamic>[]),
             )
           : existing?.toString() ?? '';
       controllers[spec.path] = TextEditingController(text: initial);
@@ -335,19 +373,48 @@ class LessonBlocksEditor extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     for (final spec in specs) ...[
-                      TextField(
-                        key: ValueKey('lesson-block-field-' + (spec.path.isEmpty ? 'raw' : spec.path)),
-                        controller: controllers[spec.path],
-                        minLines: spec.multiline ? 3 : 1,
-                        maxLines: spec.multiline ? 9 : 2,
-                        decoration: InputDecoration(
-                          labelText: spec.label,
-                          alignLabelWithHint: spec.multiline,
-                          border: const OutlineInputBorder(),
-                          helperText: spec.helperText ??
-                              (spec.json ? 'أدخل قيمة JSON صالحة.' : null),
+                      if (spec.options != null)
+                        DropdownButtonFormField<String>(
+                          key: ValueKey(
+                            'lesson-block-field-' +
+                                (spec.path.isEmpty ? 'raw' : spec.path),
+                          ),
+                          value: spec.options!.containsKey(
+                            controllers[spec.path]!.text,
+                          )
+                              ? controllers[spec.path]!.text
+                              : '',
+                          decoration: InputDecoration(
+                            labelText: spec.label,
+                            border: const OutlineInputBorder(),
+                            helperText: spec.helperText,
+                          ),
+                          items: spec.options!.entries
+                              .map((entry) => DropdownMenuItem<String>(
+                                    value: entry.key,
+                                    child: Text(entry.value),
+                                  ))
+                              .toList(growable: false),
+                          onChanged: (value) {
+                            setDialogState(() {
+                              controllers[spec.path]!.text = value ?? '';
+                            });
+                          },
+                        )
+                      else
+                        TextField(
+                          key: ValueKey('lesson-block-field-' + (spec.path.isEmpty ? 'raw' : spec.path)),
+                          controller: controllers[spec.path],
+                          minLines: spec.multiline ? 3 : 1,
+                          maxLines: spec.multiline ? 9 : 2,
+                          decoration: InputDecoration(
+                            labelText: spec.label,
+                            alignLabelWithHint: spec.multiline,
+                            border: const OutlineInputBorder(),
+                            helperText: spec.helperText ??
+                                (spec.json ? 'أدخل قيمة JSON صالحة.' : null),
+                          ),
                         ),
-                      ),
                       const SizedBox(height: 12),
                     ],
                     if (dialogError != null)
@@ -372,7 +439,13 @@ class LessonBlocksEditor extends StatelessWidget {
                     );
                     for (final spec in specs) {
                       final raw = controllers[spec.path]!.text;
-                      if (spec.json) {
+                      if (spec.options != null) {
+                        if (raw.isEmpty) {
+                          _removePath(updated, spec.path);
+                        } else {
+                          _writePath(updated, spec.path, raw);
+                        }
+                      } else if (spec.json) {
                         final decoded = jsonDecode(raw);
                         if (spec.path.isEmpty) {
                           if (decoded is! Map) {
@@ -630,7 +703,7 @@ class _BlockFieldSpec {
     this.json = false,
     this.multiline = false,
     this.helperText,
-    this.jsonInitialValue,
+    this.options,
   });
 
   final String path;
@@ -638,5 +711,5 @@ class _BlockFieldSpec {
   final bool json;
   final bool multiline;
   final String? helperText;
-  final Object? jsonInitialValue;
+  final Map<String, String>? options;
 }

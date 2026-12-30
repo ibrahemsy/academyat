@@ -262,9 +262,12 @@ void main() {
     await tester.enterText(stepsField,
         '[{"id":"step-1","instruction":{"ar":"ضع الماء في الكأس"}},{"id":"step-2","instruction":{"ar":"راقب التبخر"}}]');
     final simulationField =
-        find.byKey(const ValueKey('lesson-block-field-simulation'));
+        find.byKey(const ValueKey('lesson-block-field-simulation.kind'));
     await tester.ensureVisible(simulationField);
-    await tester.enterText(simulationField, '{"kind":"ohms_law"}');
+    await tester.tap(simulationField);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('مختبر قانون أوم'));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('حفظ التعديل'));
     await tester.pumpAndSettle();
@@ -298,4 +301,48 @@ void main() {
     expect(changed, isNull);
     expect(tester.takeException(), isNull);
   });
+  testWidgets('clearing the optional simulation selector removes its JSON node',
+      (tester) async {
+    String? changed;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: LessonBlocksEditor(
+          value: jsonEncode([
+            {
+              'id': 'lab-ph',
+              'type': 'experiment',
+              'title': {'ar': 'مختبر كيمياء'},
+              'subject': 'chemistry',
+              'objective': {'ar': 'قياس الأس الهيدروجيني'},
+              'materials': [],
+              'steps': [],
+              'simulation': {'kind': 'ph_scale'},
+            },
+          ]),
+          onChanged: (value) => changed = value,
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('lesson-block-action-menu-0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تحرير الكتلة'));
+    await tester.pumpAndSettle();
+
+    final simulationField =
+        find.byKey(const ValueKey('lesson-block-field-simulation.kind'));
+    await tester.ensureVisible(simulationField);
+    await tester.tap(simulationField);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('بدون محاكاة'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('حفظ التعديل'));
+    await tester.pumpAndSettle();
+
+    final experiment = (jsonDecode(changed!) as List).single;
+    expect(experiment.containsKey('simulation'), isFalse);
+    expect(tester.takeException(), isNull);
+  });
+
 }
