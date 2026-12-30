@@ -42,6 +42,7 @@ builder.Services.AddSingleton<PlatformBillingStore>();
 builder.Services.AddSingleton<EducatorStore>();
 builder.Services.AddSingleton<ContentAuthoringStore>();
 builder.Services.AddSingleton<CurriculumPackageInspector>();
+builder.Services.AddSingleton<CurriculumImportBatchStore>();
 builder.Services.AddSingleton<AssessmentGradingService>();
 builder.Services.AddSingleton<PrivateMediaStore>();
 builder.Services.AddSingleton<AuthTokenService>();
@@ -2821,6 +2822,82 @@ app.MapPost("/api/v1/admin/academies/{academyId}/curriculum-imports/preview", as
         preview.UncompressedBytes,
         preview.Warnings
     });
+}).RequireAuthorization().RequireRateLimiting("media-upload")
+  .WithMetadata(new RequestSizeLimitAttribute(maxCurriculumArchiveBytes));
+
+app.MapPost("/api/v1/admin/academies/{academyId}/curriculum-imports/stages", async (
+    string academyId, HttpRequest request, CurriculumPackageInspector inspector,
+    CurriculumImportBatchStore batches, IdentityStore identity, ClaimsPrincipal principal,
+    CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    var actorId = ActorId(principal);
+    if (actorId is null) return Results.Unauthorized();
+
+    if (request.ContentLength is > 0 && request.ContentLength > maxCurriculumArchiveBytes)
+        return Results.StatusCode(StatusCodes.Status413PayloadTooLarge);
+    if (request.ContentType is null
+        || !(request.ContentType.StartsWith("application/zip", StringComparison.OrdinalIgnoreCase)
+            || request.ContentType.StartsWith("application/x-zip-compressed", StringComparison.OrdinalIgnoreCase)))
+        return Results.StatusCode(StatusCodes.Status415UnsupportedMediaType);
+
+    await using var archiveBuffer = new MemoryStream();
+    var buffer = new byte[64 * 1024];
+    while (true)
+    {
+        var read = await request.Body.ReadAsync(buffer.AsMemory(), ct);
+        if (read == 0) break;
+        if (archiveBuffer.Length + read > maxCurriculumArchiveBytes)
+            return Results.StatusCode(StatusCodes.Status413PayloadTooLarge);
+        await archiveBuffer.WriteAsync(buffer.AsMemory(0, read), ct);
+    }
+
+    var bytes = archiveBuffer.ToArray();
+    await using var previewStream = new MemoryStream(bytes, writable: false);
+    var preview = await inspector.InspectAsync(previewStream, ct);
+    if (!preview.IsValid)
+        return Results.UnprocessableEntity(new
+        {
+            valid = false,
+            preview.Errors,
+            preview.Warnings
+        });
+
+    try
+    {
+        var staged = await batches.StageAsync(academyId, actorId.Value, bytes, preview, ct);
+        await identity.RecordAuditEventAsync(actorId, academyId,
+            "curriculum_import.staged", "curriculum_import_batch", staged.BatchId.ToString("D"),
+            new JsonObject
+            {
+                ["packageId"] = staged.PackageId,
+                ["courseId"] = staged.CourseId,
+                ["archiveSha256"] = staged.ArchiveSha256,
+                ["assetCount"] = staged.AssetCount,
+                ["status"] = staged.Status
+            }, ct);
+        return Results.Created(
+            $"/api/v1/admin/academies/{academyId}/curriculum-imports/stages/{staged.BatchId:D}",
+            new
+            {
+                batchId = staged.BatchId,
+                staged.Status,
+                staged.PackageId,
+                staged.CourseId,
+                staged.ArchiveSha256,
+                staged.ArchiveSizeBytes,
+                staged.AssetCount,
+                staged.Message,
+                malwareScan = "pending",
+                rightsReview = "pending",
+                importAvailable = false
+            });
+    }
+    catch (InvalidOperationException exception) when (exception.Message == "database_unavailable")
+    {
+        return Results.Problem(title: "Database is unavailable", statusCode: 503);
+    }
 }).RequireAuthorization().RequireRateLimiting("media-upload")
   .WithMetadata(new RequestSizeLimitAttribute(maxCurriculumArchiveBytes));
 
