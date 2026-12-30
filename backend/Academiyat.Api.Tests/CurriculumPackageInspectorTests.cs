@@ -151,7 +151,16 @@ public sealed class CurriculumPackageInspectorTests
           "status": "draft",
           "visibility": "private",
           "language": "ar",
-          "levelRefs": [],
+          "levelRefs": [
+            {
+              "id": "level-1",
+              "path": "levels/level-1.json",
+              "title": { "ar": "المستوى الأول" },
+              "order": 1,
+              "status": "draft",
+              "version": 1
+            }
+          ],
           "contentVersion": 1,
           "provenance": { "license": "owned", "reviewStatus": "needs_review" }
         }
