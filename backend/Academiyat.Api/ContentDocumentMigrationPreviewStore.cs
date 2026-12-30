@@ -34,6 +34,25 @@ public sealed record ContentDocumentMigrationPreviewReport(
     IReadOnlyDictionary<string, int> Counts,
     IReadOnlyList<ContentDocumentMigrationPreviewItem> Items);
 
+public sealed record ContentDocumentBackfillCourseResult(
+    string CourseId,
+    string Status,
+    int CandidateDocuments,
+    int InsertedDocuments,
+    int AlreadyPresentDocuments,
+    string Detail);
+
+public sealed record ContentDocumentBackfillReport(
+    string AcademyId,
+    bool Applied,
+    DateTimeOffset GeneratedAt,
+    int CoursesScanned,
+    int InsertedCourses,
+    int InsertedLevels,
+    int AlreadyPresentDocuments,
+    int SkippedCourses,
+    IReadOnlyList<ContentDocumentBackfillCourseResult> Courses);
+
 /// <summary>
 /// Read-only inventory for the staged JSON-to-PostgreSQL content migration.
 /// This service never inserts, updates, or deletes content.
@@ -283,7 +302,7 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
             var sha256 = HashJsonObject(document);
             return new FileDocument(
                 expectedType, expectedId, courseId, version.Value, sha256,
-                status, visibility, relativePath, null);
+                status, visibility, relativePath, null, (JsonObject)document.DeepClone());
         }
         catch (JsonException)
         {
@@ -306,7 +325,7 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
         {
             await using var connection = await _dataSource!.OpenConnectionAsync(cancellationToken);
             await using var command = new NpgsqlCommand("""
-                SELECT document_type, document_key, course_id, version, status, visibility,
+                SELECT id, document_type, document_key, course_id, version, status, visibility,
                        body::text
                 FROM public.academy_content_documents
                 WHERE academy_id = @academy
@@ -321,13 +340,14 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
                 var documentType = reader.GetString(0);
                 var documentKey = reader.GetString(1);
                 var document = new DatabaseDocument(
+                    reader.GetGuid(0),
                     documentType,
                     documentKey,
-                    reader.GetString(2),
-                    reader.GetInt32(3),
-                    reader.GetString(4),
+                    reader.GetString(3),
+                    reader.GetInt32(4),
                     reader.GetString(5),
-                    HashJsonText(reader.GetString(6)));
+                    reader.GetString(6),
+                    HashJsonText(reader.GetString(7)));
 
                 var key = Key(documentType, documentKey);
                 if (!results.TryGetValue(key, out var versions))
@@ -461,6 +481,7 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
         _dataSource?.DisposeAsync() ?? ValueTask.CompletedTask;
 
     private sealed record DatabaseDocument(
+        Guid Id,
         string DocumentType,
         string DocumentKey,
         string CourseId,
@@ -478,11 +499,12 @@ public sealed class ContentDocumentMigrationPreviewStore : IAsyncDisposable
         string? Status,
         string? Visibility,
         string? RelativePath,
-        string? Detail)
+        string? Detail,
+        JsonObject? Body)
     {
         public static FileDocument Invalid(
             string type, string key, string course, string path, string detail) =>
-            new(type, key, course, null, null, null, null, path, detail);
+            new(type, key, course, null, null, null, null, path, detail, null);
 
         public ContentDocumentMigrationPreviewItem ToItem(
             string status,
