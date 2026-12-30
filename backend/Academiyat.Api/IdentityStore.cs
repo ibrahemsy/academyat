@@ -1147,8 +1147,6 @@ public sealed class IdentityStore : IAsyncDisposable
                          AND membership.role = 'student'
                         WHERE link.asset_id = asset.id
                           AND document.academy_id = asset.academy_id
-                          AND document.status = 'published'
-                          AND document.visibility IN ('public', 'unlisted')
                     )
                   )
             );
@@ -1707,6 +1705,38 @@ public sealed class IdentityStore : IAsyncDisposable
         return new LessonProgressRecord(
             reader.GetString(0), reader.GetDecimal(1), reader.GetInt32(2),
             new DateTimeOffset(DateTime.SpecifyKind(reader.GetDateTime(3), DateTimeKind.Utc)));
+    }
+
+    public async Task<bool> HasActiveCourseEnrollmentAsync(
+        Guid userId, string academyId, string courseId,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null || userId == Guid.Empty) return false;
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var command = new NpgsqlCommand("""
+            SELECT EXISTS (
+                SELECT 1
+                FROM public.course_enrollments enrollment
+                JOIN public.academy_memberships membership
+                  ON membership.academy_id = enrollment.academy_id
+                 AND membership.user_id = enrollment.user_id
+                JOIN public.academies academy
+                  ON academy.id = enrollment.academy_id
+                 AND academy.status = 'active'
+                JOIN public.academy_users learner
+                  ON learner.id = enrollment.user_id AND learner.is_active = true
+                WHERE enrollment.user_id = @user
+                  AND enrollment.academy_id = @academy
+                  AND enrollment.course_id = @course
+                  AND enrollment.status = 'active'
+                  AND membership.status = 'active'
+                  AND membership.role = 'student'
+            );
+            """, connection);
+        command.Parameters.AddWithValue("user", userId);
+        command.Parameters.AddWithValue("academy", academyId);
+        command.Parameters.AddWithValue("course", courseId);
+        return (bool)(await command.ExecuteScalarAsync(cancellationToken) ?? false);
     }
 
     public async Task<bool> HasActiveEnrollmentAsync(
