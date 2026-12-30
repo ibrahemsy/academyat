@@ -1062,8 +1062,8 @@ class _DensityLabSimulationState extends State<_DensityLabSimulation> {
   double get _density => _mass / _volume;
 
   String get _buoyancyResult {
-    if (_density < 0.98) return 'الجسم يطفو على الماء';
-    if (_density > 1.02) return 'الجسم يغوص في الماء';
+    if (_density < 1.0) return 'الجسم يطفو على الماء';
+    if (_density > 1.0) return 'الجسم يغوص في الماء';
     return 'كثافة الجسم قريبة من كثافة الماء';
   }
 
