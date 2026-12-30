@@ -260,6 +260,8 @@ void main() {
     await tester.ensureVisible(addMaterial);
     await tester.tap(addMaterial);
     await tester.pumpAndSettle();
+    await tester.ensureVisible(addMaterial);
+    await tester.pumpAndSettle();
     await tester.tap(addMaterial);
     await tester.pumpAndSettle();
 
@@ -285,6 +287,8 @@ void main() {
     );
     await tester.ensureVisible(addStep);
     await tester.tap(addStep);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(addStep);
     await tester.pumpAndSettle();
     await tester.tap(addStep);
     await tester.pumpAndSettle();
