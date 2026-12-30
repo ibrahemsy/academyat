@@ -1,84 +1,104 @@
 # Academiyat — Project Progress and Release Gate
 
-Last reviewed: 2026-12-18  
+Last reviewed: 2026-12-30  
 Repository: `ibrahemsy/academyat`  
-Working PR: [#303](https://github.com/ibrahemsy/academyat/pull/303)  
-Branch: `test/flutter-institution-role-access-matrix`  
-Base: `fix/ci-dedupe-branch-runs`  
-Reviewed head: `dd69f44fe0401a0c4abbc2f7e016179955551020`
-
-> Update this document at the beginning and end of each substantial project continuation. A source inspection is not a substitute for a successful build, automated test, database execution, or end-to-end test.
+Working PR: [#327](https://github.com/ibrahemsy/academyat/pull/327)  
+Branch: `feature/content-migration-admin-ui`  
+Base: `feature/postgres-content-migration-preview`  
+Reviewed head: `7a53a740d82c3b88ae58a65a912e9cfeb230e754`
 
 ## 1. Current release decision
 
-**Not ready for final release.** PR #303 is open and draft; it has not been merged. No release exists and no downloadable build artifact is available. Do not describe the application as fully tested or production-ready.
+**Not ready for final release.** PRs #322–#327 are open Draft pull requests and none is merged. The latest code and checks are available on the PR branches, not on the repository's default `main` branch.
 
-## 2. Current technical direction
+Latest verification on 2026-12-30:
+- PR #327 run `52750470206`: nine of ten jobs succeeded on the first attempt; `build-ios` was cancelled. A retry of that job was accepted and is queued as job `163275711247`. Do not mark the run green until the retry completes successfully.
+- PR #323 run `52743054015`: nine of ten jobs succeeded; `build-ios` was cancelled. A retry was accepted and is queued as job `163276904522`.
+- PRs #322, #324, #325 and #326 each have a recorded run with all ten jobs successful.
+- No live PostgreSQL backfill has been run, no production deployment has been verified, and no signed Android/iOS release has been created.
 
-- Client: Flutter application under `frontend/academiyat_app`; the app entry point delegates to `main_v2.dart`. This is the Flutter client, not an Angular application.
+## 2. Current technical architecture and data boundary
+
+- Client: Flutter under `frontend/academiyat_app`.
 - API: ASP.NET Core / C# under `backend/Academiyat.Api`.
-- Database: PostgreSQL migrations and integration tests; live database execution must be demonstrated.
-- CI: `.github/workflows/academiyat-ci.yml`, workflow name `Academiyat CI`.
+- Database: PostgreSQL.
+- Learning AI: separate optional Python service.
+- Product: MY ACADEMY; developer label: ابراهيم زينب.
+- The PostgreSQL content transition is staged, not complete. Imports persist PostgreSQL content documents/assets and create a JSON projection. Manual authoring and learner reads still use JSON files. Do not describe PostgreSQL as the authoritative source for every authoring and learner path yet.
+- Supabase/Firebase are not part of the intended runtime architecture. The default `main` branch still contains legacy configuration files; their active runtime use has not been established and they require an explicit repository-wide audit before removal or release.
 
-## 3. Work represented by PR #303
+## 3. Verified PR stack and CI
 
-The current branch contains source and test changes for:
-- Institution role access and navigation, including owner, admin, academic manager, finance, and viewer.
-- Fail-closed handling of inactive memberships and malformed/empty institution invitation identifiers.
-- Institution invitation expiry cleanup scoped to the requesting user.
-- Institution permission boundaries, ownership transfer, and tenant-scoped academic reports.
-- Academy payment-review authorization for global super-admin and academy-scoped admin.
-- Flutter resend-invitation transport support for HTTP POST and a test using an injectable HTTP client.
+| PR | Scope | Latest recorded CI evidence | Current status |
+|---|---|---|---|
+| [#322](https://github.com/ibrahemsy/academyat/pull/322) | Legacy learner media requires published course | Run `52735706334`: 10/10 jobs successful | Draft / open / unmerged |
+| [#323](https://github.com/ibrahemsy/academyat/pull/323) | Lesson editor draft autosave | Run `52743054015`: 9 succeeded; iOS cancelled; retry queued | Draft / open / unmerged |
+| [#324](https://github.com/ibrahemsy/academyat/pull/324) | Publication gates for imported level/lesson media | Run `52744049325`: 10/10 successful | Draft / open / unmerged |
+| [#325](https://github.com/ibrahemsy/academyat/pull/325) | PostgreSQL content-authoring cutover plan | Run `52745163735`: 10/10 successful | Draft / open / unmerged |
+| [#326](https://github.com/ibrahemsy/academyat/pull/326) | Content migration preview and guarded backfill API | Run `52748251694`: 10/10 successful | Draft / open / unmerged |
+| [#327](https://github.com/ibrahemsy/academyat/pull/327) | Admin UI for content migration preview/backfill | Run `52750470206`: 9 succeeded; iOS cancelled; retry queued | Draft / open / unmerged |
 
-Important recent commits:
-- `ddba478ba1110f0ddcfc348e44c46b58414ac71f` — add POST support to the institution invitation transport.
-- `8d4072dbbdce572137ebc56e941d8fecbeabdf39` — add a transport-level resend-invitation test.
+PR #323 and #327 have independent iOS retries in the queue. Their initial run conclusions are not successful until those retries finish. Do not merge this stacked series without explicit owner approval and a fresh review of base/head relationships.
 
-These are committed source changes. They are **not yet confirmed by successful CI execution**.
+## 4. Content migration controls and limitations
 
-## 4. CI and artifact status
+PR #326 adds:
+- Read-only preview endpoint: `GET /api/v1/admin/academies/{academyId}/content-documents/migration-preview`.
+- Guarded backfill endpoint: `POST /api/v1/admin/academies/{academyId}/content-documents/backfill`.
+- `apply:false` is the dry-run default; writes require explicit `apply:true`.
+- Academy-admin authorization, per-academy advisory transaction locking, bounded document/size limits, conflict detection, parent validation, idempotent inserts, and a file fingerprint recheck before commit.
+- Existing rows are not overwritten. Conflicting courses are skipped rather than partially forced into the database.
 
-Latest checked PR run:
-- Run ID: `49927215035` (run number 6075), commit `8d4072dbbdce572137ebc56e941d8fecbeabdf39`.
-- Result: completed / failure.
-- All six jobs failed: `validate-json`, `build-api`, `analyze-flutter`, `test-learning-ai`, `build-windows`, and `build-ios`.
-- Each job reported no recorded execution steps (`steps` empty/null); the available job log download returned `BlobNotFound`.
-- No workflow artifacts were listed for the latest run. Repository-wide Actions artifact listing also returned zero artifacts.
-- Repository Releases listing returned no releases.
+PR #327 adds the academy-admin workspace for preview, dry run, explicit apply confirmation, and result display.
 
-This is a workflow startup/runner diagnostic blocker. Available metadata does not identify its exact root cause. Do not infer a billing, quota, source-code, or platform-specific cause without GitHub job annotations or runner/system logs.
+Important limitations:
+- No production or user database was inspected or migrated. Repository file counts are fixtures, not live database inventory.
+- The repository content snapshot checked during development contained one `programming` academy with 77 course files and 385 level files (462 documents, about 18.88 MiB). This is below the configured backfill limits but does not prove database parity.
+- The file-backed editor writer does not yet share the PostgreSQL advisory lock. The fingerprint recheck detects many stale-file cases, but it does not eliminate every possible concurrent file-writer race.
+- The migration does not complete the PostgreSQL-primary write path for manual authoring or PostgreSQL-primary learner reads. Shadow reads, parity reporting, backup/restore validation, and a controlled cutover remain necessary.
 
-The workflow requires the repository Actions variable `ACADEMIYAT_API_URL` to be a real HTTPS API origin for release builds. Its configured value has not been verified.
+## 5. QA artifacts from PR #327 run
 
-## 5. Confirmed outstanding product gaps
+The following artifacts were verified in run `52750470206`. They are QA artifacts from an unmerged Draft PR, not signed production releases:
 
-- [Issue #289](https://github.com/ibrahemsy/academyat/issues/289) — secure end-to-end password recovery and email verification are not implemented. The Flutter forgot-password page was changed to an honest unavailable state; there is no secure reset challenge/email flow in the API.
-- [Issue #304](https://github.com/ibrahemsy/academyat/issues/304) — institution finance has no dedicated ledger, transaction history, reconciliation, invoices/receipts, or settlement workflow. Creator payouts do not satisfy institution accounting.
+- Windows installer QA, about 24.9 MB: [artifact 18241371945](https://api.github.com/repos/ibrahemsy/academyat/actions/artifacts/18241371945/zip). Expires 2027-01-29.
+- Windows + Web local stack QA, about 24.7 MB: [artifact 18241535538](https://api.github.com/repos/ibrahemsy/academyat/actions/artifacts/18241535538/zip). Expires 2027-01-29.
+- Android QA APK bundle, about 93.1 MB: [artifact 18241685958](https://api.github.com/repos/ibrahemsy/academyat/actions/artifacts/18241685958/zip). Android minimum API 23 was verified; this is not a signed Play Store release. Expires 2027-03-30.
 
-Both issues were still open at this review.
+Additional Windows, Web and API artifacts exist in the same run. Artifact availability is temporary and does not imply deployment or release readiness.
 
-## 6. Verification boundary
+## 6. Default-branch reconciliation blocker
 
-Source review has covered selected Flutter role navigation, institution authorization paths, API route/store logic, SQL migration definitions, and a subset of Flutter/PostgreSQL tests. It has **not** established:
-- successful `flutter pub get`, `flutter test`, or `flutter analyze`;
-- successful .NET build or API test execution;
-- successful PostgreSQL migration and tenant-isolation integration tests against a running database;
-- successful Web, Android, Windows, or iOS builds;
-- complete role-by-role end-to-end verification of every screen, action, HTTP contract, and database query;
-- production API configuration, deployment, signing, or release packaging.
+A read-only inspection of `main` on 2026-12-30 found:
+- The root `README.md` identifies the project as **Turkishly**, not MY ACADEMY.
+- The root contains legacy HTML pages and a `supabase-config.js` file with Supabase client configuration.
+- It also contains `firebase.json`, `firestore.rules`, and `storage.rules`.
+- The `backend` and `frontend/academiyat_app` directories exist, but PRs #322–#327 are still unmerged and therefore do not establish that the default branch has been reconciled with the latest application state.
 
-## 7. Required release gates (in order)
+This is a release-blocking repository consistency issue. Before promoting the PR stack, audit actual code references and deployment workflows, identify which legacy files are still used, then remove/replace obsolete material in a reviewed PR. Do not delete configuration blindly and do not claim that the presence of a config file alone proves runtime use.
 
-1. Restore GitHub Actions job execution and obtain a run with actual steps/logs.
-2. Verify `ACADEMIYAT_API_URL` in repository Actions variables without exposing credentials.
-3. Run all six CI jobs; resolve actual compiler, analyzer, test, migration, and build failures from logs.
-4. Add and execute focused PostgreSQL tests for global super-admin payment-order access and cross-academy denial.
-5. Complete and test issue #289 (password reset/email verification).
-6. Complete and test issue #304 (institution finance ledger/reconciliation).
-7. Execute the full role and tenant-isolation matrix, then build and inspect platform artifacts.
-8. Only after all gates pass, prepare release notes and downloadable artifacts. Merge/release only with explicit authorization.
+## 7. Confirmed outstanding product issues
 
-## 8. Change log
+- [Issue #289](https://github.com/ibrahemsy/academyat/issues/289) remains open: secure end-to-end password recovery and email verification.
+- [Issue #304](https://github.com/ibrahemsy/academyat/issues/304) remains open: institution-scoped finance ledger, transactions and reconciliation.
+
+These are product gaps, not documentation-only tasks; each needs API, Flutter UI, security/tenant-isolation tests and live PostgreSQL integration coverage.
+
+## 8. Required release gates
+
+1. Complete both queued iOS retries and obtain successful full runs for PRs #323 and #327.
+2. Audit the default `main` branch, reconcile the MY ACADEMY identity/architecture, and remove legacy Firebase/Supabase integration only after proving it is unused.
+3. Review the PR dependency chain and merge only after explicit authorization; do not merge Draft PRs automatically.
+4. Run the migration preview against a backed-up staging database, review every conflict/truncation result, then perform a dry run and verify the report. Do not execute `apply:true` against production as an experiment.
+5. Implement PostgreSQL-primary manual authoring writes and outbox/projection consistency, then shadow learner reads and compare results before cutover.
+6. Validate database backup/restore, tenant isolation, permissions, authorization and audit logs.
+7. Complete Issues #289 and #304.
+8. Execute Flutter, .NET, JSON, Python and PostgreSQL test suites; perform role-by-role end-to-end testing.
+9. Produce signed release builds, verify Windows installation/uninstallation and data retention, and validate Web/Android/iOS distribution settings.
+10. Only then prepare a final release and user guide. No production-readiness claim is permitted before these gates pass.
+
+## Historical change log and prior continuation notes
+
 
 - 2026-12-18: Rechecked PR #303 metadata, current workflow definition, run #6075, repository Actions artifacts, releases, and open issues #289/#304. Confirmed no artifacts/releases and no recorded workflow steps. Created this persistent progress record so subsequent project reviews can resume from verified state.
 
