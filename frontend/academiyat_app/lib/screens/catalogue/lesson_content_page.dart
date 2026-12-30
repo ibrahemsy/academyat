@@ -489,7 +489,8 @@ class _LessonContentPageState extends State<LessonContentPage> {
             ],
             if (simulationKind == 'ohms_law' ||
                 simulationKind == 'hookes_law' ||
-                simulationKind == 'ph_scale') ...[
+                simulationKind == 'ph_scale' ||
+                simulationKind == 'simple_pendulum') ...[
               sectionTitle(Icons.science_outlined, 'محاكاة تفاعلية'),
               if (simulationKind == 'ohms_law')
                 _OhmsLawSimulation(
@@ -503,10 +504,16 @@ class _LessonContentPageState extends State<LessonContentPage> {
                     'hookes-law-' + (block['id']?.toString() ?? title),
                   ),
                 )
-              else
+              else if (simulationKind == 'ph_scale')
                 _PhScaleSimulation(
                   key: ValueKey(
                     'ph-scale-' + (block['id']?.toString() ?? title),
+                  ),
+                )
+              else
+                _SimplePendulumSimulation(
+                  key: ValueKey(
+                    'simple-pendulum-' + (block['id']?.toString() ?? title),
                   ),
                 ),
             ],
@@ -937,6 +944,92 @@ class _PhScaleSimulationState extends State<_PhScaleSimulation> {
             Text(
               'نموذج تعليمي للمحاليل المائية المخففة عند 25°C، ضمن المجال '
               'التقليدي من 0 إلى 14. لا يستبدل القياس المخبري الفعلي.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.error,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
+class _SimplePendulumSimulation extends StatefulWidget {
+  const _SimplePendulumSimulation({super.key});
+
+  @override
+  State<_SimplePendulumSimulation> createState() =>
+      _SimplePendulumSimulationState();
+}
+
+class _SimplePendulumSimulationState extends State<_SimplePendulumSimulation> {
+  double _length = 1.0;
+  double _gravity = 9.8;
+
+  double get _period => 2.0 * math.pi * math.sqrt(_length / _gravity);
+  double get _frequency => 1.0 / _period;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      color: theme.colorScheme.surfaceContainerLow,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'مختبر البندول البسيط',
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: 6),
+            const Text('الزمن الدوري: T = 2π √(L / g)'),
+            const SizedBox(height: 14),
+            Text('طول الخيط: ${_length.toStringAsFixed(2)} متر'),
+            Slider(
+              key: const ValueKey('simple-pendulum-length-slider'),
+              min: 0.1,
+              max: 2.0,
+              divisions: 38,
+              value: _length,
+              label: '${_length.toStringAsFixed(2)} m',
+              onChanged: (value) => setState(() => _length = value),
+            ),
+            const SizedBox(height: 8),
+            Text('تسارع الجاذبية: ${_gravity.toStringAsFixed(1)} م/ث²'),
+            Slider(
+              key: const ValueKey('simple-pendulum-gravity-slider'),
+              min: 1.0,
+              max: 25.0,
+              divisions: 240,
+              value: _gravity,
+              label: '${_gravity.toStringAsFixed(1)} m/s²',
+              onChanged: (value) => setState(() => _gravity = value),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              'زمن الدورة: ${_period.toStringAsFixed(2)} ثانية',
+              key: const ValueKey('simple-pendulum-period'),
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            Text(
+              'التردد: ${_frequency.toStringAsFixed(2)} هرتز',
+              key: const ValueKey('simple-pendulum-frequency'),
+            ),
+            const SizedBox(height: 10),
+            const Text(
+              'في هذا النموذج المثالي لا تؤثر كتلة الثقل في الزمن الدوري؛ '
+              'زيادة طول الخيط تطيل الدورة، وزيادة الجاذبية تقصّرها.',
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'تقريب تعليمي للزوايا الصغيرة مع إهمال مقاومة الهواء والاحتكاك. '
+              'لا يصف الحركة بدقة عند سعات التأرجح الكبيرة.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.error,
               ),

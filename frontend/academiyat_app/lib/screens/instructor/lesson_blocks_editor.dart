@@ -247,6 +247,7 @@ class LessonBlocksEditor extends StatelessWidget {
               'ohms_law': 'مختبر قانون أوم',
               'hookes_law': 'مختبر قانون هوك',
               'ph_scale': 'مختبر مقياس pH',
+              'simple_pendulum': 'مختبر البندول البسيط',
             },
           ),
         ];

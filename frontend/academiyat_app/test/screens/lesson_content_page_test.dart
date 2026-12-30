@@ -204,4 +204,48 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+
+  testWidgets('runs the interactive simple pendulum physics simulation',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: LessonContentPage(
+        academyId: 'academy-one',
+        courseId: 'course-one',
+        levelId: 'level-one',
+        lesson: {
+          'id': 'lesson-simple-pendulum',
+          'title': {'ar': 'البندول البسيط'},
+          'content': {
+            'blocks': [
+              {
+                'id': 'simple-pendulum-experiment',
+                'type': 'experiment',
+                'title': {'ar': 'قياس الزمن الدوري'},
+                'subject': 'physics',
+                'objective': {'ar': 'دراسة أثر طول الخيط والجاذبية'},
+                'materials': [],
+                'steps': [],
+                'simulation': {'kind': 'simple_pendulum'},
+              },
+            ],
+          },
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('مختبر البندول البسيط'), findsOneWidget);
+    expect(find.text('زمن الدورة: 2.01 ثانية'), findsOneWidget);
+    expect(find.text('التردد: 0.50 هرتز'), findsOneWidget);
+
+    final lengthSlider = tester.widget<Slider>(
+      find.byKey(const ValueKey('simple-pendulum-length-slider')),
+    );
+    lengthSlider.onChanged!(2.0);
+    await tester.pump();
+
+    expect(find.text('زمن الدورة: 2.84 ثانية'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }
