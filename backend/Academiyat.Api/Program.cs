@@ -194,6 +194,7 @@ builder.Services.AddRateLimiter(options =>
             }));
 });
 builder.Services.AddSingleton<CourseContentStore>();
+builder.Services.AddSingleton<ContentDocumentMigrationPreviewStore>();
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("ClientApps", policy =>
@@ -2609,6 +2610,31 @@ app.MapGet("/api/v1/catalog/courses", async (CourseContentStore store, Cancellat
         return Results.Problem(title: "Catalogue document is invalid", statusCode: StatusCodes.Status500InternalServerError);
     }
 });
+
+app.MapGet("/api/v1/admin/academies/{academyId}/content-documents/migration-preview", async (
+    string academyId, ClaimsPrincipal principal, IdentityStore identity,
+    ContentDocumentMigrationPreviewStore migrationPreview, CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+
+    try
+    {
+        var report = await migrationPreview.PreviewAsync(academyId, ct);
+        return Results.Ok(report);
+    }
+    catch (InvalidOperationException exception) when (exception.Message == "database_unavailable")
+    {
+        return Results.Problem(
+            title: "PostgreSQL is unavailable for the content migration preview",
+            statusCode: StatusCodes.Status503ServiceUnavailable);
+    }
+    catch (InvalidOperationException exception) when (
+        exception.Message is "invalid_academy_id" or "unsafe_content_path" or "content_files_unavailable")
+    {
+        return Results.BadRequest(new { code = exception.Message });
+    }
+}).RequireAuthorization();
 
 app.MapGet("/api/v1/academies/{academyId}/courses/{courseId}", async (
     string academyId, string courseId, CourseContentStore store, CancellationToken ct) =>
