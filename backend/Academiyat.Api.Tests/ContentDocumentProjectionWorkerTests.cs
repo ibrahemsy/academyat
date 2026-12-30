@@ -36,6 +36,7 @@ public sealed class ContentDocumentProjectionWorkerTests
         var actorId = Guid.NewGuid();
         var academyId = "projection-worker-" + Guid.NewGuid().ToString("N");
         var courseId = "course-projection-" + Guid.NewGuid().ToString("N")[..12];
+        var levelId = "level-projection-" + Guid.NewGuid().ToString("N")[..12];
         var email = "projection-worker-" + actorId.ToString("N") + "@example.invalid";
 
         try
@@ -45,6 +46,7 @@ public sealed class ContentDocumentProjectionWorkerTests
             {
                 await InsertCourseAsync(connection, academyId, actorId, courseId, 1);
                 await InsertCourseAsync(connection, academyId, actorId, courseId, 2);
+                await InsertLevelAsync(connection, academyId, actorId, courseId, levelId, 1);
             }
 
             var environment = new TestWebHostEnvironment(contentRoot);
@@ -52,7 +54,7 @@ public sealed class ContentDocumentProjectionWorkerTests
                 configuration, environment, NullLogger<ContentDocumentProjectionWorker>.Instance);
 
             var processed = await worker.ProcessPendingBatchAsync();
-            Assert.Equal(2, processed);
+            Assert.Equal(3, processed);
 
             var projectionPath = Path.Combine(
                 contentRoot, "academies", academyId, "courses", courseId, "course.json");
@@ -66,6 +68,18 @@ public sealed class ContentDocumentProjectionWorkerTests
                 Assert.Equal(
                     "الإصدار 2",
                     projected.RootElement.GetProperty("title").GetProperty("ar").GetString());
+            }
+
+            var levelProjectionPath = Path.Combine(
+                contentRoot, "academies", academyId, "courses", courseId, "levels", levelId + ".json");
+            Assert.True(File.Exists(levelProjectionPath));
+
+            using (var projectedLevel = JsonDocument.Parse(await File.ReadAllTextAsync(levelProjectionPath)))
+            {
+                Assert.Equal("level", projectedLevel.RootElement.GetProperty("documentType").GetString());
+                Assert.Equal(levelId, projectedLevel.RootElement.GetProperty("id").GetString());
+                Assert.Equal(courseId, projectedLevel.RootElement.GetProperty("courseId").GetString());
+                Assert.Equal(1, projectedLevel.RootElement.GetProperty("contentVersion").GetInt32());
             }
 
             await using var verifyConnection = await dataSource.OpenConnectionAsync();
@@ -178,6 +192,49 @@ public sealed class ContentDocumentProjectionWorkerTests
             """, connection);
         insert.Parameters.AddWithValue("id", Guid.NewGuid());
         insert.Parameters.AddWithValue("academy", academyId);
+        insert.Parameters.AddWithValue("course", courseId);
+        insert.Parameters.AddWithValue("version", version);
+        insert.Parameters.Add("body", NpgsqlDbType.Jsonb).Value = json;
+        insert.Parameters.AddWithValue("sha", hash);
+        insert.Parameters.AddWithValue("actor", actorId);
+        await insert.ExecuteNonQueryAsync();
+    }
+
+    private static async Task InsertLevelAsync(
+        NpgsqlConnection connection,
+        string academyId,
+        Guid actorId,
+        string courseId,
+        string levelId,
+        int version)
+    {
+        var body = new JsonObject
+        {
+            ["documentType"] = "level",
+            ["id"] = levelId,
+            ["courseId"] = courseId,
+            ["contentVersion"] = version,
+            ["status"] = "draft",
+            ["visibility"] = "private",
+            ["title"] = new JsonObject { ["ar"] = "مستوى اختبار" }
+        };
+        var json = body.ToJsonString();
+        var hash = Convert.ToHexString(
+            System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(json)))
+            .ToLowerInvariant();
+
+        await using var insert = new NpgsqlCommand("""
+            INSERT INTO public.academy_content_documents
+                (id, academy_id, document_type, document_key, course_id,
+                 parent_document_id, version, status, visibility, body, body_sha256,
+                 created_by, updated_by)
+            VALUES
+                (@id, @academy, 'level', @level, @course, NULL, @version,
+                 'draft', 'private', @body, @sha, @actor, @actor);
+            """, connection);
+        insert.Parameters.AddWithValue("id", Guid.NewGuid());
+        insert.Parameters.AddWithValue("academy", academyId);
+        insert.Parameters.AddWithValue("level", levelId);
         insert.Parameters.AddWithValue("course", courseId);
         insert.Parameters.AddWithValue("version", version);
         insert.Parameters.Add("body", NpgsqlDbType.Jsonb).Value = json;
