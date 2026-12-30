@@ -250,6 +250,17 @@ public sealed class CurriculumImportBatchStoreIntegrationTests
                 createAcademy.Parameters.AddWithValue("academy", academyId);
                 await createAcademy.ExecuteNonQueryAsync();
             }
+
+            await using (var createMembership = new NpgsqlCommand("""
+                INSERT INTO public.academy_memberships
+                    (academy_id, user_id, role, status)
+                VALUES (@academy, @user, 'academy_admin', 'active');
+                """, connection))
+            {
+                createMembership.Parameters.AddWithValue("academy", academyId);
+                createMembership.Parameters.AddWithValue("user", actorId);
+                await createMembership.ExecuteNonQueryAsync();
+            }
         }
 
         var root = Path.Combine(Path.GetTempPath(), "academiyat-import-full-test-" + Guid.NewGuid().ToString("N"));
@@ -398,20 +409,33 @@ public sealed class CurriculumImportBatchStoreIntegrationTests
             }
 
             await using (var assetQuery = new NpgsqlCommand("""
-                SELECT storage_key FROM public.academy_content_assets
+                SELECT id, storage_key FROM public.academy_content_assets
                 WHERE academy_id = @academy AND sha256 = @sha;
                 """, connection))
             {
                 assetQuery.Parameters.AddWithValue("academy", academyId);
                 assetQuery.Parameters.AddWithValue(
                     "sha", Convert.ToHexString(SHA256.HashData(assetBytes)).ToLowerInvariant());
-                var storageKey = (string?)await assetQuery.ExecuteScalarAsync();
-                Assert.NotNull(storageKey);
+                await using var reader = await assetQuery.ExecuteReaderAsync();
+                Assert.True(await reader.ReadAsync());
+                var assetId = reader.GetGuid(0);
+                var storageKey = reader.GetString(1);
                 var storedAssetPath = Path.Combine(
                     privateMediaRoot, "content-assets",
-                    storageKey!.Replace('/', Path.DirectorySeparatorChar));
+                    storageKey.Replace('/', Path.DirectorySeparatorChar));
                 Assert.True(File.Exists(storedAssetPath));
                 Assert.False(storedAssetPath.StartsWith(webRoot, StringComparison.OrdinalIgnoreCase));
+                await reader.CloseAsync();
+
+                var record = await identity.GetContentAssetAsync(assetId, CancellationToken.None);
+                Assert.NotNull(record);
+                Assert.Equal("image", record!.Kind);
+                Assert.Equal("ready", record.Status);
+                Assert.Equal("clean", record.MalwareScanStatus);
+                Assert.True(await identity.CanAccessContentAssetAsync(
+                    actorId, assetId, CancellationToken.None));
+                Assert.False(await identity.CanAccessContentAssetAsync(
+                    Guid.NewGuid(), assetId, CancellationToken.None));
             }
         }
         finally
