@@ -27,6 +27,7 @@ class _CurriculumImportPageState extends State<CurriculumImportPage> {
   String? _stagedBatchId;
   Map<String, dynamic>? _batchDetails;
   String? _statusMessage;
+  Map<String, dynamic>? _importResult;
 
   Future<void> _choosePackage() async {
     if (_busy) return;
@@ -39,6 +40,7 @@ class _CurriculumImportPageState extends State<CurriculumImportPage> {
       _stagedBatchId = null;
       _batchDetails = null;
       _statusMessage = null;
+      _importResult = null;
     });
 
     try {
@@ -280,6 +282,65 @@ class _CurriculumImportPageState extends State<CurriculumImportPage> {
           _statusMessage = decoded['message']?.toString() ?? 'اكتمل فحص الملفات.';
         });
       }
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _error = error.toString().replaceFirst('Exception: ', '');
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _importBatch() async {
+    final batchId = _stagedBatchId;
+    final report = _batchDetails?['validationReport'];
+    if (_busy || batchId == null || report is! Map
+        || report['malwareScan'] != 'clean'
+        || report['rightsReview'] != 'complete'
+        || _batchDetails?['status'] != 'validated') {
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+      _statusMessage = null;
+    });
+    try {
+      final headers = await _authHeaders();
+      final uri = Uri.parse(
+        '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/curriculum-imports/stages/$batchId/import',
+      );
+      final response = await http.post(uri, headers: headers)
+          .timeout(const Duration(minutes: 5));
+      if (response.statusCode == 401) {
+        await _auth.clearToken();
+        throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+      }
+      final decoded = response.bodyBytes.isEmpty
+          ? <String, dynamic>{}
+          : jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode == 200 && decoded is Map) {
+        if (mounted) {
+          setState(() {
+            _importResult = Map<String, dynamic>.from(decoded);
+            _statusMessage = decoded['message']?.toString() ??
+                'تم استيراد المنهج كمسودة خاصة.';
+          });
+        }
+        await _refreshBatchDetails();
+        return;
+      }
+      if (response.statusCode == 409 || response.statusCode == 422) {
+        final code = decoded is Map ? decoded['code']?.toString() : null;
+        throw Exception(code ?? 'لم تستوفِ الدفعة شروط الاستيراد النهائي.');
+      }
+      if (response.statusCode == 503) {
+        throw Exception('خدمة التخزين أو قاعدة البيانات غير متاحة حالياً.');
+      }
+      final title = decoded is Map ? decoded['title']?.toString() : null;
+      throw Exception(title ?? 'فشل الاستيراد (HTTP ${response.statusCode}).');
     } catch (error) {
       if (mounted) {
         setState(() {
@@ -659,11 +720,41 @@ class _CurriculumImportPageState extends State<CurriculumImportPage> {
                           ),
                         ],
                       ],
-                      const SizedBox(height: 12),
-                      const Text(
-                        'مرحلة الاعتماد والاستيراد النهائي لم تُنفّذ بعد. لا يزال المحتوى داخل الحجر ولا يظهر للطلاب.',
-                        style: TextStyle(fontWeight: FontWeight.w600),
-                      ),
+                      if (rightsReview == 'complete' && batch['status'] == 'validated') ...[
+                        const SizedBox(height: 14),
+                        FilledButton.icon(
+                          onPressed: _busy ? null : _importBatch,
+                          icon: const Icon(Icons.playlist_add_check_circle_outlined),
+                          label: const Text('استيراد المنهج كمسودة خاصة'),
+                        ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'سينشئ النظام الدورة ومستوياتها كمسودات خاصة في الأكاديمية. لن يتم النشر للطلاب تلقائياً.',
+                        ),
+                      ] else if (batch['status'] == 'imported') ...[
+                        const SizedBox(height: 14),
+                        const Row(
+                          children: [
+                            Icon(Icons.check_circle_outline, color: Colors.green),
+                            SizedBox(width: 8),
+                            Text(
+                              'اكتمل الاستيراد وأُنشئت المسودة الخاصة',
+                              style: TextStyle(fontWeight: FontWeight.bold),
+                            ),
+                          ],
+                        ),
+                        if (_importResult?['courseId'] != null)
+                          SelectableText('رمز الدورة: ${_importResult!['courseId']}'),
+                        const Text(
+                          'انتقل إلى محرر المنهج لاستكمال المراجعة التعليمية والموافقة قبل النشر.',
+                        ),
+                      ] else ...[
+                        const SizedBox(height: 12),
+                        const Text(
+                          'لا يمكن اعتماد الاستيراد قبل إكمال الفحص الأمني ومراجعة حقوق جميع الأصول.',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                      ],
                     ],
                   ),
                 ),
