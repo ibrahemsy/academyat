@@ -367,13 +367,65 @@ class _CurriculumImportPageState extends State<CurriculumImportPage> {
     }
   }
 
-  Future<void> _importBatch() async {
+  Future<void> _approveBatch() async {
     final batchId = _stagedBatchId;
     final report = _batchDetails?['validationReport'];
     if (_busy || batchId == null || report is! Map
         || report['malwareScan'] != 'clean'
         || report['rightsReview'] != 'complete'
         || _batchDetails?['status'] != 'validated') {
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+      _statusMessage = null;
+    });
+    try {
+      final headers = await _authHeaders();
+      final uri = Uri.parse(
+        '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/curriculum-imports/stages/$batchId/approve',
+      );
+      final response = await http.post(uri, headers: headers)
+          .timeout(const Duration(seconds: 30));
+      if (response.statusCode == 401) {
+        await _auth.clearToken();
+        throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+      }
+      final decoded = response.bodyBytes.isEmpty
+          ? <String, dynamic>{}
+          : jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode == 200 && decoded is Map) {
+        await _refreshBatchDetails();
+        await _loadRecentBatches();
+        if (mounted) {
+          setState(() {
+            _statusMessage = decoded['message']?.toString() ??
+                'تم اعتماد الدفعة وأصبحت جاهزة للاستيراد.';
+          });
+        }
+        return;
+      }
+      final code = decoded is Map ? decoded['code']?.toString() : null;
+      throw Exception(code ?? 'تعذر اعتماد الدفعة (HTTP ${response.statusCode}).');
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _error = error.toString().replaceFirst('Exception: ', '');
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _importBatch() async {
+    final batchId = _stagedBatchId;
+    final report = _batchDetails?['validationReport'];
+    if (_busy || batchId == null || report is! Map
+        || report['malwareScan'] != 'clean'
+        || report['rightsReview'] != 'complete'
+        || _batchDetails?['status'] != 'approved') {
       return;
     }
     setState(() {
@@ -857,13 +909,24 @@ class _CurriculumImportPageState extends State<CurriculumImportPage> {
                       if (rightsReview == 'complete' && batch['status'] == 'validated') ...[
                         const SizedBox(height: 14),
                         FilledButton.icon(
+                          onPressed: _busy ? null : _approveBatch,
+                          icon: const Icon(Icons.verified_user_outlined),
+                          label: const Text('اعتماد دفعة الاستيراد'),
+                        ),
+                        const SizedBox(height: 6),
+                        const Text(
+                          'الاعتماد خطوة مستقلة بعد الفحص الأمني ومراجعة الحقوق. لن يبدأ إنشاء الدورة قبل تنفيذ الاعتماد.',
+                        ),
+                      ] else if (batch['status'] == 'approved') ...[
+                        const SizedBox(height: 14),
+                        FilledButton.icon(
                           onPressed: _busy ? null : _importBatch,
                           icon: const Icon(Icons.playlist_add_check_circle_outlined),
                           label: const Text('استيراد المنهج كمسودة خاصة'),
                         ),
                         const SizedBox(height: 6),
                         const Text(
-                          'سينشئ النظام الدورة ومستوياتها كمسودات خاصة في الأكاديمية. لن يتم النشر للطلاب تلقائياً.',
+                          'تم اعتماد الدفعة. سينشئ النظام الدورة ومستوياتها ومكتبة مفاهيمها كمسودات خاصة، دون نشر تلقائي للطلاب.',
                         ),
                       ] else if (batch['status'] == 'imported') ...[
                         const SizedBox(height: 14),
