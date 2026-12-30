@@ -246,6 +246,7 @@ class LessonBlocksEditor extends StatelessWidget {
               'simple_pendulum': 'مختبر البندول البسيط',
               'density_lab': 'مختبر الكثافة والطفو',
               'boyles_law': 'مختبر قانون بويل',
+              'wave_motion': 'مختبر الموجات',
             },
           ),
         ];
