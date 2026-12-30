@@ -1295,11 +1295,17 @@ public sealed class ContentAuthoringStore(
                 var reviewStatus = documentType == "level"
                     ? ReadString(target["provenance"]?["reviewStatus"]) ?? ReadString(target["reviewStatus"])
                     : ReadString(target["reviewStatus"]);
-                if (status is not ("draft" or "review")
-                    || reviewStatus is not ("needs_review" or "in_review" or "rejected"))
+                var approved = decision == "approve";
+                var alreadyAtDecision = approved
+                    ? status == "published" && reviewStatus == "approved"
+                    : status == "draft" && reviewStatus == "rejected";
+                if (!alreadyAtDecision
+                    && (status is not ("draft" or "review")
+                        || reviewStatus is not ("needs_review" or "in_review" or "rejected")))
                     return "document_not_awaiting_review";
 
-                var approved = decision == "approve";
+                // Idempotent approvals/rejections let an administrator safely retry
+                // the PostgreSQL publication projection if its first sync failed.
                 target["status"] = approved ? "published" : "draft";
                 target["reviewStatus"] = approved ? "approved" : "rejected";
                 target["reviewedByUserId"] = reviewerId;
