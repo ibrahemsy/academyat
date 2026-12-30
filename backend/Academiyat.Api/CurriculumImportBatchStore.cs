@@ -225,6 +225,78 @@ public sealed class CurriculumImportBatchStore : IAsyncDisposable
         }
     }
 
+    public async Task<JsonObject?> GetBatchDetailsAsync(
+        string academyId,
+        Guid batchId,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null)
+            throw new InvalidOperationException("database_unavailable");
+        if (!SafeId.IsMatch(academyId) || batchId == Guid.Empty)
+            throw new InvalidOperationException("invalid_batch_identity");
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        JsonObject details;
+        await using (var command = new NpgsqlCommand("""
+            SELECT status, manifest::text, validation_report::text,
+                   created_at, validated_at, approved_at, imported_at
+            FROM public.academy_content_import_batches
+            WHERE id = @batch AND academy_id = @academy;
+            """, connection))
+        {
+            command.Parameters.AddWithValue("batch", batchId);
+            command.Parameters.AddWithValue("academy", academyId);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            if (!await reader.ReadAsync(cancellationToken)) return null;
+            details = new JsonObject
+            {
+                ["batchId"] = batchId.ToString("D"),
+                ["status"] = reader.GetString(0),
+                ["manifest"] = JsonNode.Parse(reader.GetString(1)),
+                ["validationReport"] = JsonNode.Parse(reader.GetString(2)),
+                ["createdAt"] = reader.GetFieldValue<DateTimeOffset>(3).ToString("O"),
+                ["validatedAt"] = reader.IsDBNull(4) ? null : reader.GetFieldValue<DateTimeOffset>(4).ToString("O"),
+                ["approvedAt"] = reader.IsDBNull(5) ? null : reader.GetFieldValue<DateTimeOffset>(5).ToString("O"),
+                ["importedAt"] = reader.IsDBNull(6) ? null : reader.GetFieldValue<DateTimeOffset>(6).ToString("O")
+            };
+        }
+
+        var assets = new JsonArray();
+        await using (var command = new NpgsqlCommand("""
+            SELECT relative_path, original_file_name, detected_kind, size_bytes,
+                   sha256, status, error_code, error_details::text
+            FROM public.academy_content_import_items
+            WHERE batch_id = @batch
+            ORDER BY relative_path;
+            """, connection))
+        {
+            command.Parameters.AddWithValue("batch", batchId);
+            await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+            while (await reader.ReadAsync(cancellationToken))
+            {
+                var itemDetails = JsonNode.Parse(reader.GetString(7)) as JsonObject ?? new JsonObject();
+                assets.Add(new JsonObject
+                {
+                    ["relativePath"] = reader.GetString(0),
+                    ["fileName"] = reader.GetString(1),
+                    ["kind"] = reader.IsDBNull(2) ? null : reader.GetString(2),
+                    ["sizeBytes"] = reader.IsDBNull(3) ? null : reader.GetInt64(3),
+                    ["sha256"] = reader.IsDBNull(4) ? null : reader.GetString(4),
+                    ["status"] = reader.GetString(5),
+                    ["errorCode"] = reader.IsDBNull(6) ? null : reader.GetString(6),
+                    ["assetId"] = itemDetails["assetId"]?.DeepClone(),
+                    ["rightsStatus"] = itemDetails["rightsStatus"]?.DeepClone(),
+                    ["licenseId"] = itemDetails["licenseId"]?.DeepClone(),
+                    ["attribution"] = itemDetails["attribution"]?.DeepClone(),
+                    ["malwareScan"] = itemDetails["malwareScan"]?.DeepClone(),
+                    ["clamavResponse"] = itemDetails["clamavResponse"]?.DeepClone()
+                });
+            }
+        }
+        details["assets"] = assets;
+        return details;
+    }
+
     public async Task<CurriculumImportScanSummary> ScanAsync(
         string academyId,
         Guid batchId,
