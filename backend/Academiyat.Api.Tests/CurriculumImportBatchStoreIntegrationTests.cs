@@ -333,6 +333,10 @@ public sealed class CurriculumImportBatchStoreIntegrationTests
                 "owned", "academy-owned", "اختبار داخلي", CancellationToken.None);
             Assert.True(rights.Complete);
 
+            var approval = await batches.ApproveAsync(
+                academyId, staged.BatchId, actorId, CancellationToken.None);
+            Assert.Equal("approved", approval.Status);
+
             var authoring = new ContentAuthoringStore(environment, configuration);
             var privateAssets = new PrivateContentAssetStore(environment, configuration);
             var imported = await batches.ImportAsync(
