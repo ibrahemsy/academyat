@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
@@ -10,6 +11,10 @@ import 'lesson_blocks_editor.dart';
 
 /// Form-based level editor: units and lessons without hand-writing full JSON.
 typedef VisualLevelLoader = Future<Map<String, dynamic>> Function();
+typedef VisualLevelSaver = Future<Map<String, dynamic>> Function(
+  Map<String, dynamic> document,
+  int expectedVersion,
+);
 
 class VisualLevelEditorPage extends StatefulWidget {
   const VisualLevelEditorPage({
@@ -18,6 +23,7 @@ class VisualLevelEditorPage extends StatefulWidget {
     required this.levelId,
     this.canManageLiveSessions = false,
     this.loadLevel,
+    this.saveLevel,
     this.locales = const ['ar', 'tr', 'en'],
     super.key,
   });
@@ -27,6 +33,7 @@ class VisualLevelEditorPage extends StatefulWidget {
   final String levelId;
   final bool canManageLiveSessions;
   final VisualLevelLoader? loadLevel;
+  final VisualLevelSaver? saveLevel;
   final List<String> locales;
 
   @override
@@ -34,6 +41,8 @@ class VisualLevelEditorPage extends StatefulWidget {
 }
 
 class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
+  static const Duration _autosaveDelay = Duration(milliseconds: 1800);
+
   final _auth = AuthService();
   final _levelTitle = TextEditingController();
   final Map<String, TextEditingController> _levelLocalizedTitleControllers = {};
@@ -44,15 +53,22 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
   String? _message;
   bool _error = false;
   Map<String, dynamic>? _raw;
+  Timer? _autosaveTimer;
+  bool _autosaveDirty = false;
+  bool _autosavePending = false;
+  int _editRevision = 0;
 
   @override
   void initState() {
     super.initState();
+    _levelTitle.addListener(_scheduleAutosave);
     _load();
   }
 
   @override
   void dispose() {
+    _autosaveTimer?.cancel();
+    _levelTitle.removeListener(_scheduleAutosave);
     _levelTitle.dispose();
     for (final controller in _levelLocalizedTitleControllers.values) {
       controller.dispose();
@@ -64,7 +80,12 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
   }
 
   Future<void> _load() async {
-    if (!mounted) return;
+    if (!mounted || _saving || _uploadingMedia) return;
+    if (_autosaveDirty && _raw != null) {
+      _autosaveTimer?.cancel();
+      await _save();
+      if (!mounted || _autosaveDirty) return;
+    }
     setState(() {
       _loading = true;
       _message = null;
@@ -152,6 +173,15 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
         }
         _units.add(unit);
       }
+      for (final controller in _levelLocalizedTitleControllers.values) {
+        _watchController(controller);
+      }
+      for (final unit in _units) {
+        _watchUnit(unit);
+      }
+      _autosaveDirty = false;
+      _autosavePending = false;
+      _autosaveTimer?.cancel();
       if (!mounted) return;
       setState(() => _loading = false);
     } catch (e) {
@@ -162,6 +192,58 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
         _loading = false;
       });
     }
+  }
+
+  void _watchController(TextEditingController controller) {
+    controller.addListener(_scheduleAutosave);
+  }
+
+  void _watchUnit(_UnitDraft unit) {
+    _watchController(unit.idCtrl);
+    _watchController(unit.titleCtrl);
+    for (final controller in unit.localizedTitleCtrls.values) {
+      _watchController(controller);
+    }
+    for (final lesson in unit.lessons) {
+      _watchLesson(lesson);
+    }
+  }
+
+  void _watchLesson(_LessonDraft lesson) {
+    _watchController(lesson.idCtrl);
+    _watchController(lesson.titleCtrl);
+    _watchController(lesson.mediaCtrl);
+    _watchController(lesson.blocksCtrl);
+    for (final controller in lesson.localizedTitleCtrls.values) {
+      _watchController(controller);
+    }
+  }
+
+  void _scheduleAutosave() {
+    if (!mounted || _loading || _raw == null) return;
+    _editRevision++;
+    _autosaveDirty = true;
+    _autosaveTimer?.cancel();
+    if (!_saving && !_uploadingMedia) {
+      setState(() {
+        _message = 'تغييرات غير محفوظة؛ سيتم حفظها تلقائياً بعد التوقف عن الكتابة.';
+        _error = false;
+      });
+    }
+    _armAutosaveTimer();
+  }
+
+  void _armAutosaveTimer() {
+    _autosaveTimer?.cancel();
+    if (!mounted || !_autosaveDirty) return;
+    _autosaveTimer = Timer(_autosaveDelay, () {
+      if (!mounted || !_autosaveDirty) return;
+      if (_saving || _uploadingMedia) {
+        _autosavePending = true;
+        return;
+      }
+      _save(automatic: true);
+    });
   }
 
   Map<String, dynamic> _localizedTitle(dynamic existing, String title) {
@@ -217,6 +299,10 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
 
   Future<void> _reviewContent(String documentType, String documentId, String decision) async {
     if (!widget.canManageLiveSessions || _saving || _uploadingMedia) return;
+    if (_autosaveDirty) {
+      await _save();
+      if (!mounted || _autosaveDirty) return;
+    }
     String? notes;
     if (decision == 'reject') {
       final controller = TextEditingController();
@@ -324,16 +410,27 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
         (reviewStatus == 'needs_review' || reviewStatus == 'in_review' || reviewStatus == 'rejected');
   }
 
-  Future<void> _save() async {
-    if (_saving) return;
-    if (!mounted) return;
+  Future<void> _save({bool automatic = false}) async {
+    if (_saving || _uploadingMedia) {
+      if (automatic) _autosavePending = true;
+      return;
+    }
+    if (!mounted || (automatic && !_autosaveDirty)) return;
+    _autosaveTimer?.cancel();
+    final revisionAtStart = _editRevision;
+    var saveSucceeded = false;
     setState(() {
       _saving = true;
-      _message = null;
+      _message = automatic ? 'جارٍ حفظ المسودة تلقائياً...' : null;
+      _error = false;
     });
     try {
-      final token = await _auth.ensureAccessToken();
-      if (token == null) throw Exception('سجّل الدخول.');
+      final token = widget.saveLevel == null
+          ? await _auth.ensureAccessToken()
+          : null;
+      if (widget.saveLevel == null && (token == null || token.isEmpty)) {
+        throw Exception('سجّل الدخول.');
+      }
       final levelTitle = _levelTitle.text.trim();
       if (levelTitle.isEmpty) {
         throw const FormatException('عنوان المستوى مطلوب.');
@@ -402,43 +499,59 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
       }
       payload['units'] = unitDocuments;
 
-      final path = '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/levels/${Uri.encodeComponent(widget.levelId)}';
       final currentVersion = _raw?['version'];
       final expectedVersion = currentVersion is num
           ? currentVersion.toInt()
           : int.tryParse(currentVersion?.toString() ?? '') ?? 1;
-      final res = await http.put(
-        Uri.parse(path),
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer $token',
-        },
-        body: jsonEncode({
-          'document': payload,
-          'expectedVersion': expectedVersion,
-        }),
-      ).timeout(const Duration(seconds: 20));
-      if (res.statusCode != 200 && res.statusCode != 204) {
-        final decoded = res.body.isEmpty ? null : jsonDecode(utf8.decode(res.bodyBytes));
-        final code = decoded is Map ? (decoded['code'] ?? decoded['title'] ?? decoded['detail']) : null;
-        throw Exception(code?.toString() ?? 'تعذر الحفظ (HTTP ${res.statusCode}).');
+      late final Map<String, dynamic> savedDocument;
+      if (widget.saveLevel != null) {
+        savedDocument = await widget.saveLevel!(payload, expectedVersion);
+      } else {
+        final path = '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/courses/${Uri.encodeComponent(widget.courseId)}/levels/${Uri.encodeComponent(widget.levelId)}';
+        final res = await http.put(
+          Uri.parse(path),
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer $token',
+          },
+          body: jsonEncode({
+            'document': payload,
+            'expectedVersion': expectedVersion,
+          }),
+        ).timeout(const Duration(seconds: 20));
+        if (res.statusCode != 200 && res.statusCode != 204) {
+          final decoded = res.body.isEmpty ? null : jsonDecode(utf8.decode(res.bodyBytes));
+          final code = decoded is Map ? (decoded['code'] ?? decoded['title'] ?? decoded['detail']) : null;
+          throw Exception(code?.toString() ?? 'تعذر الحفظ (HTTP ${res.statusCode}).');
+        }
+        final saved = res.body.isEmpty ? payload : jsonDecode(utf8.decode(res.bodyBytes));
+        savedDocument = saved is Map ? Map<String, dynamic>.from(saved) : payload;
       }
-      final saved = res.body.isEmpty ? payload : jsonDecode(utf8.decode(res.bodyBytes));
-      final savedDocument = saved is Map ? Map<String, dynamic>.from(saved) : payload;
       if (!mounted) return;
       setState(() {
-        _message = 'تم حفظ المستوى.';
+        _message = automatic ? 'تم حفظ التغييرات تلقائياً.' : 'تم حفظ المستوى.';
         _error = false;
         _raw = savedDocument;
+        _autosaveDirty = _editRevision != revisionAtStart;
       });
+      saveSucceeded = true;
     } catch (e) {
       if (!mounted) return;
       setState(() {
         _message = e.toString().replaceFirst('Exception: ', '');
         _error = true;
+        _autosaveDirty = true;
       });
     } finally {
-      if (mounted) setState(() => _saving = false);
+      if (mounted) {
+        setState(() => _saving = false);
+        if (_autosavePending || _editRevision != revisionAtStart) {
+          _autosavePending = false;
+          if (_autosaveDirty) _armAutosaveTimer();
+        } else if (saveSucceeded) {
+          _autosaveDirty = false;
+        }
+      }
     }
   }
 
@@ -515,6 +628,10 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
 
   Future<void> _uploadLessonMedia(_LessonDraft lesson) async {
     if (_uploadingMedia || _saving || !mounted) return;
+    if (_autosaveDirty) {
+      await _save();
+      if (!mounted || _autosaveDirty) return;
+    }
     final lessonId = lesson.idCtrl.text.trim().isEmpty
         ? lesson.id
         : lesson.idCtrl.text.trim();
@@ -606,9 +723,9 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
       }
       final attachedVersion = decoded['attachedDocumentVersion'];
       if (!mounted) return;
+      final assetId = decoded['assetId'].toString();
+      lesson.mediaCtrl.text = assetId;
       setState(() {
-        final assetId = decoded['assetId'].toString();
-        lesson.mediaCtrl.text = assetId;
         final collectionKey = kind == 'pdf' ? 'pdfs' : 'videos';
         final media = lesson.media;
         final collection = media[collectionKey] is List
@@ -644,7 +761,13 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
         _error = true;
       });
     } finally {
-      if (mounted) setState(() => _uploadingMedia = false);
+      if (mounted) {
+        setState(() => _uploadingMedia = false);
+        if (_autosavePending || _autosaveDirty) {
+          _autosavePending = false;
+          _armAutosaveTimer();
+        }
+      }
     }
   }
 
@@ -1569,13 +1692,14 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
 
   void _addUnit() {
     final existingIds = _units.map((unit) => unit.idCtrl.text.trim());
-    setState(() {
-      _units.add(_UnitDraft(
-        id: _newDocumentId('unit', existingIds),
-        title: 'وحدة جديدة',
-        localizedTitleCtrls: _localizedTitleControllers(null),
-      ));
-    });
+    final unit = _UnitDraft(
+      id: _newDocumentId('unit', existingIds),
+      title: 'وحدة جديدة',
+      localizedTitleCtrls: _localizedTitleControllers(null),
+    );
+    _watchUnit(unit);
+    setState(() => _units.add(unit));
+    _scheduleAutosave();
   }
 
   @override
@@ -1586,7 +1710,11 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
         appBar: AppBar(
           title: Text('محرر مرئي — ${widget.levelId}'),
           actions: [
-            IconButton(icon: const Icon(Icons.refresh), onPressed: _loading ? null : _load),
+            IconButton(
+              icon: const Icon(Icons.refresh),
+              tooltip: _autosaveDirty ? 'احفظ التغييرات قبل إعادة التحميل' : 'إعادة تحميل المستوى',
+              onPressed: _loading || _saving || _uploadingMedia || _autosaveDirty ? null : _load,
+            ),
             IconButton(
               icon: _saving
                   ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
@@ -1596,7 +1724,7 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
           ],
         ),
         floatingActionButton: FloatingActionButton.extended(
-          onPressed: _loading || _uploadingMedia ? null : _addUnit,
+          onPressed: _loading || _uploadingMedia || _saving ? null : _addUnit,
           icon: const Icon(Icons.add),
           label: const Text('وحدة'),
         ),
@@ -1673,10 +1801,13 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                                 ),
                                 IconButton(
                                   icon: const Icon(Icons.delete_outline),
-                                  onPressed: () => setState(() {
-                                    _units[i].dispose();
-                                    _units.removeAt(i);
-                                  }),
+                                  onPressed: _saving || _uploadingMedia ? null : () {
+                                    setState(() {
+                                      _units[i].dispose();
+                                      _units.removeAt(i);
+                                    });
+                                    _scheduleAutosave();
+                                  },
                                 ),
                               ],
                             ),
@@ -1730,9 +1861,9 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                                         LessonBlocksEditor(
                                           value: _units[i].lessons[j].blocksCtrl.text,
                                           locales: widget.locales,
-                                          onChanged: (value) => setState(() {
+                                          onChanged: (value) {
                                             _units[i].lessons[j].blocksCtrl.text = value;
-                                          }),
+                                          },
                                         ),
                                         Align(
                                           alignment: AlignmentDirectional.centerStart,
@@ -1821,16 +1952,19 @@ class _VisualLevelEditorPageState extends State<VisualLevelEditorPage> {
                                 ),
                               ),
                             TextButton.icon(
-                              onPressed: () => setState(() {
+                              onPressed: _saving || _uploadingMedia ? null : () {
                                 final existingIds = _units
                                     .expand((unit) => unit.lessons)
                                     .map((lesson) => lesson.idCtrl.text.trim());
-                                _units[i].lessons.add(_LessonDraft(
+                                final lesson = _LessonDraft(
                                   id: _newDocumentId('lesson', existingIds),
                                   title: 'درس جديد',
                                   localizedTitleCtrls: _localizedTitleControllers(null),
-                                ));
-                              }),
+                                );
+                                _watchLesson(lesson);
+                                setState(() => _units[i].lessons.add(lesson));
+                                _scheduleAutosave();
+                              },
                               icon: const Icon(Icons.add),
                               label: const Text('درس'),
                             ),

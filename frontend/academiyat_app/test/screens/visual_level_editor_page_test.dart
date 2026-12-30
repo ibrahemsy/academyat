@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 Future<void> _openVisualEditor(
   WidgetTester tester, {
   required VisualLevelLoader loadLevel,
+  VisualLevelSaver? saveLevel,
   List<String> locales = const ['ar', 'tr', 'en'],
 }) async {
   await tester.pumpWidget(MaterialApp(
@@ -14,6 +15,7 @@ Future<void> _openVisualEditor(
       courseId: 'course-1',
       levelId: 'level-1',
       loadLevel: loadLevel,
+      saveLevel: saveLevel,
       locales: locales,
     ),
   ));
@@ -539,6 +541,103 @@ void main() {
     expect(attempts, 2);
     expect(find.text('مستوى تجريبي'), findsOneWidget);
     expect(find.text('تعذر تحميل المستوى مؤقتاً.'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+
+  testWidgets('automatically saves lesson edits after typing pauses and advances the level version',
+      (tester) async {
+    tester.view.physicalSize = const Size(1400, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    var saveCalls = 0;
+    final expectedVersions = <int>[];
+    final savedLessonTitles = <String>[];
+    final savedBlockTexts = <String>[];
+
+    await _openVisualEditor(
+      tester,
+      loadLevel: () async => {
+        'id': 'level-autosave',
+        'title': {'ar': 'مستوى الحفظ التلقائي', 'en': 'Autosave level'},
+        'version': 4,
+        'units': [
+          {
+            'id': 'unit-autosave',
+            'title': {'ar': 'الوحدة الأولى', 'en': 'First unit'},
+            'lessons': [
+              {
+                'id': 'lesson-autosave',
+                'title': {'ar': 'عنوان قبل التعديل', 'en': 'Before edit'},
+                'content': {
+                  'blocks': [
+                    {
+                      'id': 'intro-text',
+                      'type': 'text',
+                      'text': {'ar': 'نص قديم'},
+                    },
+                  ],
+                },
+              },
+            ],
+          },
+        ],
+      },
+      saveLevel: (document, expectedVersion) async {
+        saveCalls++;
+        expectedVersions.add(expectedVersion);
+        final units = document['units'] as List;
+        final lessons = (units.single as Map)['lessons'] as List;
+        final title = (lessons.single as Map)['title'] as Map;
+        savedLessonTitles.add(title['ar'].toString());
+        final content = (lessons.single as Map)['content'] as Map;
+        final blocks = content['blocks'] as List;
+        final blockText = (blocks.single as Map)['text'] as Map;
+        savedBlockTexts.add(blockText['ar'].toString());
+        return {...document, 'version': expectedVersion + 1};
+      },
+    );
+
+    final lessonTitleField = find.byWidgetPredicate(
+      (widget) => widget is TextField && widget.decoration?.labelText == 'عنوان الدرس',
+    );
+    expect(lessonTitleField, findsOneWidget);
+
+    await tester.enterText(lessonTitleField, 'عنوان الدرس بعد التعديل');
+    expect(saveCalls, 0);
+
+    await tester.pump(const Duration(milliseconds: 1700));
+    expect(saveCalls, 0, reason: 'autosave must wait until the debounce interval ends');
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.pumpAndSettle();
+
+    expect(saveCalls, 1);
+    expect(expectedVersions, [4]);
+    expect(savedLessonTitles, ['عنوان الدرس بعد التعديل']);
+
+    final lessonContent = find.text('محتوى الدرس (1 كتلة)');
+    await tester.ensureVisible(lessonContent);
+    await tester.tap(lessonContent);
+    await tester.pumpAndSettle();
+    final blockMenu = find.byKey(const ValueKey('lesson-block-action-menu-0'));
+    await tester.ensureVisible(blockMenu);
+    await tester.tap(blockMenu);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تحرير الكتلة'));
+    await tester.pumpAndSettle();
+    final blockTextField = find.byKey(const ValueKey('lesson-block-field-text.ar'));
+    await tester.enterText(blockTextField, 'نص محفوظ تلقائياً');
+    await tester.tap(find.text('حفظ التعديل'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 1850));
+    await tester.pumpAndSettle();
+
+    expect(saveCalls, 2);
+    expect(expectedVersions, [4, 5]);
+    expect(savedLessonTitles, ['عنوان الدرس بعد التعديل', 'عنوان الدرس بعد التعديل']);
+    expect(savedBlockTexts, ['نص قديم', 'نص محفوظ تلقائياً']);
     expect(tester.takeException(), isNull);
   });
 
