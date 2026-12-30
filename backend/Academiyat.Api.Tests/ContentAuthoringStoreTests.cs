@@ -609,6 +609,36 @@ public sealed class ContentAuthoringStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task Level_media_is_available_only_after_level_publication_is_approved()
+    {
+        await SeedAcademyAndCourseAsync();
+        var created = await _store.CreateLevelAsync(
+            "academy-one", "course-one", NewLevel("level-one"), 1, CancellationToken.None);
+        Assert.True(created.Success);
+
+        Assert.False(await _store.IsLevelPublishedForLearnersAsync(
+            "academy-one", "course-one", "level-one", CancellationToken.None));
+
+        var level = JsonNode.Parse(await File.ReadAllTextAsync(LevelPath("level-one")))!.AsObject();
+        level["status"] = "published";
+        level["provenance"]!["reviewStatus"] = "approved";
+        await File.WriteAllTextAsync(LevelPath("level-one"), level.ToJsonString());
+
+        Assert.True(await _store.IsLevelPublishedForLearnersAsync(
+            "academy-one", "course-one", "level-one", CancellationToken.None));
+
+        level["status"] = "draft";
+        level["provenance"]!["reviewStatus"] = "rejected";
+        await File.WriteAllTextAsync(LevelPath("level-one"), level.ToJsonString());
+
+        Assert.False(await _store.IsLevelPublishedForLearnersAsync(
+            "academy-one", "course-one", "level-one", CancellationToken.None));
+        Assert.True(await _store.IsLevelPublishedForLearnersAsync(
+            "academy-one", "course-one", null, CancellationToken.None),
+            "Course-level media without a level association keeps its course-only gate.");
+    }
+
+    [Fact]
     public async Task Create_level_updates_course_and_catalog_together()
     {
         await SeedAcademyAndCourseAsync();
