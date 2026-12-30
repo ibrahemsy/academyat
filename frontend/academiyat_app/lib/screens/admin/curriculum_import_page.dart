@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -22,6 +23,8 @@ class _CurriculumImportPageState extends State<CurriculumImportPage> {
   String? _error;
   String? _fileName;
   Map<String, dynamic>? _preview;
+  Uint8List? _packageBytes;
+  String? _stagedBatchId;
 
   Future<void> _choosePackage() async {
     if (_busy) return;
@@ -30,6 +33,8 @@ class _CurriculumImportPageState extends State<CurriculumImportPage> {
       _error = null;
       _preview = null;
       _fileName = null;
+      _packageBytes = null;
+      _stagedBatchId = null;
     });
 
     try {
@@ -80,6 +85,7 @@ class _CurriculumImportPageState extends State<CurriculumImportPage> {
       if (response.statusCode == 200 && decoded is Map) {
         setState(() {
           _fileName = file.name;
+          _packageBytes = bytes;
           _preview = Map<String, dynamic>.from(decoded);
         });
         return;
@@ -122,6 +128,74 @@ class _CurriculumImportPageState extends State<CurriculumImportPage> {
 
       final code = decoded is Map ? decoded['code']?.toString() : null;
       throw Exception(code ?? 'تعذر فحص الحزمة (HTTP ${response.statusCode}).');
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _error = error.toString().replaceFirst('Exception: ', '');
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _stagePackage() async {
+    final bytes = _packageBytes;
+    if (_busy || bytes == null || _preview?['valid'] != true || _stagedBatchId != null) {
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final token = await _auth.ensureAccessToken();
+      if (token == null || token.isEmpty) {
+        throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+      }
+      final uri = Uri.parse(
+        '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/curriculum-imports/stages',
+      );
+      final response = await http
+          .post(
+            uri,
+            headers: {
+              'Authorization': 'Bearer $token',
+              'Content-Type': 'application/zip',
+              'Accept': 'application/json',
+            },
+            body: bytes,
+          )
+          .timeout(const Duration(minutes: 3));
+      if (response.statusCode == 401) {
+        await _auth.clearToken();
+        throw Exception('انتهت جلسة الدخول. سجّل الدخول مجدداً.');
+      }
+      final decoded = response.bodyBytes.isEmpty
+          ? <String, dynamic>{}
+          : jsonDecode(utf8.decode(response.bodyBytes));
+      if (response.statusCode == 201 && decoded is Map) {
+        setState(() {
+          _stagedBatchId = decoded['batchId']?.toString();
+          _preview = {
+            ...?_preview,
+            'stageStatus': decoded['status'],
+            'malwareScan': decoded['malwareScan'],
+            'rightsReview': decoded['rightsReview'],
+            'stageMessage': decoded['message'],
+          };
+        });
+        return;
+      }
+      if (response.statusCode == 403) {
+        throw Exception('لا تملك صلاحية حفظ دفعة الاستيراد.');
+      }
+      if (response.statusCode == 413) {
+        throw Exception('حجم الحزمة أكبر من الحد المسموح.');
+      }
+      final code = decoded is Map ? decoded['code']?.toString() : null;
+      final title = decoded is Map ? decoded['title']?.toString() : null;
+      throw Exception(code ?? title ?? 'تعذر حفظ دفعة الاستيراد (HTTP ${response.statusCode}).');
     } catch (error) {
       if (mounted) {
         setState(() {
@@ -268,10 +342,35 @@ class _CurriculumImportPageState extends State<CurriculumImportPage> {
                           ),
                       ],
                       const SizedBox(height: 12),
-                      const Text(
-                        'هذه معاينة فقط. لم يتم استيراد المنهج أو إنشاء ملفاته أو نشره.',
-                        style: TextStyle(fontWeight: FontWeight.w600),
-                      ),
+                      if (_stagedBatchId == null) ...[
+                        const Text(
+                          'المعاينة لا تحفظ الملفات. يمكنك حفظ هذه الحزمة الآن كدفعة معزولة للمراجعة.',
+                          style: TextStyle(fontWeight: FontWeight.w600),
+                        ),
+                        const SizedBox(height: 12),
+                        FilledButton.icon(
+                          onPressed: _busy ? null : _stagePackage,
+                          icon: const Icon(Icons.save_alt),
+                          label: const Text('حفظ كدفعة معزولة للمراجعة'),
+                        ),
+                      ] else ...[
+                        const Divider(height: 24),
+                        const Row(
+                          children: [
+                            Icon(Icons.lock_outline),
+                            SizedBox(width: 8),
+                            Text('تم حفظ الدفعة في منطقة الحجر'),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+                        SelectableText('رقم الدفعة: $_stagedBatchId'),
+                        Text('فحص البرمجيات الخبيثة: ${preview['malwareScan'] ?? 'pending'}'),
+                        Text('مراجعة الحقوق: ${preview['rightsReview'] ?? 'pending'}'),
+                        Text(
+                          'لم تُستخرج الأصول ولم يُعتمد المنهج أو يُنشر. يلزم فحص الأمان ومراجعة الحقوق قبل الاستيراد.',
+                          style: TextStyle(color: Theme.of(context).colorScheme.error),
+                        ),
+                      ],
                     ],
                   ),
                 ),
