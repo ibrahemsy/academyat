@@ -9,6 +9,7 @@ import '../instructor/content_editor_page.dart';
 import '../instructor/visual_level_editor_page.dart';
 import 'assessment_page.dart';
 import 'live_sessions_page.dart';
+import 'lesson_content_page.dart';
 import 'pdf_viewer_page.dart';
 import 'video_player_page.dart';
 
@@ -159,6 +160,22 @@ class _LevelDetailPageState extends State<LevelDetailPage> {
 
   Future<void> _openLesson(Map<String, dynamic> lesson) async {
     final title = _titleOf(lesson['title'], lesson['id']?.toString() ?? 'درس');
+    final content = lesson['content'];
+    final contentBlocks = content is Map ? content['blocks'] : null;
+    if (contentBlocks is List && contentBlocks.isNotEmpty) {
+      await Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => LessonContentPage(
+          academyId: widget.academyId,
+          courseId: widget.courseId,
+          levelId: widget.levelId,
+          lesson: lesson,
+          enrollmentId: widget.enrollmentId,
+          locales: widget.locales,
+          loadAssessment: widget.loadAssessment,
+        ),
+      ));
+      return;
+    }
     final media = lesson['media'] is Map
         ? Map<String, dynamic>.from(lesson['media'] as Map)
         : <String, dynamic>{};
