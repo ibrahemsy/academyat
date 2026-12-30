@@ -386,6 +386,233 @@ public sealed class ContentAuthoringStore(
         }
     }
 
+    /// <summary>
+    /// Commits an imported curriculum to the file-backed learner catalogue while
+    /// invoking the PostgreSQL transaction callback before returning success.
+    /// New courses and every level remain private drafts pending review.
+    /// If either the file writes or database callback fails, written files and
+    /// the catalogue entry are rolled back best-effort.
+    /// </summary>
+    public async Task<ContentWriteResult> ImportCoursePackageAsync(
+        string academyId,
+        JsonObject sourceCourse,
+        IReadOnlyList<JsonObject> sourceLevels,
+        Guid importingUserId,
+        Func<CancellationToken, Task> commitDatabaseAsync,
+        CancellationToken cancellationToken)
+    {
+        if (!Safe(academyId) || importingUserId == Guid.Empty)
+            return Fail("invalid_identifier");
+        ArgumentNullException.ThrowIfNull(sourceCourse);
+        ArgumentNullException.ThrowIfNull(sourceLevels);
+        ArgumentNullException.ThrowIfNull(commitDatabaseAsync);
+
+        var courseId = ReadString(sourceCourse["id"]) ?? "";
+        if (!Safe(courseId) || ReadString(sourceCourse["documentType"]) != "course")
+            return Fail("invalid_course_document");
+        if (sourceLevels.Count == 0)
+            return Fail("curriculum_requires_at_least_one_level");
+
+        var levelIds = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var level in sourceLevels)
+        {
+            var levelId = ReadString(level["id"]) ?? "";
+            if (!Safe(levelId) || !levelIds.Add(levelId)
+                || ReadString(level["documentType"]) != "level"
+                || ReadString(level["courseId"]) != courseId)
+                return Fail("invalid_or_duplicate_level_document");
+        }
+
+        var coursePath = CoursePath(academyId, courseId);
+        var courseGate = Locks.GetOrAdd(coursePath, _ => new SemaphoreSlim(1, 1));
+        await courseGate.WaitAsync(cancellationToken);
+        try
+        {
+            if (!IsSafeContentPath(coursePath))
+                return Fail("unsafe_content_path");
+            if (File.Exists(coursePath))
+                return Fail("course_already_exists");
+
+            var catalogPath = Path.Combine(ContentRoot, "catalog", "courses-index.json");
+            var catalogGate = Locks.GetOrAdd(catalogPath, _ => new SemaphoreSlim(1, 1));
+            await catalogGate.WaitAsync(cancellationToken);
+            try
+            {
+                var catalog = await ReadObjectAsync(catalogPath, cancellationToken);
+                if (catalog?["academies"] is not JsonArray academies
+                    || catalog["courses"] is not JsonArray courses)
+                    return Fail("catalog_invalid");
+
+                var academy = academies.OfType<JsonObject>()
+                    .FirstOrDefault(item => ReadString(item["id"]) == academyId);
+                if (academy is null)
+                    return Fail("academy_not_found");
+                if (courses.OfType<JsonObject>().Any(item =>
+                    ReadString(item["academyId"]) == academyId
+                    && ReadString(item["id"]) == courseId))
+                    return Fail("course_already_exists");
+
+                var courseDocument = (JsonObject)sourceCourse.DeepClone();
+                courseDocument["schemaVersion"] ??= "1.0.0";
+                courseDocument["status"] = "draft";
+                courseDocument["visibility"] = "private";
+                courseDocument["contentVersion"] = 1;
+                courseDocument["createdAt"] = DateTimeOffset.UtcNow.ToString("O");
+                courseDocument["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
+
+                var provenance = courseDocument["provenance"] as JsonObject ?? new JsonObject();
+                courseDocument["provenance"] = provenance;
+                provenance["createdByUserId"] = importingUserId.ToString("D");
+                provenance["reviewStatus"] = "needs_review";
+                provenance["reviewedByUserId"] = null;
+                provenance["reviewedAt"] = null;
+                provenance["reviewNotes"] = null;
+                provenance["license"] ??= "unknown";
+
+                var academyStage = ReadString(academy["stage"]);
+                var courseStage = ReadString(courseDocument["academic"]?["stage"]);
+                if (academyStage is null || courseStage != academyStage)
+                    return Fail("academy_stage_mismatch");
+
+                var references = new JsonArray();
+                var levelDocuments = new List<(string Id, string Path, JsonObject Document)>();
+                var levelOrder = 0;
+                foreach (var sourceLevel in sourceLevels)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    var levelId = ReadString(sourceLevel["id"])!;
+                    var levelPath = LevelPath(academyId, courseId, levelId);
+                    if (!IsSafeContentPath(levelPath))
+                        return Fail("unsafe_content_path");
+                    if (File.Exists(levelPath))
+                        return Fail("level_already_exists");
+
+                    var levelDocument = (JsonObject)sourceLevel.DeepClone();
+                    levelDocument["schemaVersion"] ??= "1.0.0";
+                    levelDocument["status"] = "draft";
+                    levelDocument["version"] = 1;
+                    levelDocument["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
+                    levelDocument["units"] ??= new JsonArray();
+                    levelDocument["assessments"] ??= new JsonArray();
+
+                    var levelProvenance = levelDocument["provenance"] as JsonObject ?? new JsonObject();
+                    levelDocument["provenance"] = levelProvenance;
+                    levelProvenance["createdByUserId"] = importingUserId.ToString("D");
+                    levelProvenance["reviewStatus"] = "needs_review";
+                    levelProvenance["reviewedByUserId"] = null;
+                    levelProvenance["reviewedAt"] = null;
+                    levelProvenance["reviewNotes"] = null;
+                    levelProvenance["license"] ??= provenance["license"]?.DeepClone() ?? JsonValue.Create("unknown");
+
+                    if (!IsWithinDocumentLimit(levelDocument))
+                        return Fail("document_too_large");
+                    levelOrder = checked(levelOrder + 1000);
+                    references.Add(new JsonObject
+                    {
+                        ["id"] = levelId,
+                        ["path"] = $"levels/{levelId}.json",
+                        ["title"] = levelDocument["title"]?.DeepClone(),
+                        ["order"] = levelOrder,
+                        ["status"] = "draft",
+                        ["reviewStatus"] = "needs_review",
+                        ["version"] = 1
+                    });
+                    levelDocuments.Add((levelId, levelPath, levelDocument));
+                }
+
+                courseDocument["levelRefs"] = references;
+                if (!IsWithinDocumentLimit(courseDocument))
+                    return Fail("document_too_large");
+
+                var originalCatalog = (JsonObject)catalog.DeepClone();
+                var writtenPaths = new List<string>();
+                var catalogWritten = false;
+                try
+                {
+                    foreach (var level in levelDocuments)
+                    {
+                        await WriteAtomicallyAsync(level.Path, level.Document, cancellationToken);
+                        writtenPaths.Add(level.Path);
+                    }
+
+                    await WriteAtomicallyAsync(coursePath, courseDocument, cancellationToken);
+                    writtenPaths.Add(coursePath);
+
+                    var catalogEntry = new JsonObject
+                    {
+                        ["id"] = courseId,
+                        ["academyId"] = academyId,
+                        ["title"] = courseDocument["title"]?.DeepClone(),
+                        ["description"] = courseDocument["description"]?.DeepClone(),
+                        ["path"] = $"academies/{academyId}/courses/{courseId}/course.json",
+                        ["levelCount"] = levelDocuments.Count,
+                        ["stage"] = academyStage,
+                        ["status"] = "draft",
+                        ["visibility"] = "private",
+                        ["reviewStatus"] = "needs_review"
+                    };
+                    if (courseDocument["contentDomain"] is not null)
+                        catalogEntry["contentDomain"] = courseDocument["contentDomain"]!.DeepClone();
+                    if (courseDocument["learningProfile"] is not null)
+                        catalogEntry["learningProfile"] = courseDocument["learningProfile"]!.DeepClone();
+                    courses.Add(catalogEntry);
+                    catalog["updatedAt"] = DateTimeOffset.UtcNow.ToString("O");
+                    await WriteAtomicallyAsync(catalogPath, catalog, cancellationToken);
+                    catalogWritten = true;
+
+                    // The caller inserts content, asset and import records in one
+                    // PostgreSQL transaction and commits it only after all file
+                    // projections have been written successfully.
+                    await commitDatabaseAsync(cancellationToken);
+                    return new ContentWriteResult(true, null, courseDocument);
+                }
+                catch
+                {
+                    if (catalogWritten)
+                    {
+                        try
+                        {
+                            await WriteAtomicallyAsync(catalogPath, originalCatalog, CancellationToken.None);
+                        }
+                        catch
+                        {
+                            // Preserve the original exception; reconciliation can repair a stale catalogue.
+                        }
+                    }
+                    foreach (var writtenPath in writtenPaths.AsEnumerable().Reverse())
+                    {
+                        try
+                        {
+                            if (IsSafeContentPath(writtenPath) && File.Exists(writtenPath))
+                                File.Delete(writtenPath);
+                        }
+                        catch
+                        {
+                            // Preserve the original exception; reconciliation can remove an orphan file.
+                        }
+                    }
+                    throw;
+                }
+            }
+            finally
+            {
+                catalogGate.Release();
+            }
+        }
+        catch (JsonException)
+        {
+            return Fail("curriculum_document_invalid_json");
+        }
+        catch (OverflowException)
+        {
+            return Fail("level_order_exhausted");
+        }
+        finally
+        {
+            courseGate.Release();
+        }
+    }
+
     public async Task<ContentWriteResult> UpdateCourseAsync(
         string academyId, string courseId, JsonObject replacement, int expectedVersion,
         CancellationToken cancellationToken)
