@@ -135,7 +135,13 @@ public sealed class ContentDocumentMigrationPreviewStoreTests
             var coursePath = Path.Combine(
                 contentRoot, "academies", academyId, "courses", "course-one", "course.json");
             var levelPath = Path.Combine(levelsPath, "level-one.json");
-            await File.WriteAllTextAsync(coursePath, course.ToJsonString());
+            // Deliberately reverse top-level JSON property order. PostgreSQL
+            // JSONB normalizes key order, so the read-only preview must compare
+            // canonical JSON rather than the original serializer property order.
+            var reorderedCourse = new JsonObject();
+            foreach (var property in course.Reverse())
+                reorderedCourse[property.Key] = property.Value?.DeepClone();
+            await File.WriteAllTextAsync(coursePath, reorderedCourse.ToJsonString());
             await File.WriteAllTextAsync(levelPath, level.ToJsonString());
 
             var store = new ContentDocumentMigrationPreviewStore(
