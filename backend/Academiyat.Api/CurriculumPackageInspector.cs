@@ -45,7 +45,7 @@ public sealed class CurriculumPackageInspector
     private static readonly HashSet<string> AssetReferenceProperties = new(StringComparer.Ordinal)
     {
         "assetId", "imageAssetId", "audioAssetId", "videoAssetId",
-        "workbookAssetId", "referenceAssetId", "expectedResultAssetId"
+        "workbookAssetId", "referenceAssetId", "expectedResultAssetId", "pronunciationAssetId"
     };
 
     public async Task<CurriculumPackagePreview> InspectAsync(
@@ -299,6 +299,8 @@ public sealed class CurriculumPackageInspector
                 using var conceptDocument = await ReadJsonEntryAsync(conceptEntry, MaximumJsonBytes, cancellationToken);
                 if (conceptDocument.RootElement.ValueKind != JsonValueKind.Object)
                     errors.Add("concept_library_must_be_object:" + conceptPath);
+                else
+                    CollectAssetReferences(conceptDocument.RootElement, referencedAssetIds);
             }
 
             if (ReadString(package, "mediaManifestPath") != "media/manifest.json"
