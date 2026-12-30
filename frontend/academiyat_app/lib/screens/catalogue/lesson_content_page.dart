@@ -418,6 +418,9 @@ class _LessonContentPageState extends State<LessonContentPage> {
         .toList(growable: false);
     final mediaAssetId = block['mediaAssetId']?.toString() ?? '';
     final mediaKind = block['mediaKind']?.toString() ?? 'video';
+    final simulation = block['simulation'];
+    final simulationKind =
+        simulation is Map ? simulation['kind']?.toString() ?? '' : '';
 
     Widget sectionTitle(IconData icon, String label) => Padding(
           padding: const EdgeInsetsDirectional.only(top: 12, bottom: 6),
@@ -482,6 +485,14 @@ class _LessonContentPageState extends State<LessonContentPage> {
                       ? null
                       : Text(_localized(steps[index]['hint'])),
                 ),
+            ],
+            if (simulationKind == 'ohms_law') ...[
+              sectionTitle(Icons.electric_bolt_outlined, 'محاكاة تفاعلية'),
+              _OhmsLawSimulation(
+                key: ValueKey(
+                  'ohms-law-' + (block['id']?.toString() ?? title),
+                ),
+              ),
             ],
             if (expectedResult.isNotEmpty) ...[
               sectionTitle(Icons.lightbulb_outline, 'النتيجة المتوقعة'),
@@ -645,6 +656,91 @@ class _LessonContentPageState extends State<LessonContentPage> {
                   );
                 },
               ),
+      ),
+    );
+  }
+}
+
+class _OhmsLawSimulation extends StatefulWidget {
+  const _OhmsLawSimulation({super.key});
+
+  @override
+  State<_OhmsLawSimulation> createState() => _OhmsLawSimulationState();
+}
+
+class _OhmsLawSimulationState extends State<_OhmsLawSimulation> {
+  double _voltage = 6;
+  double _resistance = 100;
+
+  double get _current => _voltage / _resistance;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      color: theme.colorScheme.surfaceContainerLow,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'مختبر قانون أوم',
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: 6),
+            const Text('شدة التيار = الجهد ÷ المقاومة  |  I = V / R'),
+            const SizedBox(height: 16),
+            Text('فرق الجهد: ${_voltage.toStringAsFixed(0)} فولت'),
+            Slider(
+              key: const ValueKey('ohms-law-voltage-slider'),
+              min: 1,
+              max: 24,
+              divisions: 23,
+              value: _voltage,
+              label: _voltage.toStringAsFixed(0) + ' V',
+              onChanged: (value) => setState(() => _voltage = value),
+            ),
+            const SizedBox(height: 8),
+            Text('المقاومة: ${_resistance.toStringAsFixed(0)} أوم'),
+            Slider(
+              key: const ValueKey('ohms-law-resistance-slider'),
+              min: 10,
+              max: 1000,
+              divisions: 99,
+              value: _resistance,
+              label: _resistance.toStringAsFixed(0) + ' Ω',
+              onChanged: (value) => setState(() => _resistance = value),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'شدة التيار: ${_current.toStringAsFixed(3)} أمبير',
+              key: const ValueKey('ohms-law-current-result'),
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            LinearProgressIndicator(
+              value: (_current / 2.4).clamp(0.0, 1.0).toDouble(),
+              minHeight: 8,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'عند ثبات المقاومة، زيادة الجهد ترفع التيار. وعند ثبات الجهد، '
+              'زيادة المقاومة تخفض التيار.',
+              style: theme.textTheme.bodySmall,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'محاكاة حسابية تعليمية فقط؛ لا تمثل توصيلاً كهربائياً حقيقياً. '
+              'لا تنفّذ تجربة عملية إلا بإشراف مختص وبمصدر منخفض الجهد.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.error,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

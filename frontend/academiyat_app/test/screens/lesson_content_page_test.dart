@@ -62,4 +62,53 @@ void main() {
     expect(find.text('ابتعد عن مصدر الحرارة'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+  testWidgets('runs the interactive Ohms law experiment simulation',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: LessonContentPage(
+        academyId: 'academy-one',
+        courseId: 'course-one',
+        levelId: 'level-one',
+        lesson: {
+          'id': 'lesson-ohms-law',
+          'title': {'ar': 'قانون أوم'},
+          'content': {
+            'blocks': [
+              {
+                'id': 'ohms-law-experiment',
+                'type': 'experiment',
+                'title': {'ar': 'دراسة قانون أوم'},
+                'subject': 'physics',
+                'objective': {'ar': 'اكتشاف العلاقة بين الجهد والمقاومة والتيار'},
+                'materials': [],
+                'steps': [],
+                'simulation': {'kind': 'ohms_law'},
+              },
+            ],
+          },
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('مختبر قانون أوم'), findsOneWidget);
+    expect(find.text('شدة التيار: 0.060 أمبير'), findsOneWidget);
+    expect(find.textContaining('محاكاة حسابية تعليمية فقط'), findsOneWidget);
+
+    final voltageSlider = tester.widget<Slider>(
+      find.byKey(const ValueKey('ohms-law-voltage-slider')),
+    );
+    voltageSlider.onChanged!(12);
+    await tester.pump();
+    expect(find.text('شدة التيار: 0.120 أمبير'), findsOneWidget);
+
+    final resistanceSlider = tester.widget<Slider>(
+      find.byKey(const ValueKey('ohms-law-resistance-slider')),
+    );
+    resistanceSlider.onChanged!(200);
+    await tester.pump();
+    expect(find.text('شدة التيار: 0.060 أمبير'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
 }

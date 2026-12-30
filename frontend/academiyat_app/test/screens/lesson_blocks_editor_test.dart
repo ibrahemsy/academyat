@@ -261,6 +261,10 @@ void main() {
     await tester.ensureVisible(stepsField);
     await tester.enterText(stepsField,
         '[{"id":"step-1","instruction":{"ar":"ضع الماء في الكأس"}},{"id":"step-2","instruction":{"ar":"راقب التبخر"}}]');
+    final simulationField =
+        find.byKey(const ValueKey('lesson-block-field-simulation'));
+    await tester.ensureVisible(simulationField);
+    await tester.enterText(simulationField, '{"kind":"ohms_law"}');
 
     await tester.tap(find.text('حفظ التعديل'));
     await tester.pumpAndSettle();
@@ -269,6 +273,7 @@ void main() {
     expect(experiment['title']['ar'], 'تجربة التبخر');
     expect(experiment['materials'], hasLength(2));
     expect(experiment['steps'], hasLength(2));
+    expect(experiment['simulation']['kind'], 'ohms_law');
     expect(experiment['safetyNotes']['ar'], 'لا تلمس السطح الساخن');
     expect(tester.takeException(), isNull);
   });

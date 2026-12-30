@@ -216,6 +216,17 @@
         "pdf",
         "file"
       ]
+    },
+    "simulation": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "ohms_law"
+          ]
+        }
+      },
+      "additionalProperties": true
     }
   },
   "allOf": [
