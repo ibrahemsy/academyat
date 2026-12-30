@@ -486,13 +486,21 @@ class _LessonContentPageState extends State<LessonContentPage> {
                       : Text(_localized(steps[index]['hint'])),
                 ),
             ],
-            if (simulationKind == 'ohms_law') ...[
+            if (simulationKind == 'ohms_law' ||
+                simulationKind == 'hookes_law') ...[
               sectionTitle(Icons.bolt, 'محاكاة تفاعلية'),
-              _OhmsLawSimulation(
-                key: ValueKey(
-                  'ohms-law-' + (block['id']?.toString() ?? title),
+              if (simulationKind == 'ohms_law')
+                _OhmsLawSimulation(
+                  key: ValueKey(
+                    'ohms-law-' + (block['id']?.toString() ?? title),
+                  ),
+                )
+              else
+                _HookesLawSimulation(
+                  key: ValueKey(
+                    'hookes-law-' + (block['id']?.toString() ?? title),
+                  ),
                 ),
-              ),
             ],
             if (expectedResult.isNotEmpty) ...[
               sectionTitle(Icons.lightbulb_outline, 'النتيجة المتوقعة'),
@@ -735,6 +743,96 @@ class _OhmsLawSimulationState extends State<_OhmsLawSimulation> {
             Text(
               'محاكاة حسابية تعليمية فقط؛ لا تمثل توصيلاً كهربائياً حقيقياً. '
               'لا تنفّذ تجربة عملية إلا بإشراف مختص وبمصدر منخفض الجهد.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.error,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _HookesLawSimulation extends StatefulWidget {
+  const _HookesLawSimulation({super.key});
+
+  @override
+  State<_HookesLawSimulation> createState() => _HookesLawSimulationState();
+}
+
+class _HookesLawSimulationState extends State<_HookesLawSimulation> {
+  double _springConstant = 50;
+  double _extension = 0.10;
+
+  double get _force => _springConstant * _extension;
+  double get _energy => 0.5 * _springConstant * _extension * _extension;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      color: theme.colorScheme.surfaceContainerLow,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('مختبر قانون هوك للمرونة', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 6),
+            const Text('قوة النابض = ثابت النابض × الاستطالة  |  F = k × x'),
+            const SizedBox(height: 16),
+            Text(
+              'ثابت النابض: ${_springConstant.toStringAsFixed(0)} نيوتن/متر',
+            ),
+            Slider(
+              key: const ValueKey('hookes-law-spring-constant-slider'),
+              min: 10,
+              max: 200,
+              divisions: 19,
+              value: _springConstant,
+              label: _springConstant.toStringAsFixed(0) + ' N/m',
+              onChanged: (value) => setState(() => _springConstant = value),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'الاستطالة: ${(_extension * 100).toStringAsFixed(0)} سم',
+            ),
+            Slider(
+              key: const ValueKey('hookes-law-extension-slider'),
+              min: 0.01,
+              max: 0.50,
+              divisions: 49,
+              value: _extension,
+              label: (_extension * 100).toStringAsFixed(0) + ' cm',
+              onChanged: (value) => setState(() => _extension = value),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'قوة النابض: ${_force.toStringAsFixed(2)} نيوتن',
+              key: const ValueKey('hookes-law-force-result'),
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            Text(
+              'طاقة الوضع المرونية: ${_energy.toStringAsFixed(3)} جول',
+              key: const ValueKey('hookes-law-energy-result'),
+            ),
+            const SizedBox(height: 10),
+            LinearProgressIndicator(
+              value: (_force / 100).clamp(0.0, 1.0).toDouble(),
+              minHeight: 8,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'في المجال المرن، تزداد القوة طردياً مع الاستطالة عند ثبات ثابت النابض.',
+              style: theme.textTheme.bodySmall,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'نموذج رياضي مبسط لنابض مثالي ضمن المجال المرن؛ لا يحاكي '
+              'الانكسار أو الاحتكاك أو السلوك غير الخطي للمواد الحقيقية.',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.error,
               ),
