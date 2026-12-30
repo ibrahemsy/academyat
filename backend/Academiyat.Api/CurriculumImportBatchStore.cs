@@ -239,7 +239,7 @@ public sealed class CurriculumImportBatchStore : IAsyncDisposable
         string status;
         await using (var connection = await _dataSource.OpenConnectionAsync(cancellationToken))
         await using (var read = new NpgsqlCommand("""
-            SELECT status, manifest
+            SELECT status
             FROM public.academy_content_import_batches
             WHERE id = @batch AND academy_id = @academy;
             """, connection))
@@ -250,8 +250,6 @@ public sealed class CurriculumImportBatchStore : IAsyncDisposable
             if (!await reader.ReadAsync(cancellationToken))
                 throw new KeyNotFoundException("import_batch_not_found");
             status = reader.GetString(0);
-            var manifestJson = reader.GetString(1);
-            using var manifest = JsonDocument.Parse(manifestJson);
             if (status != "validated")
                 throw new InvalidOperationException("import_batch_not_ready_for_scan");
         }
@@ -427,8 +425,8 @@ public sealed class CurriculumImportBatchStore : IAsyncDisposable
             check.Parameters.AddWithValue("batch", batchId);
             await using var reader = await check.ExecuteReaderAsync(cancellationToken);
             await reader.ReadAsync(cancellationToken);
-            pending = reader.GetInt32(0);
-            var notScanned = reader.GetInt32(1);
+            pending = checked((int)reader.GetInt64(0));
+            var notScanned = checked((int)reader.GetInt64(1));
             complete = pending == 0 && notScanned == 0;
         }
 
