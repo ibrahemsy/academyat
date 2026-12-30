@@ -339,16 +339,34 @@ class LessonBlocksEditor extends StatelessWidget {
     }
   }
 
-  String _localizedItemValue(Map<String, dynamic> item, String key) {
+  List<String> _repeatableLocales() {
+    final uniqueLocales = <String, String>{};
+    for (final rawLocale in locales) {
+      final locale = rawLocale.trim();
+      if (locale.isNotEmpty) {
+        uniqueLocales.putIfAbsent(locale.toLowerCase(), () => locale);
+      }
+    }
+    return uniqueLocales.isEmpty
+        ? const ['ar']
+        : uniqueLocales.values.toList(growable: false);
+  }
+
+  String _localizedItemValue(
+    Map<String, dynamic> item,
+    String key, {
+    required String locale,
+    required String primaryLocale,
+  }) {
     final value = item[key];
-    if (value is String) return value;
+    if (value is String) {
+      return locale.toLowerCase() == primaryLocale.toLowerCase() ? value : '';
+    }
     if (value is Map) {
-      final arabic = value['ar'];
-      if (arabic is String) return arabic;
-      for (final locale in locales) {
-        final localized = value[locale];
-        if (localized is String && localized.trim().isNotEmpty) {
-          return localized;
+      for (final entry in value.entries) {
+        if (entry.key.toString().trim().toLowerCase() ==
+            locale.trim().toLowerCase()) {
+          return entry.value is String ? entry.value as String : '';
         }
       }
     }
@@ -378,6 +396,14 @@ class LessonBlocksEditor extends StatelessWidget {
     final primaryKey = isMaterial ? 'name' : 'instruction';
     final primaryLabel = isMaterial ? 'اسم المادة أو الأداة' : 'تعليمات الخطوة';
     final prefix = isMaterial ? 'material' : 'step';
+    final itemLocales = _repeatableLocales();
+
+    String fieldKey(String field, Object? id, String locale) {
+      final base = 'lesson-block-repeatable-$kind-$field-$id';
+      return locale.toLowerCase() == itemLocales.first.toLowerCase()
+          ? base
+          : '$base-$locale';
+    }
 
     return Column(
       key: ValueKey('lesson-block-repeatable-$kind'),
@@ -399,15 +425,25 @@ class LessonBlocksEditor extends StatelessWidget {
                   if (isMaterial) {
                     items.add({
                       'id': id,
-                      'name': <String, dynamic>{'ar': ''},
-                      'quantity': <String, dynamic>{'ar': ''},
-                      'notes': <String, dynamic>{'ar': ''},
+                      'name': <String, dynamic>{
+                        for (final locale in itemLocales) locale: '',
+                      },
+                      'quantity': <String, dynamic>{
+                        for (final locale in itemLocales) locale: '',
+                      },
+                      'notes': <String, dynamic>{
+                        for (final locale in itemLocales) locale: '',
+                      },
                     });
                   } else {
                     items.add({
                       'id': id,
-                      'instruction': <String, dynamic>{'ar': ''},
-                      'hint': <String, dynamic>{'ar': ''},
+                      'instruction': <String, dynamic>{
+                        for (final locale in itemLocales) locale: '',
+                      },
+                      'hint': <String, dynamic>{
+                        for (final locale in itemLocales) locale: '',
+                      },
                       'order': items.length,
                     });
                   }
@@ -431,7 +467,7 @@ class LessonBlocksEditor extends StatelessWidget {
         for (var index = 0; index < items.length; index++)
           Card(
             key: ValueKey(
-              'lesson-block-repeatable-$kind-${items[index]['id'] ?? index}',
+              'lesson-block-repeatable-$kind-\${items[index]['id'] ?? index}',
             ),
             margin: const EdgeInsets.only(bottom: 8),
             child: Padding(
@@ -443,13 +479,13 @@ class LessonBlocksEditor extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          isMaterial ? 'المادة ${index + 1}' : 'الخطوة ${index + 1}',
+                          isMaterial ? 'المادة \${index + 1}' : 'الخطوة \${index + 1}',
                           style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                       ),
                       IconButton(
                         key: ValueKey(
-                          'lesson-block-repeatable-up-$kind-${items[index]['id']}',
+                          'lesson-block-repeatable-up-$kind-\${items[index]['id']}',
                         ),
                         tooltip: 'نقل إلى الأعلى',
                         onPressed: index == 0
@@ -469,7 +505,7 @@ class LessonBlocksEditor extends StatelessWidget {
                       ),
                       IconButton(
                         key: ValueKey(
-                          'lesson-block-repeatable-down-$kind-${items[index]['id']}',
+                          'lesson-block-repeatable-down-$kind-\${items[index]['id']}',
                         ),
                         tooltip: 'نقل إلى الأسفل',
                         onPressed: index == items.length - 1
@@ -489,7 +525,7 @@ class LessonBlocksEditor extends StatelessWidget {
                       ),
                       IconButton(
                         key: ValueKey(
-                          'lesson-block-repeatable-remove-$kind-${items[index]['id']}',
+                          'lesson-block-repeatable-remove-$kind-\${items[index]['id']}',
                         ),
                         tooltip: 'حذف',
                         onPressed: () {
@@ -506,61 +542,113 @@ class LessonBlocksEditor extends StatelessWidget {
                       ),
                     ],
                   ),
-                  TextFormField(
-                    key: ValueKey(
-                      'lesson-block-repeatable-$kind-$primaryKey-${items[index]['id']}',
+                  for (final locale in itemLocales) ...[
+                    TextFormField(
+                      key: ValueKey(
+                        fieldKey(primaryKey, items[index]['id'], locale),
+                      ),
+                      initialValue: _localizedItemValue(
+                        items[index],
+                        primaryKey,
+                        locale: locale,
+                        primaryLocale: itemLocales.first,
+                      ),
+                      decoration: InputDecoration(
+                        labelText: _localeLabel(locale, primaryLabel),
+                        border: const OutlineInputBorder(),
+                      ),
+                      maxLines: isMaterial ? 1 : 3,
+                      onChanged: (value) => _writePath(
+                        items[index],
+                        '$primaryKey.$locale',
+                        value,
+                      ),
                     ),
-                    initialValue: _localizedItemValue(items[index], primaryKey),
-                    decoration: InputDecoration(
-                      labelText: primaryLabel,
-                      border: const OutlineInputBorder(),
-                    ),
-                    maxLines: isMaterial ? 1 : 3,
-                    onChanged: (value) =>
-                        _writePath(items[index], '$primaryKey.ar', value),
-                  ),
+                    if (locale != itemLocales.last)
+                      const SizedBox(height: 8),
+                  ],
                   if (isMaterial) ...[
                     const SizedBox(height: 8),
-                    TextFormField(
-                      key: ValueKey(
-                        'lesson-block-repeatable-material-quantity-${items[index]['id']}',
+                    for (final locale in itemLocales) ...[
+                      TextFormField(
+                        key: ValueKey(
+                          fieldKey('quantity', items[index]['id'], locale),
+                        ),
+                        initialValue: _localizedItemValue(
+                          items[index],
+                          'quantity',
+                          locale: locale,
+                          primaryLocale: itemLocales.first,
+                        ),
+                        decoration: InputDecoration(
+                          labelText: _localeLabel(locale, 'الكمية (اختياري)'),
+                          border: const OutlineInputBorder(),
+                        ),
+                        onChanged: (value) => _writePath(
+                          items[index],
+                          'quantity.$locale',
+                          value,
+                        ),
                       ),
-                      initialValue: _localizedItemValue(items[index], 'quantity'),
-                      decoration: const InputDecoration(
-                        labelText: 'الكمية (اختياري)',
-                        border: OutlineInputBorder(),
-                      ),
-                      onChanged: (value) =>
-                          _writePath(items[index], 'quantity.ar', value),
-                    ),
+                      if (locale != itemLocales.last)
+                        const SizedBox(height: 8),
+                    ],
                     const SizedBox(height: 8),
-                    TextFormField(
-                      key: ValueKey(
-                        'lesson-block-repeatable-material-notes-${items[index]['id']}',
+                    for (final locale in itemLocales) ...[
+                      TextFormField(
+                        key: ValueKey(
+                          fieldKey('notes', items[index]['id'], locale),
+                        ),
+                        initialValue: _localizedItemValue(
+                          items[index],
+                          'notes',
+                          locale: locale,
+                          primaryLocale: itemLocales.first,
+                        ),
+                        decoration: InputDecoration(
+                          labelText: _localeLabel(locale, 'ملاحظات (اختياري)'),
+                          border: const OutlineInputBorder(),
+                        ),
+                        maxLines: 2,
+                        onChanged: (value) => _writePath(
+                          items[index],
+                          'notes.$locale',
+                          value,
+                        ),
                       ),
-                      initialValue: _localizedItemValue(items[index], 'notes'),
-                      decoration: const InputDecoration(
-                        labelText: 'ملاحظات (اختياري)',
-                        border: OutlineInputBorder(),
-                      ),
-                      onChanged: (value) =>
-                          _writePath(items[index], 'notes.ar', value),
-                    ),
+                      if (locale != itemLocales.last)
+                        const SizedBox(height: 8),
+                    ],
                   ] else ...[
                     const SizedBox(height: 8),
-                    TextFormField(
-                      key: ValueKey(
-                        'lesson-block-repeatable-step-hint-${items[index]['id']}',
+                    for (final locale in itemLocales) ...[
+                      TextFormField(
+                        key: ValueKey(
+                          fieldKey('hint', items[index]['id'], locale),
+                        ),
+                        initialValue: _localizedItemValue(
+                          items[index],
+                          'hint',
+                          locale: locale,
+                          primaryLocale: itemLocales.first,
+                        ),
+                        decoration: InputDecoration(
+                          labelText: _localeLabel(
+                            locale,
+                            'تلميح إضافي (اختياري)',
+                          ),
+                          border: const OutlineInputBorder(),
+                        ),
+                        maxLines: 2,
+                        onChanged: (value) => _writePath(
+                          items[index],
+                          'hint.$locale',
+                          value,
+                        ),
                       ),
-                      initialValue: _localizedItemValue(items[index], 'hint'),
-                      decoration: const InputDecoration(
-                        labelText: 'تلميح إضافي (اختياري)',
-                        border: OutlineInputBorder(),
-                      ),
-                      maxLines: 2,
-                      onChanged: (value) =>
-                          _writePath(items[index], 'hint.ar', value),
-                    ),
+                      if (locale != itemLocales.last)
+                        const SizedBox(height: 8),
+                    ],
                   ],
                 ],
               ),
@@ -577,6 +665,7 @@ class LessonBlocksEditor extends StatelessWidget {
     final specs = _fieldsFor(original);
     final controllers = <String, TextEditingController>{};
     final repeatableValues = <String, List<Map<String, dynamic>>>{};
+    final repeatableLocales = _repeatableLocales();
     for (final spec in specs) {
       final existing = _readPath(original, spec.path);
       if (spec.repeatableKind != null) {
@@ -686,10 +775,20 @@ class LessonBlocksEditor extends StatelessWidget {
                         for (var index = 0; index < items.length; index++) {
                           final item = items[index];
                           final id = item['id']?.toString().trim() ?? '';
-                          final requiredValue = _localizedItemValue(
-                            item,
-                            isMaterial ? 'name' : 'instruction',
-                          ).trim();
+                          final requiredValue = repeatableLocales
+                              .map(
+                                (locale) => _localizedItemValue(
+                                  item,
+                                  isMaterial ? 'name' : 'instruction',
+                                  locale: locale,
+                                  primaryLocale: repeatableLocales.first,
+                                ),
+                              )
+                              .firstWhere(
+                                (value) => value.trim().isNotEmpty,
+                                orElse: () => '',
+                              )
+                              .trim();
                           if (id.isEmpty || requiredValue.isEmpty) {
                             throw FormatException(
                               isMaterial
