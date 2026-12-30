@@ -257,7 +257,7 @@ void main() {
         levelId: 'level-one',
         lesson: {
           'id': 'lesson-density-lab',
-          'title': {'ar': 'مختبر الكثافة والطفو'},
+          'title': {'ar': 'درس الكثافة والطفو'},
           'content': {
             'blocks': [
               {
