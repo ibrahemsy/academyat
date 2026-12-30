@@ -286,3 +286,29 @@
 6. قبل إصدار إنتاجي: ضبط عنوان API العام الصحيح عبر HTTPS، توقيع Windows/Android/iOS، إعداد سياسات الخصوصية والنشر، وإعادة تشغيل CI على رأس الإصدار النهائي.
 7. لا تعلن أن المشروع نهائي قبل نجاح اختبار تثبيت وتشغيل كامل على جهاز نظيف واجتياز اختبارات end-to-end.
 
+## 7. تحديث التحقق بعد إصلاح حماية بيانات المُثبّت — 2026-12-30
+
+- التعديل البرمجي: `359ddbda996a153d7d1f123579744f6291c7ce6a` على `feature/strict-visible-language-rendering-v3`.
+- تم تضييق اكتشاف قاعدة البيانات المراد حذفها في `ops/installer/setup-local.ps1` ليشترط وجود وسم Docker للمشروع `academiyat-local` ووسم الحجم `academiyat-local-postgres` معاً؛ لم يعد يعتمد على مطابقة لاحقة الاسم فقط.
+- تشغيل CI: [52648685757](https://github.com/ibrahemsy/academyat/actions/runs/52648685757) — اكتمل بنجاح على commit أعلاه، وجميع الوظائف العشر انتهت بنجاح.
+- اجتازت بنجاح: استيراد/التحقق من المناهج وJSON، بناء .NET API واختباراته، اختبارات خدمة Python للتعلم الذكي، اختبارات Flutter والتحليل، بناء Web المحلي، بناء عميل Windows المحلي، Android QA، iOS Simulator QA، تجميع حزمة التشغيل المحلي ومُثبّت NSIS.
+- Android: تم إنشاء `app-debug.apk` واجتاز تحقق `minSdkVersion=23` (Android 6.0). بناء Release العام ورفعه كانا `skipped` لغياب متغير `ACADEMIYAT_API_URL` صالح عبر HTTPS.
+- iOS: تم إنشاء حزمة محاكي Debug غير موقعة ورفعها. بناء iOS Release ورفعه كانا `skipped` للسبب نفسه؛ هذه ليست IPA للنشر في App Store.
+- Windows: تم بناء تطبيق Windows المحلي وربطه بعنوان API المحلي، وتجميع مُثبّت Windows بنجاح. خطوة Windows Release الموجهة لخادم عام كانت `skipped` لغياب عنوان API العام.
+- Web: نجح بناء حزمة Web المحلية Release بعنوان API المحلي. حزمة Web العامة بشرط عنوان HTTPS لم تُنتج في مسار Flutter العام.
+- مخرجات التشغيل الحالية (تنتهي صلاحية Artifacts وفق سياسة GitHub، وليست روابط دائمة):
+  - `academiyat-windows-installer` — Artifact ID `18198258940`.
+  - `academiyat-local-windows-web-stack` — Artifact ID `18198347472`.
+  - `academiyat-windows-local-release` — Artifact ID `18197483582`.
+  - `academiyat-web-local-release` — Artifact ID `18197964338`.
+  - `academiyat-android-qa` — Artifact ID `18197693790`.
+  - `academiyat-ios-simulator-debug-qa` — Artifact ID `18199490512`.
+  - `academiyat-api-linux` — Artifact ID `18198830903`.
+- تم تنزيل مخرجات التشغيل والتحقق من سلامة ZIP، وعدد الملفات الحرجة داخل حزمة التشغيل المحلي، وتوقيع ملف التنفيذ على هيئة PE/NSIS من حيث نوع الملف فقط. لم يتم إجراء تثبيت فعلي على Windows نظيف، ولم يتم التحقق من توقيع Authenticode أو توقيع متاجر الهاتف.
+- SHA-256 لملفات تم تنزيلها والتحقق من مسارها في بيئة العمل:
+  - Windows installer: `f1b37fbdcd1d6bb2519f79eea804ec0b5c357be3e433d9e9b0529b412725c13f`.
+  - Android QA APK: `7b069aaaca135da5b0d5eeeeeb449d757c130f538fe95886f0236bfc6d3d98ad`.
+  - iOS Simulator QA ZIP: `58ffc204ef13be179f917f0662e3d4b65dd70037f1eb1ae616bf74e5697ad21c`.
+  - Local Windows/Web deployment ZIP: `699fbee386096ebec869f4f6b9b3f059c33d890b61c2f483e3cf469b38ffd249`.
+- PR #319 ما زال مسودة على فرع متسلسل؛ لا يُدمج تلقائياً إلى `main`. يجب إكمال مراجعة سلسلة الفروع وموافقة المستخدم قبل الدمج.
+- العوائق المتبقية قبل وصف النسخة بالإنتاجية: ضبط عنوان API قابل للوصول عبر HTTPS عند الحاجة إلى توزيع عام، إعداد توقيعات Windows/Android/iOS، وتجربة التثبيت والتشغيل end-to-end على جهاز Windows نظيف وجهاز Android فعلي ومحاكي/جهاز iOS، ومراجعة تدفقات التسجيل والصلاحيات والتقدم والاختبارات والوسائط والمدفوعات والبريد.
