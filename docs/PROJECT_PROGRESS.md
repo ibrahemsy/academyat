@@ -9,7 +9,7 @@ Reviewed head: `7a53a740d82c3b88ae58a65a912e9cfeb230e754`
 
 ## 1. Current release decision
 
-**Not ready for final release.** PRs #322–#327 are open Draft pull requests and none is merged. The latest code and checks are available on the PR branches, not on the repository's default `main` branch.
+**Not ready for final release.** PRs #321–#328 are open Draft pull requests and none is merged. The latest code and checks are available on the PR branches, not on the repository's default `main` branch. The dependency chain begins at #321.
 
 Latest verification on 2026-12-30:
 - PR #327 run `52750470206`: nine of ten jobs succeeded on the first attempt; `build-ios` was cancelled. A retry of that job was accepted and is queued as job `163275711247`. Do not mark the run green until the retry completes successfully.
@@ -31,6 +31,7 @@ Latest verification on 2026-12-30:
 
 | PR | Scope | Latest recorded CI evidence | Current status |
 |---|---|---|---|
+| [#321](https://github.com/ibrahemsy/academyat/pull/321) | Gate learner asset access on course publication | Run `52735195172`: 10/10 jobs successful | Draft / open / unmerged |
 | [#322](https://github.com/ibrahemsy/academyat/pull/322) | Legacy learner media requires published course | Run `52735706334`: 10/10 jobs successful | Draft / open / unmerged |
 | [#323](https://github.com/ibrahemsy/academyat/pull/323) | Lesson editor draft autosave | Run `52743054015`: 9 succeeded; iOS cancelled; retry queued | Draft / open / unmerged |
 | [#324](https://github.com/ibrahemsy/academyat/pull/324) | Publication gates for imported level/lesson media | Run `52744049325`: 10/10 successful | Draft / open / unmerged |
@@ -38,7 +39,7 @@ Latest verification on 2026-12-30:
 | [#326](https://github.com/ibrahemsy/academyat/pull/326) | Content migration preview and guarded backfill API | Run `52748251694`: 10/10 successful | Draft / open / unmerged |
 | [#327](https://github.com/ibrahemsy/academyat/pull/327) | Admin UI for content migration preview/backfill | Run `52750470206`: 9 succeeded; iOS cancelled; retry queued | Draft / open / unmerged |
 
-PR #323 and #327 have independent iOS retries in the queue. Their initial run conclusions are not successful until those retries finish. Do not merge this stacked series without explicit owner approval and a fresh review of base/head relationships.
+PR #323 and #327 have independent iOS retries in the queue. Their parent PR #321 is the first verified item in this branch stack. Their initial run conclusions are not successful until those retries finish. Do not merge this stacked series without explicit owner approval and a fresh review of base/head relationships.
 
 ## 4. Content migration controls and limitations
 
