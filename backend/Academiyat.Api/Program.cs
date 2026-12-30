@@ -2636,6 +2636,44 @@ app.MapGet("/api/v1/admin/academies/{academyId}/content-documents/migration-prev
     }
 }).RequireAuthorization();
 
+app.MapPost("/api/v1/admin/academies/{academyId}/content-documents/backfill", async (
+    string academyId, ContentDocumentBackfillRequest request,
+    ClaimsPrincipal principal, IdentityStore identity,
+    ContentDocumentMigrationPreviewStore migrationPreview, CancellationToken ct) =>
+{
+    var actorId = ActorId(principal);
+    if (actorId is null) return Results.Unauthorized();
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+
+    try
+    {
+        var report = await migrationPreview.BackfillMissingAsync(
+            academyId, actorId.Value, request.Apply, ct);
+        if (request.Apply && report.InsertedCourses + report.InsertedLevels > 0)
+        {
+            await identity.RecordAuditEventAsync(
+                actorId, academyId, "content.migration.backfill",
+                "content_migration", academyId,
+                new JsonObject
+                {
+                    ["insertedCourses"] = report.InsertedCourses,
+                    ["insertedLevels"] = report.InsertedLevels,
+                    ["skippedCourses"] = report.SkippedCourses
+                }, ct);
+        }
+        return Results.Ok(report);
+    }
+    catch (InvalidOperationException exception) when (
+        exception.Message is "database_unavailable" or "invalid_academy_id" or "invalid_backfill_actor"
+            or "unsafe_content_path" or "content_files_unavailable")
+    {
+        return exception.Message == "database_unavailable"
+            ? Results.Problem(title: "Database is unavailable", statusCode: StatusCodes.Status503ServiceUnavailable)
+            : Results.BadRequest(new { code = exception.Message });
+    }
+}).RequireAuthorization();
+
 app.MapGet("/api/v1/academies/{academyId}/courses/{courseId}", async (
     string academyId, string courseId, CourseContentStore store, CancellationToken ct) =>
 {
