@@ -167,6 +167,24 @@ public sealed class ContentDocumentProjectionWorkerTests
                     await InsertCourseAsync(connection, academyId, actorId, courseId, 1);
             }
 
+            var expiredLeaseCourseId = courseIds[0];
+            await using (var expireConnection = await dataSource.OpenConnectionAsync())
+            await using (var expireCommand = new NpgsqlCommand("""
+                UPDATE public.academy_content_projection_outbox
+                SET status = 'processing',
+                    attempt_count = 1,
+                    lease_token = gen_random_uuid(),
+                    locked_until = now() - interval '1 second'
+                WHERE academy_id = @academy
+                  AND document_type = 'course'
+                  AND document_key = @course;
+                """, expireConnection))
+            {
+                expireCommand.Parameters.AddWithValue("academy", academyId);
+                expireCommand.Parameters.AddWithValue("course", expiredLeaseCourseId);
+                Assert.Equal(1, await expireCommand.ExecuteNonQueryAsync());
+            }
+
             var environment = new TestWebHostEnvironment(contentRoot);
             using var workerOne = new ContentDocumentProjectionWorker(
                 configuration, environment, NullLogger<ContentDocumentProjectionWorker>.Instance);
@@ -182,7 +200,8 @@ public sealed class ContentDocumentProjectionWorkerTests
             await using var verifyConnection = await dataSource.OpenConnectionAsync();
             await using var verify = new NpgsqlCommand("""
                 SELECT count(*), count(*) FILTER (WHERE status = 'completed'),
-                       count(*) FILTER (WHERE status = 'processing')
+                       count(*) FILTER (WHERE status = 'processing'),
+                       count(*) FILTER (WHERE attempt_count = 2)
                 FROM public.academy_content_projection_outbox
                 WHERE academy_id = @academy
                   AND document_type = 'course';
@@ -193,6 +212,7 @@ public sealed class ContentDocumentProjectionWorkerTests
             Assert.Equal((long)courseIds.Length, reader.GetInt64(0));
             Assert.Equal((long)courseIds.Length, reader.GetInt64(1));
             Assert.Equal(0L, reader.GetInt64(2));
+            Assert.Equal(1L, reader.GetInt64(3));
 
             foreach (var courseId in courseIds)
             {
