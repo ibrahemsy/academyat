@@ -9,6 +9,9 @@ using NpgsqlTypes;
 
 namespace Academiyat.Api;
 
+public sealed record CurriculumImportApprovalResult(
+    Guid BatchId, string Status, Guid ApprovedByUserId, string Message);
+
 public sealed record CurriculumImportResult(
     Guid BatchId, string CourseId, int ImportedLevels, int ImportedAssets,
     int ImportedConcepts, int ReusedAssets, string Message);
@@ -230,6 +233,70 @@ public sealed class CurriculumImportBatchStore : IAsyncDisposable
         }
     }
 
+    public async Task<CurriculumImportApprovalResult> ApproveAsync(
+        string academyId,
+        Guid batchId,
+        Guid approverUserId,
+        CancellationToken cancellationToken)
+    {
+        if (_dataSource is null)
+            throw new InvalidOperationException("database_unavailable");
+        if (!SafeId.IsMatch(academyId) || batchId == Guid.Empty || approverUserId == Guid.Empty)
+            throw new InvalidOperationException("invalid_import_approval_identity");
+
+        await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
+        await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        string status;
+        string validationReportJson;
+        await using (var query = new NpgsqlCommand("""
+            SELECT status, validation_report::text
+            FROM public.academy_content_import_batches
+            WHERE id = @batch AND academy_id = @academy
+            FOR UPDATE;
+            """, connection, transaction))
+        {
+            query.Parameters.AddWithValue("batch", batchId);
+            query.Parameters.AddWithValue("academy", academyId);
+            await using var reader = await query.ExecuteReaderAsync(cancellationToken);
+            if (!await reader.ReadAsync(cancellationToken))
+                throw new KeyNotFoundException("import_batch_not_found");
+            status = reader.GetString(0);
+            validationReportJson = reader.GetString(1);
+        }
+
+        if (status != "validated")
+            throw new InvalidOperationException("import_batch_not_ready_for_approval");
+        using var report = JsonDocument.Parse(validationReportJson);
+        if (ReadString(report.RootElement, "malwareScan") != "clean")
+            throw new InvalidOperationException("malware_scan_not_complete");
+        if (ReadString(report.RootElement, "rightsReview") != "complete")
+            throw new InvalidOperationException("rights_review_not_complete");
+
+        await using (var update = new NpgsqlCommand("""
+            UPDATE public.academy_content_import_batches
+            SET status = 'approved',
+                approved_at = now(),
+                approved_by = @approver,
+                validation_report = validation_report || jsonb_build_object(
+                    'approvalStatus', 'approved',
+                    'approvedByUserId', @approver::text,
+                    'approvedAt', now())
+            WHERE id = @batch AND academy_id = @academy AND status = 'validated';
+            """, connection, transaction))
+        {
+            update.Parameters.AddWithValue("approver", approverUserId);
+            update.Parameters.AddWithValue("batch", batchId);
+            update.Parameters.AddWithValue("academy", academyId);
+            if (await update.ExecuteNonQueryAsync(cancellationToken) != 1)
+                throw new InvalidOperationException("import_batch_approval_conflict");
+        }
+
+        await transaction.CommitAsync(cancellationToken);
+        return new CurriculumImportApprovalResult(
+            batchId, "approved", approverUserId,
+            "تم اعتماد دفعة الاستيراد. يمكن الآن تنفيذ الاستيراد إلى مسودات الأكاديمية.");
+    }
+
     public async Task<CurriculumImportResult> ImportAsync(
         string academyId,
         Guid batchId,
@@ -270,8 +337,8 @@ public sealed class CurriculumImportBatchStore : IAsyncDisposable
                 validationReportJson = reader.GetString(2);
             }
 
-            if (batchStatus != "validated")
-                throw new InvalidOperationException("import_batch_not_validated");
+            if (batchStatus != "approved")
+                throw new InvalidOperationException("import_batch_not_approved");
             using var batchManifest = JsonDocument.Parse(batchManifestJson);
             using var validationReport = JsonDocument.Parse(validationReportJson);
             if (ReadString(validationReport.RootElement, "malwareScan") != "clean")
@@ -801,7 +868,7 @@ public sealed class CurriculumImportBatchStore : IAsyncDisposable
                                 'importedLevelCount', @level_count,
                                 'importedAssetCount', @asset_count,
                                 'importedConceptCount', @concept_count)
-                        WHERE id = @batch AND academy_id = @academy AND status = 'validated';
+                        WHERE id = @batch AND academy_id = @academy AND status = 'approved';
                         """, connection, transaction))
                     {
                         updateBatch.Parameters.AddWithValue("course_document_id", courseDocumentId);
