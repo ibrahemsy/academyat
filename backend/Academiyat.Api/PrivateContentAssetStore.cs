@@ -268,6 +268,12 @@ public sealed class PrivateContentAssetStore(IWebHostEnvironment environment, IC
             throw new InvalidDataException("openxml_package_structure_invalid");
     }
 
+    private static void EnsureSafePath(string path)
+    {
+        if (!IsSafePath(path))
+            throw new InvalidOperationException("content_asset_path_is_unsafe");
+    }
+
     private static bool IsSafePath(string path)
     {
         var fullPath = Path.GetFullPath(path);
