@@ -170,6 +170,7 @@ class _ContentMigrationPageState extends State<ContentMigrationPage> {
       _busy = true;
       _error = null;
       _message = null;
+      _preview = null;
       _dryRun = null;
       _applied = null;
     });
