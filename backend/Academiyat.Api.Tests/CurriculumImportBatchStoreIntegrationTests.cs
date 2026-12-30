@@ -620,6 +620,11 @@ public sealed class CurriculumImportBatchStoreIntegrationTests
                     await createEnrollment.ExecuteNonQueryAsync();
                 }
 
+                Assert.False(await identity.CanAccessMediaAsync(
+                    studentId, academyId, "course-test-001", false, CancellationToken.None));
+                Assert.True(await identity.CanAccessMediaAsync(
+                    studentId, academyId, "course-test-001", true, CancellationToken.None));
+
                 Assert.False(await identity.CanAccessContentAssetAsync(
                     studentId, assetId, CancellationToken.None));
 
