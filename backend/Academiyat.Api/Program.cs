@@ -2909,6 +2909,23 @@ app.MapPost("/api/v1/admin/academies/{academyId}/curriculum-imports/stages", asy
 }).RequireAuthorization().RequireRateLimiting("media-upload")
   .WithMetadata(new RequestSizeLimitAttribute(maxCurriculumArchiveBytes));
 
+app.MapGet("/api/v1/admin/academies/{academyId}/curriculum-imports/stages", async (
+    string academyId, int? take, CurriculumImportBatchStore batches,
+    IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
+{
+    if (!await CanManageAcademyAsync(principal, identity, academyId, ["academy_admin"], ct))
+        return Results.Forbid();
+    try
+    {
+        var results = await batches.ListRecentBatchesAsync(academyId, take ?? 20, ct);
+        return Results.Ok(new { items = results });
+    }
+    catch (InvalidOperationException exception) when (exception.Message == "database_unavailable")
+    {
+        return Results.Problem(title: "Database is unavailable", statusCode: 503);
+    }
+}).RequireAuthorization();
+
 app.MapGet("/api/v1/admin/academies/{academyId}/curriculum-imports/stages/{batchId:guid}", async (
     string academyId, Guid batchId, CurriculumImportBatchStore batches,
     IdentityStore identity, ClaimsPrincipal principal, CancellationToken ct) =>
