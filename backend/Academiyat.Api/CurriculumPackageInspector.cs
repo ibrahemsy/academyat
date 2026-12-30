@@ -104,6 +104,7 @@ public sealed class CurriculumPackageInspector
         var unitCount = 0;
         var lessonCount = 0;
         var assetCount = 0;
+        var courseLevelReferenceIds = new HashSet<string>(StringComparer.Ordinal);
         long expandedBytes = 0;
 
         if (archiveStream is null || !archiveStream.CanRead)
@@ -208,6 +209,16 @@ public sealed class CurriculumPackageInspector
                             || ReadString(course, "id") != courseId)
                             errors.Add("course_identity_mismatch");
                         ValidateCourseDocument(course, errors);
+                        if (course.TryGetProperty("levelRefs", out var courseLevelRefs)
+                            && courseLevelRefs.ValueKind == JsonValueKind.Array)
+                        {
+                            foreach (var reference in courseLevelRefs.EnumerateArray())
+                            {
+                                var referenceId = ReadString(reference, "id");
+                                if (referenceId is not null)
+                                    courseLevelReferenceIds.Add(referenceId);
+                            }
+                        }
                         if (course.TryGetProperty("title", out var titleElement)
                             && titleElement.ValueKind == JsonValueKind.Object)
                         {
@@ -260,6 +271,11 @@ public sealed class CurriculumPackageInspector
                     declaredLevels.Add((path, match.Groups[2].Value));
                 }
             }
+
+            var declaredLevelIds = declaredLevels.Select(level => level.Id)
+                .ToHashSet(StringComparer.Ordinal);
+            if (!courseLevelReferenceIds.SetEquals(declaredLevelIds))
+                errors.Add("course_level_references_do_not_match_package_levels");
 
             var referencedAssetIds = new HashSet<string>(StringComparer.Ordinal);
             foreach (var level in declaredLevels)
