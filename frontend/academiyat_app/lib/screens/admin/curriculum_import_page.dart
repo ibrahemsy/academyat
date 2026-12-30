@@ -56,7 +56,7 @@ class _CurriculumImportPageState extends State<CurriculumImportPage> {
       }
 
       final uri = Uri.parse(
-        '$apiBaseUrl/api/v1/admin/academies/\${Uri.encodeComponent(widget.academyId)}/curriculum-imports/preview',
+        '$apiBaseUrl/api/v1/admin/academies/${Uri.encodeComponent(widget.academyId)}/curriculum-imports/preview',
       );
       final response = await http
           .post(
@@ -121,7 +121,7 @@ class _CurriculumImportPageState extends State<CurriculumImportPage> {
       }
 
       final code = decoded is Map ? decoded['code']?.toString() : null;
-      throw Exception(code ?? 'تعذر فحص الحزمة (HTTP \${response.statusCode}).');
+      throw Exception(code ?? 'تعذر فحص الحزمة (HTTP ${response.statusCode}).');
     } catch (error) {
       if (mounted) {
         setState(() {
@@ -242,9 +242,9 @@ class _CurriculumImportPageState extends State<CurriculumImportPage> {
                         ],
                       ),
                       const SizedBox(height: 8),
-                      Text('اسم المنهج: \${preview['courseTitle'] ?? '—'}'),
-                      Text('رمز المنهج: \${preview['courseId'] ?? '—'}'),
-                      Text('رمز الحزمة: \${preview['packageId'] ?? '—'}'),
+                      Text('اسم المنهج: ${preview['courseTitle'] ?? '—'}'),
+                      Text('رمز المنهج: ${preview['courseId'] ?? '—'}'),
+                      Text('رمز الحزمة: ${preview['packageId'] ?? '—'}'),
                       const SizedBox(height: 12),
                       Row(
                         children: [
