@@ -591,4 +591,64 @@ void main() {
   });
 
 
+  testWidgets('calculates pH before, at and after strong acid-base equivalence',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: LessonContentPage(
+        academyId: 'academy-one',
+        courseId: 'course-one',
+        levelId: 'level-one',
+        lesson: {
+          'id': 'lesson-acid-base-titration',
+          'title': {'ar': 'المعايرة'},
+          'content': {
+            'blocks': [
+              {
+                'id': 'acid-base-titration-experiment',
+                'type': 'experiment',
+                'title': {'ar': 'معايرة حمض وقاعدة'},
+                'subject': 'chemistry',
+                'objective': {'ar': 'تحديد نقطة التكافؤ'},
+                'materials': [],
+                'steps': [],
+                'simulation': {'kind': 'acid_base_titration'},
+              },
+            ],
+          },
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('مختبر المعايرة الحمضية–القاعدية'), findsOneWidget);
+    expect(find.text('حجم القاعدة عند التكافؤ: 50.0 مل'), findsOneWidget);
+    expect(find.text('قيمة pH الحالية: 1.95'), findsOneWidget);
+    expect(find.text('المحلول حمضي: الحمض في فائض'), findsOneWidget);
+
+    final baseVolumeSlider = tester.widget<Slider>(
+      find.byKey(const ValueKey('titration-base-volume-slider')),
+    );
+    baseVolumeSlider.onChanged!(0.05);
+    await tester.pump();
+
+    expect(find.text('قيمة pH الحالية: 7.00'), findsOneWidget);
+    expect(find.text('نقطة التكافؤ: تعادل مولات الحمض والقاعدة'), findsOneWidget);
+
+    baseVolumeSlider.onChanged!(0.06);
+    await tester.pump();
+
+    expect(find.text('قيمة pH الحالية: 11.96'), findsOneWidget);
+    expect(find.text('المحلول قاعدي: القاعدة في فائض'), findsOneWidget);
+
+    final acidConcentrationSlider = tester.widget<Slider>(
+      find.byKey(const ValueKey('titration-acid-concentration-slider')),
+    );
+    acidConcentrationSlider.onChanged!(0.2);
+    await tester.pump();
+
+    expect(find.text('حجم القاعدة عند التكافؤ: 100.0 مل'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+
 }
