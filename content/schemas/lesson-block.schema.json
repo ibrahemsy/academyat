@@ -230,7 +230,8 @@
             "boyles_law",
             "wave_motion",
             "series_parallel_circuit",
-            "newtons_second_law"
+            "newtons_second_law",
+            "molarity_dilution"
           ]
         }
       },
