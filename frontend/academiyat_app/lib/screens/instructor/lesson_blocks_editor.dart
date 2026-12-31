@@ -399,9 +399,7 @@ class LessonBlocksEditor extends StatelessWidget {
 
   List<Widget> _localizedRepeatableFields({
     required Map<String, dynamic> item,
-    required String kind,
     required String field,
-    required String itemId,
     required String label,
     required String baseKey,
     int maxLines = 1,
@@ -580,9 +578,7 @@ class LessonBlocksEditor extends StatelessWidget {
                   ),
                   ..._localizedRepeatableFields(
                     item: items[index],
-                    kind: kind,
                     field: primaryKey,
-                    itemId: items[index]['id']?.toString() ?? '$index',
                     label: primaryLabel,
                     baseKey:
                         'lesson-block-repeatable-$kind-$primaryKey-${items[index]['id']}',
@@ -591,18 +587,14 @@ class LessonBlocksEditor extends StatelessWidget {
                   if (isMaterial) ...[
                     ..._localizedRepeatableFields(
                       item: items[index],
-                      kind: kind,
                       field: 'quantity',
-                      itemId: items[index]['id']?.toString() ?? '$index',
                       label: 'الكمية (اختياري)',
                       baseKey:
                           'lesson-block-repeatable-material-quantity-${items[index]['id']}',
                     ),
                     ..._localizedRepeatableFields(
                       item: items[index],
-                      kind: kind,
                       field: 'notes',
-                      itemId: items[index]['id']?.toString() ?? '$index',
                       label: 'ملاحظات (اختياري)',
                       baseKey:
                           'lesson-block-repeatable-material-notes-${items[index]['id']}',
@@ -610,9 +602,7 @@ class LessonBlocksEditor extends StatelessWidget {
                   ] else ...[
                     ..._localizedRepeatableFields(
                       item: items[index],
-                      kind: kind,
                       field: 'hint',
-                      itemId: items[index]['id']?.toString() ?? '$index',
                       label: 'تلميح إضافي (اختياري)',
                       baseKey:
                           'lesson-block-repeatable-step-hint-${items[index]['id']}',
