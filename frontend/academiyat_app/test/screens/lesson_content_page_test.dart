@@ -462,4 +462,64 @@ void main() {
   });
 
 
+  testWidgets('calculates acceleration, final velocity and displacement for Newton second law',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: LessonContentPage(
+        academyId: 'academy-one',
+        courseId: 'course-one',
+        levelId: 'level-one',
+        lesson: {
+          'id': 'lesson-newtons-second-law',
+          'title': {'ar': 'قوانين نيوتن'},
+          'content': {
+            'blocks': [
+              {
+                'id': 'newtons-second-law-experiment',
+                'type': 'experiment',
+                'title': {'ar': 'قانون نيوتن الثاني'},
+                'subject': 'physics',
+                'objective': {'ar': 'دراسة العلاقة بين القوة والكتلة والتسارع'},
+                'materials': [],
+                'steps': [],
+                'simulation': {'kind': 'newtons_second_law'},
+              },
+            ],
+          },
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('مختبر قانون نيوتن الثاني'), findsOneWidget);
+    expect(find.text('التسارع: 4.00 م/ث²'), findsOneWidget);
+    expect(find.text('السرعة النهائية: 16.00 م/ث'), findsOneWidget);
+    expect(find.text('الإزاحة: 32.00 متر'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('newtons-second-law-force-diagram')),
+      findsOneWidget,
+    );
+
+    final massSlider = tester.widget<Slider>(
+      find.byKey(const ValueKey('newtons-mass-slider')),
+    );
+    massSlider.onChanged!(10.0);
+    await tester.pump();
+
+    expect(find.text('التسارع: 2.00 م/ث²'), findsOneWidget);
+    expect(find.text('السرعة النهائية: 8.00 م/ث'), findsOneWidget);
+    expect(find.text('الإزاحة: 16.00 متر'), findsOneWidget);
+
+    final timeSlider = tester.widget<Slider>(
+      find.byKey(const ValueKey('newtons-time-slider')),
+    );
+    timeSlider.onChanged!(8.0);
+    await tester.pump();
+
+    expect(find.text('السرعة النهائية: 16.00 م/ث'), findsOneWidget);
+    expect(find.text('الإزاحة: 64.00 متر'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+
 }

@@ -494,7 +494,8 @@ class _LessonContentPageState extends State<LessonContentPage> {
                 simulationKind == 'density_lab' ||
                 simulationKind == 'boyles_law' ||
                 simulationKind == 'wave_motion' ||
-                simulationKind == 'series_parallel_circuit') ...[
+                simulationKind == 'series_parallel_circuit' ||
+                simulationKind == 'newtons_second_law') ...[
               sectionTitle(Icons.science_outlined, 'محاكاة تفاعلية'),
               if (simulationKind == 'ohms_law')
                 _OhmsLawSimulation(
@@ -538,10 +539,17 @@ class _LessonContentPageState extends State<LessonContentPage> {
                     'wave-motion-' + (block['id']?.toString() ?? title),
                   ),
                 )
-              else
+              else if (simulationKind == 'series_parallel_circuit')
                 _SeriesParallelCircuitSimulation(
                   key: ValueKey(
                     'series-parallel-circuit-' +
+                        (block['id']?.toString() ?? title),
+                  ),
+                )
+              else
+                _NewtonSecondLawSimulation(
+                  key: ValueKey(
+                    'newtons-second-law-' +
                         (block['id']?.toString() ?? title),
                   ),
                 ),
@@ -1337,6 +1345,180 @@ class _WaveMotionSimulationState extends State<_WaveMotionSimulation> {
   }
 }
 
+
+
+class _NewtonSecondLawSimulation extends StatefulWidget {
+  const _NewtonSecondLawSimulation({super.key});
+
+  @override
+  State<_NewtonSecondLawSimulation> createState() =>
+      _NewtonSecondLawSimulationState();
+}
+
+class _NewtonSecondLawSimulationState
+    extends State<_NewtonSecondLawSimulation> {
+  double _force = 20.0;
+  double _mass = 5.0;
+  double _time = 4.0;
+
+  double get _acceleration => _force / _mass;
+  double get _finalVelocity => _acceleration * _time;
+  double get _displacement => 0.5 * _acceleration * _time * _time;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      color: theme.colorScheme.surfaceContainerLow,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('مختبر قانون نيوتن الثاني',
+                style: theme.textTheme.titleMedium),
+            const SizedBox(height: 6),
+            const Text(
+              'غيّر القوة المحصلة وكتلة الجسم والزمن، ثم راقب أثرها '
+              'في التسارع والسرعة والإزاحة.',
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 104,
+              width: double.infinity,
+              child: CustomPaint(
+                key: const ValueKey('newtons-second-law-force-diagram'),
+                painter: _NewtonForceDiagramPainter(
+                  color: theme.colorScheme.primary,
+                  force: _force,
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text('القوة المحصلة: ${_force.toStringAsFixed(0)} نيوتن'),
+            Slider(
+              key: const ValueKey('newtons-force-slider'),
+              min: 0,
+              max: 100,
+              divisions: 20,
+              value: _force,
+              label: '${_force.toStringAsFixed(0)} N',
+              onChanged: (value) => setState(() => _force = value),
+            ),
+            const SizedBox(height: 4),
+            Text('الكتلة: ${_mass.toStringAsFixed(0)} كغ'),
+            Slider(
+              key: const ValueKey('newtons-mass-slider'),
+              min: 1,
+              max: 20,
+              divisions: 19,
+              value: _mass,
+              label: '${_mass.toStringAsFixed(0)} kg',
+              onChanged: (value) => setState(() => _mass = value),
+            ),
+            const SizedBox(height: 4),
+            Text('الزمن: ${_time.toStringAsFixed(1)} ثانية'),
+            Slider(
+              key: const ValueKey('newtons-time-slider'),
+              min: 0,
+              max: 10,
+              divisions: 20,
+              value: _time,
+              label: '${_time.toStringAsFixed(1)} s',
+              onChanged: (value) => setState(() => _time = value),
+            ),
+            const Divider(height: 24),
+            Text(
+              'قانون نيوتن الثاني: F = m × a',
+              style: theme.textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'التسارع: ${_acceleration.toStringAsFixed(2)} م/ث²',
+              key: const ValueKey('newtons-acceleration-result'),
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            Text(
+              'السرعة النهائية: ${_finalVelocity.toStringAsFixed(2)} م/ث',
+              key: const ValueKey('newtons-final-velocity-result'),
+            ),
+            Text(
+              'الإزاحة: ${_displacement.toStringAsFixed(2)} متر',
+              key: const ValueKey('newtons-displacement-result'),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'a = F ÷ m     ،     v = a × t     ،     s = ½ × a × t²',
+              style: theme.textTheme.bodySmall,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'نموذج تعليمي لجسم يبدأ من السكون وتؤثر فيه قوة محصلة ثابتة '
+              'على خط مستقيم. نهمل الاحتكاك ومقاومة الهواء وتغير الكتلة.',
+              style: theme.textTheme.bodySmall,
+              key: const ValueKey('newtons-model-assumptions'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NewtonForceDiagramPainter extends CustomPainter {
+  const _NewtonForceDiagramPainter({
+    required this.color,
+    required this.force,
+  });
+
+  final Color color;
+  final double force;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final centerY = size.height * 0.60;
+    final block = Rect.fromCenter(
+      center: Offset(size.width * 0.28, centerY - 18),
+      width: 54,
+      height: 36,
+    );
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 2.5
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+    final fill = Paint()
+      ..color = color.withValues(alpha: 0.12)
+      ..style = PaintingStyle.fill;
+    canvas.drawLine(
+      Offset(12, centerY + 1),
+      Offset(size.width - 12, centerY + 1),
+      paint,
+    );
+    canvas.drawRect(block, fill);
+    canvas.drawRect(block, paint);
+    final start = Offset(block.right + 8, block.center.dy);
+    final arrowLength = 18 + (force / 100) * (size.width * 0.48);
+    final end = Offset(
+      (start.dx + arrowLength).clamp(start.dx, size.width - 20).toDouble(),
+      start.dy,
+    );
+    canvas.drawLine(start, end, paint);
+    final arrowHead = Path()
+      ..moveTo(end.dx - 10, end.dy - 7)
+      ..lineTo(end.dx, end.dy)
+      ..lineTo(end.dx - 10, end.dy + 7);
+    canvas.drawPath(arrowHead, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _NewtonForceDiagramPainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.force != force;
+}
 
 class _SeriesParallelCircuitSimulation extends StatefulWidget {
   const _SeriesParallelCircuitSimulation({super.key});
