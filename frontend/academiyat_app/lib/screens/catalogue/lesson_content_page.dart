@@ -1504,7 +1504,7 @@ class _NewtonForceDiagramPainter extends CustomPainter {
     final start = Offset(block.right + 8, block.center.dy);
     final arrowLength = 18 + (force / 100) * (size.width * 0.48);
     final end = Offset(
-      (start.dx + arrowLength).clamp(start.dx, size.width - 20),
+      (start.dx + arrowLength).clamp(start.dx, size.width - 20).toDouble(),
       start.dy,
     );
     canvas.drawLine(start, end, paint);
