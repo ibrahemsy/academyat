@@ -248,6 +248,7 @@ class LessonBlocksEditor extends StatelessWidget {
               'boyles_law': 'مختبر قانون بويل',
               'wave_motion': 'مختبر الموجات',
               'series_parallel_circuit': 'مختبر الدوائر الكهربائية (توالي/توازي)',
+              'newtons_second_law': 'مختبر قانون نيوتن الثاني',
             },
           ),
         ];
