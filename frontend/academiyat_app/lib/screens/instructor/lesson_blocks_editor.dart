@@ -250,6 +250,7 @@ class LessonBlocksEditor extends StatelessWidget {
               'series_parallel_circuit': 'مختبر الدوائر الكهربائية (توالي/توازي)',
               'newtons_second_law': 'مختبر قانون نيوتن الثاني',
               'molarity_dilution': 'مختبر المولارية والتخفيف',
+              'acid_base_titration': 'مختبر المعايرة الحمضية–القاعدية',
             },
           ),
         ];
