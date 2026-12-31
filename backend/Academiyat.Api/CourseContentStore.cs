@@ -4,7 +4,8 @@ namespace Academiyat.Api;
 
 public sealed class CourseContentStore(
     IWebHostEnvironment environment,
-    IConfiguration configuration)
+    IConfiguration configuration,
+    PostgresContentDocumentReadStore? postgresDocuments = null)
 {
     private const long MaxContentDocumentBytes = 32L * 1024 * 1024;
 
@@ -34,7 +35,8 @@ public sealed class CourseContentStore(
         string academyId, string courseId, CancellationToken cancellationToken, bool includeDrafts = false)
     {
         if (!IsSafeId(academyId) || !IsSafeId(courseId)) return null;
-        var json = await ReadJsonAsync(
+        var json = await ReadDocumentAsync(
+            academyId, "course", courseId, courseId,
             Path.Combine(ContentRoot, "academies", academyId, "courses", courseId, "course.json"),
             cancellationToken);
         if (!MatchesDocumentIdentity(json, "course", courseId, expectedCourseId: null)
@@ -64,7 +66,8 @@ public sealed class CourseContentStore(
                 return null;
         }
 
-        var json = await ReadJsonAsync(
+        var json = await ReadDocumentAsync(
+            academyId, "level", levelId, courseId,
             Path.Combine(ContentRoot, "academies", academyId, "courses", courseId, "levels", $"{levelId}.json"),
             cancellationToken);
         if (!MatchesDocumentIdentity(json, "level", levelId, courseId)
@@ -93,7 +96,8 @@ public sealed class CourseContentStore(
         }
 
         var path = Path.Combine(ContentRoot, "academies", academyId, "courses", courseId, "levels", $"{levelId}.json");
-        var json = await ReadJsonAsync(path, cancellationToken);
+        var json = await ReadDocumentAsync(
+            academyId, "level", levelId, courseId, path, cancellationToken);
         if (!MatchesDocumentIdentity(json, "level", levelId, courseId)
             || !HasPublicationState(json, requirePublicVisibility: false, includeDrafts: false))
             return null;
@@ -142,6 +146,28 @@ public sealed class CourseContentStore(
             });
         }
         return JsonSerializer.Serialize(visible);
+    }
+
+    private async Task<string?> ReadDocumentAsync(
+        string academyId,
+        string documentType,
+        string documentKey,
+        string courseId,
+        string projectionPath,
+        CancellationToken cancellationToken)
+    {
+        if (postgresDocuments?.IsEnabled == true)
+        {
+            var databaseDocument = await postgresDocuments.ReadLatestAsync(
+                academyId, documentType, documentKey, courseId, cancellationToken);
+            if (databaseDocument is not null)
+                return databaseDocument;
+
+            if (!postgresDocuments.AllowJsonFallbackForMissingDocuments)
+                return null;
+        }
+
+        return await ReadJsonAsync(projectionPath, cancellationToken);
     }
 
     public async Task<string?> ReadCatalogAsync(CancellationToken cancellationToken, bool includeDrafts = false)
