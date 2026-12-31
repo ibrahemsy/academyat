@@ -83,6 +83,15 @@ public sealed class PostgresContentDocumentWriteStoreTests
             Assert.Equal(1, createdCourse.WrittenVersion);
             Assert.NotNull(createdCourse.DocumentId);
 
+            var invalidUnitParent = await store.AppendVersionAsync(
+                academyId, "unit", "unit-" + Guid.NewGuid().ToString("N")[..8],
+                courseId, createdCourse.DocumentId, 0,
+                "draft", "private",
+                """{"documentType":"unit","id":"unit-invalid-parent"}""",
+                actorId, CancellationToken.None);
+            Assert.False(invalidUnitParent.Success);
+            Assert.Equal("invalid_parent_document", invalidUnitParent.Error);
+
             var createdLevel = await store.AppendVersionAsync(
                 academyId, "level", levelId, courseId, createdCourse.DocumentId, 0,
                 "draft", "private", LevelBody(levelId, courseId, 1, "المستوى الأول"),
@@ -143,7 +152,13 @@ public sealed class PostgresContentDocumentWriteStoreTests
                      FROM public.academy_content_documents
                      WHERE academy_id = @academy
                        AND document_type = 'course'
-                       AND document_key = @course);
+                       AND document_key = @course),
+                    (SELECT body->>'version'
+                     FROM public.academy_content_documents
+                     WHERE academy_id = @academy
+                       AND document_type = 'level'
+                       AND document_key = @level
+                       AND version = 3);
                 """, connection);
             verify.Parameters.AddWithValue("academy", academyId);
             verify.Parameters.AddWithValue("level", levelId);
@@ -154,6 +169,7 @@ public sealed class PostgresContentDocumentWriteStoreTests
             Assert.Equal(3L, result.GetInt64(1));
             Assert.Equal(3L, result.GetInt64(2));
             Assert.Equal(1L, result.GetInt64(3));
+            Assert.Equal("3", result.GetString(4));
         }
         finally
         {
