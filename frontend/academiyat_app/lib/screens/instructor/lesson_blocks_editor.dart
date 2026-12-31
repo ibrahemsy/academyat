@@ -247,6 +247,7 @@ class LessonBlocksEditor extends StatelessWidget {
               'density_lab': 'مختبر الكثافة والطفو',
               'boyles_law': 'مختبر قانون بويل',
               'wave_motion': 'مختبر الموجات',
+              'series_parallel_circuit': 'مختبر الدوائر الكهربائية (توالي/توازي)',
             },
           ),
         ];
