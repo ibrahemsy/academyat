@@ -388,7 +388,14 @@ class LessonBlocksEditor extends StatelessWidget {
     } else if (existing is! Map) {
       item[key] = <String, dynamic>{};
     }
-    _writePath(item, '$key.$locale', value);
+    final localizedValues = item[key] as Map;
+    final existingLocaleKey = localizedValues.keys.cast<dynamic>().firstWhere(
+          (candidate) =>
+              candidate.toString().trim().toLowerCase() ==
+              locale.trim().toLowerCase(),
+          orElse: () => locale,
+        );
+    localizedValues[existingLocaleKey] = value;
   }
 
   String _nextRepeatableId(
