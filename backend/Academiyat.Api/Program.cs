@@ -193,6 +193,7 @@ builder.Services.AddRateLimiter(options =>
                 AutoReplenishment = true
             }));
 });
+builder.Services.AddSingleton<PostgresContentDocumentReadStore>();
 builder.Services.AddSingleton<CourseContentStore>();
 builder.Services.AddSingleton<ContentDocumentMigrationPreviewStore>();
 builder.Services.AddHostedService<ContentDocumentProjectionWorker>();
