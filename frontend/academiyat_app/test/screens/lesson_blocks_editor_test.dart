@@ -624,4 +624,79 @@ void main() {
   });
 
 
+  testWidgets(
+      'preserves existing BCP-47 key casing in repeatable experiment fields',
+      (tester) async {
+    String? changed;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: LessonBlocksEditor(
+          value: jsonEncode([
+            {
+              'id': 'bcp47-lab',
+              'type': 'experiment',
+              'title': {'ar': 'تجربة لغوية'},
+              'subject': 'chemistry',
+              'materials': [
+                {
+                  'id': 'beaker',
+                  'name': {'ar': 'كأس', 'PT-br': 'Copo'},
+                },
+              ],
+              'steps': [
+                {
+                  'id': 'procedure',
+                  'instruction': {'ar': 'أضف الماء', 'PT-br': 'Adicione água'},
+                  'order': 0,
+                },
+              ],
+            },
+          ]),
+          locales: const ['ar', 'pt-BR'],
+          onChanged: (value) => changed = value,
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('lesson-block-action-menu-0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تحرير الكتلة'));
+    await tester.pumpAndSettle();
+
+    final materialPortuguese = find.byKey(const ValueKey(
+      'lesson-block-repeatable-material-name-beaker-pt-BR',
+    ));
+    await tester.ensureVisible(materialPortuguese);
+    expect(
+      tester.widget<TextFormField>(materialPortuguese).initialValue,
+      'Copo',
+    );
+    await tester.enterText(materialPortuguese, 'Recipiente');
+
+    final stepPortuguese = find.byKey(const ValueKey(
+      'lesson-block-repeatable-step-instruction-procedure-pt-BR',
+    ));
+    await tester.ensureVisible(stepPortuguese);
+    expect(
+      tester.widget<TextFormField>(stepPortuguese).initialValue,
+      'Adicione água',
+    );
+    await tester.enterText(stepPortuguese, 'Adicione água limpa');
+
+    await tester.tap(find.text('حفظ التعديل'));
+    await tester.pumpAndSettle();
+
+    final experiment = (jsonDecode(changed!) as List).single;
+    final materialName = experiment['materials'].single['name'] as Map;
+    expect(materialName['PT-br'], 'Recipiente');
+    expect(materialName.containsKey('pt-BR'), isFalse);
+
+    final instruction = experiment['steps'].single['instruction'] as Map;
+    expect(instruction['PT-br'], 'Adicione água limpa');
+    expect(instruction.containsKey('pt-BR'), isFalse);
+    expect(tester.takeException(), isNull);
+  });
+
+
 }
