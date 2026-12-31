@@ -115,8 +115,8 @@ public sealed class PostgresContentDocumentWriteStoreTests
                     "draft", "private", LevelBody(levelId, courseId, 2, "كاتب ب"),
                     actorId, CancellationToken.None));
 
-            Assert.Single(competingWrites.Where(result => result.Success));
-            var conflict = Assert.Single(competingWrites.Where(result => !result.Success));
+            Assert.Single(competingWrites, result => result.Success);
+            var conflict = Assert.Single(competingWrites, result => !result.Success);
             Assert.Equal("content_version_conflict", conflict.Error);
             Assert.Equal(3, conflict.CurrentVersion);
 
