@@ -553,4 +553,75 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets(
+      'preserves legacy single-language material and step text when translating',
+      (tester) async {
+    String? changed;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: LessonBlocksEditor(
+          value: jsonEncode([
+            {
+              'id': 'legacy-localized-lab',
+              'type': 'experiment',
+              'title': {'ar': 'تجربة قديمة'},
+              'subject': 'chemistry',
+              'materials': [
+                {
+                  'id': 'legacy-material',
+                  'name': 'ماء',
+                  'quantity': 'كوب واحد',
+                },
+              ],
+              'steps': [
+                {
+                  'id': 'legacy-step',
+                  'instruction': 'أضف الماء إلى الكأس',
+                  'hint': 'ببطء',
+                  'order': 0,
+                },
+              ],
+            },
+          ]),
+          locales: const ['ar', 'tr', 'en'],
+          onChanged: (value) => changed = value,
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('lesson-block-action-menu-0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تحرير الكتلة'));
+    await tester.pumpAndSettle();
+
+    final materialEnglish = find.byKey(const ValueKey(
+      'lesson-block-repeatable-material-name-legacy-material-en',
+    ));
+    await tester.ensureVisible(materialEnglish);
+    await tester.enterText(materialEnglish, 'Water');
+
+    final stepTurkish = find.byKey(const ValueKey(
+      'lesson-block-repeatable-step-instruction-legacy-step-tr',
+    ));
+    await tester.ensureVisible(stepTurkish);
+    await tester.enterText(stepTurkish, 'Suyu bardağa ekleyin');
+
+    await tester.tap(find.text('حفظ التعديل'));
+    await tester.pumpAndSettle();
+
+    final experiment = (jsonDecode(changed!) as List).single;
+    expect(experiment['materials'].single['name']['ar'], 'ماء');
+    expect(experiment['materials'].single['name']['en'], 'Water');
+    expect(experiment['materials'].single['quantity'], 'كوب واحد');
+    expect(experiment['steps'].single['instruction']['ar'], 'أضف الماء إلى الكأس');
+    expect(
+      experiment['steps'].single['instruction']['tr'],
+      'Suyu bardağa ekleyin',
+    );
+    expect(experiment['steps'].single['hint'], 'ببطء');
+    expect(tester.takeException(), isNull);
+  });
+
+
 }
