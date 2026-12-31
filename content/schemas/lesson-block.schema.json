@@ -229,7 +229,8 @@
             "density_lab",
             "boyles_law",
             "wave_motion",
-            "series_parallel_circuit"
+            "series_parallel_circuit",
+            "newtons_second_law"
           ]
         }
       },
