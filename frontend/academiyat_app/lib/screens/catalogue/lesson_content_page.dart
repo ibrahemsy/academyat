@@ -496,7 +496,8 @@ class _LessonContentPageState extends State<LessonContentPage> {
                 simulationKind == 'wave_motion' ||
                 simulationKind == 'series_parallel_circuit' ||
                 simulationKind == 'newtons_second_law' ||
-                simulationKind == 'molarity_dilution') ...[
+                simulationKind == 'molarity_dilution' ||
+                simulationKind == 'acid_base_titration') ...[
               sectionTitle(Icons.science_outlined, 'محاكاة تفاعلية'),
               if (simulationKind == 'ohms_law')
                 _OhmsLawSimulation(
@@ -554,10 +555,17 @@ class _LessonContentPageState extends State<LessonContentPage> {
                         (block['id']?.toString() ?? title),
                   ),
                 )
-              else
+              else if (simulationKind == 'molarity_dilution')
                 _MolarityDilutionSimulation(
                   key: ValueKey(
                     'molarity-dilution-' +
+                        (block['id']?.toString() ?? title),
+                  ),
+                )
+              else
+                _AcidBaseTitrationSimulation(
+                  key: ValueKey(
+                    'acid-base-titration-' +
                         (block['id']?.toString() ?? title),
                   ),
                 ),
@@ -1355,6 +1363,172 @@ class _WaveMotionSimulationState extends State<_WaveMotionSimulation> {
 
 
 
+
+
+class _AcidBaseTitrationSimulation extends StatefulWidget {
+  const _AcidBaseTitrationSimulation({super.key});
+
+  @override
+  State<_AcidBaseTitrationSimulation> createState() =>
+      _AcidBaseTitrationSimulationState();
+}
+
+class _AcidBaseTitrationSimulationState
+    extends State<_AcidBaseTitrationSimulation> {
+  double _acidConcentration = 0.1;
+  double _acidVolume = 0.05;
+  double _baseConcentration = 0.1;
+  double _baseVolume = 0.04;
+
+  double get _acidMoles => _acidConcentration * _acidVolume;
+  double get _baseMoles => _baseConcentration * _baseVolume;
+  double get _totalVolume => _acidVolume + _baseVolume;
+  double get _equivalenceVolume => _acidMoles / _baseConcentration;
+  double get _excessMoles => (_acidMoles - _baseMoles).abs();
+
+  double get _pH {
+    final difference = _acidMoles - _baseMoles;
+    if (difference.abs() < 1e-10) return 7.0;
+    final excessIonConcentration = _excessMoles / _totalVolume;
+    final negativeLog = -math.log(excessIonConcentration) / math.ln10;
+    return difference > 0 ? negativeLog : 14.0 - negativeLog;
+  }
+
+  String get _classification {
+    final difference = _acidMoles - _baseMoles;
+    if (difference > 1e-10) return 'المحلول حمضي: الحمض في فائض';
+    if (difference < -1e-10) return 'المحلول قاعدي: القاعدة في فائض';
+    return 'نقطة التكافؤ: تعادل مولات الحمض والقاعدة';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      color: theme.colorScheme.surfaceContainerLow,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'مختبر المعايرة الحمضية–القاعدية',
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'عاير حمضاً قوياً أحادي البروتون بقاعدة قوية أحادية '
+              'الهيدروكسيد، وراقب تغيّر pH مع إضافة القاعدة.',
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'تركيز الحمض: ${_acidConcentration.toStringAsFixed(2)} مول/لتر',
+            ),
+            Slider(
+              key: const ValueKey('titration-acid-concentration-slider'),
+              min: 0.05,
+              max: 0.5,
+              divisions: 9,
+              value: _acidConcentration,
+              label: '${_acidConcentration.toStringAsFixed(2)} M',
+              onChanged: (value) =>
+                  setState(() => _acidConcentration = value),
+            ),
+            const SizedBox(height: 4),
+            Text('حجم الحمض: ${(_acidVolume * 1000).toStringAsFixed(0)} مل'),
+            Slider(
+              key: const ValueKey('titration-acid-volume-slider'),
+              min: 0.01,
+              max: 0.1,
+              divisions: 18,
+              value: _acidVolume,
+              label: '${(_acidVolume * 1000).toStringAsFixed(0)} mL',
+              onChanged: (value) => setState(() => _acidVolume = value),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'تركيز القاعدة: '
+              '${_baseConcentration.toStringAsFixed(2)} مول/لتر',
+            ),
+            Slider(
+              key: const ValueKey('titration-base-concentration-slider'),
+              min: 0.05,
+              max: 0.5,
+              divisions: 9,
+              value: _baseConcentration,
+              label: '${_baseConcentration.toStringAsFixed(2)} M',
+              onChanged: (value) =>
+                  setState(() => _baseConcentration = value),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'حجم القاعدة المضاف: '
+              '${(_baseVolume * 1000).toStringAsFixed(0)} مل',
+            ),
+            Slider(
+              key: const ValueKey('titration-base-volume-slider'),
+              min: 0,
+              max: 0.12,
+              divisions: 24,
+              value: _baseVolume,
+              label: '${(_baseVolume * 1000).toStringAsFixed(0)} mL',
+              onChanged: (value) => setState(() => _baseVolume = value),
+            ),
+            const Divider(height: 24),
+            Text(
+              'كمية الحمض: ${(_acidMoles * 1000).toStringAsFixed(2)} ملي مول',
+              key: const ValueKey('titration-acid-moles'),
+            ),
+            Text(
+              'كمية القاعدة: ${(_baseMoles * 1000).toStringAsFixed(2)} ملي مول',
+              key: const ValueKey('titration-base-moles'),
+            ),
+            Text(
+              'حجم القاعدة عند التكافؤ: '
+              '${(_equivalenceVolume * 1000).toStringAsFixed(1)} مل',
+              key: const ValueKey('titration-equivalence-volume'),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'قيمة pH الحالية: ${_pH.toStringAsFixed(2)}',
+              key: const ValueKey('titration-ph-result'),
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 6),
+            LinearProgressIndicator(
+              value: (_pH / 14.0).clamp(0.0, 1.0).toDouble(),
+              minHeight: 10,
+              borderRadius: BorderRadius.circular(8),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              _classification,
+              key: const ValueKey('titration-classification'),
+              style: theme.textTheme.titleSmall,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'عند التكافؤ: n الحمض = n القاعدة، أي '
+              'CₐVₐ = CᵦVᵦ. قبل التكافؤ يُحسب pH من فائض H⁺، '
+              'وبعده من فائض OH⁻، وعند التكافؤ يكون pH≈7 عند 25°C.',
+              style: theme.textTheme.bodySmall,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'يفترض النموذج تأيناً كاملاً، وتفاعلاً بنسبة 1:1، '
+              'وحجومًا قابلة للجمع، ونهمل معاملات النشاط وتأثيرات '
+              'الحرارة والتخفيف غير المثالي.',
+              key: const ValueKey('titration-model-assumptions'),
+              style: theme.textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
 
 class _MolarityDilutionSimulation extends StatefulWidget {
   const _MolarityDilutionSimulation({super.key});
