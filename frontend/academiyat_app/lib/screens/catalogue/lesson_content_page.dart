@@ -1401,7 +1401,7 @@ class _MolarityDilutionSimulationState
                 key: const ValueKey('molarity-dilution-beaker'),
                 painter: _MolarityBeakerPainter(
                   color: theme.colorScheme.primary,
-                  fillFraction: (_finalVolume / 4.0).clamp(0.0, 1.0),
+                  fillFraction: (_finalVolume / 4.0).clamp(0.0, 1.0).toDouble(),
                 ),
               ),
             ),
@@ -1496,18 +1496,20 @@ class _MolarityBeakerPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (size.isEmpty) return;
+    if (size.isEmpty || size.width < 56 || size.height < 36) return;
     const left = 24.0;
     const right = 108.0;
     const top = 12.0;
     const bottom = 116.0;
-    final beakerWidth = (right - left).clamp(0.0, size.width - 48.0);
+    final beakerWidth =
+        (right - left).clamp(0.0, size.width - 48.0).toDouble();
     final beakerLeft = (size.width - beakerWidth) / 2;
     final beakerRight = beakerLeft + beakerWidth;
     const innerTop = top + 9;
     const innerBottom = bottom - 7;
     final innerHeight = innerBottom - innerTop;
-    final liquidTop = innerBottom - innerHeight * fillFraction.clamp(0.0, 1.0);
+    final liquidTop =
+        innerBottom - innerHeight * fillFraction.clamp(0.0, 1.0).toDouble();
     final glassPath = Path()
       ..moveTo(beakerLeft, top)
       ..lineTo(beakerLeft + 7, bottom - 7)
