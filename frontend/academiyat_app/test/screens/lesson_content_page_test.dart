@@ -522,4 +522,73 @@ void main() {
   });
 
 
+  testWidgets('calculates molarity before and after dilution from editable volumes',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: LessonContentPage(
+        academyId: 'academy-one',
+        courseId: 'course-one',
+        levelId: 'level-one',
+        lesson: {
+          'id': 'lesson-molarity-dilution',
+          'title': {'ar': 'المحاليل والتركيز'},
+          'content': {
+            'blocks': [
+              {
+                'id': 'molarity-dilution-experiment',
+                'type': 'experiment',
+                'title': {'ar': 'المولارية والتخفيف'},
+                'subject': 'chemistry',
+                'objective': {'ar': 'حساب التركيز قبل التخفيف وبعده'},
+                'materials': [],
+                'steps': [],
+                'simulation': {'kind': 'molarity_dilution'},
+              },
+            ],
+          },
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('مختبر المولارية والتخفيف'), findsOneWidget);
+    expect(find.text('التركيز قبل التخفيف: 0.50 مول/لتر'), findsOneWidget);
+    expect(find.text('الحجم النهائي: 2.00 لتر'), findsOneWidget);
+    expect(find.text('التركيز بعد التخفيف: 0.25 مول/لتر'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('molarity-dilution-beaker')),
+      findsOneWidget,
+    );
+
+    final soluteSlider = tester.widget<Slider>(
+      find.byKey(const ValueKey('molarity-solute-slider')),
+    );
+    soluteSlider.onChanged!(1.0);
+    await tester.pump();
+
+    expect(find.text('التركيز قبل التخفيف: 1.00 مول/لتر'), findsOneWidget);
+    expect(find.text('التركيز بعد التخفيف: 0.50 مول/لتر'), findsOneWidget);
+
+    final initialVolumeSlider = tester.widget<Slider>(
+      find.byKey(const ValueKey('molarity-initial-volume-slider')),
+    );
+    initialVolumeSlider.onChanged!(2.0);
+    await tester.pump();
+
+    expect(find.text('التركيز قبل التخفيف: 0.50 مول/لتر'), findsOneWidget);
+    expect(find.text('الحجم النهائي: 3.00 لتر'), findsOneWidget);
+    expect(find.text('التركيز بعد التخفيف: 0.33 مول/لتر'), findsOneWidget);
+
+    final addedSolventSlider = tester.widget<Slider>(
+      find.byKey(const ValueKey('molarity-added-solvent-slider')),
+    );
+    addedSolventSlider.onChanged!(0.0);
+    await tester.pump();
+
+    expect(find.text('الحجم النهائي: 2.00 لتر'), findsOneWidget);
+    expect(find.text('التركيز بعد التخفيف: 0.50 مول/لتر'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+
 }
