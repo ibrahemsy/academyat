@@ -339,6 +339,95 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('edits experiment materials and steps in every configured locale',
+      (tester) async {
+    String? changed;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: LessonBlocksEditor(
+          value: jsonEncode([
+            {
+              'id': 'lab-multilingual',
+              'type': 'experiment',
+              'title': {'ar': 'تجربة متعددة اللغات'},
+              'subject': 'chemistry',
+              'materials': [],
+              'steps': [],
+            },
+          ]),
+          locales: const ['ar', 'tr', 'en'],
+          onChanged: (value) => changed = value,
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('lesson-block-action-menu-0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تحرير الكتلة'));
+    await tester.pumpAndSettle();
+
+    final addMaterial = find.byKey(
+      const ValueKey('lesson-block-repeatable-add-material'),
+    );
+    await tester.ensureVisible(addMaterial);
+    await tester.tap(addMaterial);
+    await tester.pumpAndSettle();
+
+    final materialArabic = find.byKey(
+      const ValueKey('lesson-block-repeatable-material-name-material-1'),
+    );
+    final materialTurkish = find.byKey(
+      const ValueKey('lesson-block-repeatable-material-name-material-1-tr'),
+    );
+    final materialEnglish = find.byKey(
+      const ValueKey('lesson-block-repeatable-material-name-material-1-en'),
+    );
+    await tester.ensureVisible(materialArabic);
+    await tester.enterText(materialArabic, 'ماء');
+    await tester.ensureVisible(materialTurkish);
+    await tester.enterText(materialTurkish, 'Su');
+    await tester.ensureVisible(materialEnglish);
+    await tester.enterText(materialEnglish, 'Water');
+
+    final addStep = find.byKey(
+      const ValueKey('lesson-block-repeatable-add-step'),
+    );
+    await tester.ensureVisible(addStep);
+    await tester.tap(addStep);
+    await tester.pumpAndSettle();
+
+    final stepArabic = find.byKey(
+      const ValueKey('lesson-block-repeatable-step-instruction-step-1'),
+    );
+    final stepTurkish = find.byKey(
+      const ValueKey('lesson-block-repeatable-step-instruction-step-1-tr'),
+    );
+    final stepEnglish = find.byKey(
+      const ValueKey('lesson-block-repeatable-step-instruction-step-1-en'),
+    );
+    await tester.ensureVisible(stepArabic);
+    await tester.enterText(stepArabic, 'أضف الماء إلى الكأس');
+    await tester.ensureVisible(stepTurkish);
+    await tester.enterText(stepTurkish, 'Suyu bardağa ekleyin');
+    await tester.ensureVisible(stepEnglish);
+    await tester.enterText(stepEnglish, 'Add water to the glass');
+
+    final save = find.text('حفظ التعديل');
+    await tester.ensureVisible(save);
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+
+    final experiment = (jsonDecode(changed!) as List).single;
+    expect(experiment['materials'].single['name']['ar'], 'ماء');
+    expect(experiment['materials'].single['name']['tr'], 'Su');
+    expect(experiment['materials'].single['name']['en'], 'Water');
+    expect(experiment['steps'].single['instruction']['ar'], 'أضف الماء إلى الكأس');
+    expect(experiment['steps'].single['instruction']['tr'], 'Suyu bardağa ekleyin');
+    expect(experiment['steps'].single['instruction']['en'], 'Add water to the glass');
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('removes a material and reorders repeatable experiment steps',
       (tester) async {
     String? changed;
@@ -463,5 +552,151 @@ void main() {
     expect(experiment.containsKey('simulation'), isFalse);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+      'preserves legacy single-language material and step text when translating',
+      (tester) async {
+    String? changed;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: LessonBlocksEditor(
+          value: jsonEncode([
+            {
+              'id': 'legacy-localized-lab',
+              'type': 'experiment',
+              'title': {'ar': 'تجربة قديمة'},
+              'subject': 'chemistry',
+              'materials': [
+                {
+                  'id': 'legacy-material',
+                  'name': 'ماء',
+                  'quantity': 'كوب واحد',
+                },
+              ],
+              'steps': [
+                {
+                  'id': 'legacy-step',
+                  'instruction': 'أضف الماء إلى الكأس',
+                  'hint': 'ببطء',
+                  'order': 0,
+                },
+              ],
+            },
+          ]),
+          locales: const ['ar', 'tr', 'en'],
+          onChanged: (value) => changed = value,
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('lesson-block-action-menu-0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تحرير الكتلة'));
+    await tester.pumpAndSettle();
+
+    final materialEnglish = find.byKey(const ValueKey(
+      'lesson-block-repeatable-material-name-legacy-material-en',
+    ));
+    await tester.ensureVisible(materialEnglish);
+    await tester.enterText(materialEnglish, 'Water');
+
+    final stepTurkish = find.byKey(const ValueKey(
+      'lesson-block-repeatable-step-instruction-legacy-step-tr',
+    ));
+    await tester.ensureVisible(stepTurkish);
+    await tester.enterText(stepTurkish, 'Suyu bardağa ekleyin');
+
+    await tester.tap(find.text('حفظ التعديل'));
+    await tester.pumpAndSettle();
+
+    final experiment = (jsonDecode(changed!) as List).single;
+    expect(experiment['materials'].single['name']['ar'], 'ماء');
+    expect(experiment['materials'].single['name']['en'], 'Water');
+    expect(experiment['materials'].single['quantity'], 'كوب واحد');
+    expect(experiment['steps'].single['instruction']['ar'], 'أضف الماء إلى الكأس');
+    expect(
+      experiment['steps'].single['instruction']['tr'],
+      'Suyu bardağa ekleyin',
+    );
+    expect(experiment['steps'].single['hint'], 'ببطء');
+    expect(tester.takeException(), isNull);
+  });
+
+
+  testWidgets(
+      'preserves existing BCP-47 key casing in repeatable experiment fields',
+      (tester) async {
+    String? changed;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: LessonBlocksEditor(
+          value: jsonEncode([
+            {
+              'id': 'bcp47-lab',
+              'type': 'experiment',
+              'title': {'ar': 'تجربة لغوية'},
+              'subject': 'chemistry',
+              'materials': [
+                {
+                  'id': 'beaker',
+                  'name': {'ar': 'كأس', 'PT-br': 'Copo'},
+                },
+              ],
+              'steps': [
+                {
+                  'id': 'procedure',
+                  'instruction': {'ar': 'أضف الماء', 'PT-br': 'Adicione água'},
+                  'order': 0,
+                },
+              ],
+            },
+          ]),
+          locales: const ['ar', 'pt-BR'],
+          onChanged: (value) => changed = value,
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('lesson-block-action-menu-0')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('تحرير الكتلة'));
+    await tester.pumpAndSettle();
+
+    final materialPortuguese = find.byKey(const ValueKey(
+      'lesson-block-repeatable-material-name-beaker-pt-BR',
+    ));
+    await tester.ensureVisible(materialPortuguese);
+    expect(
+      tester.widget<TextFormField>(materialPortuguese).initialValue,
+      'Copo',
+    );
+    await tester.enterText(materialPortuguese, 'Recipiente');
+
+    final stepPortuguese = find.byKey(const ValueKey(
+      'lesson-block-repeatable-step-instruction-procedure-pt-BR',
+    ));
+    await tester.ensureVisible(stepPortuguese);
+    expect(
+      tester.widget<TextFormField>(stepPortuguese).initialValue,
+      'Adicione água',
+    );
+    await tester.enterText(stepPortuguese, 'Adicione água limpa');
+
+    await tester.tap(find.text('حفظ التعديل'));
+    await tester.pumpAndSettle();
+
+    final experiment = (jsonDecode(changed!) as List).single;
+    final materialName = experiment['materials'].single['name'] as Map;
+    expect(materialName['PT-br'], 'Recipiente');
+    expect(materialName.containsKey('pt-BR'), isFalse);
+
+    final instruction = experiment['steps'].single['instruction'] as Map;
+    expect(instruction['PT-br'], 'Adicione água limpa');
+    expect(instruction.containsKey('pt-BR'), isFalse);
+    expect(tester.takeException(), isNull);
+  });
+
 
 }
