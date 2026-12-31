@@ -228,7 +228,8 @@
             "simple_pendulum",
             "density_lab",
             "boyles_law",
-            "wave_motion"
+            "wave_motion",
+            "series_parallel_circuit"
           ]
         }
       },
