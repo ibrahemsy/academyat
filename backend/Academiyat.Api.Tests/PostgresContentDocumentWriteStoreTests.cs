@@ -88,7 +88,7 @@ public sealed class PostgresContentDocumentWriteStoreTests
                 academyId, "unit", missingParentUnitId,
                 courseId, null, 0,
                 "draft", "private",
-                $"""{"documentType":"unit","id":"{{missingParentUnitId}}"}""",
+                new JsonObject { ["documentType"] = "unit", ["id"] = missingParentUnitId }.ToJsonString(),
                 actorId, CancellationToken.None);
             Assert.False(missingParent.Success);
             Assert.Equal("parent_document_required", missingParent.Error);
@@ -98,7 +98,7 @@ public sealed class PostgresContentDocumentWriteStoreTests
                 academyId, "unit", invalidUnitId,
                 courseId, createdCourse.DocumentId, 0,
                 "draft", "private",
-                $"""{"documentType":"unit","id":"{{invalidUnitId}}"}""",
+                new JsonObject { ["documentType"] = "unit", ["id"] = invalidUnitId }.ToJsonString(),
                 actorId, CancellationToken.None);
             Assert.False(invalidUnitParent.Success);
             Assert.Equal("invalid_parent_document", invalidUnitParent.Error);
