@@ -493,7 +493,8 @@ class _LessonContentPageState extends State<LessonContentPage> {
                 simulationKind == 'simple_pendulum' ||
                 simulationKind == 'density_lab' ||
                 simulationKind == 'boyles_law' ||
-                simulationKind == 'wave_motion') ...[
+                simulationKind == 'wave_motion' ||
+                simulationKind == 'series_parallel_circuit') ...[
               sectionTitle(Icons.science_outlined, 'محاكاة تفاعلية'),
               if (simulationKind == 'ohms_law')
                 _OhmsLawSimulation(
@@ -531,10 +532,17 @@ class _LessonContentPageState extends State<LessonContentPage> {
                     'boyles-law-' + (block['id']?.toString() ?? title),
                   ),
                 )
-              else
+              else if (simulationKind == 'wave_motion')
                 _WaveMotionSimulation(
                   key: ValueKey(
                     'wave-motion-' + (block['id']?.toString() ?? title),
+                  ),
+                )
+              else
+                _SeriesParallelCircuitSimulation(
+                  key: ValueKey(
+                    'series-parallel-circuit-' +
+                        (block['id']?.toString() ?? title),
                   ),
                 ),
             ],
@@ -1327,6 +1335,264 @@ class _WaveMotionSimulationState extends State<_WaveMotionSimulation> {
       ),
     );
   }
+}
+
+
+class _SeriesParallelCircuitSimulation extends StatefulWidget {
+  const _SeriesParallelCircuitSimulation({super.key});
+
+  @override
+  State<_SeriesParallelCircuitSimulation> createState() =>
+      _SeriesParallelCircuitSimulationState();
+}
+
+class _SeriesParallelCircuitSimulationState
+    extends State<_SeriesParallelCircuitSimulation> {
+  double _voltage = 12.0;
+  double _resistanceOne = 10.0;
+  double _resistanceTwo = 20.0;
+  bool _parallel = false;
+
+  double get _equivalentResistance => _parallel
+      ? (_resistanceOne * _resistanceTwo) /
+          (_resistanceOne + _resistanceTwo)
+      : _resistanceOne + _resistanceTwo;
+
+  double get _totalCurrent => _voltage / _equivalentResistance;
+
+  double get _firstBranchCurrent =>
+      _parallel ? _voltage / _resistanceOne : _totalCurrent;
+
+  double get _secondBranchCurrent =>
+      _parallel ? _voltage / _resistanceTwo : _totalCurrent;
+
+  double get _firstResistorVoltage =>
+      _parallel ? _voltage : _totalCurrent * _resistanceOne;
+
+  double get _secondResistorVoltage =>
+      _parallel ? _voltage : _totalCurrent * _resistanceTwo;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      color: theme.colorScheme.surfaceContainerLow,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text('مختبر الدوائر الكهربائية', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 6),
+            const Text(
+              'قارن بين التوصيل على التوالي والتوازي باستخدام مقاومتين '
+              'ومصدر جهد مستمر مثالي.',
+            ),
+            const SizedBox(height: 12),
+            SegmentedButton<bool>(
+              key: const ValueKey('series-parallel-mode-control'),
+              segments: const [
+                ButtonSegment<bool>(
+                  value: false,
+                  label: Text('توالي'),
+                  icon: Icon(Icons.linear_scale),
+                ),
+                ButtonSegment<bool>(
+                  value: true,
+                  label: Text('توازي'),
+                  icon: Icon(Icons.call_split),
+                ),
+              ],
+              selected: {_parallel},
+              onSelectionChanged: (selection) {
+                setState(() => _parallel = selection.first);
+              },
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 128,
+              width: double.infinity,
+              child: CustomPaint(
+                key: const ValueKey('series-parallel-circuit-diagram'),
+                painter: _CircuitDiagramPainter(
+                  color: theme.colorScheme.primary,
+                  parallel: _parallel,
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text('جهد المصدر: ${_voltage.toStringAsFixed(0)} فولت'),
+            Slider(
+              key: const ValueKey('series-parallel-voltage-slider'),
+              min: 1,
+              max: 24,
+              divisions: 23,
+              value: _voltage,
+              label: '${_voltage.toStringAsFixed(0)} V',
+              onChanged: (value) => setState(() => _voltage = value),
+            ),
+            const SizedBox(height: 4),
+            Text('المقاومة الأولى: ${_resistanceOne.toStringAsFixed(0)} أوم'),
+            Slider(
+              key: const ValueKey('series-parallel-resistance-one-slider'),
+              min: 5,
+              max: 100,
+              divisions: 19,
+              value: _resistanceOne,
+              label: '${_resistanceOne.toStringAsFixed(0)} Ω',
+              onChanged: (value) =>
+                  setState(() => _resistanceOne = value),
+            ),
+            const SizedBox(height: 4),
+            Text('المقاومة الثانية: ${_resistanceTwo.toStringAsFixed(0)} أوم'),
+            Slider(
+              key: const ValueKey('series-parallel-resistance-two-slider'),
+              min: 5,
+              max: 100,
+              divisions: 19,
+              value: _resistanceTwo,
+              label: '${_resistanceTwo.toStringAsFixed(0)} Ω',
+              onChanged: (value) =>
+                  setState(() => _resistanceTwo = value),
+            ),
+            const Divider(height: 24),
+            Text(
+              _parallel
+                  ? 'Rₑq = (R₁ × R₂) ÷ (R₁ + R₂)'
+                  : 'Rₑq = R₁ + R₂',
+              style: theme.textTheme.bodyMedium,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'المقاومة المكافئة: ${_equivalentResistance.toStringAsFixed(2)} أوم',
+              key: const ValueKey('series-parallel-equivalent-resistance'),
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            Text(
+              'التيار الكلي: ${_totalCurrent.toStringAsFixed(3)} أمبير',
+              key: const ValueKey('series-parallel-total-current'),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'الفرع الأول: ${_firstBranchCurrent.toStringAsFixed(3)} أمبير '
+              '، والجهد عليه ${_firstResistorVoltage.toStringAsFixed(2)} فولت',
+              key: const ValueKey('series-parallel-first-branch'),
+            ),
+            Text(
+              'الفرع الثاني: ${_secondBranchCurrent.toStringAsFixed(3)} أمبير '
+              '، والجهد عليه ${_secondResistorVoltage.toStringAsFixed(2)} فولت',
+              key: const ValueKey('series-parallel-second-branch'),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              _parallel
+                  ? 'في التوازي يكون الجهد متساوياً على كل فرع، ويتوزع التيار '
+                      'بين الفروع، وتكون المقاومة المكافئة أقل من كل مقاومة فرعية.'
+                  : 'في التوالي يمر التيار نفسه في المقاومتين، ويتوزع جهد المصدر '
+                      'بينهما، وتساوي المقاومة المكافئة مجموع المقاومتين.',
+              style: theme.textTheme.bodySmall,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'نموذج حسابي لدائرة تيار مستمر مثالية بمقاومتين فقط. لا يحاكي '
+              'مقاومة الأسلاك أو مقاومة المصدر الداخلية أو تغير الحرارة. '
+              'لا توصل الدائرة عملياً بمصدر كهربائي منزلي.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.error,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CircuitDiagramPainter extends CustomPainter {
+  const _CircuitDiagramPainter({
+    required this.color,
+    required this.parallel,
+  });
+
+  final Color color;
+  final bool parallel;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final wire = Paint()
+      ..color = color
+      ..strokeWidth = 2.5
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+    final resistor = Paint()
+      ..color = color
+      ..strokeWidth = 2
+      ..style = PaintingStyle.stroke;
+    final left = 18.0;
+    final right = size.width - 18.0;
+    final top = 16.0;
+    final bottom = size.height - 16.0;
+    final middle = size.height / 2;
+
+    if (!parallel) {
+      final first = size.width * 0.40;
+      final second = size.width * 0.70;
+      canvas.drawLine(Offset(left, top), Offset(first - 23, top), wire);
+      canvas.drawRect(
+        Rect.fromCenter(
+          center: Offset(first, top),
+          width: 46,
+          height: 24,
+        ),
+        resistor,
+      );
+      canvas.drawLine(Offset(first + 23, top), Offset(second - 23, top), wire);
+      canvas.drawRect(
+        Rect.fromCenter(
+          center: Offset(second, top),
+          width: 46,
+          height: 24,
+        ),
+        resistor,
+      );
+      canvas.drawLine(Offset(second + 23, top), Offset(right, top), wire);
+      canvas.drawLine(Offset(right, top), Offset(right, bottom), wire);
+      canvas.drawLine(Offset(right, bottom), Offset(left, bottom), wire);
+      canvas.drawLine(Offset(left, top), Offset(left, middle - 9), wire);
+      canvas.drawLine(Offset(left, middle + 9), Offset(left, bottom), wire);
+      canvas.drawLine(Offset(left - 8, middle - 7), Offset(left + 8, middle - 7), wire);
+      canvas.drawLine(Offset(left - 5, middle + 5), Offset(left + 5, middle + 5), wire);
+    } else {
+      final first = size.width * 0.40;
+      final second = size.width * 0.70;
+      canvas.drawLine(Offset(left, top), Offset(right, top), wire);
+      canvas.drawLine(Offset(right, top), Offset(right, bottom), wire);
+      canvas.drawLine(Offset(right, bottom), Offset(left, bottom), wire);
+      canvas.drawLine(Offset(left, top), Offset(left, middle - 9), wire);
+      canvas.drawLine(Offset(left, middle + 9), Offset(left, bottom), wire);
+      canvas.drawLine(Offset(left - 8, middle - 7), Offset(left + 8, middle - 7), wire);
+      canvas.drawLine(Offset(left - 5, middle + 5), Offset(left + 5, middle + 5), wire);
+      for (final branch in [first, second]) {
+        canvas.drawLine(Offset(branch, top), Offset(branch, middle - 20), wire);
+        canvas.drawRect(
+          Rect.fromCenter(
+            center: Offset(branch, middle),
+            width: 30,
+            height: 40,
+          ),
+          resistor,
+        );
+        canvas.drawLine(Offset(branch, middle + 20), Offset(branch, bottom), wire);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _CircuitDiagramPainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.parallel != parallel;
 }
 
 class _WaveformPainter extends CustomPainter {
