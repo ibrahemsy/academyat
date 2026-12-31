@@ -400,4 +400,66 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('calculates equivalent resistance and current for series and parallel circuits',
+      (tester) async {
+    await tester.pumpWidget(MaterialApp(
+      home: LessonContentPage(
+        academyId: 'academy-one',
+        courseId: 'course-one',
+        levelId: 'level-one',
+        lesson: {
+          'id': 'lesson-series-parallel-circuit',
+          'title': {'ar': 'الدوائر الكهربائية'},
+          'content': {
+            'blocks': [
+              {
+                'id': 'series-parallel-experiment',
+                'type': 'experiment',
+                'title': {'ar': 'مختبر المقاومات'},
+                'subject': 'physics',
+                'objective': {'ar': 'مقارنة التوصيل على التوالي والتوازي'},
+                'materials': [],
+                'steps': [],
+                'simulation': {'kind': 'series_parallel_circuit'},
+              },
+            ],
+          },
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+
+    expect(find.text('مختبر الدوائر الكهربائية'), findsOneWidget);
+    expect(find.text('المقاومة المكافئة: 30.00 أوم'), findsOneWidget);
+    expect(find.text('التيار الكلي: 0.400 أمبير'), findsOneWidget);
+    expect(
+      find.text('الفرع الأول: 0.400 أمبير ، والجهد عليه 4.00 فولت'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('الفرع الثاني: 0.400 أمبير ، والجهد عليه 8.00 فولت'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('توازي'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('المقاومة المكافئة: 6.67 أوم'), findsOneWidget);
+    expect(find.text('التيار الكلي: 1.800 أمبير'), findsOneWidget);
+    expect(
+      find.text('الفرع الأول: 1.200 أمبير ، والجهد عليه 12.00 فولت'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('الفرع الثاني: 0.600 أمبير ، والجهد عليه 12.00 فولت'),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('series-parallel-circuit-diagram')),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+
 }
