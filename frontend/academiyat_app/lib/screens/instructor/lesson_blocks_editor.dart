@@ -725,10 +725,17 @@ class LessonBlocksEditor extends StatelessWidget {
                             labelText: spec.label,
                             border: const OutlineInputBorder(),
                           ),
+                          // Long localized simulation names must not expand
+                          // the dialog beyond its available width.
+                          isExpanded: true,
                           items: spec.options!.entries
                               .map((entry) => DropdownMenuItem<String>(
                                     value: entry.key,
-                                    child: Text(entry.value),
+                                    child: Text(
+                                      entry.value,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
                                   ))
                               .toList(growable: false),
                           onChanged: (value) {
