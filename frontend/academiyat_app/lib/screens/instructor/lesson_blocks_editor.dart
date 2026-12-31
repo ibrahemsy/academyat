@@ -373,6 +373,24 @@ class LessonBlocksEditor extends StatelessWidget {
     return '';
   }
 
+  void _writeLocalizedItemValue(
+    Map<String, dynamic> item,
+    String key,
+    String locale,
+    String primaryLocale,
+    String value,
+  ) {
+    final existing = item[key];
+    if (existing is String) {
+      // Preserve the legacy single-language value under the course's
+      // primary locale before adding the new translation.
+      item[key] = <String, dynamic>{primaryLocale: existing};
+    } else if (existing is! Map) {
+      item[key] = <String, dynamic>{};
+    }
+    _writePath(item, '$key.$locale', value);
+  }
+
   String _nextRepeatableId(
     List<Map<String, dynamic>> items,
     String prefix,
@@ -558,9 +576,11 @@ class LessonBlocksEditor extends StatelessWidget {
                         border: const OutlineInputBorder(),
                       ),
                       maxLines: isMaterial ? 1 : 3,
-                      onChanged: (value) => _writePath(
+                      onChanged: (value) => _writeLocalizedItemValue(
                         items[index],
-                        '$primaryKey.$locale',
+                        primaryKey,
+                        locale,
+                        itemLocales.first,
                         value,
                       ),
                     ),
@@ -584,9 +604,11 @@ class LessonBlocksEditor extends StatelessWidget {
                           labelText: _localeLabel(locale, 'الكمية (اختياري)'),
                           border: const OutlineInputBorder(),
                         ),
-                        onChanged: (value) => _writePath(
+                        onChanged: (value) => _writeLocalizedItemValue(
                           items[index],
-                          'quantity.$locale',
+                          'quantity',
+                          locale,
+                          itemLocales.first,
                           value,
                         ),
                       ),
@@ -610,9 +632,11 @@ class LessonBlocksEditor extends StatelessWidget {
                           border: const OutlineInputBorder(),
                         ),
                         maxLines: 2,
-                        onChanged: (value) => _writePath(
+                        onChanged: (value) => _writeLocalizedItemValue(
                           items[index],
-                          'notes.$locale',
+                          'notes',
+                          locale,
+                          itemLocales.first,
                           value,
                         ),
                       ),
@@ -640,9 +664,11 @@ class LessonBlocksEditor extends StatelessWidget {
                           border: const OutlineInputBorder(),
                         ),
                         maxLines: 2,
-                        onChanged: (value) => _writePath(
+                        onChanged: (value) => _writeLocalizedItemValue(
                           items[index],
-                          'hint.$locale',
+                          'hint',
+                          locale,
+                          itemLocales.first,
                           value,
                         ),
                       ),
