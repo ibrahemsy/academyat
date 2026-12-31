@@ -73,7 +73,12 @@ public sealed class PostgresContentDocumentReadStore : IAsyncDisposable
                        document.version,
                        document.status,
                        document.visibility,
-                       document.body::text
+                       octet_length(document.body::text),
+                       CASE
+                           WHEN octet_length(document.body::text) <= @maximum_document_bytes
+                           THEN document.body::text
+                           ELSE NULL
+                       END
                 FROM public.academy_content_document_heads AS head
                 INNER JOIN public.academy_content_documents AS document
                     ON document.id = head.current_document_id
@@ -81,8 +86,7 @@ public sealed class PostgresContentDocumentReadStore : IAsyncDisposable
                 WHERE head.academy_id = @academy_id
                   AND head.document_type = @document_type
                   AND head.document_key = @document_key
-                  AND head.course_id = @course_id
-                  AND octet_length(document.body::text) <= @maximum_document_bytes;
+                  AND head.course_id = @course_id;
                 """, connection);
             command.Parameters.AddWithValue("academy_id", academyId);
             command.Parameters.AddWithValue("document_type", documentType);
@@ -100,7 +104,9 @@ public sealed class PostgresContentDocumentReadStore : IAsyncDisposable
             var version = reader.GetInt32(3);
             var status = reader.GetString(4);
             var visibility = reader.GetString(5);
-            var bodyJson = reader.GetString(6);
+            if (reader.GetInt32(6) > MaximumDocumentBytes || reader.IsDBNull(7))
+                throw new InvalidOperationException("content_document_too_large");
+            var bodyJson = reader.GetString(7);
 
             if (Encoding.UTF8.GetByteCount(bodyJson) > MaximumDocumentBytes)
                 throw new InvalidOperationException("content_document_too_large");
