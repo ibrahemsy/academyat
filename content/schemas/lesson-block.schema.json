@@ -231,7 +231,8 @@
             "wave_motion",
             "series_parallel_circuit",
             "newtons_second_law",
-            "molarity_dilution"
+            "molarity_dilution",
+            "acid_base_titration"
           ]
         }
       },
