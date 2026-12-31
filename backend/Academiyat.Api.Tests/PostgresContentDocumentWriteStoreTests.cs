@@ -83,11 +83,12 @@ public sealed class PostgresContentDocumentWriteStoreTests
             Assert.Equal(1, createdCourse.WrittenVersion);
             Assert.NotNull(createdCourse.DocumentId);
 
+            var invalidUnitId = "unit-" + Guid.NewGuid().ToString("N")[..8];
             var invalidUnitParent = await store.AppendVersionAsync(
-                academyId, "unit", "unit-" + Guid.NewGuid().ToString("N")[..8],
+                academyId, "unit", invalidUnitId,
                 courseId, createdCourse.DocumentId, 0,
                 "draft", "private",
-                """{"documentType":"unit","id":"unit-invalid-parent"}""",
+                $"""{"documentType":"unit","id":"{{invalidUnitId}}"}""",
                 actorId, CancellationToken.None);
             Assert.False(invalidUnitParent.Success);
             Assert.Equal("invalid_parent_document", invalidUnitParent.Error);
