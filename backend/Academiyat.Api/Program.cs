@@ -195,6 +195,7 @@ builder.Services.AddRateLimiter(options =>
             }));
 });
 builder.Services.AddSingleton<PostgresContentDocumentReadStore>();
+builder.Services.AddSingleton<PostgresContentDocumentWriteStore>();
 builder.Services.AddSingleton<CourseContentStore>();
 builder.Services.AddSingleton<ContentDocumentMigrationPreviewStore>();
 builder.Services.AddHostedService<ContentDocumentProjectionWorker>();
