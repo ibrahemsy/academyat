@@ -126,7 +126,7 @@ public sealed class PostgresContentDocumentWriteStore : IAsyncDisposable
             await using var transaction =
                 await connection.BeginTransactionAsync(cancellationToken);
 
-            var lockKey = $"{academyId}\\u001f{documentType}\\u001f{documentKey}";
+            var lockKey = string.Concat(academyId, ":", documentType, ":", documentKey);
             await using (var lockCommand = new NpgsqlCommand(
                 "SELECT pg_advisory_xact_lock(hashtextextended(@lock_key, 0));",
                 connection,
