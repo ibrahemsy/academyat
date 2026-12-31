@@ -72,13 +72,17 @@ public sealed class PostgresContentDocumentWriteStore : IAsyncDisposable
             || !SafeId.IsMatch(documentKey)
             || !SafeId.IsMatch(courseId)
             || !DocumentTypes.Contains(documentType)
-            || (documentType == "course" && documentKey != courseId)
+            || (documentType == "course"
+                && (documentKey != courseId || parentDocumentId is not null))
             || expectedVersion < 0
             || expectedVersion == int.MaxValue
             || !Statuses.Contains(status)
             || !Visibilities.Contains(visibility)
             || string.IsNullOrWhiteSpace(bodyJson))
             return Failure("invalid_content_document", expectedVersion);
+
+        if (Encoding.UTF8.GetByteCount(bodyJson) > MaximumDocumentBytes)
+            return Failure("content_document_too_large", expectedVersion);
 
         JsonObject body;
         try
@@ -122,7 +126,7 @@ public sealed class PostgresContentDocumentWriteStore : IAsyncDisposable
             await using var transaction =
                 await connection.BeginTransactionAsync(cancellationToken);
 
-            var lockKey = string.Join('\u001f', academyId, documentType, documentKey);
+            var lockKey = $"{academyId}\\u001f{documentType}\\u001f{documentKey}";
             await using (var lockCommand = new NpgsqlCommand(
                 "SELECT pg_advisory_xact_lock(hashtextextended(@lock_key, 0));",
                 connection,
