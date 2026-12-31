@@ -39,6 +39,22 @@ public sealed class PostgresContentDocumentWriteStore : IAsyncDisposable
     {
         "private", "unlisted", "public"
     };
+    private static readonly Dictionary<string, HashSet<string>> AllowedParentTypes =
+        new(StringComparer.Ordinal)
+        {
+            ["level"] = new(StringComparer.Ordinal) { "course" },
+            ["unit"] = new(StringComparer.Ordinal) { "level" },
+            ["lesson"] = new(StringComparer.Ordinal) { "unit" },
+            ["assessment"] = new(StringComparer.Ordinal) { "level" },
+            ["question_bank"] = new(StringComparer.Ordinal) { "course", "level" },
+            ["worksheet"] = new(StringComparer.Ordinal) { "level", "lesson" },
+            ["workbook_template"] = new(StringComparer.Ordinal) { "course", "level" },
+            ["lesson_pack"] = new(StringComparer.Ordinal) { "course", "level" }
+        };
+    private static readonly HashSet<string> ParentRequired = new(StringComparer.Ordinal)
+    {
+        "level", "unit", "lesson", "assessment"
+    };
 
     private readonly NpgsqlDataSource? _dataSource;
 
@@ -109,6 +125,10 @@ public sealed class PostgresContentDocumentWriteStore : IAsyncDisposable
 
         var newVersion = expectedVersion + 1;
         body["contentVersion"] = newVersion;
+        // Older level and assessment contracts also expose a "version" field.
+        // Keep it synchronized with the universal immutable document version.
+        if (documentType == "level" || body.ContainsKey("version"))
+            body["version"] = newVersion;
         body["status"] = status;
         body["visibility"] = visibility;
         var normalizedBody = body.ToJsonString();
@@ -160,10 +180,22 @@ public sealed class PostgresContentDocumentWriteStore : IAsyncDisposable
                 return Failure("content_version_conflict", currentVersion);
             }
 
+            if (ParentRequired.Contains(documentType) && parentDocumentId is null)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return Failure("parent_document_required", currentVersion);
+            }
+
+            if (documentType == "course" && parentDocumentId is not null)
+            {
+                await transaction.RollbackAsync(cancellationToken);
+                return Failure("invalid_parent_document", currentVersion);
+            }
+
             if (parentDocumentId is not null)
             {
                 await using var parentCommand = new NpgsqlCommand("""
-                    SELECT 1
+                    SELECT document_type
                     FROM public.academy_content_documents
                     WHERE id = @parent_id
                       AND academy_id = @academy_id
@@ -173,8 +205,10 @@ public sealed class PostgresContentDocumentWriteStore : IAsyncDisposable
                 parentCommand.Parameters.AddWithValue("parent_id", parentDocumentId.Value);
                 parentCommand.Parameters.AddWithValue("academy_id", academyId);
                 parentCommand.Parameters.AddWithValue("course_id", courseId);
-                var parentExists = await parentCommand.ExecuteScalarAsync(cancellationToken);
-                if (parentExists is null)
+                var parentType = await parentCommand.ExecuteScalarAsync(cancellationToken) as string;
+                if (parentType is null
+                    || (AllowedParentTypes.TryGetValue(documentType, out var allowedParents)
+                        && !allowedParents.Contains(parentType)))
                 {
                     await transaction.RollbackAsync(cancellationToken);
                     return Failure("invalid_parent_document", currentVersion);
