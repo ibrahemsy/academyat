@@ -495,7 +495,8 @@ class _LessonContentPageState extends State<LessonContentPage> {
                 simulationKind == 'boyles_law' ||
                 simulationKind == 'wave_motion' ||
                 simulationKind == 'series_parallel_circuit' ||
-                simulationKind == 'newtons_second_law') ...[
+                simulationKind == 'newtons_second_law' ||
+                simulationKind == 'molarity_dilution') ...[
               sectionTitle(Icons.science_outlined, 'محاكاة تفاعلية'),
               if (simulationKind == 'ohms_law')
                 _OhmsLawSimulation(
@@ -546,10 +547,17 @@ class _LessonContentPageState extends State<LessonContentPage> {
                         (block['id']?.toString() ?? title),
                   ),
                 )
-              else
+              else if (simulationKind == 'newtons_second_law')
                 _NewtonSecondLawSimulation(
                   key: ValueKey(
                     'newtons-second-law-' +
+                        (block['id']?.toString() ?? title),
+                  ),
+                )
+              else
+                _MolarityDilutionSimulation(
+                  key: ValueKey(
+                    'molarity-dilution-' +
                         (block['id']?.toString() ?? title),
                   ),
                 ),
@@ -1346,6 +1354,212 @@ class _WaveMotionSimulationState extends State<_WaveMotionSimulation> {
 }
 
 
+
+
+class _MolarityDilutionSimulation extends StatefulWidget {
+  const _MolarityDilutionSimulation({super.key});
+
+  @override
+  State<_MolarityDilutionSimulation> createState() =>
+      _MolarityDilutionSimulationState();
+}
+
+class _MolarityDilutionSimulationState
+    extends State<_MolarityDilutionSimulation> {
+  double _soluteMoles = 0.5;
+  double _initialVolume = 1.0;
+  double _addedSolvent = 1.0;
+
+  double get _initialConcentration => _soluteMoles / _initialVolume;
+  double get _finalVolume => _initialVolume + _addedSolvent;
+  double get _finalConcentration => _soluteMoles / _finalVolume;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      color: theme.colorScheme.surfaceContainerLow,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'مختبر المولارية والتخفيف',
+              style: theme.textTheme.titleMedium,
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'حدّد كمية المذاب وحجم المحلول الأصلي، ثم أضف المذيب '
+              'لملاحظة انخفاض التركيز مع زيادة الحجم.',
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 130,
+              width: double.infinity,
+              child: CustomPaint(
+                key: const ValueKey('molarity-dilution-beaker'),
+                painter: _MolarityBeakerPainter(
+                  color: theme.colorScheme.primary,
+                  fillFraction: (_finalVolume / 4.0).clamp(0.0, 1.0),
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'كمية المذاب: ${_soluteMoles.toStringAsFixed(1)} مول',
+            ),
+            Slider(
+              key: const ValueKey('molarity-solute-slider'),
+              min: 0.1,
+              max: 2.0,
+              divisions: 19,
+              value: _soluteMoles,
+              label: '${_soluteMoles.toStringAsFixed(1)} mol',
+              onChanged: (value) => setState(() => _soluteMoles = value),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'حجم المحلول الأصلي: '
+              '${_initialVolume.toStringAsFixed(1)} لتر',
+            ),
+            Slider(
+              key: const ValueKey('molarity-initial-volume-slider'),
+              min: 0.5,
+              max: 2.0,
+              divisions: 15,
+              value: _initialVolume,
+              label: '${_initialVolume.toStringAsFixed(1)} L',
+              onChanged: (value) => setState(() => _initialVolume = value),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'المذيب المضاف: ${_addedSolvent.toStringAsFixed(1)} لتر',
+            ),
+            Slider(
+              key: const ValueKey('molarity-added-solvent-slider'),
+              min: 0,
+              max: 2.0,
+              divisions: 20,
+              value: _addedSolvent,
+              label: '${_addedSolvent.toStringAsFixed(1)} L',
+              onChanged: (value) => setState(() => _addedSolvent = value),
+            ),
+            const Divider(height: 24),
+            Text(
+              'التركيز قبل التخفيف: '
+              '${_initialConcentration.toStringAsFixed(2)} مول/لتر',
+              key: const ValueKey('molarity-initial-concentration'),
+              style: theme.textTheme.titleMedium,
+            ),
+            Text(
+              'الحجم النهائي: ${_finalVolume.toStringAsFixed(2)} لتر',
+              key: const ValueKey('molarity-final-volume'),
+            ),
+            Text(
+              'التركيز بعد التخفيف: '
+              '${_finalConcentration.toStringAsFixed(2)} مول/لتر',
+              key: const ValueKey('molarity-final-concentration'),
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'C = n ÷ V      ،      C₁V₁ = C₂V₂',
+              style: theme.textTheme.bodyMedium,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'يفترض النموذج أن حجم المحلول النهائي يساوي مجموع الحجم '
+              'الأصلي والمذيب المضاف، وأن المذاب لا يتفاعل ولا يُفقد أثناء '
+              'التخفيف. المولارية هي عدد مولات المذاب لكل لتر من المحلول.',
+              key: const ValueKey('molarity-model-assumptions'),
+              style: theme.textTheme.bodySmall,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MolarityBeakerPainter extends CustomPainter {
+  const _MolarityBeakerPainter({
+    required this.color,
+    required this.fillFraction,
+  });
+
+  final Color color;
+  final double fillFraction;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    const left = 24.0;
+    const right = 108.0;
+    const top = 12.0;
+    const bottom = 116.0;
+    final beakerWidth = (right - left).clamp(0.0, size.width - 48.0);
+    final beakerLeft = (size.width - beakerWidth) / 2;
+    final beakerRight = beakerLeft + beakerWidth;
+    const innerTop = top + 9;
+    const innerBottom = bottom - 7;
+    final innerHeight = innerBottom - innerTop;
+    final liquidTop = innerBottom - innerHeight * fillFraction.clamp(0.0, 1.0);
+    final glassPath = Path()
+      ..moveTo(beakerLeft, top)
+      ..lineTo(beakerLeft + 7, bottom - 7)
+      ..quadraticBezierTo(
+        beakerLeft + 9,
+        bottom,
+        beakerLeft + 18,
+        bottom,
+      )
+      ..lineTo(beakerRight - 18, bottom)
+      ..quadraticBezierTo(
+        beakerRight - 9,
+        bottom,
+        beakerRight - 7,
+        bottom - 7,
+      )
+      ..lineTo(beakerRight, top);
+    final liquidPath = Path()
+      ..moveTo(beakerLeft + 9, liquidTop)
+      ..lineTo(beakerLeft + 17, innerBottom)
+      ..lineTo(beakerRight - 17, innerBottom)
+      ..lineTo(beakerRight - 9, liquidTop)
+      ..close();
+    final outline = Paint()
+      ..color = color
+      ..strokeWidth = 2.2
+      ..style = PaintingStyle.stroke;
+    final liquid = Paint()
+      ..color = color.withValues(alpha: 0.22)
+      ..style = PaintingStyle.fill;
+    final surface = Paint()
+      ..color = color
+      ..strokeWidth = 1.8
+      ..style = PaintingStyle.stroke;
+    canvas.drawPath(liquidPath, liquid);
+    canvas.drawPath(glassPath, outline);
+    canvas.drawLine(
+      Offset(beakerLeft + 9, liquidTop),
+      Offset(beakerRight - 9, liquidTop),
+      surface,
+    );
+    canvas.drawLine(
+      Offset(beakerLeft - 3, top),
+      Offset(beakerRight + 3, top),
+      outline,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _MolarityBeakerPainter oldDelegate) =>
+      oldDelegate.color != color || oldDelegate.fillFraction != fillFraction;
+}
 
 class _NewtonSecondLawSimulation extends StatefulWidget {
   const _NewtonSecondLawSimulation({super.key});
